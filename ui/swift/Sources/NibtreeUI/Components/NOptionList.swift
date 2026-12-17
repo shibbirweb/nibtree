@@ -18,9 +18,10 @@ extension NOptionGroup: Sendable where Option: Sendable {}
 /// `OptionList` (docs/components/OptionList.md). `option` draws each option (a ThemeSwatch and a name) in a row with
 /// the token gap; `optionKey` is an option's id and `value` the picked one's. A click picks; with the keyboard's
 /// focus the arrows, Home, End and the page keys move the pick (`NOptionMove`), and the picked option stays in view.
-/// One canvas draws the box, another the group labels and the rows' backgrounds. The list becomes a scroll view only
-/// once its options do not fit, like the web's `overflow-y: auto` (a scroll view is an AppKit view and costs many
-/// times the rows; `ViewThatFits` would build the rows twice). It stays one after that, and its rows start over then.
+/// While the options fit, one layout and one canvas draw the box, the group labels and the rows' backgrounds around
+/// the options' views. The list becomes a scroll view only once they do not fit, like the web's `overflow-y: auto`
+/// (a scroll view is an AppKit view and costs many times the rows); it stays one after that, and its rows start over
+/// then. The keyboard's focus is read from the environment (`isFocused`), which costs no state.
 public struct NOptionList<Option, Content: View>: View {
     @Binding private var value: String?
     private let label: String
@@ -31,7 +32,6 @@ public struct NOptionList<Option, Content: View>: View {
     private let look: NOptionListLook
     @State private var hovered: Int?
     @State private var scrolls = false
-    @FocusState private var focused: Bool
 
     public init(
         groups: [NOptionGroup<Option>], optionKey: @escaping (Option) -> String, value: Binding<String?>,
@@ -72,34 +72,39 @@ public struct NOptionList<Option, Content: View>: View {
     }
 
     public var body: some View {
-        let (selected, focus) = (selected, focused)
-        NOptionListBox(focused: focus) {
-            if scrolls {
+        let selected = selected
+        list(selected: selected)
+            .focusable(!flat.isEmpty)
+            .focusEffectDisabled()
+            .onKeyPress(keys: [.upArrow, .downArrow, .home, .end, .pageUp, .pageDown]) { press in
+                move(press.key)
+                return .handled
+            }
+            .accessibilityRepresentation {
+                VStack {
+                    ForEach(keys.indices, id: \.self) { index in
+                        Button(keys[index]) { pick(index) }
+                            .accessibilityAddTraits(index == selected ? .isSelected : [])
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(label)
+            }
+    }
+
+    /// The rows drawing the whole list while they fit; a box around a scroll view of them after that.
+    @ViewBuilder
+    private func list(selected: Int?) -> some View {
+        if scrolls {
+            NOptionListBox {
                 ScrollViewReader { proxy in
-                    ScrollView(.vertical) { rows(selected: selected, focused: focus, overflow: nil) }
+                    ScrollView(.vertical) { rows(selected: selected, overflow: nil) }
                         .onAppear { reveal(selected, in: proxy) }
                         .onChange(of: selected) { _, now in reveal(now, in: proxy) }
                 }
-            } else {
-                rows(selected: selected, focused: focus, overflow: NOptionListOverflow(scrolls: $scrolls))
             }
-        }
-        .focusable(!flat.isEmpty)
-        .focused($focused)
-        .focusEffectDisabled()
-        .onKeyPress(keys: [.upArrow, .downArrow, .home, .end, .pageUp, .pageDown]) { press in
-            move(press.key)
-            return .handled
-        }
-        .accessibilityRepresentation {
-            VStack {
-                ForEach(keys.indices, id: \.self) { index in
-                    Button(keys[index]) { pick(index) }
-                        .accessibilityAddTraits(index == selected ? .isSelected : [])
-                }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(label)
+        } else {
+            rows(selected: selected, overflow: NOptionListOverflow(scrolls: $scrolls))
         }
     }
 
@@ -110,7 +115,7 @@ public struct NOptionList<Option, Content: View>: View {
         }
     }
 
-    private func rows(selected: Int?, focused: Bool, overflow: NOptionListOverflow?) -> some View {
+    private func rows(selected: Int?, overflow: NOptionListOverflow?) -> some View {
         let (look, hot) = (look, hovered)
         let row = NStackLayout(
             axis: .horizontal, spacing: GMOptionListTokens.optionGap, align: .center, justify: .start,
@@ -120,6 +125,8 @@ public struct NOptionList<Option, Content: View>: View {
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette
                     let scale = max(1, context.environment.displayScale)
+                    // The list's keyboard focus: `.list:focus` colors the pick and the box.
+                    let focused = context.environment.isFocused
                     context.withCGContext { cg in
                         look.draw(
                             selected: selected, hovered: hot, focused: focused, size: size, palette: palette,

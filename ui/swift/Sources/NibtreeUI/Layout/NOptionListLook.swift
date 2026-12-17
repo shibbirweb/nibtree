@@ -63,16 +63,26 @@ struct NOptionListLook: Sendable {
         return (labelTops, rowTops, y + GMOptionListTokens.padding)
     }
 
-    /// The rows' backgrounds (the picked one, then the one under the pointer) and the group labels.
+    /// The box when the rows draw it (`placed.boxed`, a canvas with room around it for the focus ring), the rows'
+    /// backgrounds (the picked one, then the one under the pointer) and the group labels.
     @MainActor
     func draw(
         selected: Int?, hovered: Int?, focused: Bool, size: CGSize, palette: Palette, scale: CGFloat, in cg: CGContext
     ) {
+        let spread = placed.boxed ? GMInputTokens.focusRing : 0
+        let inset = placed.boxed ? Self.border : 0
+        if placed.boxed {
+            Self.drawBox(
+                box: CGRect(origin: .zero, size: size).insetBy(dx: spread, dy: spread), focused: focused,
+                palette: palette, in: cg)
+        }
         let origin = placed.origin
         let pixel = { (value: CGFloat) in (value * scale).rounded() / scale }
         let shift = CGSize(width: origin.x - pixel(origin.x), height: origin.y - pixel(origin.y))
-        let left = shift.width + GMOptionListTokens.padding
-        let width = max(0, size.width - 2 * GMOptionListTokens.padding)
+        // The rows' tops are in the rows' own space; the canvas starts `spread` above and left of it.
+        let down = shift.height + spread
+        let left = shift.width + spread + inset + GMOptionListTokens.padding
+        let width = max(0, size.width - 2 * (spread + inset + GMOptionListTokens.padding))
         let radius = GMRadius.segment
         for index in placed.rowTops.indices where placed.rowHeights.indices.contains(index) {
             // `.option.selected` comes after `.option:hover`, so the pick's color wins.
@@ -82,7 +92,7 @@ struct NOptionListLook: Sendable {
                 continue
             }
             let row = CGRect(
-                x: left, y: shift.height + placed.rowTops[index], width: width, height: placed.rowHeights[index])
+                x: left, y: down + placed.rowTops[index], width: width, height: placed.rowHeights[index])
             cg.addPath(CGPath(roundedRect: row, cornerWidth: radius, cornerHeight: radius, transform: nil))
             cg.setFillColor(palette.cgColor(fill))
             cg.fillPath()
@@ -91,7 +101,7 @@ struct NOptionListLook: Sendable {
             guard let layout = labels[group].state.layout else {
                 continue
             }
-            let top = shift.height + placed.labelTops[group] + GMOptionListTokens.groupPaddingTop
+            let top = down + placed.labelTops[group] + GMOptionListTokens.groupPaddingTop
             cg.saveGState()
             cg.translateBy(x: left + GMOptionListTokens.groupPaddingX, y: top)
             NTextEngine.draw(
@@ -130,9 +140,11 @@ struct NOptionListLook: Sendable {
     }
 }
 
-/// Where the rows were placed: the labels' and rows' tops and the rows' heights.
+/// Where the rows were placed: the labels' and rows' tops (in the rows' own space) and the rows' heights.
 final class NOptionListPlaced: @unchecked Sendable {
     var origin = CGPoint.zero
+    /// The rows draw the box too (the list fits, no scroll view).
+    var boxed = false
     var labelTops: [CGFloat] = []
     var rowTops: [CGFloat] = []
     var rowHeights: [CGFloat] = []
@@ -153,11 +165,14 @@ struct NOptionListOverflow: @unchecked Sendable {
     }
 }
 
-/// The rows inside the box's padding: the labels' and backgrounds' canvas first, then one subview per option, each
-/// as wide as the room and as tall as its views and padding. `overflow` hears when they do not fit the height offered.
+/// The rows: the canvas first, then one subview per option, each as wide as the room and as tall as its views and
+/// padding. `overflow` set means the rows are the whole list (`boxed`): the box's set height, border and canvas are
+/// theirs too, one layout and one canvas while the list fits; it hears when they do not.
 struct NOptionListRows: Layout {
     let look: NOptionListLook
     let overflow: NOptionListOverflow?
+
+    private var inset: CGFloat { overflow == nil ? 0 : NOptionListLook.border }
 
     struct Cache {
         var room: CGFloat??
@@ -184,10 +199,10 @@ struct NOptionListRows: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
         let padding = GMOptionListTokens.padding
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
-        let room = width.map { max(0, $0 - 2 * padding) }
+        let room = width.map { max(0, $0 - 2 * (inset + padding)) }
         let rows = heights(subviews, room: room, cache: &cache)
         let labels = MainActor.assumeIsolated { look.labelHeights(room: room) }
-        let height = look.stack(labels: labels, rows: rows).height
+        let height = overflow == nil ? look.stack(labels: labels, rows: rows).height : GMOptionListTokens.height
         if let width {
             return CGSize(width: width, height: height)
         }
@@ -196,38 +211,42 @@ struct NOptionListRows: Layout {
             look.labels.map { NTextMetrics.width(of: $0.text, font: $0.font, kerning: $0.kerning) }.max() ?? 0
         }
         return CGSize(
-            width: max(options, words + 2 * GMOptionListTokens.groupPaddingX) + 2 * padding, height: height)
+            width: max(options, words + 2 * GMOptionListTokens.groupPaddingX) + 2 * (inset + padding), height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
-        let room = max(0, bounds.width - 2 * GMOptionListTokens.padding)
+        let room = max(0, bounds.width - 2 * (inset + GMOptionListTokens.padding))
         let rows = heights(subviews, room: room, cache: &cache)
         let labels = MainActor.assumeIsolated { look.labelHeights(room: room) }
         let tops = look.stack(labels: labels, rows: rows)
-        if let overflow, let offered = proposal.height, offered.isFinite, tops.height > offered + 0.5 {
+        if let overflow, tops.height > bounds.height - 2 * inset + 0.5 {
             overflow.report()
         }
         look.placed.origin = bounds.origin
-        look.placed.labelTops = tops.labels
-        look.placed.rowTops = tops.rows
+        look.placed.boxed = overflow != nil
+        look.placed.labelTops = tops.labels.map { $0 + inset }
+        look.placed.rowTops = tops.rows.map { $0 + inset }
         look.placed.rowHeights = rows
-        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
-        for (index, top) in tops.rows.enumerated() where index + 1 < subviews.count {
+        // A boxed canvas reaches past the box by the focus ring's width, all round.
+        let spread = overflow == nil ? 0 : GMInputTokens.focusRing
+        subviews.first?.place(
+            at: CGPoint(x: bounds.minX - spread, y: bounds.minY - spread), anchor: .topLeading,
+            proposal: ProposedViewSize(width: bounds.width + 2 * spread, height: bounds.height + 2 * spread))
+        for (index, top) in look.placed.rowTops.enumerated() where index + 1 < subviews.count {
             subviews[index + 1].place(
-                at: CGPoint(x: bounds.minX + GMOptionListTokens.padding, y: bounds.minY + top), anchor: .topLeading,
-                proposal: ProposedViewSize(width: room, height: rows[index]))
+                at: CGPoint(x: bounds.minX + inset + GMOptionListTokens.padding, y: bounds.minY + top),
+                anchor: .topLeading, proposal: ProposedViewSize(width: room, height: rows[index]))
         }
     }
 }
 
-/// The box: a set height (border included), as wide as the room on offer; its canvas under the content, with room
-/// around it for the focus ring, and the content inside the border.
+/// The box around the scroll view, once the rows do not fit: a set height (border included), as wide as the room on
+/// offer; its canvas under the content, with room around it for the focus ring, and the content inside the border.
+/// It reads the keyboard's focus from the list (`isFocused`).
 struct NOptionListBox<Content: View>: View {
-    let focused: Bool
     @ViewBuilder let content: Content
 
     var body: some View {
-        let focused = focused
         NOptionListFrame {
             Canvas(opaque: false, rendersAsynchronously: false) { context, size in
                 MainActor.assumeIsolated {
@@ -235,8 +254,8 @@ struct NOptionListBox<Content: View>: View {
                     let spread = GMInputTokens.focusRing
                     context.withCGContext { cg in
                         NOptionListLook.drawBox(
-                            box: CGRect(origin: .zero, size: size).insetBy(dx: spread, dy: spread), focused: focused,
-                            palette: palette, in: cg)
+                            box: CGRect(origin: .zero, size: size).insetBy(dx: spread, dy: spread),
+                            focused: context.environment.isFocused, palette: palette, in: cg)
                     }
                 }
             }
