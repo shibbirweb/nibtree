@@ -37,7 +37,7 @@ This plan runs in delivery mode: every session also follows
 | Repository | `shibbirweb/nibtree`, worktree `/Users/shibbir/prefetch/git-merger/rust-perf` | 2026-12-18 |
 | Branch | `feat/GM-214-rust-performance` from `origin/develop` at `18b91bf8`; every part starts from it | 2026-12-18 |
 | Commits | `<type>:[GM-214] <summary>` (feat, fix, docs, test, chore); no Co-Authored-By | 2026-12-18 |
-| Pull request | draft, into `develop`; number in Decisions once opened; the last part marks it ready | 2026-12-18 |
+| Pull request | #207 (draft, into `develop`); the last part marks it ready | 2026-12-18 |
 | CI | every part: push, wait for CI, fix what the part broke | 2026-12-18 |
 | Issues | task #205; one sub-issue per part, numbers in the Parts table | 2026-12-18 |
 
