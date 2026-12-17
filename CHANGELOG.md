@@ -13,6 +13,14 @@ GitHub release notes, and the app shows it as "What's New".
 
 ### Added
 
+- Move the activity bar icons: right-click an icon for **Move to Left Top**, **Left Bottom**, **Right Top** or **Right Bottom**, or drag it to a new place on either bar. A panel goes with its icon, so Changes can open on the right and the file tree on the left. **Reset Positions** puts everything back, and the places are remembered.
+- Nibtree for Linux (x64): an `.AppImage` that runs on any distribution and a `.deb` for Ubuntu and Debian. A GitHub token is kept in your desktop's keyring (GNOME Keyring or KWallet), opening Nibtree again brings the running window forward (with the folder you opened), and the update check links to the new AppImage. The memory readout is not on Linux yet.
+- Click a change bar beside the line numbers in the editor to open a change peek under it, like VS Code: the change's diff against the staged version in your Diff layout, with **Stage this change**, **Revert this change**, the next and previous change, and Close (or Escape). Every change in the peek's diff has its own Revert button too.
+- Switch between worktrees from the top bar: when a repository has more than one, a worktree button after the branch lists them all with their branch and folder, changed files, commits to push and pull, a stopped merge or rebase, and when each last changed. Click one to make it active: it joins the window's workspace, and the tabs, terminals and AI agents of every worktree keep running.
+- A new diff layout, **Aligned**, shows the two versions side by side the way VS Code does: both sides scroll as one and every line sits level with its match, a hatched filler stands where one side has no lines, and a red **-** or green **+** marks each changed line. Pick it with the new button in the diff toolbar or **Diff layout** in Settings > Git; **Side by side** stays the default.
+- Nibtree runs in your browser too: `npx nibtree` (or `npx nibtree@next` for the newest beta) starts it on your machine and opens the whole app in a browser tab, with its own settings in `~/.nibtree-browser`. It works on macOS, Linux and Windows, on Intel and Arm, and needs an access token on every page; `--host 0.0.0.0` lets other machines in.
+- The browser version also comes as a Docker image with git, git-lfs, SSH and GnuPG inside: `docker run -p 4410:4410 -v "$PWD:/workspace" ghcr.io/shibbirweb/nibtree` (also on Docker Hub). It listens on its own port, 4410, so it can run next to `npx nibtree`; `NIBTREE_PUBLIC_URL` prints the right address when you map another port. `docker/compose.yaml` starts it with `docker compose up -d`, reachable only from your own machine.
+- The browser version's npm packages are published straight from GitHub Actions with npm's trusted publishing, so npm shows their provenance: the commit and the workflow that built each one. The image's Docker Hub page now explains how to run it, its tags and volumes.
 - The merge tool has two layouts. **Columns** shows yours, the result and theirs side by side; **Stacked** shows yours and theirs on top and the result across the bottom, with **Accept**, **Accept both** and **Ignore** above each change and a note on each open conflict in the result. Switch with the buttons in the toolbar, without losing any work; the choice is remembered and **Merge tool layout** in Settings > Git sets it.
 - The window glows softly in the open project's color from its top left corner, the same color as its tile on the Welcome page, so windows are easy to tell apart. On macOS the window buttons now sit in the app's top bar, with no separate title strip. Turn the color off with **Project color in the top bar** in Settings > Appearance.
 - A commit's message and details (History panel and commit tabs) can be resized: drag the bar above the changed files. The height is remembered.
@@ -148,6 +156,13 @@ GitHub release notes, and the app shows it as "What's New".
 
 ### Changed
 
+- The app icon is the Nibtree logo now, a date palm with git's branch on its trunk, in the Dock, the taskbar, the Linux app list and the browser tab.
+- The editor's change bars now compare your text with the staged version, like VS Code, instead of the last commit: a staged change drops out of the bars. A click on a bar opens the change peek instead of reverting right away; **Revert this change** is in the peek.
+- Tabs with the same file name show as much of their folder as tells them apart, such as `shop/src` and `shop-fix-tax/src` for the same file in two worktrees, instead of only the parent folder.
+- Ignored files and folders in the Files panel look like VS Code's: dimmed, in italics, and with a circle with a slash at the right end.
+- Rounded panels are on by default for new installs. If you already use Nibtree, your current look stays until you change it in Settings > Appearance.
+- The AI usage readout in the status bar is off by default for new installs, so macOS no longer asks for your Keychain password until you turn it on. Pick **Right** or **Left** in **Settings > AI > Usage in status bar** to see it.
+- With rounded panels off, the project color in the top bar glows the same way as with rounded panels on: from the window's top left corner, easing out to the right, instead of a narrow band along the bar.
 - A folded run of unchanged lines in a diff always shows its buttons, at the left of the fold in every layout, instead of only under the pointer. They read **10 more from the top** and **10 more from the bottom**, with arrows pointing the way the lines open.
 - Every diff and the merge tool (side by side diffs, the staging view, merge commits, a commit next to your working tree) color each change through its line numbers, so it runs as one band from pane to pane. Each side's line numbers face the middle, the Apply, Ignore and Revert buttons sit beside them without covering any number, and the gaps between panes are narrower. The panes scroll together with one scrollbar at the right edge.
 - Git Manager is now **Nibtree**: the app (`Nibtree.app`), its identifier (`io.github.shibbirweb.nibtree`), the command line tool (`nibtree`), the settings folder (`~/.nibtree`, moved from `~/.gitmanager` on first start), saved workspaces (`.nibtree-workspace`; old `.gitmanager-workspace` files still open) and the repository (`shibbirweb/nibtree`). Install the command again from Settings, set up `git mergetool` again with the new lines, and sign in to GitHub again.
@@ -199,6 +214,18 @@ GitHub release notes, and the app shows it as "What's New".
 
 ### Fixed
 
+- Saving again right after a save (Cmd+S, a quick edit, Cmd+S) writes the file again. The second save used to be dropped and the tab stayed unsaved.
+- Esc closes the Navigation Bar's list again after you switch to another app and back. It used to stay open and keep the Command Palette and other shortcuts from working until you clicked elsewhere.
+- Pressing Esc in the Add or Edit form of Git Remotes goes back to the list again. It used to close the whole dialog and leave every Git command and shortcut doing nothing until another Git dialog opened. The same could happen to the name and email dialog before a commit when Esc was pressed while it saved.
+- Choosing a Git command while another one is still finishing now says to wait for it, instead of doing nothing.
+- The buttons of a list row, such as a shelf's Unshelve and Delete, also show on the selected row, so they can be reached with the keyboard and by screen readers, not only by hovering with the mouse.
+- Esc closes a dialog again after a button in it went away, such as the Conflicts dialog once Accept Yours or Accept Theirs resolved the last conflict.
+- Pull, Push, Merge, Rebase, Reset HEAD, Rollback, Shelve, New Worktree and the Branches popup's Checkout Tag or Revision now do what their button says: they closed without running git before.
+- Git > Commit... (Cmd+K) puts the caret in the commit message again.
+- In the browser version, choosing an item from a submenu closes the menu, Apply Patch from Clipboard reads your browser's clipboard instead of the server's, and a folder typed in the save or open picker is used even without pressing Enter.
+- When git refuses to abort a merge or rebase (for example a file has staged changes and more changes on top), Abort now shows git's reason as an error, instead of "Abort stopped with conflicts".
+- `nibtree cli call git_push pushTags=true` (and the MCP `git_push` tool) now pushes the tags too when no remote name is given, instead of only the branch.
+- Typing in the Rich Editor no longer rewrites the rest of a file whose fenced code block is followed by a code span holding a tag, such as `` `name@<version>` ``. Before, the code span was saved with a placeholder in it and lists were reindented.
 - With **Rounded panels** on, the merge, rebase and bisect banners are rounded panels with a gap around them, like the panels below, instead of a bar across the whole window.
 - On macOS the window buttons no longer cover the title of the merge tool ("Merge Revisions for"): its top bar leaves room for them, and you can drag the window by it.
 - Three panes (the staging view, merge commits and the merge tool) can be resized: drag the edge of a column of bands, double-click for equal widths. The widths are remembered.

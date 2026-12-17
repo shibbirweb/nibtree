@@ -1268,6 +1268,14 @@ define(
   () => ({ settings: { wrapTabs: true }, viewport: { width: 900, height: 700 } }),
 );
 
+// The activity bar's menu: right-click Changes for Move to Left Top ... Reset Positions.
+define("activity-bar-menu", async (shot) => {
+  const bar = shot.page.getByRole("navigation", { name: "Sidebar", exact: true });
+  await bar.getByRole("button", { name: "Changes", exact: true }).click({ button: "right" });
+  await shot.page.waitForTimeout(300);
+  await shot.save(await shot.clipAround([bar, shot.page.getByRole("menu").last()], { bottom: 20 }));
+});
+
 // Settings > Editor > Tab limit > Single tab title: in single tab mode, one open file shows its name centered above the code.
 define(
   "single-tab-title",
@@ -1816,6 +1824,20 @@ define(
     await shot.save(shot.page.locator("main.main"));
   },
   () => ({ settings: { currentLineBlame: false } }),
+);
+
+define(
+  "change-peek",
+  async (shot) => {
+    await shot.openFile(cartTs());
+    const bar = shot.page.locator("main.main .cm-change-clickable .cm-change-bar").first();
+    await bar.waitFor();
+    await bar.click();
+    await shot.page.locator("main.main .cm-change-peek section").first().waitFor();
+    await shot.settle(500);
+    await shot.save(shot.page.locator("main.main"));
+  },
+  () => ({ settings: { currentLineBlame: false, diffLayout: "inline" } }),
 );
 
 /** Puts up a push, a failed pull, a fetch and a pull as the app words them, held on screen like a pointer over them. */
@@ -2690,6 +2712,28 @@ define(
     await shot.save({ x: box.x, y: box.y, width: box.width, height: Math.min(box.height, 560) });
   },
   () => ({ settings: { diffLayout: "inline" } }),
+);
+
+define(
+  "diff-aligned",
+  async (shot) => {
+    await collapseRepo(shot, "payments-api");
+    await shot.page.getByRole("button", { name: "Hide files" }).click();
+    await shot.page
+      .getByRole("group", { name: "storefront", exact: true })
+      .getByRole("region", { name: "Changes" })
+      .getByText("cart.ts")
+      .click();
+    await shot.page.locator("[aria-label='Diff'] .cm-diffSigns").first().waitFor();
+    await shot.settle(500);
+    const view = shot.page.getByRole("region", { name: "Diff", exact: true }).first();
+    const box = await view.boundingBox();
+    if (!box) {
+      throw new Error("diff-aligned: no diff view");
+    }
+    await shot.save({ x: box.x, y: box.y, width: box.width, height: Math.min(box.height, 560) });
+  },
+  () => ({ settings: { diffLayout: "aligned" } }),
 );
 
 define(
@@ -3654,6 +3698,19 @@ define(
   () => ({ state: { sidebarWidth: 400 } }),
 );
 
+define("worktrees-switcher", async (shot) => {
+  addDemoWorktrees();
+  try {
+    await shot.page.locator("header button[title^='Worktrees:']").first().click();
+    const popup = shot.page.getByRole("dialog", { name: "Worktrees" });
+    await popup.getByText("main", { exact: true }).first().waitFor();
+    await shot.settle(400);
+    await shot.save(popup);
+  } finally {
+    removeDemoWorktrees();
+  }
+});
+
 define("worktrees-new-dialog", async (shot) => {
   await inApp(shot, `(await imp("/src/lib/views/git/worktrees/worktreeActions.ts")).openNewWorktreeDialog();`);
   const dialog = topDialog(shot);
@@ -3774,7 +3831,7 @@ define(
     await shot.settle();
     await shot.save(await shot.clipAround([usage, details], { top: 12, left: 24, right: 12, bottom: 0 }));
   },
-  () => ({ aiUsage: true }),
+  () => ({ aiUsage: true, settings: { aiUsagePosition: "right" } }),
 );
 
 define(

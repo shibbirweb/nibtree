@@ -1,4 +1,5 @@
-# Builds the macOS app (and, once switched on, the Windows installer) and attaches them to a published release.
+# Builds the macOS app (and, once switched on, the Windows installer and the Linux packages) and attaches them to
+# a published release.
 #
 # Releases are not cut by hand. "Beta release" (beta.yml) and "Stable release" (stable.yml) work out the
 # version and open a release pull request; once it is merged and CI passes, beta-publish.yml or
@@ -13,8 +14,13 @@
 # The version comes from src-tauri/Cargo.toml, never from the tag: a tag that disagreed with the code
 # would ship an app reporting the wrong version. So the tag, the pre-release flag and the code must agree.
 #
+# The browser version (npx nibtree) is built for every platform and published by browser.yml: to npm (betas under
+# `next`, stable versions under `latest`; npm's trusted publishing, no token) and as a Docker image to ghcr.io
+# and, with the DOCKERHUB_USERNAME and DOCKERHUB_TOKEN secrets, Docker Hub.
+#
 # The Windows installer is built only when the repository variable WINDOWS_RELEASES is "true" (Settings,
 # Secrets and variables, Actions, Variables), so betas do not offer it before Windows support is finished.
+# The Linux packages (AppImage and .deb) wait for LINUX_RELEASES the same way.
 #
 # Code signing and notarization are optional. To enable them, add these repository secrets and uncomment
 # the matching env lines below: APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD,
@@ -205,3 +211,82 @@ jobs:
           tauriScript: bun run tauri
           args: --config src-tauri/tauri.windows-release.conf.json
           tagName: ${{ needs.version.outputs.tag }}
+
+  build-linux:
+    name: Build and attach the Linux packages
+    needs: [version, test]
+    if: ${{ !cancelled() && vars.LINUX_RELEASES == 'true' && needs.version.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.test.result) }}
+    # The oldest supported runner, so the AppImage needs no newer glibc than Ubuntu 22.04's.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # WebKitGTK and the rest of Tauri's Linux build dependencies.
+      - name: Linux libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev pkg-config
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # tauri.linux.conf.json makes the AppImage and the .deb (x64). The update check links Linux users to the AppImage.
+      - name: Build the packages
+        run: bun run tauri build
+
+      # Not tauri-action, which uploads as soon as it has built: the .deb gets its Debian version first (0.2.0~beta.1,
+      # so apt upgrades a beta to its stable release), and its fields are checked.
+      - name: Finish the .deb
+        run: bun scripts/deb-package.ts src-tauri/target/release/bundle/deb/*.deb
+
+      - name: Attach them to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            src-tauri/target/release/bundle/appimage/*.AppImage src-tauri/target/release/bundle/deb/*.deb
+
+  browser:
+    name: Publish the browser version (npm and Docker)
+    needs: [version, test]
+    if: ${{ !cancelled() && needs.version.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.test.result) }}
+    # The Docker image goes to ghcr.io with the built-in token, which needs packages: write; npm's trusted
+    # publishing needs id-token: write.
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/browser.yml
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+      publish: true
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  browser-verify:
+    name: Check the published browser version
+    needs: [version, browser]
+    # Also after a half-failed publish: whatever did reach npm or Docker gets checked.
+    if: ${{ !cancelled() && needs.version.result == 'success' && needs.browser.result != 'skipped' }}
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/browser-verify.yml
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}

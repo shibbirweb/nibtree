@@ -30,8 +30,8 @@ ThemeSwatch, StatusDot, Avatar, Pill, Mark, Meter, ZoomBadge, SymbolBadge, Logo,
 
 [What each one is for](docs/groups/Overlays.md)
 
-Dialog, Popover, Menu, MenuButton, ToastHost, WindowLayer, LoadingOverlay, CommandPalette, ChoiceMenu, DialogHead,
-PaletteRow, CrumbPopup
+Dialog, Popover, Menu, MenuBar, MenuButton, ToastHost, WindowLayer, LoadingOverlay, CommandPalette, ChoiceMenu,
+DialogHead, PaletteRow, CrumbPopup
 
 ## Navigation
 
@@ -54,4 +54,5 @@ SplitGrid, PaneRow, SplitHandle
 
 SearchToggles, FindBar, CodeView, MarkdownPreview, MarkdownEditor, CodeBlock, HighlightText, CommitGraph, CodeEditor,
 DiffView, DiffFrame, MergeFrame, MergeStackFrame, MergeView, MergeConnector, MarkdownView, FormatToolbar, MediaView,
-TerminalView, TerminalScreen, PatchView, ZoomBar, ImageCanvas, MediaCompare, RichEditorHost, FloatingFindBar, FontSample
+TerminalView, TerminalScreen, PatchView, ZoomBar, ImageCanvas, MediaCompare, PeekPanel, RichEditorHost, FloatingFindBar,
+FontSample

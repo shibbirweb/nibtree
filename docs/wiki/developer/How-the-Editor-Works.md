@@ -25,7 +25,7 @@ stateDiagram-v2
   Closed --> [*]
 ```
 
-`openTab` reuses the preview tab only when it has no unsaved edits. `setTabDirty` pins a preview tab when you type. `closeTabs` moves focus to the right neighbour, else the left, and `repoStore.closeTabs` asks before discarding unsaved work. `tabLabels` adds the folder name when two tabs share a file name, and `adjacentTab` serves Next Tab and Previous Tab.
+`openTab` reuses the preview tab only when it has no unsaved edits. `setTabDirty` pins a preview tab when you type. `closeTabs` moves focus to the right neighbour, else the left, and `repoStore.closeTabs` asks before discarding unsaved work. `tabLabels` adds the shortest end of the folder that tells tabs with the same file name apart (`tabHints.ts`), and `adjacentTab` serves Next Tab and Previous Tab.
 
 A tab can also hold a commit, a terminal, a Git history or compare view, a shelved file, a branch comparison or a branch against the working tree. Each has a pseudo path that never starts with `/`, checked by `isPseudoTab` (`stores/pseudoTabs.ts`). See [How commit tabs work](How-Commit-Tabs-Work.md#other-tabs-that-are-not-files) and [How the terminal works](How-the-Terminal-Works.md).
 
@@ -62,7 +62,7 @@ The editor is built from `baseExtensions` in `src/lib/editor/setup.ts` (the them
 - `changeMarkField`, `changeGutter` and `scrollMarkers` for the colored gutter bars and the overview ruler beside the scrollbar,
 - `blameExtension` for blame (see [How blame works](How-Blame-Works.md)).
 
-The backend's `line_change_marks` computes the marks 200 ms after you stop typing (`FileGitInfo`); `markSource` lets conflicts win over plain changes. A click on a bar reverts it ([How reverting a change works](How-Reverting-a-Change-Works.md)). **Previous** and **Next** (Shift+F7 and F7) use `sectionTarget` from `navigation.ts`, which wraps around.
+The backend's `line_change_marks` computes the marks 200 ms after you stop typing (`FileGitInfo`); `markSource` lets conflicts win over plain changes. A click on a bar opens the change peek ([How the change peek works](How-the-Change-Peek-Works.md)). **Previous** and **Next** (Shift+F7 and F7) use `sectionTarget` from `navigation.ts`, which wraps around.
 
 ### Saving and reverting
 
@@ -103,22 +103,7 @@ Saving writes through `writeWorktreeFile` with the remembered `eol` and refreshe
 
 ## Bugs we fixed
 
-**A selection inside one line was invisible.**
-- **The issue:** selecting text inside one line showed no selection at all.
-- **Why it happened:** CodeMirror draws the selection behind the text, and the opaque current line background on the cursor's line covered it.
-- **The fix and why we chose it:** `activeLine.ts` highlights the current line only while nothing is selected, tested in `activeLine.test.ts`. It was found with the MCP `inspect_elements` tool in the real app.
-
-The toolbar and breadcrumb bugs moved with the bar to [How the path bar works](How-the-Path-Bar-Works.md#bugs-we-fixed).
-
-**The Diff tab could not be closed.**
-- **The issue:** the Diff tab always showed a file and had no close button.
-- **Why it happened:** it was a fixed tab, and `changesSelection.sync` picked the first changed file on its own.
-- **The fix and why we chose it:** the tab shows only while a change is selected, with a close button, and `sync` waits for the user to pick a file.
-
-**Find previous also opened Changes.**
-- **The issue:** Shift+Cmd+G in the editor (find previous) also showed Changes, and Shift+Cmd+L also toggled the Log.
-- **Why it happened:** the window handler in `Workspace.svelte` ran too, without checking whether the editor had handled the key.
-- **The fix and why we chose it:** the pure `workspaceShortcut` skips a key when `event.defaultPrevented` is set, like every window key handler, so inside an editor the editor's action wins.
+The editor's bugs, why they happened and how we fixed them are in [Editor Bugs We Fixed](Editor-Bugs-We-Fixed.md).
 
 ## Tests
 

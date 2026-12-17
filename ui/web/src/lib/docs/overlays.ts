@@ -38,7 +38,8 @@ export const overlayDocs: ComponentDoc[] = [
       prop("iconTone", '"accent" | "success" | "warning" | "danger"', "The tile's color.", { default: '"accent"' }),
       prop("toolbar", "Snippet", "A bar under the head, such as a Toolbar with a filter (panel dialogs)."),
       prop("footnote", "Snippet", "Content at the footer's start, such as a Link or a hint."),
-      prop("onclose", "() => void", "Called when the user dismisses it (Esc or outside click)."),
+      prop("onclose", "() => void | boolean", "Called when the user dismisses it (Esc, the close button or an " +
+        "outside click); return false to keep it open, such as a form that goes back a step or a save still running."),
       prop("onsubmit", "() => void", "Cmd+Enter (Ctrl+Enter): the main action of a form."),
       prop("enterSubmits", "boolean", "A plain Enter in a one-line field submits too, like a one-field prompt or " +
         "a password; Enter in a text area or on a button does not.", { default: "false" }),
@@ -134,9 +135,13 @@ export const overlayDocs: ComponentDoc[] = [
       prop("alignEnd", "boolean", "Line up the menu's right edge with x.", { default: "false" }),
       prop("keyboard", "boolean", "Highlight the first item at once (opened with the keyboard).", { default: "false" }),
       prop("label", "string", "Accessible name.", { default: '"Menu"' }),
-      prop("onclose", "(restoreFocus: boolean) => void", "Close it; restoreFocus is true after Esc or a command.", {
-        required: true,
-      }),
+      prop(
+        "onclose",
+        "(restoreFocus: boolean, chosen: boolean) => void",
+        "Close it; restoreFocus is true after Esc or a command, chosen when a command ran (from a submenu too).",
+        { required: true },
+      ),
+      prop("onstep", "(step: 1 | -1) => void", "Left and Right go here instead of closing (MenuBar's next menu)."),
     ],
     examples: [
       {
@@ -149,7 +154,39 @@ export const overlayDocs: ComponentDoc[] = [
     ],
     logic: ["menuModel.ts"],
     replaces: ["contextMenu.open(event, items) and ContextMenuHost.svelte"],
-    rules: ["Shortcut hints come from commandKeys(id), never typed by hand."],
+    rules: [
+      "Shortcut hints come from commandKeys(id), never typed by hand.",
+      "A command with `checked` is a check item; the menu then lines up every label after the mark's room.",
+    ],
+  },
+  {
+    name: "MenuBar",
+    group: "Overlays",
+    summary: "A bar of menus under their names, like a window's File, Edit and View.",
+    usage:
+      "Use where the system has no menu bar for the app, such as the app in a browser tab. Each menu holds Menu " +
+      "items. Pointing at another name while a menu is open opens that one; Left and Right move along the bar.",
+    aliases: ["Menubar", "Application menu", "Main menu"],
+    props: [
+      prop("menus", "MenuBarMenu[] ({ label, items, strong? }, from logic/menuBarModel.ts)", "The menus, left to " +
+        "right; `strong` sets the app's own menu name in bold.", {
+        required: true,
+      }),
+      prop("label", "string", "Accessible name.", { default: '"Menu bar"' }),
+      prop("surface", '"panel" | "none"', "Its own panel background with a line under it, or none inside " +
+        "AppHeader's menuBar row, where the header's background and glow show through.", { default: '"panel"' }),
+    ],
+    examples: [
+      {
+        title: "File and Edit",
+        code:
+          '<MenuBar menus={[\n  { label: "File", items: [{ label: "Open...", action: openFolder }] },\n' +
+          '  { label: "Edit", items: [{ label: "Word Wrap", action: toggleWrap, checked: wrap }] },\n]} />',
+      },
+    ],
+    logic: ["menuBarModel.ts", "menuModel.ts"],
+    replaces: ["the native menu bar in the browser app (src/lib/menu/PageMenuBar.svelte)"],
+    rules: ["Shortcut hints come from commandKeys(id) or localKeys(accelerator), never typed by hand."],
   },
   {
     name: "MenuButton",

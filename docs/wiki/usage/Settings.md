@@ -81,7 +81,7 @@ Type a font list and press Enter, or click a font name below it. **Reset** goes 
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| Diff layout | Every diff **Side by side** or **Inline** ([Inline Diffs](Inline-Diffs.md)); the diff toolbar's buttons set it too. | Side by side |
+| Diff layout | Every diff **Side by side**, **Aligned** ([Aligned Diffs](Aligned-Diffs.md)) or **Inline** ([Inline Diffs](Inline-Diffs.md)); the diff toolbar sets it too. | Side by side |
 | Side by side in Changes, for commits | **3 columns**: the [Staging View](Staging-View.md), or a commit beside your working tree. | 2, 3 |
 | Merge tool layout | [Merge Tool](Merge-Tool.md) panes: Columns or Stacked. | Columns |
 | Ignore whitespace in the merge tool | Hides whitespace-only differences when a merge starts; its button sets it too. | Off |
@@ -103,7 +103,7 @@ Type a font list and press Enter, or click a font name below it. **Reset** goes 
 | --- | --- | --- |
 | Files panel | Shows the file tree on the right (also Cmd+B). | On |
 | Confirm drag and drop | Asks before a drag in the Files panel moves files (see [File Operations](File-Operations.md)). | On |
-| Left sidebar | **Changes**, **Branches** or **Hidden** (also Option+Cmd+B and the activity bar). | Changes |
+| Left sidebar | A panel [on the left](Activity-Bars.md), or **Hidden** (Option+Cmd+B). | Changes |
 
 Two header buttons show or hide the **activity bars**, the icon strips at the window edges (also in the **View** menu). Drag a panel's edge to resize it; double-click to reset. All this is saved in `state.json`, but **Confirm drag and drop** is in `settings.json`.
 

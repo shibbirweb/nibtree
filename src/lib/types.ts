@@ -118,13 +118,13 @@ export interface LinesOutcome {
   patch: string | null;
 }
 
-/** The HEAD commit and the file's object in it that the editor's marks and blame belong to. */
+/** The HEAD commit and the file's object that the editor's blame and marks belong to (in HEAD, or the index). */
 export interface HeadVersion {
   commitId: string | null;
   blobId: string | null;
 }
 
-/** A file as of HEAD, LF-normalized; empty when HEAD does not have it. */
+/** A file as of HEAD (or as staged, from readBaseFile), LF-normalized; empty when it does not exist there. */
 export interface HeadFile {
   content: string;
   binary: boolean;
@@ -134,7 +134,7 @@ export interface HeadFile {
 
 /** The editor's changes since the last commit (src-tauri/src/commands/editor.rs). */
 export interface LineMarks {
-  head: HeadVersion;
+  base: HeadVersion;
   marks: { from: number; to: number; kind: "added" | "modified" | "deleted" }[];
 }
 
@@ -581,6 +581,23 @@ export interface DirEntry {
   isRepo: boolean;
 }
 
+/** One folder anywhere on the app's machine, for the browser app's folder and file picker (`browse_folder`). */
+export interface BrowseListing {
+  folderPath: string;
+  /** Null at a root (`/`, `C:/`). */
+  parentPath: string | null;
+  homePath: string;
+  /** Folders first, then files, by name. */
+  entries: BrowseEntry[];
+}
+
+export interface BrowseEntry {
+  name: string;
+  isDir: boolean;
+  /** A dot name, hidden until asked. */
+  hidden: boolean;
+}
+
 /** One folder of a `list_directories` answer. */
 export interface FolderListing {
   /** As asked: relative to the workspace folder, "" for the folder itself. */
@@ -960,6 +977,19 @@ export interface WorktreeInfo {
   isMain: boolean;
   /** The work tree the list was read from. */
   isCurrent: boolean;
+}
+
+/** A worktree with what the top bar's switcher shows: its changes, upstream, operation and last activity. */
+export interface WorktreeSummary extends WorktreeInfo {
+  /** Changed files, staged or not, untracked and conflicted ones included. */
+  changes: number;
+  conflicts: number;
+  upstream: string | null;
+  ahead: number;
+  behind: number;
+  op: OpKind;
+  /** Milliseconds since 1970: HEAD moving, the index or a changed file, whichever is latest. */
+  lastActivity: number | null;
 }
 
 /** What a new worktree checks out. */

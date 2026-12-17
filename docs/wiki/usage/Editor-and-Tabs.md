@@ -1,6 +1,6 @@
 # Editor and Tabs
 
-Nibtree has a light code editor. Open files in tabs, edit and save them, and jump to the lines you changed since the last commit.
+Nibtree has a light code editor. Open files in tabs, edit and save them, and jump to the lines you changed and have not staged.
 
 ![Editor tabs and the path bar](../images/editor-tabs.png)
 
@@ -41,7 +41,7 @@ With no file, diff or Log open, the editor area shows the [Navigation Bar](Navig
 - New tabs open after the current one.
 - A dot on the tab means unsaved changes; hover it for the close button. Middle-click a tab to close it.
 - Scroll the mouse wheel over the tab strip to move through many tabs.
-- When two tabs have the same file name, the folder name is shown next to each.
+- Tabs with the same file name show enough of their folder to tell them apart, like `shop/src` and `app/src`.
 - Drag a tab to move it, and pin the tabs you always need. See [Pin, Reorder and Wrap Tabs](Pin-Reorder-and-Wrap-Tabs.md).
 
 Right-click a tab for **Pin Tab**, **Close**, **Close Others**, **Close to the Right**, **Close All**, **Copy Path** and **Copy Relative Path** (a preview tab also has **Keep Open**). If a tab you close has unsaved changes, you are asked before they are thrown away. Closing the window or folder keeps them instead ([New File and Unsaved Changes](New-File-and-Unsaved-Changes.md)).
@@ -99,9 +99,9 @@ Saving is in the **File** menu:
 
 *A green bar beside the new lines, ticks beside the scrollbar, and 2 changes in the path bar.*
 
-While you edit, Nibtree compares the text with the last commit:
+While you edit, Nibtree compares the text with the index (staged version):
 
-- A thin colored bar next to the line numbers marks added and modified lines, a small mark deleted ones. Click a bar to [revert its change](Revert-a-Change.md).
+- A thin colored bar next to the line numbers marks added and modified lines, a small mark deleted ones. Click a bar to [peek at its change](Change-Peek.md).
 - The strip beside the scrollbar has a tick for every change and conflict. Click a tick to jump there. Hover it to see the kind of change and the line.
 - Conflict blocks are marked in their own color and win over plain changes.
 

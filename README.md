@@ -1,10 +1,15 @@
+<p align="center"><img src="docs/brand/nibtree-logo-branch.svg" width="128" height="128" alt="Nibtree logo"></p>
+
 # Nibtree
 
 A native desktop Git client with a 3-way merge tool, multi-folder workspaces, tabs, blame and history, and a place to run and watch AI coding agents side by side. Built with Rust (Tauri 2) and a small Svelte 5 UI running in the system web view, so it starts fast and stays light on memory.
 
 ![Nibtree: Changes, the editor with blame, and the Files panel](docs/wiki/images/window-overview.png)
 
-**[Download the latest release](https://github.com/shibbirweb/nibtree/releases)** (macOS for Apple Silicon and Intel, Windows 10 and 11) · **[User guide and developer docs](https://github.com/shibbirweb/nibtree/wiki)** · **[Report a bug or request a feature](https://github.com/shibbirweb/nibtree/issues/new/choose)**
+- **[Download the latest release](https://github.com/shibbirweb/nibtree/releases)**: the desktop app for macOS (Apple Silicon and Intel), Windows 10 and 11, and Linux (x64)
+- **In your browser**: `npx nibtree` ([npm](#in-your-browser-with-npm)), or [Docker](#in-docker) with `docker run` or `docker compose`
+- **[User guide and developer docs](https://github.com/shibbirweb/nibtree/wiki)**
+- **[Report a bug or request a feature](https://github.com/shibbirweb/nibtree/issues/new/choose)**
 
 ## Screenshots
 
@@ -61,31 +66,155 @@ Every feature has its own page with screenshots in the [wiki](https://github.com
 
 ## Platforms
 
-Nibtree runs on macOS and Windows with the same features; Linux is planned. Each platform is built and tested on every pull request. Where they differ:
+The desktop app runs on macOS, Windows and Linux with the same features (Linux has no memory readout yet). The [browser version](#in-your-browser-with-npm) runs on more platforms, [below](#browser-version-platforms). Each platform is built and tested on every pull request. Where the desktop app differs:
 
 | | macOS | Windows | Linux |
 | --- | --- | --- | --- |
-| Download | Universal `.dmg` (Apple Silicon and Intel) | `-setup.exe` for 64-bit Windows 10 and 11, installs for your account without admin rights | Planned |
-| First launch | Not signed yet: right-click the app, Open | Not signed yet: SmartScreen, More info, Run anyway | |
-| Web view | WebKit (WKWebView) | Microsoft Edge WebView2 (the installer adds it if missing) | |
-| Menu bar | Top of the screen, with a Nibtree menu | Inside the window; Settings and Exit in File, About in Help | |
-| Shortcuts | Cmd and Option | Ctrl and Alt; Navigation Bar is Alt+Home, tabs switch with Ctrl+PageDown and Ctrl+PageUp | |
-| Git menu keys (Commit, Update Project, Show Log) | Cmd+K, Cmd+T, Cmd+9 | None: Ctrl+K and Ctrl+T belong to the shell | |
-| Terminal shells | Your login shell and those in `/etc/shells` | PowerShell 7, Windows PowerShell, Command Prompt and Git Bash | |
-| Terminal copy and paste | Cmd+C, Cmd+V | Ctrl+Shift+C, Ctrl+Shift+V | |
-| Tools found on PATH | Read from your login shell (`~/.zprofile`) | The PATH Windows gives the app | |
-| Git sign-in | Your git setup (macOS keychain, SSH agent) | Your git setup (Git Credential Manager, SSH agent) | |
-| GitHub token | Keychain | Credential Manager | |
-| Deleted files | Trash | Recycle Bin | |
-| Settings folder | `~/.nibtree` | `C:\Users\<you>\.nibtree` | |
-| Command line tool | `nibtree` in the app, linked into `~/.local/bin` | `nibtree-cli.exe` next to the app, `nibtree.cmd` in WindowsApps | |
-| Memory readout | Activity Monitor's Memory (physical footprint) | Task Manager's Memory (private working set) | |
+| Download | Universal `.dmg` (Apple Silicon and Intel) | `-setup.exe` for 64-bit Windows 10 and 11, installs for your account without admin rights | `.AppImage` (any distribution) or `.deb` (Ubuntu, Debian), x64 |
+| First launch | Not signed yet: right-click the app, Open | Not signed yet: SmartScreen, More info, Run anyway | AppImage: `chmod +x` first |
+| Web view | WebKit (WKWebView) | Microsoft Edge WebView2 (the installer adds it if missing) | WebKitGTK |
+| Menu bar | Top of the screen, with a Nibtree menu | Inside the window; Settings and Exit in File, About in Help | Inside the window, like Windows |
+| Shortcuts | Cmd and Option | Ctrl and Alt; Navigation Bar is Alt+Home, tabs switch with Ctrl+PageDown and Ctrl+PageUp | Like Windows |
+| Git menu keys (Commit, Update Project, Show Log) | Cmd+K, Cmd+T, Cmd+9 | None: Ctrl+K and Ctrl+T belong to the shell | None, like Windows |
+| Terminal shells | Your login shell and those in `/etc/shells` | PowerShell 7, Windows PowerShell, Command Prompt and Git Bash | Your login shell and those in `/etc/shells` |
+| Terminal copy and paste | Cmd+C, Cmd+V | Ctrl+Shift+C, Ctrl+Shift+V | Ctrl+Shift+C, Ctrl+Shift+V |
+| Tools found on PATH | Read from your login shell (`~/.zprofile`) | The PATH Windows gives the app | Read from your login shell |
+| Git sign-in | Your git setup (macOS keychain, SSH agent) | Your git setup (Git Credential Manager, SSH agent) | Your git setup (credential helper, SSH agent) |
+| GitHub token | Keychain | Credential Manager | Keyring (GNOME Keyring or KWallet) |
+| Deleted files | Trash | Recycle Bin | Trash |
+| Settings folder | `~/.nibtree` | `C:\Users\<you>\.nibtree` | `~/.nibtree` |
+| Command line tool | `nibtree` in the app, linked into `~/.local/bin` | `nibtree-cli.exe` next to the app, `nibtree.cmd` in WindowsApps | `nibtree` (on PATH from the `.deb`; linked into `~/.local/bin` from the AppImage) |
+| Memory readout | Activity Monitor's Memory (physical footprint) | Task Manager's Memory (private working set) | Not yet |
+
+### Browser version platforms
+
+Only a small server runs on your machine (or in a container); any modern browser shows the app.
+
+| | npm (`npx nibtree`) | Docker |
+| --- | --- | --- |
+| Runs on | macOS (Apple Silicon and Intel), Linux (x64 and Arm, glibc), Windows (x64 and Arm) | Any machine with Docker: `linux/amd64` and `linux/arm64` images |
+| Needs | git, and Node.js 18 or newer (or Bun) | Docker; git, git-lfs, SSH and GnuPG are inside the image |
+| Default port | 4300, moving on to the next free one when busy | 4410 |
+| Settings folder | `~/.nibtree-browser` | `/home/nibtree/.nibtree-browser`, kept in the `nibtree-home` volume |
+| Git sign-in | Your git setup | The git config and SSH keys you mount in |
+| Newer version | `npx nibtree@latest` or `npx nibtree@next` | `docker pull` or `docker compose pull` |
 | Clear Cache | Yes | Not yet (macOS only for now) | |
 | Option as Meta in the terminal, Enter Full Screen | Yes | No | |
 | PDF preview | Safari's built-in viewer | Microsoft Edge's built-in viewer | |
 | Opening the app again | Brings the running app forward | Hands its folder to the running app | |
 
-The user guide covers each difference where it matters ([Getting Started](https://github.com/shibbirweb/nibtree/wiki/Getting-Started) has the install steps); how the code handles them is in [Windows Support](https://github.com/shibbirweb/nibtree/wiki/Windows-Support).
+The user guide covers each difference where it matters ([Getting Started](https://github.com/shibbirweb/nibtree/wiki/Getting-Started) has the install steps); how the code handles them is in [Windows Support](https://github.com/shibbirweb/nibtree/wiki/Windows-Support) and [Linux Support](https://github.com/shibbirweb/nibtree/wiki/Linux-Support).
+
+## Three ways to run it
+
+The same app comes as a desktop app, as an npm package that opens it in your browser, and as a Docker image. The
+browser versions keep their settings in `~/.nibtree-browser`, apart from the desktop app's `~/.nibtree`. Until
+the first stable release is out, use the `next` lines below: they give the newest beta.
+
+### Desktop app
+
+Download it from [Releases](https://github.com/shibbirweb/nibtree/releases): the `.dmg` for macOS (Apple Silicon and Intel), `-setup.exe` for Windows 10 and 11, or the `.AppImage` or `.deb` for Linux. Betas are marked as pre-releases; the app tells you about updates on your channel (Settings).
+
+### In your browser with npm
+
+Needs git and [Node.js](https://nodejs.org) 18 or newer (with [Bun](https://bun.sh), use `bunx nibtree`). Run it in the folder you want to open:
+
+```sh
+npx nibtree                    # the newest stable release, opening the current folder
+npx nibtree ~/code/app         # another folder (or several)
+npx nibtree@next               # the newest beta
+npx nibtree@0.1.0-beta.13      # exactly that version
+npm install -g nibtree         # install it once, then run `nibtree`
+```
+
+It starts a small server on this machine, prints an address with an access token and opens it in your browser. Keep the terminal open while you work; Ctrl+C stops it.
+
+| Option | What it does |
+| --- | --- |
+| `--port <n>` | Port to listen on (default 4300; a busy port moves on to the next free one, `0` lets the system pick) |
+| `--strict-port` | Stop instead of moving on when the port is busy |
+| `--host <address>` | Where to listen (default `127.0.0.1`; `0.0.0.0` lets other machines in) |
+| `--token <value>` | A fixed access token instead of a new random one (also `NIBTREE_TOKEN`) |
+| `--no-open` | Print the address without opening a browser |
+| `--base-path <path>` | Serve under a path, behind a reverse proxy (for example `/nibtree/`) |
+| `--public-url <url>` | The address to print when a proxy maps another one |
+
+Every page needs the token, also on your own machine. With `--host 0.0.0.0`, anyone who can reach the address and has the token can read and change your files and run commands, so use it only on networks you trust. Details: [Browser Version Packages](https://github.com/shibbirweb/nibtree/wiki/Browser-Version-Packages).
+
+### In Docker
+
+The image has git, git-lfs, SSH and GnuPG inside and listens on port 4410. It is on GitHub's registry and Docker Hub:
+
+```sh
+docker run --rm -p 4410:4410 \
+  -v "$PWD:/workspace" \
+  -v nibtree-home:/home/nibtree \
+  -e NIBTREE_TOKEN=pick-a-secret \
+  ghcr.io/shibbirweb/nibtree:next        # or shibbirweb/nibtree:next from Docker Hub
+```
+
+Then open `http://localhost:4410/?token=pick-a-secret`.
+
+#### With Docker Compose
+
+The same with Docker Compose, listening only on this machine. Save this as `compose.yaml` in the folder you want to open (it is [`docker/compose.yaml`](docker/compose.yaml), which explains each line):
+
+```yaml
+services:
+  nibtree:
+    image: ${NIBTREE_IMAGE:-ghcr.io/shibbirweb/nibtree:${NIBTREE_TAG:-next}}
+    ports:
+      - "127.0.0.1:${NIBTREE_OUTSIDE_PORT:-4410}:4410"
+    environment:
+      NIBTREE_TOKEN: ${NIBTREE_TOKEN:-}
+      NIBTREE_PUBLIC_URL: http://localhost:${NIBTREE_OUTSIDE_PORT:-4410}
+    user: ${NIBTREE_USER:-1000:1000}
+    volumes:
+      - ${NIBTREE_WORKSPACE:-.}:/workspace
+      - nibtree-home:/home/nibtree
+      # - ~/.gitconfig:/home/nibtree/.gitconfig:ro
+      # - ~/.ssh:/home/nibtree/.ssh:ro
+    restart: unless-stopped
+
+volumes:
+  nibtree-home:
+```
+
+Then:
+
+```sh
+NIBTREE_TOKEN=pick-a-secret docker compose up -d   # start it in the background
+docker compose logs nibtree                        # the address, also with a random token when none is set
+docker compose pull && docker compose up -d        # move to a newer version
+docker compose down                                # stop it (settings stay in the nibtree-home volume)
+```
+
+| Variable | What it does |
+| --- | --- |
+| `NIBTREE_TOKEN` | The access token (default: a new random one on each start) |
+| `NIBTREE_TAG` | The image tag (default `next`) |
+| `NIBTREE_WORKSPACE` | The folder to open (default: the one with `compose.yaml`) |
+| `NIBTREE_OUTSIDE_PORT` | The port on this machine (default 4410) |
+| `NIBTREE_USER` | On Linux, `"$(id -u):$(id -g)"`, so files it writes belong to you |
+
+Uncomment its two `.gitconfig` and `.ssh` lines to use your git identity and SSH keys inside.
+
+#### Tags and options
+
+| Tag | Gets |
+| --- | --- |
+| `latest` | the newest stable release |
+| `next` | the newest beta |
+| `0.1.0-beta.13` | exactly that version |
+
+With `docker run`:
+
+- `/workspace` is the folder it opens; the `nibtree-home` volume keeps settings between runs.
+- Add `-v ~/.gitconfig:/home/nibtree/.gitconfig:ro -v ~/.ssh:/home/nibtree/.ssh:ro` for your git identity and SSH keys.
+- On Linux add `--user "$(id -u):$(id -g)"`, so files it writes belong to you.
+- Another outside port, such as `-p 9000:4410`, needs `-e NIBTREE_PUBLIC_URL=http://localhost:9000` so the printed address is right.
+
+Details: [Docker Image](https://github.com/shibbirweb/nibtree/wiki/Docker-Image).
 
 ## How it works
 
@@ -148,7 +277,8 @@ The [wiki](https://github.com/shibbirweb/nibtree/wiki) has a user guide with scr
 ## Continuous integration and releases
 
 - **Branches**: work merges into `develop` (the beta line) by pull request; `master` is stable.
-- **CI** (`.github/workflows/ci.yml`) runs on every push to `develop` and `master` and every pull request, on macOS: `bun scripts/version.ts check`, `bun run check`, `bun run test`, `bun scripts/build-wiki.ts --check`, `cargo test` and `cargo clippy --all-targets -- -D warnings`.
+- **CI** (`.github/workflows/ci.yml`) runs on every push to `develop` and `master` and every pull request, on macOS: `bun scripts/version.ts check`, `bun run check`, `bun run test`, `bun scripts/build-wiki.ts --check`, `cargo test` and `cargo clippy --all-targets -- -D warnings`. The checks also run on Windows, and the Rust ones on Linux. Every pull request also builds the macOS app, the Windows installer and the Linux packages (`macos-app.yml`, `windows-installer.yml`, `linux-packages.yml`) and keeps them as downloads.
+- **Browser version** (`.github/workflows/browser.yml`) builds `nibtree-browser` on macOS, Linux and Windows (x64 and Arm each), runs its tests, smoke tests its npm packages and its Docker image (amd64 and arm64); every release publishes them to npm, ghcr.io and Docker Hub.
 - **Versions and notes**: the version lives in `src-tauri/Cargo.toml` and only the release workflows move it. Release notes come from `CHANGELOG.md`, so write each change under `## [Unreleased]` in the same pull request.
 - **Releases** are automated: the "Beta release" and "Stable release" workflows open a release pull request; once it is merged (and, for a stable release, the `develop` to `master` pull request too), the GitHub release is published and the macOS app is built. Builds are unsigned unless the `APPLE_*` secrets are set.
 

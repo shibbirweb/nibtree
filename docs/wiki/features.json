@@ -7,6 +7,7 @@
     { "page": "usage/Files-Panel.md", "summary": "Browse your files and see at a glance what git thinks of each one." },
     { "page": "usage/File-Operations.md", "summary": "Create, rename, copy, move and trash files and folders right in the Files panel." },
     { "page": "usage/File-Icons.md", "summary": "Show an icon for each file type: no icons, simple Minimal shapes, or full Material Icons." },
+    { "page": "usage/Activity-Bars.md", "summary": "Move the activity bar icons to either edge, top or bottom; their panels go along." },
     { "page": "usage/Rounded-Panels.md", "summary": "Turn the sidebars, editors and terminal into rounded panels with space between them, in any color theme." },
     { "page": "usage/Editor-and-Tabs.md", "summary": "Edit files in tabs, jump between changes and keep an eye on what you changed." },
     { "page": "usage/Pin-Reorder-and-Wrap-Tabs.md", "summary": "Drag tabs into the order you like, pin the ones you always need, and wrap a long row of tabs." },
@@ -30,7 +31,9 @@
     { "page": "usage/Ignoring-Files.md", "summary": "Add files, folders or extensions to .gitignore from a right-click." },
     { "page": "usage/Diffs.md", "summary": "Compare a file with its last commit side by side and stage single hunks." },
     { "page": "usage/Inline-Diffs.md", "summary": "Show a diff in one column, with removed lines above the new ones." },
+    { "page": "usage/Aligned-Diffs.md", "summary": "Show a diff side by side, line for line, scrolling as one, like VS Code." },
     { "page": "usage/Staging-View.md", "summary": "HEAD, the index and the work tree in three panes; stage single changes." },
+    { "page": "usage/Change-Peek.md", "summary": "Click a change bar in the editor to see that change's diff, stage it or revert it." },
     { "page": "usage/Revert-a-Change.md", "summary": "Throw away one change, or apply one from a commit, from any diff or the editor." },
     { "page": "usage/Resolving-Conflicts.md", "summary": "What to do when a merge, rebase or cherry-pick stops on conflicts." },
     { "page": "usage/Merge-Tool.md", "summary": "The three pane merge tool: take changes from either side and check the result." },
@@ -97,6 +100,7 @@
     { "page": "developer/Blame-Bugs-We-Fixed.md", "summary": "The blame bugs we found, why they happened and how we fixed them." },
     { "page": "developer/Project-Color-And-Title-Bar.md", "summary": "The project's color glow and the macOS window buttons in the top bar." },
     { "page": "developer/One-Diff-View.md", "summary": "How every place that shows a diff shares one view, its panes and its buttons." },
+    { "page": "developer/Editor-Bugs-We-Fixed.md", "summary": "The file editor bugs we found, why they happened and how we fixed them." },
     { "page": "developer/Diff-Bugs-We-Fixed.md", "summary": "The diff view bugs we found, why they happened and how we fixed them." },
     { "page": "developer/Merge-Tool-Layouts.md", "summary": "The merge tool's Columns and Stacked layouts: one set of editors moved between two frames." },
     { "page": "developer/Merge-Tool-Bugs-We-Fixed.md", "summary": "The merge tool bugs we found, why they happened and how we fixed them." },
@@ -105,6 +109,9 @@
     { "page": "developer/Rounded-Panels-Bugs-We-Fixed.md", "summary": "The rounded panels bugs we found, why they happened and how we fixed them." },
     { "page": "developer/Update-Bugs-We-Fixed.md", "summary": "The update check and link bugs we found, why they happened and how we fixed them." },
     { "page": "developer/Status-Bar-Bugs-We-Fixed.md", "summary": "The status bar and Help link bugs we found, why they happened and how we fixed them." },
+    { "page": "developer/Git-Menu-UI-Tests.md", "summary": "The Playwright tests that click every Git menu item and dialog and check the result with git, on every pull request." },
+    { "page": "developer/Git-Menu-Bugs-We-Fixed.md", "summary": "The Git menu and dialog bugs we found, why they happened and how we fixed them." },
+    { "page": "developer/Conflict-Resolution-Bugs-We-Fixed.md", "summary": "The conflict resolution bugs we found, why they happened and how we fixed them." },
     { "page": "developer/MCP-and-CLI-Bugs-We-Fixed.md", "summary": "The MCP server and command line tool bugs we found, why they happened and how we fixed them." },
     { "page": "developer/Repository-Actions-Bugs-We-Fixed.md", "summary": "The repository row and Changes title bar bugs we found, why they happened and how we fixed them." },
     { "page": "developer/How-the-Changes-Tab-Works.md", "summary": "The Changes tab opened from the status bar: every uncommitted file compared with the last commit." },
@@ -125,12 +132,17 @@
     { "page": "developer/Measuring-Setting-Memory.md", "summary": "How the memory cost of each setting was measured, the results, and the marks in Settings." },
     { "page": "developer/How-Terminal-Memory-Is-Measured.md", "summary": "The Terminals rows in the memory details: each shell's process tree, summed per terminal." },
     { "page": "developer/How-Markdown-Diagrams-Work.md", "summary": "Mermaid diagrams in a hidden frame that leaves memory with the last document." },
-    { "page": "developer/Releases-and-CI.md", "summary": "CI, the beta and stable release workflows, and the wiki deploy." },
+    { "page": "developer/Releases-and-CI.md", "summary": "CI and the beta and stable release workflows." },
+    { "page": "developer/Publishing-the-Wiki.md", "summary": "How wiki.yml turns docs/wiki into the GitHub wiki." },
     { "page": "developer/Versioning-and-Changelog.md", "summary": "Where the version lives, the changelog rules and scripts/version.ts." },
+    { "page": "developer/Browser-Version-Packages.md", "summary": "The browser version's npm packages, their CI on six platforms and publishing them with each release." },
+    { "page": "developer/Browser-Release-Checks.md", "summary": "How a browser version release is rehearsed, checked after publishing, and finished when it breaks halfway." },
+    { "page": "developer/Docker-Image.md", "summary": "The browser version's Docker image: what is inside, its CI on amd64 and arm64, and publishing it." },
     { "page": "developer/Platforms-and-Signing.md", "summary": "Code signing and notarization, and the plan for Windows and Linux." },
     { "page": "developer/Windows-Support.md", "summary": "What the code does differently on Windows: console windows, the home folder, PATH and paths." },
     { "page": "developer/Windows-Bugs-We-Fixed.md", "summary": "Bugs the Windows CI job found, why they happened and the fixes." },
     { "page": "developer/Windows-MCP-and-CLI.md", "summary": "The command line tool as a console program, the screenshot and quoting on Windows." },
+    { "page": "developer/Linux-Support.md", "summary": "The Linux packages, their CI and release job, the keyring, one copy at a time and what is missing." },
     { "page": "developer/Docs-and-Screenshots.md", "summary": "How this wiki is built, how screenshots are taken, and keeping docs in sync." },
     { "page": "developer/UI-Library.md", "summary": "The Svelte component library, its showcase and the design tokens shared by every platform." },
     { "page": "developer/UI-Library-MCP.md", "summary": "The MCP server that answers AI agents' questions about components, tokens, icons and rules." },
@@ -338,6 +350,20 @@
       "screenshots": ["diff-inline.png"]
     },
     {
+      "id": "change-peek",
+      "title": "Change peek",
+      "usage": "usage/Change-Peek.md",
+      "developer": "developer/How-the-Change-Peek-Works.md",
+      "screenshots": ["change-peek.png"]
+    },
+    {
+      "id": "aligned-diffs",
+      "title": "Aligned diffs",
+      "usage": "usage/Aligned-Diffs.md",
+      "developer": "developer/How-the-Aligned-Diff-Works.md",
+      "screenshots": ["diff-aligned.png"]
+    },
+    {
       "id": "staging-view",
       "title": "Staging view",
       "usage": "usage/Staging-View.md",
@@ -454,7 +480,7 @@
       "title": "Worktrees",
       "usage": "usage/Worktrees.md",
       "developer": "developer/How-Worktrees-Work.md",
-      "screenshots": ["worktrees-section.png", "worktrees-new-dialog.png"]
+      "screenshots": ["worktrees-section.png", "worktrees-switcher.png", "worktrees-new-dialog.png"]
     },
     {
       "id": "ai-agents",
@@ -560,6 +586,13 @@
       "usage": "usage/Color-Themes.md",
       "developer": "developer/How-Color-Themes-Work.md",
       "screenshots": ["color-theme-pickers.png", "color-theme-dracula.png", "color-theme-solarized-light.png", "color-theme-high-contrast.png"]
+    },
+    {
+      "id": "activity-bar-positions",
+      "title": "Activity bar positions",
+      "usage": "usage/Activity-Bars.md",
+      "developer": "developer/How-Activity-Bar-Positions-Work.md",
+      "screenshots": ["activity-bar-menu.png"]
     },
     {
       "id": "rounded-panels",

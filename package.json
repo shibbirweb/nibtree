@@ -1,6 +1,6 @@
 {
   "name": "nibtree",
-  "version": "0.1.0-beta.11",
+  "version": "0.1.0-beta.16",
   "description": "Native Git GUI with a 3-way merge tool",
   "author": {
     "name": "MD. Shibbir Ahmed",
@@ -39,8 +39,8 @@
     "ui:swift:coverage": "bun ui/swift/scripts/coverage.ts",
     "ui:swift:compare": "bun --bun ui/swift/scripts/compare.ts",
     "ui:swift:parity": "bun --bun ui/swift/scripts/parity.ts",
-    "format": "bun --bun prettier --write \"src/**/*.{ts,svelte,css}\" \"ui/**/*.{ts,svelte,css,json}\" \"scripts/**/*.ts\"",
-    "format:check": "bun --bun prettier --check \"src/**/*.{ts,svelte,css}\" \"ui/**/*.{ts,svelte,css,json}\" \"scripts/**/*.ts\""
+    "format": "bun --bun prettier --write \"src/**/*.{ts,svelte,css}\" \"ui/**/*.{ts,svelte,css,json}\" \"scripts/**/*.ts\" \"npm/**/*.{mjs,json}\"",
+    "format:check": "bun --bun prettier --check \"src/**/*.{ts,svelte,css}\" \"ui/**/*.{ts,svelte,css,json}\" \"scripts/**/*.ts\" \"npm/**/*.{mjs,json}\""
   },
   "license": "MIT",
   "dependencies": {
