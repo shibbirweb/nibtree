@@ -112,6 +112,10 @@ belong to other sessions: never read their working files as the base, never writ
   part 2 R08 virtualized Changes list, part 3 R08 status cap and whole-group actions (closes #100), part 4 optional
   R12 shared file name test table (closes #105).
 - Decisions: D1 to D4; none added.
+- CI on `d94840b8`: CI, macOS app, Windows installer and Linux packages passed. Browser version failed only in job
+  "Linux x64", step "Git menu UI tests": `sync` timed out clicking the Stage button of `new.txt` (run 50159042455).
+  Not caused by this part (two Markdown files changed; the same tests passed on the other five platforms); a flaky
+  UI test.
 - Files: `audit.md` (new), `README.md` (Status, Handoff).
 - Open questions: (1) Agree with parts 2 and 3 for R08, list first and cap second? The cap is risky: 44 files in
   `src/lib` read `repoStore.statuses`. (2) Run part 4 (#105, test-only, not performance) or leave it? (3) #101 is
