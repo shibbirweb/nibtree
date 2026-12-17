@@ -8,7 +8,13 @@
       "children": [
         {
           "component": "Notification",
-          "props": { "kind": "success", "title": "Pushed", "source": "kb_dashboard", "closable": true }
+          "props": {
+            "variant": "balloon",
+            "kind": "success",
+            "title": "Pushed",
+            "source": "kb_dashboard",
+            "closable": true
+          }
         },
         {
           "component": "Notification",
