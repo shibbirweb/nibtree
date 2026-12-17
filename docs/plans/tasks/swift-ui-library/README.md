@@ -1,0 +1,236 @@
+# swift-ui-library The rest of the Swift UI library
+
+Build the Swift twin of every web component that has none yet (56), one component per part, each matching its
+web twin and faster, gated by the Swift UI jobs on GitHub CI. The native app itself (Nibtree Native) is a later
+plan.
+
+The work is split into short parts. Run each part in its own new session so the context stays small.
+
+## How to start a part
+
+The advisor (the session in `/Users/shibbir/Personal/git-merger`) starts each part in a new session by itself,
+checks it from these files and CI, and moves on to the next part as soon as the Swift UI CI passes. Up to three
+component parts run at once, each in its own worktree (D6).
+
+To start a part by hand, start a new session in the part's worktree (Steps of the part file) with one line:
+
+```
+Continue swift-ui-library part N from docs/plans/tasks/swift-ui-library/README.md.
+```
+
+The session then:
+
+1. Reads this README (rules, formats, Status, Handoff).
+2. Reads `part-NN-*.md` and only the files that part lists under "Read first".
+3. Does the steps in order and writes its handoff to `results/part-NN.md` (component parts) or README
+   Handoff (part 1). Only the advisor ticks Status.
+4. Stops. It does not start the next part. Its last message starts with `Part N done: <one fact>` or
+   `Part N blocked: <reason>`.
+
+From split-plan-skill a part session needs only its runner checklist,
+`.claude/skills/split-plan-skill/references/running-a-part.md`.
+
+This plan runs in delivery mode: every session also follows
+`.claude/skills/split-plan-skill/references/delivery-mode.md`, the section for its role.
+
+## Base
+
+| What | Value | Checked |
+|---|---|---|
+| Repository | `shibbirweb/nibtree`, worktree `/Users/shibbir/prefetch/git-merger/native` | 2026-12-18 |
+| Branch | `feat/GM-146-swift-ui-library` (integration) at `88afc054`, develop merged in | 2026-12-18 |
+| Part branches | `feat/GM-215-swift-<slug>` from the integration head, worktree `../swift-<slug>` | 2026-12-18 |
+| Commits | `<type>:[GM-215] <summary>` (feat, fix, docs, test, chore); no Co-Authored-By | 2026-12-18 |
+| Pull request | #44 (integration into `develop`); each part opens a draft PR into the integration branch | 2026-12-18 |
+| CI | every part: its PR runs CI; wait for the Swift UI jobs, fix what the part broke | 2026-12-18 |
+
+Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-UI-Parity.md`,
+`Swift-UI-Speed.md` and the other `Swift-UI-*.md` chapters. Session notes: `docs/plans/swift-resume.md`
+(untracked, local).
+
+## Rules for every part
+
+- Follow `CLAUDE.md` and the line standard: every file at most 120 columns and 300 lines (split files, generated
+  data too).
+- **Never build or test on this laptop**: no `swift build`, `swift run`, `bun run ui:swift*` except coverage,
+  `bun run test`, `bun run check`, `cargo` builds, tests or clippy, or the app. GitHub CI builds and tests
+  everything; compile errors show up there. Locally allowed: editing, `bun run format`, `bun run ui:tokens`,
+  `bun run ui:docs`, `bun run ui:swift:coverage`, git and gh.
+- Never run `cargo fmt` or `rustfmt`. Never post global mouse or key events to test UI.
+- Commit only to your part's branch (part 1: the integration branch). The only merge allowed is
+  `git merge origin/feat/GM-146-swift-ui-library` into your part branch. Never rewrite history, never force
+  push. The advisor merges part PRs into the integration branch.
+- Push after each commit, then wait for CI on that commit (`gh run watch <run id> --exit-status`, in the
+  background). **The Swift UI CI passes** when "Swift UI library (build, test)" and "Swift UI parity (match)"
+  pass, and "Swift UI parity (speed)" fails on no scenario outside the known list in `ci-baseline.md`. Fix what
+  this part broke. A failure in a job this part did not touch goes into Handoff, not into a fix.
+- A component is done only at 99% or better match in light and dark and faster than its web twin, in CI.
+- Never commit `.claude/` or the untracked `docs/plans/*.md` notes.
+- No em-dash characters in any file.
+
+## Shared result files
+
+| File | Written by | What it holds |
+|---|---|---|
+| `ci-baseline.md` | part 1 | Checks and speed scenarios that fail before any new component |
+| `results/part-NN.md` | each component part | Its handoff: Done, Left, Decisions, Files, Open questions, CI lines |
+
+### `ci-baseline.md` row
+
+| Column | Meaning |
+|---|---|
+| Check | The CI job name, or the speed scenario name |
+| Result | What failed, with the times (Swift vs web) for speed |
+| Run | The CI run id it was read from |
+| Note | Why it is known and not this plan's to fix now |
+
+## Parts
+
+| Part | File | Model | Output |
+|---|---|---|---|
+| 1 | `part-01-ci-baseline.md` | opus | `ci-baseline.md`, icon fix committed, CI baseline |
+| 2 | `part-02-palette-row.md` | opus | NPaletteRow: twin, story, scenarios, tests; Swift CI green |
+| 3 | `part-03-notification.md` | opus | NNotification: twin, story, scenarios, tests; Swift CI green |
+| 4 | `part-04-option-list.md` | opus | NOptionList: twin, story, scenarios, tests; Swift CI green |
+| 5 | `part-05-bullet-list.md` | opus | NBulletList: twin, story, scenarios, tests; Swift CI green |
+| 6 | `part-06-font-sample.md` | opus | NFontSample: twin, story, scenarios, tests; Swift CI green |
+| 7 | `part-07-pane-row.md` | opus | NPaneRow: twin, story, scenarios, tests; Swift CI green |
+| 8 | `part-08-code-block.md` | opus | NCodeBlock: twin, story, scenarios, tests; Swift CI green |
+| 9 | `part-09-code-view.md` | opus | NCodeView: twin, story, scenarios, tests; Swift CI green |
+| 10 | `part-10-patch-view.md` | opus | NPatchView: twin, story, scenarios, tests; Swift CI green |
+| 11 | `part-11-split-button.md` | opus | NSplitButton: twin, story, scenarios, tests; Swift CI green |
+| 12 | `part-12-toast-host.md` | opus | NToastHost: twin, story, scenarios, tests; Swift CI green |
+| 13 | `part-13-list.md` | opus | NList: twin, story, scenarios, tests; Swift CI green |
+| 14 | `part-14-list-region.md` | opus | NListRegion: twin, story, scenarios, tests; Swift CI green |
+| 15 | `part-15-list-box.md` | opus | NListBox: twin, story, scenarios, tests; Swift CI green |
+| 16 | `part-16-pick-list.md` | opus | NPickList: twin, story, scenarios, tests; Swift CI green |
+| 17 | `part-17-reorder-list.md` | opus | NReorderList: twin, story, scenarios, tests; Swift CI green |
+| 18 | `part-18-virtual-list.md` | opus | NVirtualList: twin, story, scenarios, tests; Swift CI green |
+| 19 | `part-19-tree-row.md` | opus | NTreeRow: twin, story, scenarios, tests; Swift CI green |
+| 20 | `part-20-tree.md` | opus | NTree: twin, story, scenarios, tests; Swift CI green |
+| 21 | `part-21-table.md` | opus | NTable: twin, story, scenarios, tests; Swift CI green |
+| 22 | `part-22-data-table.md` | opus | NDataTable: twin, story, scenarios, tests; Swift CI green |
+| 23 | `part-23-window-layer.md` | opus | NWindowLayer: twin, story, scenarios, tests; Swift CI green |
+| 24 | `part-24-popover.md` | opus | NPopover: twin, story, scenarios, tests; Swift CI green |
+| 25 | `part-25-menu.md` | opus | NMenu: twin, story, scenarios, tests; Swift CI green |
+| 26 | `part-26-menu-button.md` | opus | NMenuButton: twin, story, scenarios, tests; Swift CI green |
+| 27 | `part-27-choice-menu.md` | opus | NChoiceMenu: twin, story, scenarios, tests; Swift CI green |
+| 28 | `part-28-menu-bar.md` | opus | NMenuBar: twin, story, scenarios, tests; Swift CI green |
+| 29 | `part-29-crumb-popup.md` | opus | NCrumbPopup: twin, story, scenarios, tests; Swift CI green |
+| 30 | `part-30-dialog.md` | opus | NDialog: twin, story, scenarios, tests; Swift CI green |
+| 31 | `part-31-command-palette.md` | opus | NCommandPalette: twin, story, scenarios, tests; Swift CI green |
+| 32 | `part-32-find-bar.md` | opus | NFindBar: twin, story, scenarios, tests; Swift CI green |
+| 33 | `part-33-floating-find-bar.md` | opus | NFloatingFindBar: twin, story, scenarios, tests; Swift CI green |
+| 34 | `part-34-peek-panel.md` | opus | NPeekPanel: twin, story, scenarios, tests; Swift CI green |
+| 35 | `part-35-tab-strip.md` | opus | NTabStrip: twin, story, scenarios, tests; Swift CI green |
+| 36 | `part-36-session-tabs.md` | opus | NSessionTabs: twin, story, scenarios, tests; Swift CI green |
+| 37 | `part-37-split-grid.md` | opus | NSplitGrid: twin, story, scenarios, tests; Swift CI green |
+| 38 | `part-38-app-header.md` | opus | NAppHeader: twin, story, scenarios, tests; Swift CI green |
+| 39 | `part-39-app-shell.md` | opus | NAppShell: twin, story, scenarios, tests; Swift CI green |
+| 40 | `part-40-format-toolbar.md` | opus | NFormatToolbar: twin, story, scenarios, tests; Swift CI green |
+| 41 | `part-41-commit-graph.md` | opus | NCommitGraph: twin, story, scenarios, tests; Swift CI green |
+| 42 | `part-42-image-canvas.md` | opus | NImageCanvas: twin, story, scenarios, tests; Swift CI green |
+| 43 | `part-43-media-view.md` | opus | NMediaView: twin, story, scenarios, tests; Swift CI green |
+| 44 | `part-44-media-compare.md` | opus | NMediaCompare: twin, story, scenarios, tests; Swift CI green |
+| 45 | `part-45-element-host.md` | opus | NElementHost: twin, story, scenarios, tests; Swift CI green |
+| 46 | `part-46-markdown-view.md` | opus | NMarkdownView: twin, story, scenarios, tests; Swift CI green |
+| 47 | `part-47-markdown-preview.md` | opus | NMarkdownPreview: twin, story, scenarios, tests; Swift CI green |
+| 48 | `part-48-markdown-editor.md` | opus | NMarkdownEditor: twin, story, scenarios, tests; Swift CI green |
+| 49 | `part-49-rich-editor-host.md` | opus | NRichEditorHost: twin, story, scenarios, tests; Swift CI green |
+| 50 | `part-50-code-editor.md` | opus | NCodeEditor: twin, story, scenarios, tests; Swift CI green |
+| 51 | `part-51-diff-frame.md` | opus | NDiffFrame: twin, story, scenarios, tests; Swift CI green |
+| 52 | `part-52-diff-view.md` | opus | NDiffView: twin, story, scenarios, tests; Swift CI green |
+| 53 | `part-53-merge-connector.md` | opus | NMergeConnector: twin, story, scenarios, tests; Swift CI green |
+| 54 | `part-54-merge-frame.md` | opus | NMergeFrame: twin, story, scenarios, tests; Swift CI green |
+| 55 | `part-55-merge-view.md` | opus | NMergeView: twin, story, scenarios, tests; Swift CI green |
+| 56 | `part-56-terminal-screen.md` | opus | NTerminalScreen: twin, story, scenarios, tests; Swift CI green |
+| 57 | `part-57-terminal-view.md` | opus | NTerminalView: twin, story, scenarios, tests; Swift CI green |
+
+## Status
+
+- [x] Plan drafted 2026-12-18.
+- [ ] Part 1 CI baseline
+- [ ] Part 2 PaletteRow
+- [ ] Part 3 Notification
+- [ ] Part 4 OptionList
+- [ ] Part 5 BulletList
+- [ ] Part 6 FontSample
+- [ ] Part 7 PaneRow
+- [ ] Part 8 CodeBlock
+- [ ] Part 9 CodeView
+- [ ] Part 10 PatchView
+- [ ] Part 11 SplitButton
+- [ ] Part 12 ToastHost
+- [ ] Part 13 List
+- [ ] Part 14 ListRegion
+- [ ] Part 15 ListBox
+- [ ] Part 16 PickList
+- [ ] Part 17 ReorderList
+- [ ] Part 18 VirtualList
+- [ ] Part 19 TreeRow
+- [ ] Part 20 Tree
+- [ ] Part 21 Table
+- [ ] Part 22 DataTable
+- [ ] Part 23 WindowLayer
+- [ ] Part 24 Popover
+- [ ] Part 25 Menu
+- [ ] Part 26 MenuButton
+- [ ] Part 27 ChoiceMenu
+- [ ] Part 28 MenuBar
+- [ ] Part 29 CrumbPopup
+- [ ] Part 30 Dialog
+- [ ] Part 31 CommandPalette
+- [ ] Part 32 FindBar
+- [ ] Part 33 FloatingFindBar
+- [ ] Part 34 PeekPanel
+- [ ] Part 35 TabStrip
+- [ ] Part 36 SessionTabs
+- [ ] Part 37 SplitGrid
+- [ ] Part 38 AppHeader
+- [ ] Part 39 AppShell
+- [ ] Part 40 FormatToolbar
+- [ ] Part 41 CommitGraph
+- [ ] Part 42 ImageCanvas
+- [ ] Part 43 MediaView
+- [ ] Part 44 MediaCompare
+- [ ] Part 45 ElementHost
+- [ ] Part 46 MarkdownView
+- [ ] Part 47 MarkdownPreview
+- [ ] Part 48 MarkdownEditor
+- [ ] Part 49 RichEditorHost
+- [ ] Part 50 CodeEditor
+- [ ] Part 51 DiffFrame
+- [ ] Part 52 DiffView
+- [ ] Part 53 MergeConnector
+- [ ] Part 54 MergeFrame
+- [ ] Part 55 MergeView
+- [ ] Part 56 TerminalScreen
+- [ ] Part 57 TerminalView
+
+## Decisions
+
+- D1 (2026-12-18): the owner asked that the Swift UI library never stop: one component per part, and the next
+  part starts as soon as the Swift UI CI passes. Parts commit and push to `feat/GM-146-swift-ui-library`, CI on
+  every part; merging still asks. Reason: the owner's instruction, and tests run only in CI.
+- D2 (2026-12-18): every part runs on opus. Reason: parity and speed need judgment.
+- D3 (2026-12-18): all commits use ticket GM-215. Reason: one ticket per plan avoids clashes with other branches.
+- D4 (2026-12-18): no GitHub issue per part (56 would flood the tracker); README Status is the tracker, task issue
+  #99. Reason: advisor's choice, the owner can ask for issues.
+- D6 (2026-12-18): the owner asked for parallel worktrees. Up to three component parts run at once, each on its
+  own branch and worktree with a draft PR into the integration branch; parts in one wave only, so a part never
+  needs another running part's component. Parts write `results/part-NN.md`, not README, so branches do not
+  conflict; the advisor merges each passing PR, ticks Status and starts the next. Reason: faster, and the
+  laptop only edits (no builds, D7).
+- D7 (2026-12-18): no builds or tests on the laptop; CI only. Reason: the owner's instruction.
+- D5 (2026-12-18): order: simple, lists, overlays, shell, engines (CodeEditor, DiffView, MergeView, terminal
+  last). A part too big for one session stops with `Part N blocked: split` and the advisor adds `Nb` parts.
+  Reason: later components are built from earlier ones.
+
+## Handoff
+
+- Done: plan drafted; develop merged into the branch (88afc054) and pushed by an earlier session; the regenerated
+  Swift icon files (GMIcons.swift, GMIconPaths.swift, GMIconPaths2.swift) are uncommitted in the worktree.
+- Left: part 1 (CI baseline), then parts 2 to 57, one component each.
+- Decisions: D1 to D7.
+- Files: `README.md`, the part files; `ci-baseline.md` to write in part 1.
+- Open questions: none.
