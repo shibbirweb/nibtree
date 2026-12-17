@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import type { BrowseEntry } from "$lib/types";
-import { chosenPath, matchesFilters, pickRequest, pickStart, saveName, shownEntries } from "./pathPickerModel";
+import {
+  chosenPath,
+  keptSelection,
+  matchesFilters,
+  pickRequest,
+  pickStart,
+  saveName,
+  shownEntries,
+} from "./pathPickerModel";
 
 const WORKSPACE = [{ name: "Workspace", extensions: ["nibtree-workspace", "code-workspace"] }];
 
@@ -72,5 +80,14 @@ describe("path picker model", () => {
     expect(chosenPath("/Users/me", "code")).toBe("/Users/me/code");
     expect(chosenPath("/", "tmp")).toBe("/tmp");
     expect(chosenPath("C:/Users", null)).toBe("C:/Users");
+  });
+
+  it("keeps a selection only when the same folder is listed again and still holds it", () => {
+    const listing = { folderPath: "/tmp/patches", entries: [entry("play-all.patch", false)] };
+    expect(keptSelection("play-all.patch", "/tmp/patches", listing)).toBe("play-all.patch");
+    expect(keptSelection("gone.patch", "/tmp/patches", listing)).toBeNull();
+    expect(keptSelection("play-all.patch", "/tmp", listing)).toBeNull();
+    expect(keptSelection("play-all.patch", null, listing)).toBeNull();
+    expect(keptSelection(null, "/tmp/patches", listing)).toBeNull();
   });
 });
