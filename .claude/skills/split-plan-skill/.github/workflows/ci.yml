@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Validator tests
+        run: node tests/run-tests.js
+      - name: Installer tests
+        run: node tests/installer.test.js
+      - name: Changelog script tests
+        run: node tests/changelog.test.js
+      - name: Context budget (description, SKILL.md, references)
+        run: node tests/budget.test.js
+      - name: CHANGELOG.md has a section for the package.json version
+        run: node .github/scripts/changelog-section.js --check
+      - name: Sample plan passes the validator
+        run: node scripts/validate_plan.js examples/sample-plan
+      - name: No em-dash characters
+        run: |
+          if grep -rl $'\xe2\x80\x94' --exclude-dir=.git . ; then
+            echo "em-dash found" && exit 1
+          fi

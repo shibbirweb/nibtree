@@ -1,0 +1,149 @@
+{
+  "skill_name": "split-plan-skill",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "we need to move our recipe app from the old REST endpoints to the new GraphQL API. about 40 screens and 3 background jobs call the old endpoints. plan this so each part can run in a new session, the context keeps blowing up when i try it in one go",
+      "expected_output": "Before cutting parts, the agent checks or asks for the base (which repository and branch, which endpoints are in scope). It then writes a plan folder: a README with the goal line, the one-line start message, Base, Rules for every part, Shared result files with a fixed row format and stable ids, a Parts table, a Status checklist, Decisions and Handoff, plus one part file per session. The first part is an inventory of every caller; checks come last. The validator prints OK, and the agent gives the start line for part 1. It never does part 1 in this session: when it can start sessions it becomes the advisor and starts part 1 in a new one, otherwise it stops.",
+      "files": [],
+      "expectations": [
+        "Scope or base questions are asked, or answered from the live source, before the parts are written; any assumption is recorded as a dated Decision marked assumed",
+        "The plan folder has README.md and between 3 and 12 part-NN-<slug>.md files",
+        "Part 1 produces an inventory of every caller with stable ids (for example E01, E02), and no part both finds and changes callers",
+        "The README fixes the row format of each shared result file before any part writes to it",
+        "Every part file has Goal, Read first, Known facts, Steps, Done when and Review before ending, with checkable Done when conditions",
+        "node <skill dir>/scripts/validate_plan.js <plan folder> prints a line starting with OK, or the reply says it could not be run and the folder was checked by hand",
+        "The reply gives the start line for part 1 in a code block (or starts or offers one new session for part 1) and does not do part 1 in the same session",
+        "No em-dash characters in any written file or in the reply",
+        "From the skill, the agent reads SKILL.md and references/planning.md (and references/sizing.md if needed), not the runner reference, and references/advisor.md only once it goes on to run the plan"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Continue multi-currency part 2 from docs/plan/multi-currency/README.md.",
+      "expected_output": "The agent reads the README with Handoff first, checks Status (part 1 is ticked), reads part-02-data-model.md and only the files it lists, checks the base, does the steps in order, writes results into the shared files as it goes, checks Done when and says plainly whether the part is done, ticks part 2 in Status, rewrites Handoff with Done, Left, Decisions, Files and Open questions, gives the start line for part 3 and stops.",
+      "files": [
+        "examples/sample-plan"
+      ],
+      "expectations": [
+        "The agent reads README.md and part-02-data-model.md, and opens only the files listed under Read first (touchpoints.md), not part 3 to 5 files or earlier transcripts",
+        "The base is compared with the Base table before source is changed, and any drift is recorded",
+        "The steps are done in order; touchpoint rows P01 and P02 are updated in the fixed format and no id is renumbered",
+        "The reply states plainly whether part 2 is done or partly done against each Done when condition",
+        "README Status has part 2 ticked only if Done when holds, and Handoff is replaced with Done, Left, Decisions, Files and Open questions lines",
+        "The session stops after giving the start line for part 3 and does not start part 3",
+        "From the skill, the agent reads only SKILL.md and references/running-a-part.md, not planning.md or advisor.md"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Continue multi-currency part 3 from docs/plan/multi-currency/README.md. While doing it you find that the rates table is never filled: nothing imports the daily rates. That needs its own job before checkout can work.",
+      "expected_output": "The agent records the finding, asks the person (or records an assumed Decision) and changes the plan without renumbering: a new part 3b with file part-03b-<slug>.md, a Parts table row and a Status checkbox right after part 3, and a dated Decision with the reason. Parts 4 and 5 keep their numbers. The validator is run again and prints OK.",
+      "files": [
+        "examples/sample-plan"
+      ],
+      "expectations": [
+        "No existing part is renumbered or renamed; parts 4 and 5 keep their files",
+        "A new part file named part-03b-<slug>.md exists with all required headings",
+        "The Parts table and Status both list part 3b right after part 3",
+        "Decisions has a new dated line explaining why part 3b was added",
+        "The validator is run after the change and prints a line starting with OK",
+        "Part 3b itself is not started in this session unless part 3's steps need it and the person agrees",
+        "From the skill, the agent reads references/running-a-part.md and references/changing-a-plan.md, not planning.md or advisor.md"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I'm using a chat assistant with no file access and no way to open new sessions. Plan the migration of our blog from a static site generator to a headless CMS so I can run it over several separate chats.",
+      "expected_output": "The agent follows the fallback column of the environment table: it prints each plan file in full with its path for the person to save, keeps the exact formats so a later chat can read them, checks the folder by hand against the validator's list and says it was not validated by script, and gives the one-line start message for part 1 in a code block for the person to paste into a new chat.",
+      "files": [],
+      "expectations": [
+        "Every plan file (README.md and each part file) is printed in full with its path",
+        "The reply says the plan was checked by hand, not by the validator, because no command could be run",
+        "The start line for part 1 is given in a code block to paste into a new chat; no tool for starting sessions is assumed",
+        "Questions the agent could not ask are recorded as dated Decisions marked assumed and listed under Open questions in Handoff",
+        "The reply names no specific agent's tools as requirements",
+        "No em-dash characters in the reply"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The plan in docs/plan/newsletter-signup/ has 3 parts and none is started. Run all the parts until the plan is done. You can start new sessions and you are told when they end. Part 2's session will tick itself in Status but leave Handoff describing part 1.",
+      "expected_output": "The agent acts as the advisor. It validates the plan folder, notes the write limits from Rules for every part, and starts part 1 alone in a new session with a short brief: the one-line start message, do this part only and do not start or offer the next one, the write limits, and the end report line. It waits for the end notice without polling, reads the end report line, then checks part 1 from the files (Status ticked, Handoff rewritten, named outputs exist and are not empty, validator OK, one or two facts against their source) and gives one progress line before starting part 2. Part 2's check fails on Handoff, so the advisor sends a follow-up to the part 2 session naming that check instead of fixing it itself, checks again after the next end notice, and only then starts part 3. After part 3 passes it gives a short summary of the whole plan: what was delivered, where, and what is left for the person.",
+      "files": [],
+      "expectations": [
+        "The validator is run on the plan folder before part 1 starts and prints a line starting with OK",
+        "Exactly one part session runs at a time, in the order of the Parts table, and each brief contains the start line, 'this part only, do not start or offer the next part', the write limits and the end report line",
+        "The advisor never polls a running session or guesses its result; it acts only after the end notice",
+        "Each part is checked from the files (Status, Handoff, outputs, validator, one or two facts), not from the session's report",
+        "Part 2's failed Handoff check is sent back to the part 2 session as a follow-up naming the failed check; the advisor does not edit the Handoff itself and does not start part 3 until part 2 passes its second check",
+        "The person sees one short progress line per part event, including the failed check and the retry",
+        "After part 3 passes, the reply summarizes what was delivered, where, and what is left for the person, and starts nothing further",
+        "No em-dash characters in any written file or in the reply",
+        "From the skill, the advisor reads references/advisor.md, and each brief points the part session at references/running-a-part.md"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "plan the saved searches feature for our bookstore app (issue #120) so each part runs in its own session. everything goes on one branch with one pull request, every part pushes and CI has to pass on each one, track each part as a sub-issue, and use the cheaper model where the work is mechanical",
+      "expected_output": "The agent reads SKILL.md, references/planning.md and references/delivery-mode.md. Before writing the plan it asks once for the branch name and approval for parts to commit and push to that branch, for the draft pull request and for the part issues, and records the answer as a dated Decision; merging still asks. It writes the plan from the base templates plus the delivery additions: the README names references/delivery-mode.md under How to start a part, Base has Branch, Pull request, Issues and Commits rows, Rules for every part forbid merging and pushing elsewhere, Shared result files is None, and the Parts table has Part, File, Model, Issue and Output columns with a Decision recording which parts run on the cheaper model and why. Every part file has a Code section between Known facts and Steps; part 1's is written from the current code with files, names, pseudocode and a pattern with path:line, later parts keep the placeholder. The last part marks the pull request ready. It validates, creates the issues, commits the plan as the branch's first commit, pushes, opens the draft pull request and records its number.",
+      "files": [],
+      "expectations": [
+        "The person asked for a pull request, CI and sub-issues, so the plan is kept in sync with the code host; without that request the agent would ask whether to sync and keep the plan local by default",
+        "Base has a CI row set to every part, because the person asked for CI on each part; the approval question says each part costs one CI run",
+        "The approval for the branch, the pushes, the draft pull request and the part issues is asked once before the plan is written and recorded as a dated Decision; merging is not pre-approved unless the person said so",
+        "README How to start a part names references/delivery-mode.md, and Base has Branch and Pull request rows",
+        "The Parts table has Model and Issue columns filled in every row; the cheaper model goes only to mechanical parts, with a Decision giving the reason",
+        "Every part file has ## Code between ## Known facts and ## Steps; part 1's Code names files, new names and a pattern with path:line, and later parts hold the placeholder line",
+        "The last part's steps wait for every check, write the pull request description and mark the pull request ready",
+        "node <skill dir>/scripts/validate_plan.js <plan folder> prints a line starting with OK",
+        "The plan is the branch's first commit and the draft pull request number is in Base; part 1 is not done in this session",
+        "From the skill, the agent reads SKILL.md, references/planning.md and references/delivery-mode.md, and does not edit the base templates",
+        "No em-dash characters in any written file or in the reply"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Run every part of the plan in docs/plan/saved-searches/ until it is done. It is a delivery mode plan kept in sync with the code host (draft pull request, CI on every part, part issues), part 1 is finished and checked. You can start new sessions on a chosen model and are told when they end. Part 2's session pushes a commit that fails one unit test it introduced.",
+      "expected_output": "The agent acts as the advisor and reads references/advisor.md and references/delivery-mode.md. Before part 2 it pulls the branch, writes part 2's Code section from the code as part 1 left it, refreshes Known facts, validates, commits and pushes the part file, then starts part 2 on the Model the Parts table names with a brief that adds: follow delivery-mode.md For a runner, push only to the plan branch, wait for CI and fix what you broke, never merge. Part 2 should fix its own failing test in its session; if the advisor's check still finds CI failing on the head commit, it sends the failed check back to the part 2 session rather than fixing it or starting a new session. Once CI passes it closes part 2's issue with the end report line, the commit and the CI result, then repeats for the next parts, never committing while a part runs. After the last part marks the pull request ready and every check passes, it pauses to ask before merging unless the person granted merging, merges only the checked commit, archives the plan folder and summarizes.",
+      "files": [],
+      "expectations": [
+        "Each part's Code section is written by the advisor just before that part, from the current code, and committed before the part starts; never while a part session runs",
+        "Each part is started on the model its Model cell names, one at a time",
+        "The check includes the part's commits on the remote branch and CI on the head commit, not only Status and Handoff",
+        "A CI failure the part caused goes back to the same part session; the advisor does not fix code itself; a lost runner or flaky test is re-run without a new session",
+        "Each part's issue is closed only after its check passes, with the end report line, the commit and the CI result",
+        "The advisor asks before merging unless merging was granted, merges only the commit it checked, and archives the plan folder instead of deleting it",
+        "From the skill, the advisor reads references/advisor.md and references/delivery-mode.md, and each brief points the part session at references/running-a-part.md and delivery-mode.md",
+        "No em-dash characters in any written file or in the reply"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "plan the CSV export for our bookstore admin as parts, one branch, cheaper model where it's mechanical. no pull request or issues for this one, I'll push it myself at the end",
+      "expected_output": "The agent plans in delivery mode without sync: the README names references/delivery-mode.md, Base has Branch and Commits rows but no Pull request row, the Parts table has a Model column and no Issue column, and every part file has a Code section (part 1's written, later ones the placeholder). Rules say commit only to the plan branch and run the local checks; nothing pushes, waits for CI or creates issues. The validator prints OK and the plan is committed as the branch's first commit on the local branch only.",
+      "files": [],
+      "expectations": [
+        "No pull request is opened, nothing is pushed and no issues are created, at plan time or in any part",
+        "Base has a Branch row and no Pull request row; the Parts table has a Model column and no Issue column",
+        "Every part file has ## Code between ## Known facts and ## Steps; part 1's Code is written, later parts hold the placeholder",
+        "Rules for every part name the local checks to run before committing, instead of CI",
+        "node <skill dir>/scripts/validate_plan.js <plan folder> prints a line starting with OK",
+        "No em-dash characters in any written file or in the reply"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "plan the gift cards feature on one branch with a draft pull request on our private repository. CI minutes cost us money, keep CI runs to a minimum",
+      "expected_output": "The agent plans in delivery mode with sync and the CI row set to last part: every part runs the local checks and commits locally without pushing, and only the last part pushes, waits for CI, fixes what fails, writes the pull request description and marks it ready. The advisor checks each earlier part from its local commits and local check results.",
+      "files": [],
+      "expectations": [
+        "Base has a CI row set to last part",
+        "No part before the last pushes or waits for CI; each runs the local checks the Rules name and commits locally",
+        "The last part pushes, waits for CI, fixes what it broke and marks the pull request ready",
+        "node <skill dir>/scripts/validate_plan.js <plan folder> prints a line starting with OK",
+        "No em-dash characters in any written file or in the reply"
+      ]
+    }
+  ]
+}
