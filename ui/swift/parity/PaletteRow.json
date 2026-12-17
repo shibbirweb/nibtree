@@ -1,0 +1,268 @@
+[
+  {
+    "id": "palette-row-story",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "none",
+        "padding": "sm"
+      },
+      "children": [
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": { "id": "1", "title": "cart.ts", "ranges": [[0, 4]], "icon": "file", "folder": "src/lib" },
+            "selected": true
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": { "id": "2", "title": "Pull", "category": "Git", "keys": "⇧⌘P" }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": { "id": "3", "title": "Word Wrap", "category": "View", "checked": true }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": { "id": "4", "title": "Push", "category": "Git", "disabled": true, "reason": "No repository" }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "5",
+              "title": "total",
+              "badge": { "letter": "F", "tone": "function" },
+              "depth": 1,
+              "container": "Cart"
+            }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": { "id": "6", "title": "Go to line", "prefix": ":" }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": { "id": "7", "title": "tax.ts", "icon": "file", "tone": "modified", "dirty": true, "folder": "src" }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "palette-row-files",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "none",
+        "padding": "sm"
+      },
+      "children": [
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "a",
+              "title": "CartItems.svelte",
+              "ranges": [
+                [0, 1],
+                [4, 5]
+              ],
+              "fileIcon": { "kind": "image", "icon": "svelte" },
+              "folder": "src/lib/components",
+              "folderRanges": [[8, 11]],
+              "tooltip": "src/lib/components/CartItems.svelte",
+              "tone": "added"
+            },
+            "selected": true
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "b",
+              "title": "main.rs",
+              "fileIcon": { "kind": "mask", "glyph": "code", "tone": "orange" },
+              "folder": "src-tauri/src",
+              "tone": "conflict",
+              "detail": "2 min ago"
+            }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "c",
+              "title": "old.ts",
+              "fileIcon": { "kind": "image", "icon": "typescript" },
+              "folder": "src",
+              "tone": "deleted",
+              "dirty": true
+            }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "d",
+              "title": "Toggle Blame",
+              "category": "View",
+              "categoryRanges": [[0, 2]],
+              "ranges": [[7, 10]],
+              "keys": "⌥⌘B",
+              "section": "Commands"
+            }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "e",
+              "title": "Fetch",
+              "category": "Git",
+              "disabled": true,
+              "reason": "No remote",
+              "keys": "⇧⌘F"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "palette-row-symbols",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "none",
+        "padding": "sm"
+      },
+      "children": [
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "s1",
+              "title": "Cart",
+              "badge": { "letter": "C", "tone": "type", "title": "Class" },
+              "detail": "line 4"
+            }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "s2",
+              "title": "Item",
+              "badge": { "letter": "I", "tone": "interface" },
+              "depth": 1,
+              "container": "Cart"
+            }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "s3",
+              "title": "TAX_RATE",
+              "badge": { "letter": "K", "tone": "constant" },
+              "depth": 2,
+              "container": "Cart"
+            },
+            "selected": true
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": { "id": "h1", "title": "Go to file", "prefix": "" }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": { "id": "h2", "title": "Run a command", "prefix": ">", "icon": "search" }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": { "id": "h3", "title": "Open Folder", "icon": "folder", "checked": true, "keys": "⌘O" }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "palette-row-narrow",
+    "width": 240,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "none",
+        "padding": "sm"
+      },
+      "children": [
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "n1",
+              "title": "a-very-long-file-name-that-does-not-fit.ts",
+              "icon": "file",
+              "folder": "src/lib/components/deeply/nested",
+              "folderRanges": [[0, 3]]
+            },
+            "selected": true
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "n2",
+              "title": "Preferences: Open Settings",
+              "category": "Preferences",
+              "ranges": [[0, 4]],
+              "detail": "a long detail that has to shrink",
+              "keys": "⌘,"
+            }
+          }
+        },
+        {
+          "component": "PaletteRow",
+          "props": {
+            "item": {
+              "id": "n3",
+              "title": "Publish Branch",
+              "category": "Git",
+              "disabled": true,
+              "reason": "No remote is set for this repository",
+              "container": "a long container name"
+            }
+          }
+        }
+      ]
+    }
+  }
+]
