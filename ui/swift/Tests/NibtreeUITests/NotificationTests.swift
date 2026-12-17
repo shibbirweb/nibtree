@@ -1,3 +1,4 @@
+import CoreGraphics
 import NibtreeTokens
 import Testing
 
@@ -14,6 +15,11 @@ struct NotificationTests {
         NNotificationLook(
             kind: .info, title: "Pushed", detail: detail, source: source, time: time, linked: linked,
             variant: variant, unread: unread, closes: closes)
+    }
+
+    /// Equal but for the last bits of a sum of fractions.
+    private func near(_ value: CGFloat, _ expected: CGFloat) -> Bool {
+        abs(value - expected) < 0.001
     }
 
     @Test("each kind has toastModel's icon, tone and name")
@@ -42,7 +48,7 @@ struct NotificationTests {
         let place = look().geometry(width: nil, link: nil)
         let title = NNotificationLook.line(NNotificationLook.titleFont).height
         let content = max(title, NIconSize.large.points)
-        #expect(place.size.height == content + 2 * (GMNotificationTokens.paddingY + NNotificationLook.cssBorder))
+        #expect(near(place.size.height, content + 2 * (GMNotificationTokens.paddingY + NNotificationLook.cssBorder)))
     }
 
     @Test("the close button keeps its room even while it is hidden")
@@ -50,17 +56,15 @@ struct NotificationTests {
         let open = look().geometry(width: nil, link: nil)
         let closing = look(closes: true).geometry(width: nil, link: nil)
         #expect(open.closeAt == nil)
-        #expect(open.bodyWidth - closing.bodyWidth == GMIconButtonTokens.microSize + GMNotificationTokens.gap)
-        #expect(
-            closing.closeAt?.x
-                == GMNotificationTokens.width - NNotificationLook.cssBorder - GMNotificationTokens.paddingRight
-                - GMIconButtonTokens.microSize)
+        #expect(near(open.bodyWidth - closing.bodyWidth, GMIconButtonTokens.microSize + GMNotificationTokens.gap))
+        let end = GMNotificationTokens.width - NNotificationLook.cssBorder - GMNotificationTokens.paddingRight
+        #expect(near(closing.closeAt?.x ?? 0, end - GMIconButtonTokens.microSize))
     }
 
     @Test("an unread dot sits at the end of the title's line")
     func dot() {
         let place = look(unread: true).geometry(width: nil, link: nil)
-        #expect(place.dot?.maxX == place.bodyX + place.bodyWidth)
+        #expect(near(place.dot?.maxX ?? 0, place.bodyX + place.bodyWidth))
         #expect(place.dot?.width == GMNotificationTokens.dot)
     }
 
@@ -77,7 +81,7 @@ struct NotificationTests {
     func detail() {
         let line = NNotificationLook.line(NNotificationLook.bodyFont).height
         let short = look(detail: "one\ntwo").geometry(width: nil, link: nil)
-        #expect(short.detailHeight == 2 * line)
+        #expect(near(short.detailHeight, 2 * line))
         let long = Array(repeating: "line", count: 40).joined(separator: "\n")
         #expect(look(detail: long).geometry(width: nil, link: nil).detailHeight == GMNotificationTokens.detailMaxHeight)
         #expect(look(detail: long).scrolls)
