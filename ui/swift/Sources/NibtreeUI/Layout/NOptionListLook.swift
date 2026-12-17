@@ -143,10 +143,21 @@ final class NOptionListPlaced: @unchecked Sendable {
     }
 }
 
+/// Turns an option list into a scroll view, once: its rows found they are taller than the box. The flag is set on
+/// the next turn of the main queue, as a layout cannot change state while it runs.
+struct NOptionListOverflow: @unchecked Sendable {
+    let scrolls: Binding<Bool>
+
+    func report() {
+        DispatchQueue.main.async { MainActor.assumeIsolated { scrolls.wrappedValue = true } }
+    }
+}
+
 /// The rows inside the box's padding: the labels' and backgrounds' canvas first, then one subview per option, each
-/// as wide as the room and as tall as its views and padding.
+/// as wide as the room and as tall as its views and padding. `overflow` hears when they do not fit the height offered.
 struct NOptionListRows: Layout {
     let look: NOptionListLook
+    let overflow: NOptionListOverflow?
 
     struct Cache {
         var room: CGFloat??
@@ -193,6 +204,9 @@ struct NOptionListRows: Layout {
         let rows = heights(subviews, room: room, cache: &cache)
         let labels = MainActor.assumeIsolated { look.labelHeights(room: room) }
         let tops = look.stack(labels: labels, rows: rows)
+        if let overflow, let offered = proposal.height, offered.isFinite, tops.height > offered + 0.5 {
+            overflow.report()
+        }
         look.placed.origin = bounds.origin
         look.placed.labelTops = tops.labels
         look.placed.rowTops = tops.rows

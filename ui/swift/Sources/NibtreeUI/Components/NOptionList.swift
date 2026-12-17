@@ -18,8 +18,9 @@ extension NOptionGroup: Sendable where Option: Sendable {}
 /// `OptionList` (docs/components/OptionList.md). `option` draws each option (a ThemeSwatch and a name) in a row with
 /// the token gap; `optionKey` is an option's id and `value` the picked one's. A click picks; with the keyboard's
 /// focus the arrows, Home, End and the page keys move the pick (`NOptionMove`), and the picked option stays in view.
-/// One canvas draws the box, another the group labels and the rows' backgrounds; the list scrolls (a scroll view)
-/// only when its options do not fit, like the web's `overflow-y: auto`.
+/// One canvas draws the box, another the group labels and the rows' backgrounds. The list becomes a scroll view only
+/// once its options do not fit, like the web's `overflow-y: auto` (a scroll view is an AppKit view and costs many
+/// times the rows; `ViewThatFits` would build the rows twice). It stays one after that, and its rows start over then.
 public struct NOptionList<Option, Content: View>: View {
     @Binding private var value: String?
     private let label: String
@@ -29,6 +30,7 @@ public struct NOptionList<Option, Content: View>: View {
     private let keys: [String]
     private let look: NOptionListLook
     @State private var hovered: Int?
+    @State private var scrolls = false
     @FocusState private var focused: Bool
 
     public init(
@@ -72,13 +74,14 @@ public struct NOptionList<Option, Content: View>: View {
     public var body: some View {
         let (selected, focus) = (selected, focused)
         NOptionListBox(focused: focus) {
-            ViewThatFits(in: .vertical) {
-                rows(selected: selected, focused: focus)
+            if scrolls {
                 ScrollViewReader { proxy in
-                    ScrollView(.vertical) { rows(selected: selected, focused: focus) }
+                    ScrollView(.vertical) { rows(selected: selected, focused: focus, overflow: nil) }
                         .onAppear { reveal(selected, in: proxy) }
                         .onChange(of: selected) { _, now in reveal(now, in: proxy) }
                 }
+            } else {
+                rows(selected: selected, focused: focus, overflow: NOptionListOverflow(scrolls: $scrolls))
             }
         }
         .focusable(!flat.isEmpty)
@@ -107,12 +110,12 @@ public struct NOptionList<Option, Content: View>: View {
         }
     }
 
-    private func rows(selected: Int?, focused: Bool) -> some View {
+    private func rows(selected: Int?, focused: Bool, overflow: NOptionListOverflow?) -> some View {
         let (look, hot) = (look, hovered)
         let row = NStackLayout(
             axis: .horizontal, spacing: GMOptionListTokens.optionGap, align: .center, justify: .start,
             insets: NOptionListLook.optionInsets)
-        return NOptionListRows(look: look) {
+        return NOptionListRows(look: look, overflow: overflow) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, size in
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette

@@ -1,12 +1,16 @@
 # Part 4 results: OptionList
 
 - Done: `NOptionList` written (component, look and layout, `NOptionMove` keys), story, 3 parity scenarios, tests,
-  web parity adapter, chapter lines. First push; CI pending.
+  web parity adapter, chapter lines. First push (f07919ce) compiled; speed failed on `option-list-first-picked`
+  (96.0 vs 93.0 ms). Second commit drops `ViewThatFits` (it builds the rows twice) for a scroll view made only
+  once the rows overflow, and merges the integration branch (icon fix de62e736).
 - Left: wait for the Swift UI CI on the PR head and fix what this part broke.
-- Decisions: none beyond the plan.
+- Decisions: the list scrolls by switching to a `ScrollView` once its rows report an overflow from layout
+  (`NOptionListOverflow`), not with `ViewThatFits` as `NPane` and `NStack` do. Reason: speed; it stays a scroll
+  view after that, and its rows start over at that moment.
 - Files: see the list below.
 - Open questions: none yet.
-- PR: pending.
+- PR: #208 (draft, into `feat/GM-146-swift-ui-library`).
 
 ## Files
 
@@ -23,4 +27,9 @@
 
 ## CI lines
 
-Pending.
+Run 50161251552 (head f07919ce), job "Swift UI parity (speed)":
+
+- `option-list-themes 152.3 / 215.0` ok
+- `option-list-none-picked 142.5 / 151.0` ok
+- `option-list-first-picked 96.0 / 93.0` FAIL (fixed in the next commit, to be checked)
+- `toolbar-top-bars 518.9 ms vs web 514.0 ms` FAIL: not this part's (Toolbar untouched); for `ci-baseline.md`.
