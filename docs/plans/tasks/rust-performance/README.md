@@ -90,7 +90,7 @@ belong to other sessions: never read their working files as the base, never writ
 ## Status
 
 - [x] Plan drafted 2026-12-18.
-- [ ] Part 1 re-audit
+- [x] Part 1 re-audit (2026-12-18): `audit.md`, 12 rows; 8 done, 3 partly done, R08 open; parts 2 to 4 proposed.
 
 ## Decisions
 
@@ -105,8 +105,15 @@ belong to other sessions: never read their working files as the base, never writ
 
 ## Handoff
 
-- Done: plan drafted, worktree and branch created from `origin/develop` at `18b91bf8`.
-- Left: part 1 (re-audit), then the implementation parts it proposes.
-- Decisions: D1 to D4.
-- Files: `README.md`, `part-01-re-audit.md`; `audit.md` to write in part 1.
-- Open questions: none.
+- Done: part 1. `audit.md` has R01 to R12 with State, `path:line` evidence (checked on `18b91bf8`, no drift from
+  `origin/develop`), Cost now and Do it?. Done: R01, R02, R04, R05, R06, R07, R09, R10. Partly done: R03, R11, R12.
+  Open: R08 (huge status, #100). No code changed.
+- Left: the owner agrees on the "Proposed parts" in `audit.md` (D3); the advisor then adds the part files. Proposed:
+  part 2 R08 virtualized Changes list, part 3 R08 status cap and whole-group actions (closes #100), part 4 optional
+  R12 shared file name test table (closes #105).
+- Decisions: D1 to D4; none added.
+- Files: `audit.md` (new), `README.md` (Status, Handoff).
+- Open questions: (1) Agree with parts 2 and 3 for R08, list first and cap second? The cap is risky: 44 files in
+  `src/lib` read `repoStore.statuses`. (2) Run part 4 (#105, test-only, not performance) or leave it? (3) #101 is
+  mostly covered by hashes and fingerprints and #102 is a search feature: close, keep open, or plan separately?
+  (4) `src/lib/views/files/fileGitInfo.ts:9` imports `diffLines` without using it; fold the cleanup into part 2?
