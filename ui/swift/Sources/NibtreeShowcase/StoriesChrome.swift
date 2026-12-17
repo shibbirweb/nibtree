@@ -82,6 +82,23 @@ extension Stories {
             ) { _ in }
             .frame(width: 320)
         },
+        Story("OptionList", group: "Forms") {
+            NOptionList(
+                groups: [
+                    NOptionGroup(label: "Light", options: ["Light"]),
+                    NOptionGroup(label: "Dark", options: ["Dark", "Monokai Charcoal"]),
+                ], optionKey: { $0 }, value: .constant("Monokai Charcoal"), label: "Color theme"
+            ) { name in
+                let dark = name != "Light"
+                NThemeSwatch(
+                    colors: NThemeSwatchColors(
+                        background: dark ? .black : .white, foreground: dark ? .white : .black, border: .gray,
+                        keyword: .pink, string: .orange, accent: .blue, selection: .indigo),
+                    label: name)
+                NText(name)
+            }
+            .frame(width: 320)
+        },
         Story("Tabs", group: "Navigation") {
             NStack(gap: .md, align: .start) {
                 NTabs(
