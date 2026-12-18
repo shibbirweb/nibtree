@@ -18,6 +18,8 @@ enum ChromeNode: Sendable {
         closable: Bool)
     case sideNav(items: [NSideNavItem], active: String?, label: String, variant: NSideNavVariant, emptyText: String)
     case choiceList(choices: [NChoice<String>], label: String)
+    /// The options are their ids; `rows` holds each one's `option` slot, its `$name` filled in.
+    case optionList(groups: [NOptionGroup<String>], value: String?, label: String, rows: [String: [ResolvedNode]])
     case tabs(tabs: [NTab<String>], value: String, label: String, variant: NTabsVariant, keepFocus: Bool)
     case segmented(
         options: [NSegmentedOption<String>], value: String, label: String, disabled: Bool, size: NSegmentedSize,
@@ -137,6 +139,24 @@ enum ChromeNode: Sendable {
                     danger: danger)
             }
             self = .choiceList(choices: choices, label: node.string("label") ?? "")
+        case "OptionList":
+            var rows: [String: [ResolvedNode]] = [:]
+            let groups = (node.list("groups") ?? []).compactMap { entry -> NOptionGroup<String>? in
+                guard let group = entry.record, case .list(let options)? = group["options"] else {
+                    return nil
+                }
+                let ids = options.compactMap { option -> String? in
+                    let id = option.record?["id"]?.text
+                    let name = option.record?["name"]?.text ?? ""
+                    if let id {
+                        rows[id] = ResolvedNode.list(node.slots?["option"]?.map { $0.replacing("$name", with: name) })
+                    }
+                    return id
+                }
+                return NOptionGroup(label: group["label"]?.text ?? "", options: ids)
+            }
+            self = .optionList(
+                groups: groups, value: node.string("value"), label: node.string("label") ?? "", rows: rows)
         case "Tabs":
             let tabs = (node.list("tabs") ?? []).compactMap { entry -> NTab<String>? in
                 guard let tab = entry.record, let value = tab["value"]?.text else {
@@ -198,6 +218,10 @@ extension ChromeNode {
             NSideNav(items: items, active: .constant(active), label: label, variant: variant, emptyText: emptyText)
         case .choiceList(let choices, let label):
             NChoiceList(choices: choices, label: label) { _ in }
+        case .optionList(let groups, let value, let label, let rows):
+            NOptionList(groups: groups, optionKey: { $0 }, value: .constant(value), label: label) { id in
+                ScenarioChildren(nodes: rows[id] ?? [])
+            }
         case .tabs(let tabs, let value, let label, let variant, let keepFocus):
             NTabs(tabs: tabs, value: .constant(value), label: label, variant: variant, keepFocus: keepFocus)
         case .segmented(let options, let value, let label, let disabled, let size, let variant):
