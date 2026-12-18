@@ -33,6 +33,7 @@ public enum GMIconName: String, CaseIterable, Sendable {
     case branch = "branch"
     case commit = "commit"
     case merge = "merge"
+    case folderTree = "folder-tree"
     case folderGit = "folder-git"
     case folder = "folder"
     case stash = "stash"
@@ -89,9 +90,11 @@ public enum GMIconName: String, CaseIterable, Sendable {
     case coffee = "coffee"
     case bot = "bot"
     case richEditor = "rich-editor"
+    case circleSlash = "circle-slash"
     case splitView = "split-view"
     case splitRows = "split-rows"
     case splitStacked = "split-stacked"
+    case splitAligned = "split-aligned"
     case splitThree = "split-three"
     case bell = "bell"
     case bellOff = "bell-off"
@@ -121,6 +124,7 @@ public enum GMIconName: String, CaseIterable, Sendable {
         case .branch: GMIconPaths.branch
         case .commit: GMIconPaths.commit
         case .merge: GMIconPaths.merge
+        case .folderTree: GMIconPaths.folderTree
         case .folderGit: GMIconPaths.folderGit
         case .folder: GMIconPaths.folder
         case .stash: GMIconPaths.stash
@@ -177,9 +181,11 @@ public enum GMIconName: String, CaseIterable, Sendable {
         case .coffee: GMIconPaths.coffee
         case .bot: GMIconPaths.bot
         case .richEditor: GMIconPaths.richEditor
+        case .circleSlash: GMIconPaths.circleSlash
         case .splitView: GMIconPaths.splitView
         case .splitRows: GMIconPaths.splitRows
         case .splitStacked: GMIconPaths.splitStacked
+        case .splitAligned: GMIconPaths.splitAligned
         case .splitThree: GMIconPaths.splitThree
         case .bell: GMIconPaths.bell
         case .bellOff: GMIconPaths.bellOff
