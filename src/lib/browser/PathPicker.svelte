@@ -42,10 +42,11 @@
         (request.mode === "save" && saveName(name, request.filters) !== "")),
   );
 
-  void go(start.folderPath ?? pathPicker.lastFolder);
-
-  // Listings can overlap (Enter, then the up arrow): only the newest one is shown.
+  // Listings can overlap (Enter, then the up arrow): only the newest one is shown. Declared before the first
+  // go() below, which reads it.
   let lastListing = 0;
+
+  void go(start.folderPath ?? pathPicker.lastFolder);
 
   async function go(folderPath: string | null): Promise<void> {
     const listingNumber = ++lastListing;

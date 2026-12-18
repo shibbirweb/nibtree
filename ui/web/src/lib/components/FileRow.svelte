@@ -1,6 +1,7 @@
 <!-- A changed file in a list: its status letter, type icon, name and dim folder, an optional tag and the actions
      that show on hover and on the selected row (stage, discard...), so the keyboard and screen readers reach them
-     too. Click selects, double-click or Enter opens. `checked` adds a box for lists that pick files, such as Shelve. -->
+     too. Click selects, double-click or Enter opens. `checked` adds a box for lists that pick files, such as
+     Shelve. -->
 <script lang="ts">
   import type { IconName } from "../icons";
   import type { FileKind } from "../logic/fileStatus";
