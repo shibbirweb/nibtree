@@ -16,9 +16,14 @@
   154810756871), where PaletteRow's four scenarios passed and two others failed: `fieldset-dim` 49.6 vs 40.0 (in
   `ci-baseline.md`) and `zoom-bar-actual` 85.5 vs 77.0 (NZoomBar, not in the baseline, not touched here; it passed
   in run 50161738894 and in the baseline run, so runner noise).
-- Then merged `origin/feat/GM-146-swift-ui-library` again (`5803fc23`, part 1's `ci-baseline.md`) and pushed; the
-  CI on that head is the last check.
-- Left: CI on the merged head.
+- Then merged `origin/feat/GM-146-swift-ui-library` again (`5803fc23`, part 1's `ci-baseline.md`). CI run
+  50206411973 on `e929733e`: Swift UI library (build, test), Swift UI parity (match), Frontend and every Rust job
+  passed; PaletteRow's speed scenarios passed. "Swift UI parity (speed)" (job 154839867146) failed only on
+  scenarios of components this part does not touch: `fieldset-dim` 44.5 vs 39.0 (baseline), `status-item-slots`
+  80.4 vs 78.0, `zoom-bar-fitted` 81.9 vs 73.0, `toolbar-rail-conflict` 384.3 vs 373.0. Which ones fail changes
+  from run to run (`toolbar-boxed-bars` and `zoom-bar-actual` before, passing now), all within a few ms of web:
+  runner noise, for the advisor to re-run or add to the baseline.
+- Left: nothing in PaletteRow. Open for the advisor: the noisy speed scenarios above.
 - Decisions: none new.
 - Files:
   - `ui/swift/Sources/NibtreeUI/Components/NPaletteRow.swift`: the view and its frame (`Layout`).
@@ -39,12 +44,15 @@
     `logic/` module (`NPaletteItem`) and `onPick`.
 - Drift from Base: `ci-baseline.md` did not exist when this part started; part 1 added it later (`5803fc23`,
   merged in), and speed failures are judged against it.
-- Open questions: none.
+- Open questions: should near-tie speed scenarios of untouched components (listed above) go into
+  `ci-baseline.md`? They make the speed job fail on most runs.
 - PR: #210 (draft, into `feat/GM-146-swift-ui-library`).
 
 ## CI lines
 
-From run 50161738894, job "Swift UI parity (match)" (154686266069) and "Swift UI parity (speed)" (154686265808):
+First seen in run 50161738894 (jobs 154686266069 match, 154686265808 speed). On the PR head `e929733e` (run
+50206411973, jobs 154839867421 match, 154839867146 speed) the match figures are the same and speed is story 123.3 vs
+340.0, files 110.0 vs 220.0, symbols 92.8 vs 237.0, narrow 66.4 vs 148.0 ms.
 
 | Scenario | Match (same spot) | Swift vs web |
 |---|---|---|
