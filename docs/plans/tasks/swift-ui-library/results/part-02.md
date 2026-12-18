@@ -1,8 +1,12 @@
 # Part 2 results: PaletteRow
 
 - Done: `NPaletteRow` written (one canvas plus the `end` buttons), with its item type, story, parity scenarios,
-  web adapter and tests. Not built locally (CI only). CI: waiting for the first run.
-- Left: CI on the PR's head commit; fix what it reports.
+  web adapter and tests. Not built locally (CI only). CI run 50161738894 on `b8a98187`: it compiled, and
+  "Swift UI parity (speed)" and "Swift UI parity (match)" passed with every PaletteRow scenario at 99.88% or better
+  and faster than web. "Swift UI library (build, test)" and "Frontend (check + Vitest)" were cancelled there: GitHub
+  never gave them a macOS runner ("not acquired by Runner of type hosted", capacity), not this part's doing.
+  Then merged `origin/feat/GM-146-swift-ui-library` (`de62e736`, the icon fix) and pushed; CI runs on that head.
+- Left: CI on the PR's head commit (the merge); the Swift build and tests still have to pass there.
 - Decisions: none new.
 - Files:
   - `ui/swift/Sources/NibtreeUI/Components/NPaletteRow.swift`: the view and its frame (`Layout`).
@@ -24,8 +28,15 @@
 - Drift from Base: `ci-baseline.md` does not exist yet (part 1 not finished when this part started), so speed
   failures are judged against the integration branch's own CI.
 - Open questions: none.
-- PR: to be opened.
+- PR: #210 (draft, into `feat/GM-146-swift-ui-library`).
 
 ## CI lines
 
-To be filled from the run log.
+From run 50161738894, job "Swift UI parity (match)" (154686266069) and "Swift UI parity (speed)" (154686265808):
+
+| Scenario | Match (same spot) | Swift vs web |
+|---|---|---|
+| palette-row-story | 100.00% (100.00%) | 155.1 ms vs 363.0 ms |
+| palette-row-files | 99.95% (99.88%) | 112.9 ms vs 284.0 ms |
+| palette-row-symbols | 100.00% (100.00%) | 107.2 ms vs 206.0 ms |
+| palette-row-narrow | 99.98% (99.96%) | 64.3 ms vs 137.0 ms |
