@@ -27,6 +27,27 @@ extension Stories {
             }
             .frame(width: 300)
         },
+        Story("PaletteRow", group: "Overlays") {
+            NStack(gap: .none) {
+                NPaletteRow(
+                    item: NPaletteItem(id: "1", title: "cart.ts", ranges: [0..<4], icon: .file, folder: "src/lib"),
+                    selected: true)
+                NPaletteRow(item: NPaletteItem(id: "2", title: "Pull", category: "Git", keys: "⇧⌘P"))
+                NPaletteRow(item: NPaletteItem(id: "3", title: "Word Wrap", category: "View", checked: true))
+                NPaletteRow(
+                    item: NPaletteItem(
+                        id: "4", title: "Push", category: "Git", disabled: true, reason: "No repository"))
+                NPaletteRow(
+                    item: NPaletteItem(
+                        id: "5", title: "total", badge: NPaletteItem.Badge(letter: "F", tone: .function), depth: 1,
+                        container: "Cart"))
+                NPaletteRow(item: NPaletteItem(id: "6", title: "Go to line", prefix: ":"))
+                NPaletteRow(
+                    item: NPaletteItem(
+                        id: "7", title: "tax.ts", icon: .file, folder: "src", tone: .modified, dirty: true))
+            }
+            .frame(width: 420)
+        },
         Story("ListRow", group: "Layout") {
             NStack(gap: .none) {
                 NListRow(label: "CartItems.svelte", description: "src/lib/components")
