@@ -12,7 +12,13 @@
 - Speed failures this part did not cause (run 50189320855, job 154782240396), in components it does not touch, all
   passing in run 50161738894 a few hours earlier, so runner noise: `toolbar-boxed-bars` 572.9 ms vs web 419.0,
   `fieldset-dim` 43.0 vs 39.0, `zoom-bar-actual` 95.7 vs 92.0, `toolbar-rail-conflict` 426.2 vs 420.0.
-- Left: CI on the new head (the wiki fix).
+- CI run 50197673882 on `46d8efda` (the wiki fix): every job passed but "Swift UI parity (speed)" (job
+  154810756871), where PaletteRow's four scenarios passed and two others failed: `fieldset-dim` 49.6 vs 40.0 (in
+  `ci-baseline.md`) and `zoom-bar-actual` 85.5 vs 77.0 (NZoomBar, not in the baseline, not touched here; it passed
+  in run 50161738894 and in the baseline run, so runner noise).
+- Then merged `origin/feat/GM-146-swift-ui-library` again (`5803fc23`, part 1's `ci-baseline.md`) and pushed; the
+  CI on that head is the last check.
+- Left: CI on the merged head.
 - Decisions: none new.
 - Files:
   - `ui/swift/Sources/NibtreeUI/Components/NPaletteRow.swift`: the view and its frame (`Layout`).
@@ -31,8 +37,8 @@
   - `ui/swift/Tests/NibtreeUITests/PaletteRowTests.swift`: suite `PaletteRowTests`.
   - `docs/wiki/developer/Swift-UI-Library.md`: the chapter has no list of twins, so one sentence on props typed by a
     `logic/` module (`NPaletteItem`) and `onPick`.
-- Drift from Base: `ci-baseline.md` does not exist yet (part 1 not finished when this part started), so speed
-  failures are judged against the integration branch's own CI.
+- Drift from Base: `ci-baseline.md` did not exist when this part started; part 1 added it later (`5803fc23`,
+  merged in), and speed failures are judged against it.
 - Open questions: none.
 - PR: #210 (draft, into `feat/GM-146-swift-ui-library`).
 
