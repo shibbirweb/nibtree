@@ -5,8 +5,14 @@
   "Swift UI parity (speed)" and "Swift UI parity (match)" passed with every PaletteRow scenario at 99.88% or better
   and faster than web. "Swift UI library (build, test)" and "Frontend (check + Vitest)" were cancelled there: GitHub
   never gave them a macOS runner ("not acquired by Runner of type hosted", capacity), not this part's doing.
-  Then merged `origin/feat/GM-146-swift-ui-library` (`de62e736`, the icon fix) and pushed; CI runs on that head.
-- Left: CI on the PR's head commit (the merge); the Swift build and tests still have to pass there.
+  Then merged `origin/feat/GM-146-swift-ui-library` (`de62e736`, the icon fix). CI run 50189320855 on `4e1eef76`:
+  "Swift UI library (build, test)" and "Swift UI parity (match)" passed, PaletteRow's speed scenarios passed again;
+  "Frontend (check + Vitest)" failed on the wiki check (this part's sentence made `Swift-UI-Library.md` 1203 words,
+  over 1200), fixed by shortening it; the wiki check passes locally.
+- Speed failures this part did not cause (run 50189320855, job 154782240396), in components it does not touch, all
+  passing in run 50161738894 a few hours earlier, so runner noise: `toolbar-boxed-bars` 572.9 ms vs web 419.0,
+  `fieldset-dim` 43.0 vs 39.0, `zoom-bar-actual` 95.7 vs 92.0, `toolbar-rail-conflict` 426.2 vs 420.0.
+- Left: CI on the new head (the wiki fix).
 - Decisions: none new.
 - Files:
   - `ui/swift/Sources/NibtreeUI/Components/NPaletteRow.swift`: the view and its frame (`Layout`).
