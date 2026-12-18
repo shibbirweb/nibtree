@@ -149,7 +149,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 ## Status
 
 - [x] Plan drafted 2026-12-18.
-- [ ] Part 1 CI baseline
+- [x] Part 1 CI baseline
 - [ ] Part 2 PaletteRow
 - [ ] Part 3 Notification
 - [ ] Part 4 OptionList
@@ -228,9 +228,15 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 
 ## Handoff
 
-- Done: plan drafted; develop merged into the branch (88afc054) and pushed by an earlier session; the regenerated
-  Swift icon files (GMIcons.swift, GMIconPaths.swift, GMIconPaths2.swift) are uncommitted in the worktree.
-- Left: part 1 (CI baseline), then parts 2 to 57, one component each.
-- Decisions: D1 to D7.
-- Files: `README.md`, the part files; `ci-baseline.md` to write in part 1.
-- Open questions: none.
+- Done: part 1. Icon fix `de62e736` (`fix:[GM-215] regenerate the Swift icons after merging develop`) pushed to
+  `feat/GM-146-swift-ui-library`; it fixed "Windows frontend (check + Vitest)". CI run 50159939875 on it:
+  "Swift UI library (build, test)" and "Swift UI parity (match)" pass, speed 265 of 267 (fieldset-dim 39.7 vs
+  33.0 ms, toolbar-top-bars 483.6 vs 438.0). "Browser version" (run 50159939830) fails on Linux x64 only, flaky
+  Git menu UI tests seen on unrelated branches too. All in `ci-baseline.md`.
+- Left: parts 2 to 57 (2, 3 and 4 already have branches and CI runs).
+- Decisions: D1 to D7; none new.
+- Files: `ci-baseline.md` (new), this README (Status, Handoff); the three icon files in
+  `ui/swift/Sources/NibtreeTokens/`.
+- Open questions: the two baseline speed scenarios (NFieldset, NToolbar) belong to no part; a speed pass for them
+  is the advisor's call. The macOS "Rust (cargo test + clippy)" job may be cancelled for lack of a runner: re-run
+  it, it passed on attempt 2. CI on this README commit is checked after this Handoff was written.
