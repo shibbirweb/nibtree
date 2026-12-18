@@ -112,7 +112,7 @@
           "component": "Notification",
           "props": {
             "kind": "error",
-            "title": "Could not push feature/notification-balloons to origin",
+            "title": "Could not push the notification-balloons branch to origin",
             "source": "a-repository-with-a-rather-long-folder-name",
             "unread": true,
             "closable": true
