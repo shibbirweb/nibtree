@@ -26,3 +26,9 @@ library itself is described in [UI-Library.md](UI-Library.md).
 - **Git Console rows could not be reached with the keyboard.** A List tells its Rows that it owns the keys, so a Row there is not a button. That is right for a listbox or a tree, but a plain list (`role="list"`) has no keys of its own. The List context now says whether the list owns the keys, and in a plain list a Row with `onclick` stays a button.
 
 - **The Navigation Bar's list would not close with Esc.** When the window came back to the front, the focus could land on the page instead of the list's search field. CrumbPopup only listened for keys on that field, so Esc did nothing, and while the list stayed open the Command Palette and every other shortcut waited behind it. CrumbPopup now also takes keys that fall to the page through `strayKeys` (the same fix Dialog got for Esc after a removed button), and `ownsStrayKey` lets a popup that is not modal take them while no modal dialog is open. The list's keys moved to `crumbPopupKey` in `logic/crumbs.ts`, with tests, and the palette UI test blurs the field and presses Esc.
+
+- **A selected change did not show its Stage and Discard buttons.** GM-200 made a selected Row show its actions,
+  but the Changes list draws its rows with FileRow, which still showed them only on hover. With the keyboard the
+  buttons never appeared, and the Linux UI tests timed out on Stage when a redraw dropped the hover. FileRow now
+  shows its actions on hover, on the selected row and while a button in it has the focus, the same rule as Row,
+  so every list with row actions behaves the same.

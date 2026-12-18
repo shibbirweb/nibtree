@@ -60,7 +60,9 @@ export const rowDocs: ComponentDoc[] = [
   {
     name: "FileRow",
     group: "Navigation",
-    summary: "A changed file in a list: status letter, type icon, name, dim folder, tag and hover actions.",
+    summary:
+      "A changed file in a list: status letter, type icon, name, dim folder, tag, and actions shown on hover " +
+      "and on the selected row.",
     usage:
       "Use in the Changes list, commit details, shelf and compare views. `checked` adds a box for lists that " +
       "pick files. Keep actions to two or three icons.",

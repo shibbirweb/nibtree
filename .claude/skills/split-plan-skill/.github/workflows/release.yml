@@ -1,0 +1,113 @@
+name: release
+
+# Releases @shibbirweb/split-plan-skill when main gets a package.json version that has no release yet.
+# A push to main with an already released version does nothing.
+# Order: checks, npm publish, then tag vX.Y.Z and the GitHub release. The tag is created last, so a run
+# that fails before it is retried by running the workflow again; npm publish is skipped when that
+# version is already on npm.
+# npm auth works two ways. Until a trusted publisher is set up on npmjs.com, npm publish uses the
+# NPM_TOKEN repository secret. Once the package has a trusted publisher for this repository and the
+# workflow file name release.yml, npm 11.5.1 or newer signs in with the job's OIDC token (id-token: write)
+# and NPM_TOKEN can be removed. Renaming this file breaks trusted publishing until npmjs.com is updated.
+# The release description is the version's section of CHANGELOG.md, without its heading.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      released: ${{ steps.version.outputs.released }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is this version released yet
+        id: version
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          set +e
+          git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" > /dev/null
+          FOUND=$?
+          set -e
+          if [ "$FOUND" -eq 0 ]; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::v${VERSION} is already released, nothing to release. Bump package.json version and add its CHANGELOG.md section to release."
+          elif [ "$FOUND" -eq 2 ]; then
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::v${VERSION} has no tag yet, releasing it."
+          else
+            echo "::error::Could not list the tags on origin (git ls-remote exit code ${FOUND})."
+            exit 1
+          fi
+
+  release:
+    needs: version
+    if: needs.version.outputs.released == 'false' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+      - name: Validator tests
+        run: node tests/run-tests.js
+      - name: Installer tests
+        run: node tests/installer.test.js
+      - name: Changelog script tests
+        run: node tests/changelog.test.js
+      - name: Context budget (description, SKILL.md, references)
+        run: node tests/budget.test.js
+      - name: Sample plan passes the validator
+        run: node scripts/validate_plan.js examples/sample-plan
+      - name: No em-dash characters
+        run: |
+          if grep -rl $'\xe2\x80\x94' --exclude-dir=.git . ; then
+            echo "em-dash found" && exit 1
+          fi
+      - name: CHANGELOG.md has a section for this version
+        run: node .github/scripts/changelog-section.js --check "$VERSION"
+      - name: Write the release notes
+        run: node .github/scripts/changelog-section.js "$VERSION" > "$RUNNER_TEMP/release-notes.md"
+      - name: npm 11.5.1 or newer for trusted publishing
+        run: |
+          npm install -g "npm@^11.5.1"
+          npm --version
+      - name: Publish to npm
+        run: |
+          NAME="$(node -p "require('./package.json').name")"
+          PUBLISHED="$(npm view "${NAME}@${VERSION}" version 2> /dev/null || true)"
+          if [ "$PUBLISHED" = "$VERSION" ]; then
+            echo "::notice::${NAME}@${VERSION} is already on npm, skipping npm publish."
+          else
+            # npm uses the OIDC trusted publisher when npmjs.com has one for this workflow, else NODE_AUTH_TOKEN.
+            npm publish --provenance --access public
+          fi
+        env:
+          # Empty once the NPM_TOKEN secret is removed; trusted publishing needs no token.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Create the tag and the GitHub release
+        run: |
+          gh release create "v${VERSION}" \
+            --title "v${VERSION}" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --target "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

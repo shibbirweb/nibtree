@@ -19,7 +19,7 @@
   import type { BrowseListing } from "$lib/types";
   import { dialogs } from "$lib/ui/dialog.svelte";
   import { pathPicker } from "./pickerStore.svelte";
-  import { chosenPath, pickStart, saveName, shownEntries, type PickRequest } from "./pathPickerModel";
+  import { chosenPath, keptSelection, pickStart, saveName, shownEntries, type PickRequest } from "./pathPickerModel";
 
   let { request }: { request: PickRequest } = $props();
 
@@ -42,16 +42,27 @@
         (request.mode === "save" && saveName(name, request.filters) !== "")),
   );
 
+  // Listings can overlap (Enter, then the up arrow): only the newest one is shown. Declared before the first
+  // go() below, which reads it.
+  let lastListing = 0;
+
   void go(start.folderPath ?? pathPicker.lastFolder);
 
   async function go(folderPath: string | null): Promise<void> {
+    const listingNumber = ++lastListing;
     try {
       const next = await api.browseFolder(folderPath);
+      if (listingNumber !== lastListing) {
+        return;
+      }
+      selected = keptSelection(selected, listing?.folderPath ?? null, next);
       listing = next;
       typedPath = next.folderPath;
-      selected = null;
       error = "";
     } catch (failure) {
+      if (listingNumber !== lastListing) {
+        return;
+      }
       // A typed path that does not open keeps the folder shown and says why.
       error = errorMessage(failure);
       if (listing === null && folderPath !== null) {
