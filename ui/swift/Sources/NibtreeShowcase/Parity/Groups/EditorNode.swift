@@ -63,8 +63,10 @@ enum EditorNode: Sendable {
                 maxHeight: node.string("maxHeight").flatMap(NCodeHeight.init(rawValue:)) ?? .none,
                 label: node.string("label"))
         case "CodeView":
+            // A list of lines, when the code is too long for one line of JSON.
+            let lines = (node.list("source") ?? []).compactMap(\.text)
             self = .codeView(
-                source: node.string("source") ?? "",
+                source: node.string("source") ?? lines.joined(separator: "\n"),
                 language: node.string("language").flatMap(NCodeView.Language.init) ?? .plain,
                 lineNumbers: node.flag("lineNumbers", default: true), copy: node.flag("copy", default: true),
                 maxHeight: node.string("maxHeight").flatMap(NCodeHeight.init(rawValue:)) ?? .large)

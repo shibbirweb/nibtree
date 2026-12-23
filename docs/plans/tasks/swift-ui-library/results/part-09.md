@@ -3,8 +3,9 @@
 - Done: `NCodeView`, the Swift twin of the web `CodeView`, written but **not compiled**: no Swift job runs before
   part 58 (D13). One canvas draws the box, the line numbers and the code at rest. It becomes selectable text once the
   pointer is over it, and a scroll view once the code does not fit, where the line numbers stay at the left. Also its
-  story, eight parity scenarios, `CodeViewTests` (6 tests), `CodeHighlightTests` (10 tests) and the harness case. No
-  web adapter was needed.
+  story, eight parity scenarios, `CodeViewTests` (6 tests), `CodeHighlightTests` (10 tests) and the harness case. A
+  web adapter, `ui/web/src/native/adapters/CodeView.svelte`, lets a scenario give `source` as a list of lines, since
+  code in one JSON string breaks the 120-column rule.
 - Left: compile, tests, match and speed, all in part 58.
 - Decisions:
   - Swift has no CodeMirror, so the colors come from a small highlighter of our own, `NCodeHighlight`, in plain Swift
