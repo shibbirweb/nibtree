@@ -218,7 +218,7 @@
           "component": "EmptyState",
           "props": {
             "title": "Could not read the three versions of this file",
-            "hint": "The file was changed outside the app while the merge was open. Close the merge tool, reload the repository and open the file again.",
+            "hint": "It changed outside the app. Close the merge tool, reload and open the file again.",
             "icon": "alert",
             "strong": true
           }
