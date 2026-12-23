@@ -1,0 +1,263 @@
+[
+  {
+    "id": "reorder-list-commits",
+    "width": 420,
+    "node": {
+      "component": "ReorderList",
+      "props": { "items": ["a1b2c3d", "b2c3d4e", "c3d4e5f"], "label": "Commits to rebase" },
+      "slots": {
+        "row-a1b2c3d": [
+          { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "a1b2c3d" },
+          { "component": "Text", "text": "Add tax rules" }
+        ],
+        "row-b2c3d4e": [
+          { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "b2c3d4e" },
+          { "component": "Text", "text": "Round tax to cents" }
+        ],
+        "row-c3d4e5f": [
+          { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "c3d4e5f" },
+          { "component": "Text", "text": "Fix a typo" }
+        ]
+      }
+    }
+  },
+  {
+    "id": "reorder-list-rebase",
+    "width": 560,
+    "node": {
+      "component": "ReorderList",
+      "props": {
+        "items": ["a1b2c3d", "b2c3d4e", "c3d4e5f"],
+        "label": "Commits to rebase",
+        "dragBy": "row",
+        "maxHeight": "medium"
+      },
+      "slots": {
+        "row-a1b2c3d": [
+          {
+            "component": "Select",
+            "props": {
+              "options": [
+                { "value": "pick", "label": "Pick" },
+                { "value": "reword", "label": "Reword" },
+                { "value": "squash", "label": "Squash" },
+                { "value": "drop", "label": "Drop" }
+              ],
+              "value": "pick",
+              "label": "Action",
+              "size": "small",
+              "width": "xsmall"
+            }
+          },
+          { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "a1b2c3d" },
+          {
+            "component": "Stack",
+            "props": { "grow": true },
+            "children": [{ "component": "Text", "props": { "truncate": true }, "text": "Add tax rules" }]
+          },
+          { "component": "Text", "props": { "tone": "dim", "size": "small" }, "text": "Ada Lovelace" }
+        ],
+        "row-b2c3d4e": [
+          {
+            "component": "Select",
+            "props": {
+              "options": [
+                { "value": "pick", "label": "Pick" },
+                { "value": "reword", "label": "Reword" },
+                { "value": "squash", "label": "Squash" },
+                { "value": "drop", "label": "Drop" }
+              ],
+              "value": "squash",
+              "label": "Action",
+              "size": "small",
+              "width": "xsmall"
+            }
+          },
+          { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "b2c3d4e" },
+          {
+            "component": "Stack",
+            "props": { "grow": true },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "truncate": true },
+                "text": "Add the cart page with every product the shop sells and its long description, prices and tax"
+              }
+            ]
+          },
+          { "component": "Text", "props": { "tone": "dim", "size": "small" }, "text": "Grace Hopper" }
+        ],
+        "row-c3d4e5f": [
+          {
+            "component": "Select",
+            "props": {
+              "options": [
+                { "value": "pick", "label": "Pick" },
+                { "value": "reword", "label": "Reword" },
+                { "value": "squash", "label": "Squash" },
+                { "value": "drop", "label": "Drop" }
+              ],
+              "value": "drop",
+              "label": "Action",
+              "size": "small",
+              "width": "xsmall",
+              "disabled": true
+            }
+          },
+          { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "c3d4e5f" },
+          {
+            "component": "Stack",
+            "props": { "grow": true },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "truncate": true, "strike": true, "tone": "faint" },
+                "text": "Fix a typo"
+              }
+            ]
+          },
+          { "component": "Text", "props": { "tone": "dim", "size": "small" }, "text": "Ada Lovelace" }
+        ]
+      }
+    }
+  },
+  {
+    "id": "reorder-list-groups",
+    "width": 460,
+    "node": {
+      "component": "ReorderList",
+      "props": {
+        "items": ["a1b2c3d", "b2c3d4e", "c3d4e5f", "d4e5f6a"],
+        "label": "Commits to rebase",
+        "dragBy": "grip",
+        "maxHeight": "large"
+      },
+      "slots": {
+        "heading-a1b2c3d": [{ "component": "SectionTitle", "props": { "title": "On main", "variant": "band" } }],
+        "row-a1b2c3d": [
+          { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "a1b2c3d" },
+          {
+            "component": "Stack",
+            "props": { "grow": true },
+            "children": [{ "component": "Text", "props": { "truncate": true }, "text": "Add tax rules" }]
+          }
+        ],
+        "row-b2c3d4e": [
+          { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "b2c3d4e" },
+          {
+            "component": "Stack",
+            "props": { "grow": true },
+            "children": [{ "component": "Text", "props": { "truncate": true }, "text": "Round tax to cents" }]
+          }
+        ],
+        "detail-b2c3d4e": [
+          {
+            "component": "Stack",
+            "props": { "paddingX": "md", "paddingY": "xs" },
+            "children": [
+              {
+                "component": "TextArea",
+                "props": { "mono": true, "rows": "normal", "value": "Round tax to cents\n\nThe total was a cent off." }
+              }
+            ]
+          }
+        ],
+        "heading-c3d4e5f": [
+          { "component": "SectionTitle", "props": { "title": "On feature/cart", "variant": "band" } }
+        ],
+        "row-c3d4e5f": [
+          { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "c3d4e5f" },
+          {
+            "component": "Stack",
+            "props": { "grow": true },
+            "children": [{ "component": "Text", "props": { "truncate": true }, "text": "Fix a typo" }]
+          }
+        ],
+        "row-d4e5f6a": [
+          { "component": "Tag", "props": { "variant": "outline", "size": "small" }, "text": "merge" },
+          { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "d4e5f6a" },
+          {
+            "component": "Stack",
+            "props": { "grow": true },
+            "children": [{ "component": "Text", "props": { "truncate": true }, "text": "Merge feature/cart" }]
+          }
+        ],
+        "detail-d4e5f6a": [
+          {
+            "component": "Stack",
+            "props": { "paddingX": "md", "paddingY": "xs" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "tone": "dim", "size": "small" },
+                "text": "Dropping it drops the branch it merged."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "reorder-list-long",
+    "width": 260,
+    "node": {
+      "component": "ReorderList",
+      "props": { "items": ["one", "two", "three"], "label": "Long names", "maxHeight": "small" },
+      "slots": {
+        "row-one": [
+          { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "a1b2c3d" },
+          {
+            "component": "Stack",
+            "props": { "grow": true },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "truncate": true },
+                "text": "Add the cart page with every product the shop sells and its long description, prices and tax"
+              }
+            ]
+          },
+          { "component": "Text", "props": { "tone": "dim", "size": "small" }, "text": "Ada Lovelace" }
+        ],
+        "row-two": [
+          {
+            "component": "Stack",
+            "props": { "grow": true, "gap": "xxs" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "truncate": true },
+                "text": "feature/cart-with-a-very-long-branch-name-that-does-not-fit"
+              },
+              {
+                "component": "Text",
+                "props": { "truncate": true, "tone": "dim", "size": "small" },
+                "text": "https://github.com/shop/a-storefront-with-a-very-long-name.git"
+              }
+            ]
+          }
+        ],
+        "row-three": [
+          { "component": "Text", "text": "short" },
+          { "component": "Spacer" },
+          { "component": "Text", "props": { "tone": "dim" }, "text": "end" }
+        ]
+      }
+    }
+  },
+  {
+    "id": "reorder-list-one",
+    "width": 300,
+    "node": {
+      "component": "ReorderList",
+      "props": { "items": ["only"], "label": "Remotes", "maxHeight": "none" },
+      "slots": { "row-only": [{ "component": "Text", "text": "The only row" }] }
+    }
+  },
+  {
+    "id": "reorder-list-empty",
+    "width": 300,
+    "node": { "component": "ReorderList", "props": { "items": [], "label": "Nothing to order" } }
+  }
+]

@@ -10,6 +10,7 @@ enum ListsNode: Sendable {
     case listBox(BoxProps, children: [ResolvedNode])
     case listRegion(RegionProps, children: [ResolvedNode])
     case pickList(PickProps)
+    case reorderList(ReorderProps, [ReorderEntry])
 
     struct BoxProps: Sendable {
         let label: String
@@ -20,6 +21,25 @@ enum ListsNode: Sendable {
     struct PickProps: Sendable {
         let items: [NPickItem]
         let label, placeholder, emptyText, query: String
+    }
+
+    struct ReorderProps: Sendable {
+        let label: String
+        let dragBy: NReorderDragBy
+        let maxHeight: NListBoxMaxHeight
+    }
+
+    /// An item of a ReorderList: an id, and what the slots `row-<id>`, `heading-<id>` and `detail-<id>` draw for it.
+    struct ReorderEntry: Sendable {
+        let id: String
+        let row, heading, detail: [ResolvedNode]
+
+        init(id: String, slots: [String: [ScenarioNode]]?) {
+            self.id = id
+            row = ResolvedNode.list(slots?["row-\(id)"])
+            heading = ResolvedNode.list(slots?["heading-\(id)"])
+            detail = ResolvedNode.list(slots?["detail-\(id)"])
+        }
     }
 
     struct RegionProps: Sendable {
@@ -114,6 +134,13 @@ enum ListsNode: Sendable {
                     items: (node.list("items") ?? []).compactMap(Self.pickItem), label: node.string("label") ?? "",
                     placeholder: node.string("placeholder") ?? "Type to filter",
                     emptyText: node.string("emptyText") ?? "Nothing matches", query: node.string("query") ?? ""))
+        case "ReorderList":
+            self = .reorderList(
+                ReorderProps(
+                    label: node.string("label") ?? "",
+                    dragBy: node.string("dragBy").flatMap(NReorderDragBy.init) ?? .grip,
+                    maxHeight: node.string("maxHeight").flatMap(NListBoxMaxHeight.init) ?? .none),
+                (node.list("items") ?? []).compactMap(\.text).map { ReorderEntry(id: $0, slots: node.slots) })
         default:
             return nil
         }
@@ -170,6 +197,17 @@ extension ListsNode {
             NPickList(
                 items: props.items, label: props.label, placeholder: props.placeholder, emptyText: props.emptyText,
                 query: Binding.constant(props.query), onPick: { _ in })
+        case .reorderList(let props, let entries):
+            NReorderList(
+                items: entries, itemKey: { $0.id }, label: props.label, onReorder: { _, _ in }, dragBy: props.dragBy,
+                maxHeight: props.maxHeight
+            ) { entry, _ in
+                ScenarioChildren.content(entry.row)
+            } heading: { entry, _ in
+                ScenarioChildren.content(entry.heading)
+            } detail: { entry, _ in
+                ScenarioChildren.content(entry.detail)
+            }
         }
     }
 }

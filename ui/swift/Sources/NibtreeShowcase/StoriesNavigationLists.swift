@@ -7,6 +7,7 @@ extension Stories {
         Story("List", group: "Navigation") { ListStory() },
         Story("ListRegion", group: "Navigation") { ListRegionStory() },
         Story("PickList", group: "Navigation") { PickListStory() },
+        Story("ReorderList", group: "Navigation") { ReorderListStory() },
     ]
 }
 

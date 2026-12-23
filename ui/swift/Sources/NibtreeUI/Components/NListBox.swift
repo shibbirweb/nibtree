@@ -53,18 +53,7 @@ public struct NListBox<Content: View>: View {
     public var body: some View {
         rows
             .clipShape(NListBoxInside())
-            .background {
-                Canvas(opaque: false, rendersAsynchronously: false) { context, size in
-                    MainActor.assumeIsolated {
-                        let palette = context.environment.nibtreePalette
-                        context.withCGContext { cg in
-                            NOptionListLook.drawBox(
-                                box: CGRect(origin: .zero, size: size), fill: .editorBg, focused: false,
-                                palette: palette, in: cg)
-                        }
-                    }
-                }
-            }
+            .background { NListBoxFace() }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
     }
