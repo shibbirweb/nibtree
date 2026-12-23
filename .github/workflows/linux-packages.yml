@@ -7,6 +7,8 @@ name: Linux packages
 
 on:
   pull_request:
+    # Swift component pull requests change no app code: this runs on their common branch's pull request instead.
+    branches-ignore: [feat/GM-146-swift-ui-library]
   workflow_dispatch:
 
 permissions:

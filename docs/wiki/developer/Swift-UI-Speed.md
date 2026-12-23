@@ -59,3 +59,9 @@ handles are adjusted with VoiceOver's increment and decrement instead of the web
 ## Keeping this page in sync
 
 Update it when a finding changes how components are built.
+
+## CI for one component
+
+GitHub has few macOS runners, and a job can wait hours for one. So a pull request into the Swift library's common branch (`feat/GM-146-swift-ui-library`), which holds one component, runs only what checks it: the Swift build and tests, match and speed on macOS, and the frontend checks on Linux and Windows. The Rust jobs, the app packages and the browser version are skipped there. They all run on the common branch's own pull request into `develop`, so nothing reaches `develop` without them.
+
+A newer push to a pull request also cancels its older CI run. The rules are in `ci.yml` (`github.base_ref`) and in the other workflows (`branches-ignore`).
