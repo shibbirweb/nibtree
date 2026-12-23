@@ -2,8 +2,7 @@ import NibtreeUI
 import SwiftUI
 
 extension LayoutNode {
-    /// A PaneRow scenario's props, read in `LayoutNode`'s `case "PaneRow":` (kept here, as that file is near the line
-    /// limit).
+    /// A PaneRow scenario's props, read in `LayoutNode`'s init (kept here, as that file is near the line limit).
     struct PaneRowProps: Sendable {
         /// A pane with its content: the node's slot named after its key.
         struct Pane: NPaneShare, Sendable {
