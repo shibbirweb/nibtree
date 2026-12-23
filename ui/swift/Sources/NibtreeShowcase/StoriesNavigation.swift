@@ -80,6 +80,7 @@ extension Stories {
             .frame(width: 480)
         },
         Story("PatchView", group: "Editor") { PatchViewStory() },
+        Story("FindBar", group: "Editor") { FindBarStory() },
     ]
 }
 
