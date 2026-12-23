@@ -154,6 +154,7 @@ private struct NRowBody<Content: View, Actions: View>: View {
             }
         }
         .environment(\.nibtreeCurrentColor, look.disabled ? .textFaint : .text)
+        .layoutValue(key: NEndLine.self, value: look.line ? .inside : .none)
     }
 }
 

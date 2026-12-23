@@ -73,7 +73,7 @@ struct NOptionListLook: Sendable {
         let inset = placed.boxed ? Self.border : 0
         if placed.boxed {
             Self.drawBox(
-                box: CGRect(origin: .zero, size: size).insetBy(dx: spread, dy: spread), focused: focused,
+                box: CGRect(origin: .zero, size: size).insetBy(dx: spread, dy: spread), fill: .panel, focused: focused,
                 palette: palette, in: cg)
         }
         let origin = placed.origin
@@ -111,10 +111,10 @@ struct NOptionListLook: Sendable {
         }
     }
 
-    /// The box: the panel color in a rounded border, accent with a soft ring while it has the keyboard's focus (like
+    /// The box: its color in a rounded border, accent with a soft ring while it has the keyboard's focus (like
     /// Input.svelte's ring). `box` is where the border goes in a canvas that leaves room for the ring.
     @MainActor
-    static func drawBox(box: CGRect, focused: Bool, palette: Palette, in cg: CGContext) {
+    static func drawBox(box: CGRect, fill: GMColorToken, focused: Bool, palette: Palette, in cg: CGContext) {
         let radius = GMRadius.control
         if focused {
             let ring = palette.cgColor(.accent)
@@ -128,7 +128,7 @@ struct NOptionListLook: Sendable {
         }
         let outer = CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil)
         cg.addPath(outer)
-        cg.setFillColor(palette.cgColor(.panel))
+        cg.setFillColor(palette.cgColor(fill))
         cg.fillPath()
         cg.addPath(outer)
         cg.addPath(
@@ -255,7 +255,7 @@ struct NOptionListBox<Content: View>: View {
                     context.withCGContext { cg in
                         NOptionListLook.drawBox(
                             box: CGRect(origin: .zero, size: size).insetBy(dx: spread, dy: spread),
-                            focused: context.environment.isFocused, palette: palette, in: cg)
+                            fill: .panel, focused: context.environment.isFocused, palette: palette, in: cg)
                     }
                 }
             }

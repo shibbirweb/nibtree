@@ -62,7 +62,7 @@ struct NRowLayout: Layout {
         let natural = padding.left + fixed + padding.right
         return CGSize(
             width: proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? natural,
-            height: look.height(content: contentHeight(line)))
+            height: look.height(content: contentHeight(line), lineOutside: proposal.height == NEndLine.outside))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

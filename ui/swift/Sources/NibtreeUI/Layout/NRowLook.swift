@@ -57,19 +57,23 @@ struct NRowLook: Sendable {
     }
 
     /// The row's height for content this tall: the token height, or the content and padding (at least the minimum).
-    func height(content: CGFloat) -> CGFloat {
+    /// `lineOutside` (the last row of a list box): the row's height without its line, and the line's point under it.
+    func height(content: CGFloat, lineOutside: Bool = false) -> CGFloat {
         typealias T = GMRowTokens
         let padding = self.padding
-        let natural = content + padding.top + padding.bottom
-        return switch size {
-        case .tree: T.treeHeight
-        case .list: T.listHeight
-        case .history: T.historyHeight
-        case .group: T.groupHeight
-        case .entry: natural
-        case .large: max(T.largeMinHeight, natural)
-        case .section: max(T.sectionHeight, natural)
-        }
+        let outside = line && lineOutside ? NEndLine.height : 0
+        let natural = content + padding.top + padding.bottom - outside
+        let height: CGFloat =
+            switch size {
+            case .tree: T.treeHeight
+            case .list: T.listHeight
+            case .history: T.historyHeight
+            case .group: T.groupHeight
+            case .entry: natural
+            case .large: max(T.largeMinHeight, natural)
+            case .section: max(T.sectionHeight, natural)
+            }
+        return height + outside
     }
 
     /// `strong`: its list has the keyboard, or a field drives the list.
