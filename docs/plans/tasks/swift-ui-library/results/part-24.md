@@ -44,3 +44,4 @@
   - By hand in the story: open both panels, press outside, press Escape, scroll the narrow list with Commit Options
     open, and see whether the Author field has the keyboard when it opens.
 - CI: see the pull request; only the two frontend jobs run.
+- PR: #236 (draft, into `feat/GM-146-swift-ui-library`).

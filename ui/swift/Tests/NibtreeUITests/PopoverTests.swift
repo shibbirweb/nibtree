@@ -119,10 +119,13 @@ extension Windowed {
             let window = makeWindow()
             let (watch, closed) = makeWatch(in: window)
             defer { watch.stop() }
-            #expect(watch.passes(try press(10, 10, in: window)))
-            #expect(watch.passes(try press(90, 70, in: window)))
+            let onTrigger = try press(10, 10, in: window)
+            let onPanel = try press(90, 70, in: window)
+            let outside = try press(200, 150, in: window)
+            #expect(watch.passes(onTrigger))
+            #expect(watch.passes(onPanel))
             #expect(closed.byEscape.isEmpty)
-            #expect(watch.passes(try press(200, 150, in: window)))
+            #expect(watch.passes(outside))
             #expect(closed.byEscape == [false])
         }
 
@@ -131,9 +134,11 @@ extension Windowed {
             let window = makeWindow()
             let (watch, closed) = makeWatch(in: window)
             defer { watch.stop() }
-            #expect(watch.passes(try key(36, in: window)))
+            let returnKey = try key(36, in: window)
+            let escapeKey = try key(53, in: window)
+            #expect(watch.passes(returnKey))
             #expect(closed.byEscape.isEmpty)
-            #expect(!watch.passes(try key(53, in: window)))
+            #expect(!watch.passes(escapeKey))
             #expect(closed.byEscape == [true])
         }
 
@@ -141,10 +146,13 @@ extension Windowed {
         func others() throws {
             let (window, other) = (makeWindow(), makeWindow())
             let (watch, closed) = makeWatch(in: window)
-            #expect(watch.passes(try key(53, in: other)))
-            #expect(watch.passes(try press(200, 150, in: other)))
+            let otherKey = try key(53, in: other)
+            let otherPress = try press(200, 150, in: other)
+            let lateKey = try key(53, in: window)
+            #expect(watch.passes(otherKey))
+            #expect(watch.passes(otherPress))
             watch.stop()
-            #expect(watch.passes(try key(53, in: window)))
+            #expect(watch.passes(lateKey))
             #expect(closed.byEscape.isEmpty)
         }
     }
