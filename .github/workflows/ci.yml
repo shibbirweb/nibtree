@@ -17,10 +17,19 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request makes its older run useless. Pushes, calls and manual runs each get their own
+# group, so nothing a release waits for is ever cancelled.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Pull requests into the Swift UI library's common branch hold one Swift component each and change no Rust, so they
+# skip the Rust jobs and run the frontend one on Linux: macOS runners are few, and the Swift jobs need them. The
+# common branch's own pull request into develop runs everything.
 jobs:
   frontend:
     name: Frontend (check + Vitest)
-    runs-on: macos-latest
+    runs-on: ${{ github.base_ref == 'feat/GM-146-swift-ui-library' && 'ubuntu-latest' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -52,6 +61,7 @@ jobs:
 
   rust:
     name: Rust (cargo test + clippy)
+    if: github.base_ref != 'feat/GM-146-swift-ui-library'
     # The backend has macOS-only code (memory readout); Windows and Linux have their own jobs below.
     runs-on: macos-latest
     defaults:
@@ -184,6 +194,7 @@ jobs:
 
   windows-rust:
     name: Windows Rust (cargo test + clippy)
+    if: github.base_ref != 'feat/GM-146-swift-ui-library'
     runs-on: windows-latest
     defaults:
       run:
@@ -226,6 +237,7 @@ jobs:
   # Linux needs no frontend job of its own: the page is the same as on macOS (POSIX paths, WebKit).
   linux-rust:
     name: Linux Rust (cargo test + clippy)
+    if: github.base_ref != 'feat/GM-146-swift-ui-library'
     runs-on: ubuntu-22.04
     defaults:
       run:
