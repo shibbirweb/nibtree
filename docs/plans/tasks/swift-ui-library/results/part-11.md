@@ -3,8 +3,8 @@
 - Done: `NSplitButton`, the Swift twin of the web `SplitButton`, written but **not compiled**: no Swift job runs
   before part 58 (D13). Same props, defaults and presets as the web: the text (unlabelled, as in `NButton`), `items`,
   `menuLabel`, `variant`, `size`, `icon`, `disabled`, `actionDisabled`, `title`, and `action` for `onclick`. Also its
-  story, 7 parity scenarios, `SplitButtonTests` (3 look and size tests, 1 click test) and the harness case. No web
-  adapter: JSON holds every prop a closed split button draws.
+  story, 7 parity scenarios (two files), `SplitButtonTests` (3 look and size tests, 1 click test)
+  and the harness case. No web adapter: JSON holds every prop a closed split button draws.
 - Left: compile, tests, match and speed, all in part 58.
 - Decisions:
   - The two halves are real `NButton`s. `NButtonLook.joined` squares the corners on the side that touches the other
@@ -18,7 +18,7 @@
 - Files:
   - In `ui/swift`, new: `Sources/NibtreeUI/Components/NSplitButton.swift`; `NSplitButtonLook.swift` and
     `NMenuMark.swift` in `Sources/NibtreeUI/Layout/`; `Sources/NibtreeShowcase/StoriesSplitButton.swift`,
-    `parity/SplitButton.json`, `Tests/NibtreeUITests/SplitButtonTests.swift`.
+    `parity/SplitButton.json`, `parity/SplitButton.states.json`, `Tests/NibtreeUITests/SplitButtonTests.swift`.
   - In `ui/swift`, changed: `NButton.swift`, `NMenu.swift` and `NPopover.swift` in `Sources/NibtreeUI/Components/`;
     `NButtonFace.swift`, `NButtonLook.swift`, `NMenuWatch.swift` and `NPopoverHost.swift` in
     `Sources/NibtreeUI/Layout/`; `Stories.swift`, `Parity/Groups/ActionsNode.swift` and `OverlaysNode.swift` in

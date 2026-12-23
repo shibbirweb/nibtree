@@ -1,0 +1,177 @@
+[
+  {
+    "id": "split-button-disabled",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "direction": "row",
+        "gap": "sm",
+        "align": "center",
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "SplitButton",
+          "props": {
+            "text": "Commit",
+            "items": [
+              {
+                "label": "Commit and Push"
+              },
+              {
+                "label": "Commit and Sync"
+              }
+            ],
+            "menuLabel": "More commit actions",
+            "disabled": true
+          }
+        },
+        {
+          "component": "SplitButton",
+          "props": {
+            "text": "Commit",
+            "items": [
+              {
+                "label": "Commit and Push"
+              },
+              {
+                "label": "Commit and Sync"
+              }
+            ],
+            "menuLabel": "More commit actions",
+            "disabled": true,
+            "variant": "default"
+          }
+        },
+        {
+          "component": "SplitButton",
+          "props": {
+            "text": "Commit",
+            "items": [
+              {
+                "label": "Commit and Push"
+              },
+              {
+                "label": "Commit and Sync"
+              }
+            ],
+            "menuLabel": "More commit actions",
+            "disabled": true,
+            "size": "small",
+            "icon": "check"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "split-button-action-disabled",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "direction": "row",
+        "gap": "sm",
+        "align": "center",
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "SplitButton",
+          "props": {
+            "text": "Commit",
+            "items": [
+              {
+                "label": "Commit and Push"
+              },
+              {
+                "label": "Commit and Sync"
+              }
+            ],
+            "menuLabel": "More commit actions",
+            "actionDisabled": true,
+            "title": "Stage a file first"
+          }
+        },
+        {
+          "component": "SplitButton",
+          "props": {
+            "text": "Commit",
+            "items": [
+              {
+                "label": "Commit and Push"
+              },
+              {
+                "label": "Commit and Sync"
+              }
+            ],
+            "menuLabel": "More commit actions",
+            "actionDisabled": true,
+            "variant": "default",
+            "size": "small"
+          }
+        },
+        {
+          "component": "SplitButton",
+          "props": {
+            "text": "Commit",
+            "items": [
+              {
+                "label": "Commit and Push"
+              },
+              {
+                "label": "Commit and Sync"
+              }
+            ],
+            "menuLabel": "More commit actions",
+            "title": "Commit the staged files"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "split-button-beside",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "direction": "row",
+        "gap": "sm",
+        "align": "center",
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "SplitButton",
+          "props": {
+            "text": "Commit",
+            "items": [
+              {
+                "label": "Commit and Push"
+              },
+              {
+                "label": "Commit and Sync"
+              }
+            ],
+            "menuLabel": "More commit actions"
+          }
+        },
+        {
+          "component": "Button",
+          "props": {
+            "icon": "settings"
+          }
+        },
+        {
+          "component": "Text",
+          "props": {
+            "tone": "dim"
+          },
+          "text": "3 staged"
+        }
+      ]
+    }
+  }
+]
