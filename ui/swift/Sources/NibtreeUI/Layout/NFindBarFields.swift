@@ -39,6 +39,8 @@ struct NFindBarRest: View {
 struct NFindBarInput: View {
     let field: NFindField
     let label: String
+    /// The placeholder, when it is not the label.
+    let prompt: String?
     @Binding var text: String
     let font: NTypography.FontKey
     let watch: NFindBarWatch
@@ -48,11 +50,12 @@ struct NFindBarInput: View {
     @Environment(\.nibtreePalette) private var palette
 
     init(
-        field: NFindField, label: String, text: Binding<String>, font: NTypography.FontKey, watch: NFindBarWatch,
-        ended: @escaping () -> Void
+        field: NFindField, label: String, prompt: String? = nil, text: Binding<String>, font: NTypography.FontKey,
+        watch: NFindBarWatch, ended: @escaping () -> Void
     ) {
         self.field = field
         self.label = label
+        self.prompt = prompt
         _text = text
         self.font = font
         self.watch = watch
@@ -60,7 +63,7 @@ struct NFindBarInput: View {
     }
 
     var body: some View {
-        TextField(label, text: $text, prompt: Text(label).foregroundStyle(palette.color(.textFaint)))
+        TextField(label, text: $text, prompt: Text(prompt ?? label).foregroundStyle(palette.color(.textFaint)))
             .textFieldStyle(.plain)
             .font(NTypography.font(font))
             .foregroundStyle(palette.color(.text))

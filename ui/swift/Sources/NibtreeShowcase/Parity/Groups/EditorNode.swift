@@ -13,6 +13,7 @@ enum EditorNode: Sendable {
         source: String, language: NCodeView.Language, lineNumbers: Bool, copy: Bool, maxHeight: NCodeHeight)
     case patchView(patch: String, lines: [NPatchLine]?, note: String, label: String)
     case findBar(FindBarProps)
+    case floatingFindBar(FloatingFindBarProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -91,6 +92,14 @@ enum EditorNode: Sendable {
                     titles: FindBarProps.titles(node.object("titles")),
                     toggleTitles: FindBarProps.toggleTitles(node.object("toggleTitles")),
                     selectAll: node.flag("selectAll"), exclude: node.flag("exclude")))
+        case "FloatingFindBar":
+            self = .floatingFindBar(
+                FloatingFindBarProps(
+                    query: node.string("query") ?? "", options: FindBarProps.options(node.record("options")),
+                    counter: node.string("counter") ?? "", problem: node.flag("problem"),
+                    label: node.string("label") ?? "Find",
+                    titles: FloatingFindBarProps.titles(node.object("titles")),
+                    toggleTitles: FindBarProps.toggleTitles(node.object("toggleTitles"))))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -170,6 +179,8 @@ extension EditorNode {
         case .patchView(let patch, let lines, let note, let label):
             NPatchView(patch: patch, lines: lines, note: note, label: label)
         case .findBar(let props):
+            props.view
+        case .floatingFindBar(let props):
             props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
