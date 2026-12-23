@@ -9,6 +9,7 @@ extension Stories {
         Story("PickList", group: "Navigation") { PickListStory() },
         Story("ReorderList", group: "Navigation") { ReorderListStory() },
         Story("VirtualList", group: "Navigation") { VirtualListStory() },
+        Story("Tree", group: "Navigation") { TreeStory() },
         Story("TreeRow", group: "Navigation") { TreeRowStory() },
     ]
 }

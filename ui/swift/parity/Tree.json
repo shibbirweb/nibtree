@@ -1,0 +1,220 @@
+[
+  {
+    "id": "tree-files",
+    "width": 300,
+    "node": {
+      "component": "Tree",
+      "props": {
+        "label": "Files",
+        "nodes": [
+          {
+            "id": "src",
+            "label": "src",
+            "decoration": {
+              "tone": "accent",
+              "dot": true,
+              "badgeTitle": "Contains changes"
+            },
+            "children": [
+              {
+                "id": "src/lib",
+                "label": "lib",
+                "children": [
+                  {
+                    "id": "src/lib/cart.ts",
+                    "label": "cart.ts",
+                    "decoration": {
+                      "tone": "accent",
+                      "badge": "M",
+                      "badgeTitle": "Modified",
+                      "title": "src/lib/cart.ts"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "src/main.ts",
+                "label": "main.ts",
+                "decoration": {
+                  "tone": "success",
+                  "badge": "A"
+                }
+              },
+              {
+                "id": "src/old.ts",
+                "label": "old.ts",
+                "decoration": {
+                  "tone": "danger",
+                  "strike": true,
+                  "badge": "D"
+                }
+              }
+            ]
+          },
+          {
+            "id": "build",
+            "label": "build",
+            "decoration": {
+              "ignored": true
+            },
+            "children": [
+              {
+                "id": "build/app.js",
+                "label": "app.js"
+              }
+            ]
+          },
+          {
+            "id": ".DS_Store",
+            "label": ".DS_Store",
+            "decoration": {
+              "ignored": true
+            }
+          },
+          {
+            "id": "README.md",
+            "label": "README.md"
+          }
+        ],
+        "expanded": ["src", "src/lib"],
+        "selected": "src/lib/cart.ts",
+        "selection": ["src/lib/cart.ts", "src/main.ts"],
+        "multiple": true,
+        "focused": true,
+        "draggable": true,
+        "height": "medium"
+      }
+    }
+  },
+  {
+    "id": "tree-single",
+    "width": 260,
+    "node": {
+      "component": "Tree",
+      "props": {
+        "label": "Docs",
+        "nodes": [
+          {
+            "id": "docs",
+            "label": "docs",
+            "children": [
+              {
+                "id": "docs/guide.md",
+                "label": "guide.md"
+              },
+              {
+                "id": "docs/release.notes.md",
+                "label": "release.notes.md"
+              }
+            ]
+          },
+          {
+            "id": "empty",
+            "label": "empty",
+            "children": []
+          },
+          {
+            "id": "LICENSE",
+            "label": "LICENSE"
+          }
+        ],
+        "expanded": ["docs", "docs/guide.md", "missing"],
+        "selected": "docs/guide.md",
+        "height": "small",
+        "reveal": "nearest"
+      }
+    }
+  },
+  {
+    "id": "tree-rename",
+    "width": 280,
+    "node": {
+      "component": "Tree",
+      "props": {
+        "label": "Docs",
+        "nodes": [
+          {
+            "id": "docs",
+            "label": "docs",
+            "children": [
+              {
+                "id": "docs/guide.md",
+                "label": "guide.md"
+              },
+              {
+                "id": "docs/release.notes.md",
+                "label": "release.notes.md"
+              }
+            ]
+          },
+          {
+            "id": "empty",
+            "label": "empty",
+            "children": []
+          },
+          {
+            "id": "LICENSE",
+            "label": "LICENSE"
+          }
+        ],
+        "expanded": ["docs"],
+        "selected": "docs/release.notes.md",
+        "renaming": "docs/release.notes.md",
+        "focused": false,
+        "reveal": "center",
+        "height": "small"
+      }
+    }
+  },
+  {
+    "id": "tree-empty",
+    "width": 280,
+    "node": {
+      "component": "Tree",
+      "props": {
+        "label": "Empty folder",
+        "nodes": [],
+        "height": "small",
+        "empty": "This folder is empty."
+      }
+    }
+  },
+  {
+    "id": "tree-drop-root",
+    "width": 260,
+    "node": {
+      "component": "Tree",
+      "props": {
+        "label": "Docs",
+        "nodes": [
+          {
+            "id": "docs",
+            "label": "docs",
+            "children": [
+              {
+                "id": "docs/guide.md",
+                "label": "guide.md"
+              },
+              {
+                "id": "docs/release.notes.md",
+                "label": "release.notes.md"
+              }
+            ]
+          },
+          {
+            "id": "empty",
+            "label": "empty",
+            "children": []
+          },
+          {
+            "id": "LICENSE",
+            "label": "LICENSE"
+          }
+        ],
+        "expanded": ["docs"],
+        "dropRoot": true,
+        "height": "small"
+      }
+    }
+  }
+]
