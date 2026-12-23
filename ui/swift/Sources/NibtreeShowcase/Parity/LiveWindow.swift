@@ -90,9 +90,11 @@ struct LiveView: View {
             if let scenario = model.scenario, let node = model.node {
                 NText(scenario.id, variant: .title)
                 ForEach([ColorScheme.light, .dark], id: \.self) { scheme in
-                    ParityFrame(width: scenario.width) { ScenarioView(node: node).sized(scenario.height) }
-                        .nibtreeTheme()
-                        .environment(\.colorScheme, scheme)
+                    ParityFrame(width: scenario.width, floats: scenario.floats) {
+                        ScenarioView(node: node).sized(scenario.height)
+                    }
+                    .nibtreeTheme()
+                    .environment(\.colorScheme, scheme)
                 }
             } else {
                 NText("Waiting for the compare page.", tone: .dim)

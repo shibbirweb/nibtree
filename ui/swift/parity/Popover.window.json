@@ -1,0 +1,71 @@
+[
+  {
+    "id": "popover-window-form",
+    "width": 360,
+    "height": 270,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none", "padding": "lg", "grow": true, "justify": "end" },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "gap": "md", "align": "center", "justify": "end" },
+          "children": [
+            {
+              "component": "Popover",
+              "props": {
+                "open": true,
+                "label": "Commit Options",
+                "placement": "above",
+                "align": "end",
+                "width": "medium",
+                "padding": "form",
+                "layer": "window"
+              },
+              "children": [
+                { "component": "Text", "props": { "weight": "semibold" }, "text": "Commit Options" },
+                {
+                  "component": "Field",
+                  "props": { "label": "Author", "hint": "Name <name@example.com>" },
+                  "children": [{ "component": "Input", "props": { "value": "Ada <ada@example.com>" } }]
+                },
+                { "component": "Checkbox", "props": { "checked": true, "label": "Sign off the commit" } },
+                { "component": "Checkbox", "props": { "checked": false, "label": "Run Git hooks" } }
+              ],
+              "slots": { "trigger": [{ "component": "Button", "props": { "icon": "settings" }, "text": "Options" }] }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "popover-window-edge",
+    "width": 320,
+    "height": 140,
+    "node": {
+      "component": "Popover",
+      "props": {
+        "open": true,
+        "label": "Keep awake",
+        "placement": "below",
+        "align": "start",
+        "width": "small",
+        "padding": "form",
+        "layer": "window",
+        "autofocus": true
+      },
+      "children": [
+        { "component": "Text", "props": { "weight": "semibold" }, "text": "Keep this computer awake" },
+        {
+          "component": "Text",
+          "props": { "tone": "dim" },
+          "text": "It stays awake while an agent works, then sleeps as usual."
+        }
+      ],
+      "slots": {
+        "trigger": [{ "component": "IconButton", "props": { "icon": "bot", "label": "AI usage", "active": true } }]
+      }
+    }
+  }
+]

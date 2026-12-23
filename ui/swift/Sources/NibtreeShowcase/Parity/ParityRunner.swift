@@ -37,10 +37,12 @@ enum ParityRunner {
 
     private static func frame(_ scenario: Scenario, scheme: ColorScheme) -> some View {
         let resolved = ResolvedNode(scenario.node)
-        return ParityFrame(width: scenario.width) { ScenarioView(node: resolved).sized(scenario.height) }
-            .nibtreeTheme()
-            .environment(\.colorScheme, scheme)
-            .environment(\.nibtreeStill, true)
+        return ParityFrame(width: scenario.width, floats: scenario.floats) {
+            ScenarioView(node: resolved).sized(scenario.height)
+        }
+        .nibtreeTheme()
+        .environment(\.colorScheme, scheme)
+        .environment(\.nibtreeStill, true)
     }
 
     private static func shoot(_ scenarios: [Scenario], to folder: URL) throws {
@@ -112,10 +114,16 @@ enum ParityRunner {
         let start = DispatchTime.now().uptimeNanoseconds
         // Like the web side: every copy is laid out, but only a 1000 by 800 point viewport is drawn. A clip alone
         // still records every copy's drawing (each canvas runs), which WebKit skips for what is off screen.
-        let list = ParityFrame(width: scenario.width) {
+        let list = ParityFrame(width: scenario.width, floats: scenario.floats) {
             VStack(spacing: 0) {
                 Copies(node: resolved, height: scenario.height, range: 0..<min(shown, count))
-                Copies(node: resolved, height: scenario.height, range: min(shown, count)..<count).hidden()
+                let rest = Copies(node: resolved, height: scenario.height, range: min(shown, count)..<count)
+                if scenario.floats {
+                    // The hidden copies keep their window popovers to themselves, or the frame would draw them.
+                    VStack(spacing: 0) { rest }.nibtreePopovers().hidden()
+                } else {
+                    rest.hidden()
+                }
             }
         }
         .frame(width: 1000, height: 800, alignment: .topLeading)
@@ -149,6 +157,9 @@ private struct Copies: View {
 /// coordinates (measured from the picture's center) on whole device pixels, as a window's are.
 struct ParityFrame<Content: View>: View {
     let width: Double
+    /// The scenario has a window popover, whose window is this frame. Only then: a host makes every view below it
+    /// answer for its popovers, which would count in every component's time.
+    var floats = false
     @ViewBuilder let content: () -> Content
     @Environment(\.nibtreePalette) private var palette
 
@@ -156,7 +167,12 @@ struct ParityFrame<Content: View>: View {
         WholePoints {
             // A column like the web frame's flex column, so a child's own alignment (a vertical NDivider centers)
             // applies at the top level too.
-            NStack(gap: .none) { content() }.frame(width: width, alignment: .topLeading)
+            let column = NStack(gap: .none) { content() }.frame(width: width, alignment: .topLeading)
+            if floats {
+                column.nibtreePopovers()
+            } else {
+                column
+            }
         }
         .background(palette.color(.panel))
     }
