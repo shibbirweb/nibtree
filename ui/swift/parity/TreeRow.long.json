@@ -1,0 +1,101 @@
+[
+  {
+    "id": "tree-row-long",
+    "width": 220,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": {
+                "id": "a-very-long-file-name-that-does-not-fit-in-the-row.svelte",
+                "label": "a-very-long-file-name-that-does-not-fit-in-the-row.svelte"
+              },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file"
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "a-very-long-changed-file-name.svelte", "label": "a-very-long-changed-file-name.svelte" },
+              "depth": 2,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tone": "warning", "badge": "M", "tag": "LFS" }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "a-very-long-ignored-folder-name", "label": "a-very-long-ignored-folder-name" },
+              "depth": 3,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder",
+            "decoration": { "ignored": true }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "a very long workspace folder name", "label": "a very long workspace folder name" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": true
+            },
+            "icon": "folder",
+            "decoration": { "root": true }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "a-very-long-deleted-file-name.ts", "label": "a-very-long-deleted-file-name.ts" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tone": "danger", "strike": true, "badge": "D" }
+          },
+          "slots": {
+            "detail": [{ "component": "Text", "props": { "tone": "faint", "size": "small" }, "text": "120 KB" }]
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "deep.ts", "label": "deep.ts" },
+              "depth": 12,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tone": "success", "badge": "A" }
+          }
+        }
+      ]
+    }
+  }
+]

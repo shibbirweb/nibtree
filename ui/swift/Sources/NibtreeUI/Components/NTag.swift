@@ -37,18 +37,24 @@ public struct NTag: View {
     private let size: Size
 
     public init(_ text: String, tone: Tone = .neutral, variant: Variant = .fill, size: Size = .normal) {
+        spec = Self.spec(text, tone: tone, variant: variant, size: size)
+        self.tone = tone
+        self.variant = variant
+        self.size = size
+    }
+
+    /// The tag's word: its font and line. A tree row draws its tag with it in its own canvas.
+    @MainActor
+    static func spec(_ text: String, tone: Tone = .neutral, variant: Variant, size: Size) -> NTextSpec {
         let small = size == .small
         let font = NTypography.FontKey(
             GMTextStyles.body, size: small ? GMFontSize.micro : GMFontSize.tiny,
             weight: small || variant == .outline ? GMFontWeight.semibold : GMFontWeight.regular)
         // The outline's border comes off the normal line (`calc(height - 2px)`); `small` sets its own line after it.
         let line = small ? GMTagTokens.smallLineHeight : GMTagTokens.height - 2 * NTagBox(variant: variant).border
-        spec = NTextSpec(
+        return NTextSpec(
             text: text, font: font, kerning: 0, tabular: false, truncate: false,
             line: NTextMetrics.lineBox(font, lineHeight: Double(line / font.size)), tone: tone.color, strike: false)
-        self.tone = tone
-        self.variant = variant
-        self.size = size
     }
 
     public var body: some View {

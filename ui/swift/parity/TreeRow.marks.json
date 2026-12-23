@@ -1,0 +1,138 @@
+[
+  {
+    "id": "tree-row-marks",
+    "width": 300,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "nibtree", "label": "nibtree" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": true
+            },
+            "icon": "folder",
+            "decoration": { "root": true }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "ui library", "label": "ui library" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder",
+            "decoration": { "root": true, "repo": true }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "vendor", "label": "vendor" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder",
+            "decoration": { "repo": true }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "node_modules", "label": "node_modules" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder",
+            "decoration": { "ignored": true }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "local.env", "label": "local.env" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "ignored": true, "tone": "dim", "tag": "LFS" }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "cut.ts", "label": "cut.ts" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "cut": true }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "cut and gone.ts", "label": "cut and gone.ts" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "cut": true, "strike": true, "tone": "danger", "badge": "D" }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "open.ts", "label": "open.ts" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "open": true }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "logo.psd", "label": "logo.psd" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tag": "LFS", "tone": "success", "badge": "A" }
+          }
+        }
+      ]
+    }
+  }
+]

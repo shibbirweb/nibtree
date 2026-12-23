@@ -40,15 +40,30 @@ private struct NFileIconFace: View {
             let palette = context.environment.nibtreePalette
             let scale = max(1, context.environment.displayScale)
             let color: CGColor? = if case .mask(_, let tone) = view { palette.cgColor(tone) } else { nil }
+            let share = color == nil ? context.environment.nibtreePictureShare : 1
             guard let image = NFileIconImages.image(view, points: size.width, scale: scale, color: color) else {
                 return
             }
             context.withCGContext { cg in
+                cg.setAlpha(CGFloat(share))
                 // A bitmap's y runs up, the canvas's down.
                 cg.translateBy(x: 0, y: size.height)
                 cg.scaleBy(x: 1, y: -1)
                 cg.draw(image, in: CGRect(origin: .zero, size: size))
             }
         }
+    }
+}
+
+private struct NPictureShareKey: EnvironmentKey {
+    static let defaultValue = 1.0
+}
+
+extension EnvironmentValues {
+    /// How opaque a file icon's picture is, like the web tree's `.ignored .icon img`; a glyph in a theme color keeps
+    /// its own.
+    var nibtreePictureShare: Double {
+        get { self[NPictureShareKey.self] }
+        set { self[NPictureShareKey.self] = newValue }
     }
 }
