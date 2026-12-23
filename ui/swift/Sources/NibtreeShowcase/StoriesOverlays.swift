@@ -11,6 +11,7 @@ extension Stories {
         Story("MenuButton", group: "Overlays") { MenuButtonStory() },
         Story("ChoiceMenu", group: "Overlays") { ChoiceMenuStory() },
         Story("MenuBar", group: "Overlays") { MenuBarStory() },
+        Story("CrumbPopup", group: "Overlays") { CrumbPopupStory() },
     ]
 }
 

@@ -11,6 +11,7 @@ enum OverlaysNode: Sendable {
     case menuButton(MenuButtonProps)
     case choiceMenu(title: String, status: String, choices: [NChoiceMenuItem<String>], value: String)
     case menuBar(menus: [NMenuBarMenu], label: String, surface: NMenuBarSurface)
+    case crumbPopup(CrumbPopupProps)
 
     struct MenuProps: Sendable {
         let items: [NMenuItem]
@@ -82,6 +83,14 @@ enum OverlaysNode: Sendable {
                 menus: (node.list("menus") ?? []).compactMap { Self.barMenu($0) },
                 label: node.string("label") ?? "Menu bar",
                 surface: node.string("surface").flatMap(NMenuBarSurface.init(rawValue:)) ?? .panel)
+        case "CrumbPopup":
+            self = .crumbPopup(
+                CrumbPopupProps(
+                    entries: (node.list("entries") ?? []).compactMap { Self.crumbEntry($0) },
+                    query: node.string("query") ?? "", selected: Int(node.number("selected") ?? 0),
+                    placeholder: node.string("placeholder") ?? "Filter", message: node.string("message") ?? "",
+                    error: node.flag("error"), note: node.string("note") ?? "", label: node.string("label") ?? "",
+                    anchor: node.record("anchor").map { Self.box($0) }))
         default:
             return nil
         }
@@ -173,6 +182,11 @@ extension OverlaysNode {
             NChoiceMenu(title: title, status: status, choices: choices, value: .constant(value))
         case .menuBar(let menus, let label, let surface):
             NMenuBar(menus: menus, label: label, surface: surface)
+        case .crumbPopup(let props):
+            NCrumbPopup(
+                entries: props.entries, query: .constant(props.query), selected: .constant(props.selected),
+                placeholder: props.placeholder, message: props.message, error: props.error, note: props.note,
+                label: props.label, anchor: props.anchor, onpick: { _ in })
         }
     }
 }

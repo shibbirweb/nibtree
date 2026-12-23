@@ -1,0 +1,160 @@
+[
+  {
+    "id": "crumb-popup-empty",
+    "width": 360,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "component": "CrumbPopup",
+          "props": {
+            "label": "src/lib",
+            "placeholder": "Filter files",
+            "message": "No matches",
+            "query": "zzz",
+            "entries": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "crumb-popup-error",
+    "width": 360,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "component": "CrumbPopup",
+          "props": {
+            "label": "src/lib",
+            "placeholder": "Filter files",
+            "message": "This folder cannot be read",
+            "error": true,
+            "entries": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "crumb-popup-nothing",
+    "width": 360,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "component": "CrumbPopup",
+          "props": {
+            "label": "src/lib",
+            "entries": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "crumb-popup-note",
+    "width": 360,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "component": "CrumbPopup",
+          "props": {
+            "label": "src/lib",
+            "note": "Only the first 5000 show",
+            "selected": -1,
+            "entries": [
+              {
+                "id": "a.ts",
+                "name": "a.ts",
+                "icon": "file"
+              },
+              {
+                "id": "b.ts",
+                "name": "b.ts",
+                "icon": "file"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "crumb-popup-anchor",
+    "width": 420,
+    "height": 280,
+    "node": {
+      "component": "CrumbPopup",
+      "props": {
+        "label": "src/lib",
+        "anchor": {
+          "left": 40,
+          "top": 12,
+          "width": 60,
+          "height": 22
+        },
+        "entries": [
+          {
+            "id": "components",
+            "name": "components",
+            "icon": "folder",
+            "folder": true
+          },
+          {
+            "id": "cart.ts",
+            "name": "cart.ts",
+            "fileIcon": {
+              "kind": "image",
+              "icon": "typescript"
+            },
+            "tone": "modified"
+          },
+          {
+            "id": "tax.ts",
+            "name": "tax.ts",
+            "fileIcon": {
+              "kind": "image",
+              "icon": "typescript"
+            },
+            "tone": "added"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "crumb-popup-anchor-edge",
+    "width": 420,
+    "height": 280,
+    "node": {
+      "component": "CrumbPopup",
+      "props": {
+        "label": "src/lib",
+        "anchor": {
+          "left": 2,
+          "top": 12,
+          "width": 30,
+          "height": 22
+        },
+        "message": "No matches",
+        "query": "zzz",
+        "entries": []
+      }
+    }
+  }
+]
