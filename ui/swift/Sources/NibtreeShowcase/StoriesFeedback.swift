@@ -133,6 +133,7 @@ extension Stories {
             }
         },
         Story("Notice", group: "Feedback") { NoticeStory() },
+        Story("Notification", group: "Feedback") { NotificationStory() },
         Story("StatusIcon", group: "Feedback") {
             NStack(direction: .row, gap: .sm, align: .center) {
                 ForEach(NStatusIcon.State.allCases, id: \.self) { NStatusIcon(state: $0, label: $0.rawValue) }
@@ -184,6 +185,29 @@ struct NoticeStory: View {
             }
             NNotice("Merging feature into main", variant: .banner)
             NNotice("Push was rejected", tone: .danger, variant: .banner)
+        }
+        .frame(width: 420)
+    }
+}
+
+struct NotificationStory: View {
+    var body: some View {
+        let detail =
+            "! [rejected] main -> main (fetch first)\nhint: Updates were rejected because the remote contains work."
+        NStack(gap: .lg) {
+            NNotification(kind: .success, title: "Pushed", source: "kb_dashboard", ondismiss: {})
+            NNotification(kind: .error, title: "Push failed", detail: detail, source: "kpd_vuetify2", ondismiss: {})
+            NNotification(kind: .success, title: "Discarded 3 lines", actionLabel: "Undo", onaction: {}, ondismiss: {})
+            NStack(gap: .none) {
+                NNotification(
+                    kind: .info, title: "Fetched all remotes", time: Date(timeIntervalSinceNow: -60), variant: .row,
+                    unread: true)
+                NStack(line: .top) {
+                    NNotification(
+                        kind: .warning, title: "Pull stopped with conflicts", time: Date(timeIntervalSinceNow: -3600),
+                        variant: .row)
+                }
+            }
         }
         .frame(width: 420)
     }
