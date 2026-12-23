@@ -1,7 +1,7 @@
-<!-- A List in a parity scenario: its items are `{ id, name, heading?, row? }` records. Its `row` slot is a template drawn
-     for each item, `$name` in its texts replaced by the item's name, with the item's `row` as more props and the row's
-     `selected`; an item with `heading` takes the `heading` slot and cannot be picked. `field: true` stands for a filter
-     field, which JSON cannot hold. -->
+<!-- A List in a parity scenario: its items are `{ id, name, heading?, row? }` records. Its `row` slot is a template
+     drawn for each item, `$name` in its texts replaced by the item's name, with the item's `row` as more props and the
+     row's `selected`; an item with `heading` takes the `heading` slot and cannot be picked. `field: true` stands for a
+     filter field, which JSON cannot hold. -->
 <script lang="ts">
   import type { ScenarioNode as NodeData } from "../../../../swift/scripts/parity/scenario";
   import List from "../../lib/components/List.svelte";
