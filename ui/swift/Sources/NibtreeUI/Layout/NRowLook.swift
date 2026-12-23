@@ -21,7 +21,8 @@ struct NRowLook: Sendable {
     let alwaysShown: Bool
     let line: Bool
     let mark: Bool
-    let interactive: Bool
+    /// Whether it lights up under the pointer: it does something, or it sits in a list.
+    var interactive: Bool
     /// Whether the row has actions.
     let acts: Bool
     let placed = NRowPlaced()
@@ -71,11 +72,15 @@ struct NRowLook: Sendable {
         }
     }
 
+    /// `strong`: its list has the keyboard, or a field drives the list.
     @MainActor
-    func draw(hovering: Bool, size: CGSize, palette: Palette, scale: CGFloat, in cg: CGContext) {
+    func draw(
+        hovering: Bool, strong: Bool, size: CGSize, palette: Palette, scale: CGFloat, in cg: CGContext
+    ) {
         let box = CGRect(origin: .zero, size: size)
         let hover: GMColorToken? = hovering && interactive ? .hover : nil
-        let fill: GMColorToken? = disabled ? nil : selected ? .selectedInactive : hover
+        let chosen: GMColorToken = strong ? .selected : .selectedInactive
+        let fill: GMColorToken? = disabled ? nil : selected ? chosen : hover
         if let fill {
             let radius = self.size == .large ? GMRowTokens.largeRadius : 0
             cg.addPath(CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil))

@@ -30,7 +30,8 @@ public enum NRowActionsShown: String, CaseIterable, Sendable {
 /// on its left edge, a `line` under it, and `actions` that show under the pointer. The content is the caller's views
 /// (texts, icons, tags; an `NSpacer` pushes what follows to the end). Icons with no tone of their own take the row's
 /// color, faint when `disabled` (an `NText` keeps its own, as the web's Text does). The web's `title` is SwiftUI's own
-/// `.help(...)`; `cursor`, `id` and `item` belong to the web's lists and follow with the Swift ones.
+/// `.help(...)`; `cursor`, `id` and `item` belong to the web's lists. In an `NList` it lights up without an `action`,
+/// takes the strong selected color while the list has the keyboard, and its clicks select it.
 public struct NRow<Content: View, Actions: View>: View {
     private let look: NRowLook
     private let label: String?
@@ -38,6 +39,7 @@ public struct NRow<Content: View, Actions: View>: View {
     private let doubleAction: (() -> Void)?
     private let content: Content
     private let actions: Actions
+    @Environment(\.nibtreeList) private var list
 
     public init(
         size: NRowSize = .list, selected: Bool = false, disabled: Bool = false, depth: Int = 0,
@@ -56,7 +58,15 @@ public struct NRow<Content: View, Actions: View>: View {
         self.actions = actions()
     }
 
+    /// The look with its hover: every row of a list lights up under the pointer.
+    private var shown: NRowLook {
+        var shown = look
+        shown.interactive = look.interactive || list != nil
+        return shown
+    }
+
     public var body: some View {
+        let look = shown
         if look.interactive || (look.acts && !look.alwaysShown) {
             NRowHovering(look: look, action: action, doubleAction: doubleAction, content: content, actions: actions)
                 .modifier(NRowAccessibility(label: label, look: look))
@@ -92,18 +102,27 @@ private struct NRowHovering<Content: View, Actions: View>: View {
     @State private var hovering = false
 
     var body: some View {
-        NRowBody(look: look, hovering: hovering, content: content, actions: actions)
+        let row = NRowBody(look: look, hovering: hovering, content: content, actions: actions)
             .onHover { hovering = $0 }
-            .onTapGesture(count: 2) {
-                if !look.disabled {
-                    doubleAction?()
-                }
-            }
-            .onTapGesture {
-                if !look.disabled {
-                    action?()
-                }
-            }
+        if action != nil || doubleAction != nil {
+            row.modifier(NRowTaps(single: press, double: pressTwice))
+        } else {
+            // Its list's own gesture takes the clicks.
+            row
+        }
+    }
+
+    private func press(_ spot: CGPoint) -> Bool {
+        if !look.disabled {
+            action?()
+        }
+        return true
+    }
+
+    private func pressTwice() {
+        if !look.disabled {
+            doubleAction?()
+        }
     }
 }
 
@@ -120,14 +139,16 @@ private struct NRowBody<Content: View, Actions: View>: View {
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette
                     let scale = max(1, context.environment.displayScale)
+                    let strong = context.environment.nibtreeListActive
                     context.withCGContext { cg in
-                        look.draw(hovering: hot, size: size, palette: palette, scale: scale, in: cg)
+                        look.draw(
+                            hovering: hot, strong: strong, size: size, palette: palette, scale: scale, in: cg)
                     }
                 }
             }
             .layoutValue(key: NRowPart.self, value: .face)
             content
-            if look.alwaysShown || hovering {
+            if look.alwaysShown || look.selected || hovering {
                 actions.layoutValue(key: NRowPart.self, value: .actions)
             }
         }

@@ -1,0 +1,180 @@
+[
+  {
+    "id": "list-field-enters",
+    "width": 280,
+    "node": {
+      "component": "List",
+      "props": {
+        "label": "Scripts",
+        "field": true,
+        "fieldKeys": "enter",
+        "selected": "build",
+        "items": [
+          {
+            "id": "dev",
+            "name": "dev"
+          },
+          {
+            "id": "build",
+            "name": "build"
+          },
+          {
+            "id": "test",
+            "name": "test"
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Row",
+            "props": {
+              "size": "history"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "list-measured",
+    "width": 320,
+    "height": 180,
+    "node": {
+      "component": "List",
+      "props": {
+        "label": "Git commands",
+        "virtual": "normal",
+        "measure": true,
+        "height": "fill",
+        "selected": "b",
+        "items": [
+          {
+            "id": "a",
+            "name": "git fetch"
+          },
+          {
+            "id": "b",
+            "name": "git status",
+            "row": {
+              "size": "history"
+            }
+          },
+          {
+            "id": "c",
+            "name": "git log",
+            "row": {
+              "size": "large"
+            }
+          },
+          {
+            "id": "d",
+            "name": "git push",
+            "row": {
+              "size": "entry"
+            }
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Row",
+            "children": [
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "list-long-names",
+    "width": 260,
+    "node": {
+      "component": "List",
+      "props": {
+        "label": "Changed files",
+        "selected": "two",
+        "items": [
+          {
+            "id": "one",
+            "name": "a-component-with-a-very-long-file-name.svelte",
+            "row": {
+              "kind": "modified",
+              "directory": "src/lib/components"
+            }
+          },
+          {
+            "id": "two",
+            "name": "index.ts",
+            "row": {
+              "kind": "added",
+              "directory": "src/lib/components/settings/appearance/themes"
+            }
+          },
+          {
+            "id": "three",
+            "name": "old.ts",
+            "row": {
+              "kind": "deleted",
+              "directory": "src"
+            }
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "FileRow",
+            "props": {
+              "variant": "list"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "list-empty",
+    "width": 280,
+    "node": {
+      "component": "List",
+      "props": {
+        "label": "Matching files",
+        "items": []
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Row",
+            "children": [
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        ],
+        "empty": [
+          {
+            "component": "EmptyState",
+            "props": {
+              "title": "No files match",
+              "variant": "panel"
+            }
+          }
+        ]
+      }
+    }
+  }
+]

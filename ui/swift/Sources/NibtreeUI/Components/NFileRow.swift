@@ -26,8 +26,8 @@ public struct NFileRowAction: Sendable {
 /// show on hover (stage, discard...): the Swift side of ui/web `FileRow` (docs/components/FileRow.md). A click calls
 /// `onSelect`, a double click `onActivate`. `checked` adds a box for lists that pick files, such as Shelve. One canvas
 /// draws all of it but the buttons. `title` is the row's tooltip; the web's `id`, `keepFocus` and `oncontextmenu`
-/// belong to its lists (the context menu is the caller's `.contextMenu`). A selected row takes the inactive selection
-/// color until the lists' focus follows with the ListBox component.
+/// belong to its lists (the context menu is the caller's `.contextMenu`). In an `NList` its clicks select it, and it
+/// takes the strong selected color while the list has the keyboard.
 public struct NFileRow: View {
     private let look: NFileRowLook
     @Binding private var checked: Bool
@@ -81,20 +81,22 @@ public struct NFileRow: View {
                 }
             }
         }
-        .onTapGesture(count: 2) { onActivate?() }
-        .onTapGesture { location in
-            // The checkbox flips itself and does not select the row, as the web's stops the click.
-            let parts = look.parts(width: .infinity, actions: nil)
-            if let x = parts.checkbox, location.x >= x, location.x <= x + NCheckboxBox.side {
-                checked.toggle()
-            } else {
-                onSelect?()
-            }
-        }
+        .modifier(NRowTaps(single: press, double: { onActivate?() }))
         .accessibilityElement(children: .contain)
         .accessibilityLabel([look.name.text, look.directory?.text ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityValue(look.kind?.label ?? "Conflicted")
         .accessibilityAddTraits(look.selected ? [.isSelected, .isButton] : .isButton)
+    }
+
+    /// The checkbox flips itself and does not select the row, as the web's stops the click.
+    private func press(_ spot: CGPoint) -> Bool {
+        let parts = look.parts(width: .infinity, actions: nil)
+        if let x = parts.checkbox, spot.x >= x, spot.x <= x + NCheckboxBox.side {
+            checked.toggle()
+            return false
+        }
+        onSelect?()
+        return true
     }
 }
 

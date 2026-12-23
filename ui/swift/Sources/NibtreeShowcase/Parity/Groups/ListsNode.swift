@@ -6,6 +6,50 @@ import SwiftUI
 enum ListsNode: Sendable {
     /// `values` is the `item` slot drawn for each item (its `$value` text replaced).
     case bulletList(items: [String], label: String?, emptyText: String, values: [[ResolvedNode]]?)
+    case list(ListProps, empty: [ResolvedNode])
+
+    struct ListProps: Sendable {
+        let items: [ListEntry]
+        let label: String
+        let role: NListRole
+        let selected: String?
+        let selection: [String]
+        let multiple: Bool
+        let height: NViewHeight
+        let virtual: NRowHeight?
+        let measure: Bool
+        let field: Bool
+        let fieldKeys: NListFieldKeys
+        let follow, clickActivates: Bool
+    }
+
+    /// An item of a List: its row resolved at rest and selected, as the row builder draws it either way.
+    struct ListEntry: Sendable {
+        let id: String
+        let heading: Bool
+        let rest, chosen: [ResolvedNode]
+
+        /// `template` is the `row` slot, or the `heading` slot for an item with `heading`; `$name` in its texts is the
+        /// item's name, and the item's `row` adds props to it.
+        init?(_ entry: PropValue, slots: [String: [ScenarioNode]]?) {
+            guard let item = entry.record, let id = item["id"]?.text else {
+                return nil
+            }
+            self.id = id
+            heading = if case .bool(true)? = item["heading"] { true } else { false }
+            let template = slots?[heading ? "heading" : "row"] ?? []
+            let own = item["row"]?.record ?? [:]
+            let drawn = { (selected: Bool) in
+                ResolvedNode.list(
+                    template.map { node in
+                        node.replacing("$name", with: item["name"]?.text ?? "")
+                            .adding(own.merging(["selected": .bool(selected)]) { _, state in state })
+                    })
+            }
+            rest = drawn(false)
+            chosen = drawn(true)
+        }
+    }
 
     init?(_ node: ScenarioNode) {
         switch node.component {
@@ -16,6 +60,17 @@ enum ListsNode: Sendable {
             }
             self = .bulletList(
                 items: items, label: node.string("label"), emptyText: node.string("emptyText") ?? "", values: values)
+        case "List":
+            let props = ListProps(
+                items: (node.list("items") ?? []).compactMap { ListEntry($0, slots: node.slots) },
+                label: node.string("label") ?? "", role: node.string("role").flatMap(NListRole.init) ?? .listbox,
+                selected: node.string("selected"), selection: (node.list("selection") ?? []).compactMap(\.text),
+                multiple: node.flag("multiple"), height: node.string("height").flatMap(NViewHeight.init) ?? .auto,
+                virtual: node.string("virtual").flatMap(NRowHeight.init), measure: node.flag("measure"),
+                field: node.flag("field"),
+                fieldKeys: node.string("fieldKeys").flatMap(NListFieldKeys.init) ?? .enter,
+                follow: node.flag("follow"), clickActivates: node.flag("clickActivates"))
+            self = .list(props, empty: ResolvedNode.list(node.slots?["empty"]))
         default:
             return nil
         }
@@ -34,6 +89,18 @@ extension ListsNode {
                 }
             } else {
                 NBulletList(items: items, label: label, emptyText: emptyText)
+            }
+        case .list(let props, let empty):
+            NList(
+                items: props.items, itemKey: { $0.id }, label: props.label, role: props.role,
+                selected: .constant(props.selected), selection: .constant(props.selection), multiple: props.multiple,
+                skip: { $0.heading }, height: props.height, virtual: props.virtual, measure: props.measure,
+                field: props.field ? NListField() : nil, fieldKeys: props.fieldKeys, follow: props.follow,
+                clickActivates: props.clickActivates
+            ) { entry, state in
+                ScenarioChildren.content(state.selected ? entry.chosen : entry.rest)
+            } empty: {
+                ScenarioChildren(nodes: empty)
             }
         }
     }

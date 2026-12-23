@@ -17,11 +17,12 @@ extension NSidebarRowLook {
     /// The whole row but its buttons: background, chevron, icon, name, path, count, ahead and behind, and detail.
     @MainActor
     func draw(
-        hovering: Bool, acts: Bool, placed: NSidebarRowPlaced, size: CGSize, palette: Palette, scale: CGFloat,
-        in cg: CGContext
+        hovering: Bool, strong: Bool, acts: Bool, placed: NSidebarRowPlaced, size: CGSize, palette: Palette,
+        scale: CGFloat, in cg: CGContext
     ) {
         if selected || hovering {
-            cg.setFillColor(palette.cgColor(selected ? .selectedInactive : .hover))
+            let chosen: GMColorToken = strong ? .selected : .selectedInactive
+            cg.setFillColor(palette.cgColor(selected ? chosen : .hover))
             cg.fill(CGRect(origin: .zero, size: size))
         }
         let parts = parts(

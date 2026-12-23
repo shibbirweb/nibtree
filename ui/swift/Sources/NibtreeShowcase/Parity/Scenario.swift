@@ -34,6 +34,13 @@ struct ScenarioNode: Decodable, Sendable {
             children: children?.map { $0.replacing(placeholder, with: value) }, slots: slots, state: state)
     }
 
+    /// The node with more props, which win over its own.
+    func adding(_ more: [String: PropValue]) -> ScenarioNode {
+        ScenarioNode(
+            component: component, props: (props ?? [:]).merging(more) { _, new in new }, text: text,
+            children: children, slots: slots, state: state)
+    }
+
     func number(_ name: String) -> Double? {
         if case .number(let value) = props?[name] {
             return value
