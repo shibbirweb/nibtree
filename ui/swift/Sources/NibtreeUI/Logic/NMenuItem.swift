@@ -58,7 +58,7 @@ public enum NMenuItem: Sendable {
     }
 
     /// The items it opens, if it is a submenu.
-    var submenu: [NMenuItem]? {
+    var nested: [NMenuItem]? {
         if case .submenu(let submenu) = self {
             return submenu.submenu
         }

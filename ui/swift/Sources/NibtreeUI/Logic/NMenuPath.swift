@@ -34,7 +34,7 @@ struct NMenuPath: Equatable, Sendable {
         var menus = [items]
         var last = items
         for row in open {
-            guard last.indices.contains(row), let next = last[row].submenu else {
+            guard last.indices.contains(row), let next = last[row].nested else {
                 break
             }
             menus.append(next)
@@ -50,7 +50,7 @@ struct NMenuPath: Equatable, Sendable {
             return
         }
         lit[depth] = row
-        if let submenu = item.submenu {
+        if let submenu = item.nested {
             openMenu(submenu, of: row, depth: depth)
         } else {
             close(below: depth)
@@ -92,7 +92,7 @@ struct NMenuPath: Equatable, Sendable {
             }
             return run(current, depth: depth, in: items)
         case .right:
-            if let current, list.indices.contains(current), let submenu = list[current].submenu {
+            if let current, list.indices.contains(current), let submenu = list[current].nested {
                 openMenu(submenu, of: current, depth: depth)
             } else if depth == 0, steps {
                 return .step(1)

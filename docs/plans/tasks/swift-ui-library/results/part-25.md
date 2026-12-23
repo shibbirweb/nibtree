@@ -41,3 +41,4 @@
   - By hand in the story: hover Copy, move into its submenu, run an item; the arrows, Escape and a letter; a click
     outside; a click on the desktop.
 - CI: see the pull request; only the two frontend jobs run.
+- PR: #237 (draft, into `feat/GM-146-swift-ui-library`).

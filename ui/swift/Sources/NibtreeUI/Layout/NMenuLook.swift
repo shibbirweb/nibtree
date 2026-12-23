@@ -63,7 +63,7 @@ struct NMenuLook: Sendable {
                 continue
             }
             margin = 0
-            let opens = item.submenu != nil
+            let opens = item.nested != nil
             var (danger, hint, checked): (Bool, NTextSpec?, Bool?) = (false, nil, nil)
             if case .command(let command) = item {
                 danger = command.danger
