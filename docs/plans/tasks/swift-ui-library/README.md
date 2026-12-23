@@ -162,7 +162,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 8 CodeBlock
 - [x] Part 9 CodeView
 - [x] Part 10 PatchView
-- [ ] Part 11 SplitButton
+- [x] Part 11 SplitButton
 - [x] Part 12 ToastHost
 - [x] Part 13 List
 - [x] Part 14 ListRegion
