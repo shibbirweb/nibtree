@@ -15,6 +15,7 @@ enum ListsNode: Sendable {
     case virtualList(VirtualProps, rows: [[ResolvedNode]])
     case tree(TreeProps)
     case table(TableProps, rows: [TableRow])
+    case dataTable(DataTableProps, rows: [DataTableRow], lead: [ResolvedNode], empty: [ResolvedNode])
 
     struct BoxProps: Sendable {
         let label: String
@@ -188,6 +189,17 @@ enum ListsNode: Sendable {
                     label: node.string("label") ?? "", selected: node.string("selected"),
                     multiple: node.flag("multiple"), selection: (node.list("selection") ?? []).compactMap(\.text)),
                 rows: (node.list("rows") ?? []).compactMap { TableRow($0, slots: node.slots) })
+        case "DataTable":
+            self = .dataTable(
+                DataTableProps(
+                    columns: (node.list("columns") ?? []).compactMap(TableProps.column),
+                    label: node.string("label") ?? "",
+                    rowHeight: node.string("rowHeight").flatMap(NRowHeight.init) ?? .relaxed,
+                    height: node.string("height").flatMap(NViewHeight.init) ?? .fill,
+                    selected: node.string("selected"), leadWidth: node.number("leadWidth") ?? 0,
+                    field: node.flag("field"), drawsCells: DataTableProps.drawsCells(node)),
+                rows: (node.list("rows") ?? []).compactMap { DataTableRow($0, slots: node.slots) },
+                lead: ResolvedNode.list(node.slots?["lead"]), empty: ResolvedNode.list(node.slots?["empty"]))
         default:
             return nil
         }
@@ -266,6 +278,8 @@ extension ListsNode {
             props.view
         case .table(let props, let rows):
             props.view(rows)
+        case .dataTable(let props, let rows, let lead, let empty):
+            props.view(rows, lead: lead, empty: empty)
         }
     }
 }

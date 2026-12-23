@@ -1,0 +1,164 @@
+[
+  {
+    "id": "data-table-commits",
+    "width": 680,
+    "height": 160,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Commits",
+        "columns": [
+          {
+            "id": "subject",
+            "label": "Subject",
+            "width": "fill"
+          },
+          {
+            "id": "author",
+            "label": "Author",
+            "width": "medium",
+            "tone": "dim"
+          },
+          {
+            "id": "date",
+            "label": "Date",
+            "width": "small",
+            "tone": "dim"
+          },
+          {
+            "id": "hash",
+            "label": "Hash",
+            "width": "xsmall",
+            "tone": "faint",
+            "mono": true,
+            "small": true
+          }
+        ],
+        "rows": [
+          {
+            "id": "f0a1c2d",
+            "strong": "true",
+            "subject": "Round tax to cents",
+            "author": "Ada Lovelace",
+            "date": "28 Oct 2026",
+            "hash": "f0a1c2d"
+          },
+          {
+            "id": "9e3779b",
+            "subject": "Add the cart total",
+            "author": "Alan Turing",
+            "date": "27 Oct 2026",
+            "hash": "9e3779b"
+          },
+          {
+            "id": "3c6ef37",
+            "subject": "Merge branch 'feature/cart'",
+            "author": "Ada Lovelace",
+            "date": "25 Oct 2026",
+            "hash": "3c6ef37"
+          },
+          {
+            "id": "daa66d2",
+            "subject": "First commit",
+            "author": "Grace Hopper",
+            "date": "1 Oct 2026",
+            "hash": "daa66d2"
+          }
+        ],
+        "selected": "f0a1c2d",
+        "leadWidth": 28
+      },
+      "slots": {
+        "lead": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "gap": "none",
+              "justify": "center"
+            },
+            "children": [
+              {
+                "component": "Icon",
+                "props": {
+                  "name": "commit",
+                  "size": "normal"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "data-table-plain",
+    "width": 620,
+    "height": 140,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Commits",
+        "columns": [
+          {
+            "id": "subject",
+            "label": "Subject",
+            "width": "fill"
+          },
+          {
+            "id": "author",
+            "label": "Author",
+            "width": "medium",
+            "tone": "dim"
+          },
+          {
+            "id": "date",
+            "label": "Date",
+            "width": "small",
+            "tone": "dim"
+          },
+          {
+            "id": "hash",
+            "label": "Hash",
+            "width": "xsmall",
+            "tone": "faint",
+            "mono": true,
+            "small": true
+          }
+        ],
+        "rows": [
+          {
+            "id": "f0a1c2d",
+            "strong": "true",
+            "subject": "Round tax to cents",
+            "author": "Ada Lovelace",
+            "date": "28 Oct 2026",
+            "hash": "f0a1c2d"
+          },
+          {
+            "id": "9e3779b",
+            "subject": "Add the cart total",
+            "author": "Alan Turing",
+            "date": "27 Oct 2026",
+            "hash": "9e3779b"
+          },
+          {
+            "id": "3c6ef37",
+            "subject": "Merge branch 'feature/cart'",
+            "author": "Ada Lovelace",
+            "date": "25 Oct 2026",
+            "hash": "3c6ef37"
+          },
+          {
+            "id": "daa66d2",
+            "subject": "First commit",
+            "author": "Grace Hopper",
+            "date": "1 Oct 2026",
+            "hash": "daa66d2"
+          }
+        ],
+        "selected": "3c6ef37"
+      }
+    }
+  }
+]
