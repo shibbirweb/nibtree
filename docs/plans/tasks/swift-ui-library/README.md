@@ -169,7 +169,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 15 ListBox
 - [x] Part 16 PickList
 - [x] Part 17 ReorderList
-- [ ] Part 18 VirtualList
+- [x] Part 18 VirtualList
 - [ ] Part 19 TreeRow
 - [ ] Part 20 Tree
 - [ ] Part 21 Table
