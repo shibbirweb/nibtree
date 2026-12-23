@@ -14,6 +14,7 @@ enum ListsNode: Sendable {
     /// `rows` is the `row` slot drawn for each item: `$name` in its texts is its name, its `row` adds props.
     case virtualList(VirtualProps, rows: [[ResolvedNode]])
     case tree(TreeProps)
+    case table(TableProps, rows: [TableRow])
 
     struct BoxProps: Sendable {
         let label: String
@@ -180,6 +181,13 @@ enum ListsNode: Sendable {
                     draggable: node.flag("draggable"), dropRoot: node.flag("dropRoot"),
                     empty: node.string("empty") ?? "", details: TreeProps.slots("detail", of: node),
                     customIcons: TreeProps.slots("customIcon", of: node)))
+        case "Table":
+            self = .table(
+                TableProps(
+                    columns: (node.list("columns") ?? []).compactMap(TableProps.column),
+                    label: node.string("label") ?? "", selected: node.string("selected"),
+                    multiple: node.flag("multiple"), selection: (node.list("selection") ?? []).compactMap(\.text)),
+                rows: (node.list("rows") ?? []).compactMap { TableRow($0, slots: node.slots) })
         default:
             return nil
         }
@@ -256,6 +264,8 @@ extension ListsNode {
             }
         case .tree(let props):
             props.view
+        case .table(let props, let rows):
+            props.view(rows)
         }
     }
 }
