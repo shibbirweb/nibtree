@@ -4,7 +4,8 @@ import SwiftUI
 /// Stories of the overlays that float over a whole window.
 extension Stories {
     static let overlays: [Story] = [
-        Story("ToastHost", group: "Overlays") { ToastHostStory() }
+        Story("ToastHost", group: "Overlays") { ToastHostStory() },
+        Story("WindowLayer", group: "Overlays") { WindowLayerStory() },
     ]
 }
 
@@ -36,5 +37,56 @@ struct ToastHostStory: View {
 
     private func dismiss(_ toastId: Int) {
         items.removeAll { $0.id == toastId }
+    }
+}
+
+/// The merge tool over a small window. Pick a branch, open the layer and close it with its button or Escape: the list
+/// has the keyboard again.
+struct WindowLayerStory: View {
+    @State private var open = false
+    @State private var branch = 0
+
+    private static let branches = ["main", "develop", "feature/tax-rules"]
+
+    var body: some View {
+        NStack(padding: .lg, align: .start) {
+            NButton("Open the merge tool") { open = true }
+            NListRegion(label: "Branches", onKeyDown: { move($0) }) {
+                ForEach(Self.branches.indices, id: \.self) { index in
+                    NRow(selected: index == branch, action: { branch = index }) { NText(Self.branches[index]) }
+                }
+            }
+        }
+        .frame(width: 520, height: 320, alignment: .topLeading)
+        .overlay {
+            if open {
+                layer
+            }
+        }
+    }
+
+    private var layer: some View {
+        NWindowLayer(label: "Merge src/app.ts") {
+            NToolbar(variant: .tab, label: "Merge") {
+                NIcon(.merge, size: .regular, tone: .dim)
+                NText("Merge Revisions for", weight: .semibold)
+                NText("src/app.ts", mono: true)
+            } end: {
+                NIconButton(icon: .x, label: "Close merge", iconSize: .regular) { open = false }
+            }
+            NStack(gap: .none, grow: true) {
+                NEmptyState(title: "The merge view goes here.", titleTone: .dim)
+            }
+        }
+        .onExitCommand { open = false }
+    }
+
+    private func move(_ press: KeyPress) -> KeyPress.Result {
+        switch press.key {
+        case .downArrow: branch = min(branch + 1, Self.branches.count - 1)
+        case .upArrow: branch = max(branch - 1, 0)
+        default: return .ignored
+        }
+        return .handled
     }
 }
