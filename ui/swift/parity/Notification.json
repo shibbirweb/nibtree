@@ -1,0 +1,124 @@
+[
+  {
+    "id": "notification-balloons",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "lg", "padding": "xl" },
+      "children": [
+        {
+          "component": "Notification",
+          "props": {
+            "variant": "balloon",
+            "kind": "success",
+            "title": "Pushed",
+            "source": "kb_dashboard",
+            "closable": true
+          }
+        },
+        {
+          "component": "Notification",
+          "props": {
+            "kind": "error",
+            "title": "Push failed",
+            "detail": "! [rejected] main -> main (fetch first)\nhint: fetch first, then push again.",
+            "source": "kpd_vuetify2",
+            "closable": true
+          }
+        },
+        {
+          "component": "Notification",
+          "props": { "kind": "success", "title": "Discarded 3 lines", "actionLabel": "Undo", "closable": true }
+        }
+      ]
+    }
+  },
+  {
+    "id": "notification-rows",
+    "width": 360,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "Notification",
+          "props": {
+            "variant": "row",
+            "kind": "info",
+            "title": "Fetched all remotes",
+            "time": 1741003200000,
+            "unread": true
+          }
+        },
+        {
+          "component": "Stack",
+          "props": { "line": "top" },
+          "children": [
+            {
+              "component": "Notification",
+              "props": {
+                "variant": "row",
+                "kind": "warning",
+                "title": "Pull stopped with conflicts",
+                "source": "nibtree",
+                "time": 1741003200000
+              }
+            }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "line": "top" },
+          "children": [
+            {
+              "component": "Notification",
+              "props": {
+                "variant": "row",
+                "kind": "error",
+                "title": "Commit failed",
+                "detail": "pre-commit hook exited with 1",
+                "actionLabel": "Show output",
+                "closable": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "notification-kinds",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "lg", "padding": "xl" },
+      "children": [
+        { "component": "Notification", "props": { "kind": "info", "title": "Fetched origin" } },
+        {
+          "component": "Notification",
+          "props": { "kind": "warning", "title": "Stash kept: it did not apply cleanly", "unread": true }
+        }
+      ]
+    }
+  },
+  {
+    "id": "notification-narrow",
+    "width": 300,
+    "node": {
+      "component": "Stack",
+      "props": { "padding": "xl" },
+      "children": [
+        {
+          "component": "Notification",
+          "props": {
+            "kind": "error",
+            "title": "Could not push the notification-balloons branch to origin",
+            "source": "a-repository-with-a-rather-long-folder-name",
+            "unread": true,
+            "closable": true
+          }
+        }
+      ]
+    }
+  }
+]
