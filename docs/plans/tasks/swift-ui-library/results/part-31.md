@@ -39,4 +39,4 @@
     follows the highlight and a resting pointer does not take it back; Remove keeps the highlight at its place; a press
     outside closes.
 - CI: see the pull request; only the two frontend jobs run.
-- PR: added after it is opened.
+- PR: #244 (draft, into `feat/GM-146-swift-ui-library`).
