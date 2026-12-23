@@ -1,0 +1,203 @@
+[
+  {
+    "id": "patch-view-change",
+    "width": 560,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "PatchView",
+          "props": {
+            "label": "Change to total()",
+            "patch": [
+              "diff --git a/src/cart.ts b/src/cart.ts",
+              "--- a/src/cart.ts",
+              "+++ b/src/cart.ts",
+              "@@ -10,5 +10,6 @@ export function total(items: Item[]) {",
+              "   const subtotal = sum(items);",
+              "-  const tax = subtotal * 0.2;",
+              "+  const tax = Math.round(subtotal * 0.2 * 100) / 100;",
+              "+  log(tax);",
+              "   return subtotal + tax;",
+              " }",
+              ""
+            ],
+            "note": "... the diff is cut short; open the commit to see all of it"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "patch-view-files",
+    "width": 480,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "PatchView",
+          "props": {
+            "label": "Three files",
+            "patch": [
+              "diff --git a/src/old name.ts b/src/new name.ts",
+              "similarity index 92%",
+              "rename from src/old name.ts",
+              "rename to src/new name.ts",
+              "index 3f1c2ab..9d04e77 100644",
+              "--- a/src/old name.ts",
+              "+++ b/src/new name.ts",
+              "@@ -1,4 +1,3 @@",
+              " keep",
+              "--- a removed line, not a header",
+              "+++ an added line, not a header",
+              "-gone",
+              "\\ No newline at end of file",
+              "diff --git a/notes.md b/notes.md",
+              "new file mode 100644",
+              "index 0000000..e69de29",
+              "diff --git a/todo.md b/todo.md",
+              "deleted file mode 100644",
+              "index e69de29..0000000"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "patch-view-lines",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "PatchView",
+          "props": {
+            "label": "Lines",
+            "lines": [
+              { "kind": "file", "text": "src/app.ts" },
+              { "kind": "hunk", "text": "@@ -1,4 +1,5 @@" },
+              { "kind": "context", "text": " export const app = {" },
+              { "kind": "deleted", "text": "-\tname: \"Git Manager\"," },
+              { "kind": "added", "text": "+\tname: \"Nibtree\"," },
+              { "kind": "added", "text": "" },
+              { "kind": "context", "text": "" },
+              { "kind": "context", "text": " };" }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "patch-view-empty",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "PatchView",
+          "props": {
+            "label": "No change",
+            "patch": ""
+          }
+        },
+        {
+          "component": "PatchView",
+          "props": {
+            "label": "One empty line",
+            "patch": "\n"
+          }
+        },
+        {
+          "component": "PatchView",
+          "props": {
+            "label": "Only a note",
+            "note": "The patch is empty"
+          }
+        },
+        {
+          "component": "PatchView",
+          "props": {
+            "label": "Windows lines",
+            "patch": "-one\r\n+two\r\n"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "patch-view-long",
+    "width": 900,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "PatchView",
+          "props": {
+            "label": "A long change",
+            "patch": [
+              "@@ -118,12 +118,14 @@ export async function publishRelease(version: string, notes: ReleaseNotes) {",
+              "   const branch = await repository.currentBranch({ includeRemote: true, fallback: \"develop\" });",
+              "-  if (branch.name !== \"master\") { throw new Error(\"Releases are only published from master\"); }",
+              "+  if (!isReleaseBranch(branch.name)) {",
+              "+    throw new Error(`Releases are only published from a release branch, not ${branch.name}`);",
+              "+  }",
+              "   const assets = await collectAssets(version, { platforms: [\"macos\", \"windows\", \"linux\"] });",
+              "-  await upload(assets);",
+              "+  await upload(assets, { retries: 3, onProgress: (done, total) => report(done / total) });",
+              "   // Résumé: café, naïve – déjà vu",
+              "   await notify(notes);",
+              " }"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "patch-view-fills",
+    "width": 460,
+    "height": 220,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "grow": true,
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "Text",
+          "text": "Changes to these lines"
+        },
+        {
+          "component": "PatchView",
+          "props": {
+            "label": "Changes to these lines",
+            "patch": ["@@ -4,2 +4,2 @@", "-const limit = 10;", "+const limit = 20;", ""]
+          }
+        }
+      ]
+    }
+  }
+]

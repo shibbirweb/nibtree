@@ -79,6 +79,7 @@ extension Stories {
             }
             .frame(width: 480)
         },
+        Story("PatchView", group: "Editor") { PatchViewStory() },
     ]
 }
 
@@ -110,6 +111,30 @@ private struct FontSampleStory: View {
                 boldWeight: 700, lineHeight: 1.2, ligatures: ligatures)
         }
         .frame(width: 420)
+    }
+}
+
+private struct PatchViewStory: View {
+    private let patch = [
+        "diff --git a/src/cart.ts b/src/cart.ts", "--- a/src/cart.ts", "+++ b/src/cart.ts",
+        "@@ -10,5 +10,6 @@ export function total(items: Item[]) {", "   const subtotal = sum(items);",
+        "-  const tax = subtotal * 0.2;", "+  const tax = Math.round(subtotal * 0.2 * 100) / 100;",
+        "+  log(tax);", "   return subtotal + tax;", " }",
+    ].joined(separator: "\n")
+
+    var body: some View {
+        NStack(gap: .md) {
+            NPatchView(
+                patch: patch, note: "... the diff is cut short; open the commit to see all of it",
+                label: "Change to total()")
+            NStack {
+                NPatchView(
+                    lines: [NPatchLine(.hunk, "@@ -0,0 +1,400 @@")]
+                        + (1...400).map { NPatchLine(.added, "+line \($0)") }, label: "A long patch")
+            }
+            .frame(height: 160)
+        }
+        .frame(width: 520)
     }
 }
 

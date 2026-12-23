@@ -111,8 +111,14 @@ struct NStackLayout: Layout {
         let inner = inner(proposal)
         let sizes = sizes(inner, subviews, &cache)
         let gaps = spacing * CGFloat(max(0, sizes.count - 1)) + margins(subviews).reduce(0, +)
-        let content = sizes.reduce(0) { $0 + main($1) } + gaps
+        var content = sizes.reduce(0) { $0 + main($1) } + gaps
         let offered = axis == .horizontal ? inner.width : inner.height
+        if let offered, content > offered {
+            // A child that scrolls does not push the stack past its room.
+            for (subview, size) in zip(subviews, sizes) where subview[NStackShrinks.self] {
+                content -= main(size)
+            }
+        }
         // Spreading out or centering needs the whole offered length, like a flex container.
         let spreads = justify != .start || subviews.contains { $0[NStackGrows.self] }
         let mainSize = spreads ? max(content, offered ?? content) : content
@@ -144,7 +150,11 @@ struct NStackLayout: Layout {
         if growing > 0 {
             // flex: 1 1 0: growing children start from nothing and share what the others leave.
             let fixed = zip(sizes, grows).reduce(0) { $0 + ($1.1 ? 0 : main($1.0)) }
-            let shares = shares(free: max(0, main(box.size) - fixed - gaps), sizes: sizes, grows: grows)
+            // Scrolling children give way only when the content does not fit.
+            let short = sizes.reduce(gaps) { $0 + main($1) } > main(box.size) + 0.01
+            let shrinks = subviews.map { short && $0[NStackShrinks.self] }
+            let shares = shares(
+                free: max(0, main(box.size) - fixed - gaps), sizes: sizes, grows: grows, shrinks: shrinks)
             sizes = zip(sizes, shares).map { child, share in
                 share.map { size(main: $0, cross: cross(child)) } ?? child
             }
@@ -185,15 +195,15 @@ struct NStackLayout: Layout {
     }
 
     /// Each growing child's length: an even share of `free`, but never less than a column child's content (CSS's
-    /// `min-height: auto`), whose extra comes out of the others' shares. A row's children may shrink below their
-    /// measured width (they wrap or cut their words), so a row shares evenly.
-    private func shares(free: CGFloat, sizes: [CGSize], grows: [Bool]) -> [CGFloat?] {
+    /// `min-height: auto`) unless it `shrinks`, whose extra comes out of the others' shares. A row's children may
+    /// shrink below their measured width (they wrap or cut their words), so a row shares evenly.
+    private func shares(free: CGFloat, sizes: [CGSize], grows: [Bool], shrinks: [Bool]) -> [CGFloat?] {
         var shares: [CGFloat?] = grows.map { _ in nil }
         var open = grows.indices.filter { grows[$0] }
         var left = free
         while !open.isEmpty {
             let share = left / CGFloat(open.count)
-            let tall = axis == .vertical ? open.filter { main(sizes[$0]) > share } : []
+            let tall = axis == .vertical ? open.filter { !shrinks[$0] && main(sizes[$0]) > share } : []
             if tall.isEmpty {
                 open.forEach { shares[$0] = share }
                 break
