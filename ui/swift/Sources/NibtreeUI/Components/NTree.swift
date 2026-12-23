@@ -232,6 +232,7 @@ extension NTree {
 
     /// A right click on a row selects it first, unless it is selected; anywhere else it is the background's.
     private func rightClick(_ rows: Rows, at spot: CGPoint, inWindow: CGPoint) {
+        region.takeFocus?()
         guard let index = dragger.row(at: spot), rows.indices.contains(index) else {
             onbackgroundmenu?(inWindow)
             return

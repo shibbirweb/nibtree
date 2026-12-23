@@ -40,3 +40,4 @@
   - By hand in the story: a click with a slightly moving pointer still selects; Escape during a drag; a drag near the
     edges of the open 2,000 files; Option pressed and let go while the pointer rests; F2, then a drag inside the
     field selects its text; the selected row stays strong while the field has the keyboard.
+- PR: #232 (draft, into `feat/GM-146-swift-ui-library`).
