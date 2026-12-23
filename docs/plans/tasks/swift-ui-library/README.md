@@ -176,7 +176,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 22 DataTable
 - [x] Part 23 WindowLayer
 - [x] Part 24 Popover
-- [ ] Part 25 Menu
+- [x] Part 25 Menu
 - [ ] Part 26 MenuButton
 - [ ] Part 27 ChoiceMenu
 - [ ] Part 28 MenuBar
