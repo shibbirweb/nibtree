@@ -11,6 +11,8 @@ enum ListsNode: Sendable {
     case listRegion(RegionProps, children: [ResolvedNode])
     case pickList(PickProps)
     case reorderList(ReorderProps, [ReorderEntry])
+    /// `rows` is the `row` slot drawn for each item: `$name` in its texts is its name, its `row` adds props.
+    case virtualList(VirtualProps, rows: [[ResolvedNode]])
 
     struct BoxProps: Sendable {
         let label: String
@@ -21,6 +23,14 @@ enum ListsNode: Sendable {
     struct PickProps: Sendable {
         let items: [NPickItem]
         let label, placeholder, emptyText, query: String
+    }
+
+    struct VirtualProps: Sendable {
+        let label: String
+        let rowHeight: NRowHeight
+        let keepInView: Int?
+        let reveal: NRevealPlace
+        let height: NViewHeight
     }
 
     struct ReorderProps: Sendable {
@@ -141,6 +151,22 @@ enum ListsNode: Sendable {
                     dragBy: node.string("dragBy").flatMap(NReorderDragBy.init) ?? .grip,
                     maxHeight: node.string("maxHeight").flatMap(NListBoxMaxHeight.init) ?? .none),
                 (node.list("items") ?? []).compactMap(\.text).map { ReorderEntry(id: $0, slots: node.slots) })
+        case "VirtualList":
+            let template = node.slots?["row"] ?? []
+            self = .virtualList(
+                VirtualProps(
+                    label: node.string("label") ?? "",
+                    rowHeight: node.string("rowHeight").flatMap(NRowHeight.init) ?? .normal,
+                    keepInView: node.number("keepInView").map { Int($0) },
+                    reveal: node.string("reveal") == "center" ? .center : .nearest,
+                    height: node.string("height").flatMap(NViewHeight.init) ?? .fill),
+                rows: (node.list("items") ?? []).compactMap(\.record).map { item in
+                    ResolvedNode.list(
+                        template.map { child in
+                            child.replacing("$name", with: item["name"]?.text ?? "")
+                                .adding(item["row"]?.record ?? [:])
+                        })
+                })
         default:
             return nil
         }
@@ -207,6 +233,13 @@ extension ListsNode {
                 ScenarioChildren.content(entry.heading)
             } detail: { entry, _ in
                 ScenarioChildren.content(entry.detail)
+            }
+        case .virtualList(let props, let rows):
+            NVirtualList(
+                items: rows, rowHeight: props.rowHeight, label: props.label, keepInView: props.keepInView,
+                reveal: props.reveal, height: props.height
+            ) { nodes, _ in
+                ScenarioChildren.content(nodes)
             }
         }
     }
