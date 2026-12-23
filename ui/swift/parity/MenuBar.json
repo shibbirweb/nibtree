@@ -1,0 +1,300 @@
+[
+  {
+    "id": "menu-bar-app",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "MenuBar",
+          "props": {
+            "menus": [
+              {
+                "label": "Nibtree",
+                "items": [
+                  {
+                    "label": "About Nibtree"
+                  }
+                ],
+                "strong": true
+              },
+              {
+                "label": "File",
+                "items": [
+                  {
+                    "label": "New File"
+                  },
+                  {
+                    "label": "Open Folder..."
+                  }
+                ]
+              },
+              {
+                "label": "Edit",
+                "items": [
+                  {
+                    "label": "Undo"
+                  },
+                  {
+                    "label": "Redo"
+                  }
+                ]
+              },
+              {
+                "label": "View",
+                "items": [
+                  {
+                    "label": "Word Wrap"
+                  }
+                ]
+              },
+              {
+                "label": "Help",
+                "items": [
+                  {
+                    "label": "About Nibtree"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "component": "Text",
+          "text": "src/app.ts"
+        }
+      ]
+    }
+  },
+  {
+    "id": "menu-bar-bare",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "surface": "panel",
+        "padding": "sm"
+      },
+      "children": [
+        {
+          "component": "MenuBar",
+          "props": {
+            "menus": [
+              {
+                "label": "Nibtree",
+                "items": [
+                  {
+                    "label": "About Nibtree"
+                  }
+                ],
+                "strong": true
+              },
+              {
+                "label": "File",
+                "items": [
+                  {
+                    "label": "New File"
+                  },
+                  {
+                    "label": "Open Folder..."
+                  }
+                ]
+              },
+              {
+                "label": "Edit",
+                "items": [
+                  {
+                    "label": "Undo"
+                  },
+                  {
+                    "label": "Redo"
+                  }
+                ]
+              },
+              {
+                "label": "View",
+                "items": [
+                  {
+                    "label": "Word Wrap"
+                  }
+                ]
+              },
+              {
+                "label": "Help",
+                "items": [
+                  {
+                    "label": "About Nibtree"
+                  }
+                ]
+              }
+            ],
+            "surface": "none",
+            "label": "App menus"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "menu-bar-row",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "direction": "row",
+        "gap": "sm",
+        "align": "center",
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "Text",
+          "text": "Repository"
+        },
+        {
+          "component": "MenuBar",
+          "props": {
+            "menus": [
+              {
+                "label": "File",
+                "items": [
+                  {
+                    "label": "Open..."
+                  }
+                ]
+              },
+              {
+                "label": "Edit",
+                "items": [
+                  {
+                    "label": "Open..."
+                  }
+                ],
+                "strong": true
+              }
+            ]
+          }
+        },
+        {
+          "component": "Text",
+          "text": "main"
+        }
+      ]
+    }
+  },
+  {
+    "id": "menu-bar-long",
+    "width": 320,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "MenuBar",
+          "props": {
+            "menus": [
+              {
+                "label": "Preferences and settings",
+                "items": [
+                  {
+                    "label": "Open..."
+                  }
+                ]
+              },
+              {
+                "label": "Дальше",
+                "items": [
+                  {
+                    "label": "Open..."
+                  }
+                ]
+              },
+              {
+                "label": "Naïve café",
+                "items": [
+                  {
+                    "label": "Open..."
+                  }
+                ],
+                "strong": true
+              },
+              {
+                "label": "More",
+                "items": [
+                  {
+                    "label": "Open..."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "component": "MenuBar",
+          "props": {
+            "menus": [
+              {
+                "label": "A menu with a name that is far too long for the bar it is in",
+                "items": [
+                  {
+                    "label": "Open..."
+                  }
+                ]
+              },
+              {
+                "label": "Help",
+                "items": [
+                  {
+                    "label": "Open..."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "menu-bar-empty",
+    "width": 240,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "MenuBar",
+          "props": {
+            "menus": []
+          }
+        },
+        {
+          "component": "MenuBar",
+          "props": {
+            "menus": [
+              {
+                "label": "File",
+                "items": []
+              }
+            ],
+            "surface": "panel"
+          }
+        },
+        {
+          "component": "MenuBar",
+          "props": {
+            "menus": [],
+            "surface": "none"
+          }
+        }
+      ]
+    }
+  }
+]

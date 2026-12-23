@@ -10,6 +10,7 @@ enum OverlaysNode: Sendable {
     case menu(MenuProps)
     case menuButton(MenuButtonProps)
     case choiceMenu(title: String, status: String, choices: [NChoiceMenuItem<String>], value: String)
+    case menuBar(menus: [NMenuBarMenu], label: String, surface: NMenuBarSurface)
 
     struct MenuProps: Sendable {
         let items: [NMenuItem]
@@ -76,6 +77,11 @@ enum OverlaysNode: Sendable {
                 title: node.string("title") ?? "", status: node.string("status") ?? "",
                 choices: (node.list("choices") ?? []).compactMap { Self.choice($0) },
                 value: node.string("value") ?? "")
+        case "MenuBar":
+            self = .menuBar(
+                menus: (node.list("menus") ?? []).compactMap { Self.barMenu($0) },
+                label: node.string("label") ?? "Menu bar",
+                surface: node.string("surface").flatMap(NMenuBarSurface.init(rawValue:)) ?? .panel)
         default:
             return nil
         }
@@ -88,6 +94,19 @@ enum OverlaysNode: Sendable {
         }
         return NChoiceMenuItem(
             value: value, label: choice["label"]?.text ?? "", description: choice["description"]?.text)
+    }
+
+    /// A menu bar's menu from its JSON object.
+    private static func barMenu(_ entry: PropValue) -> NMenuBarMenu? {
+        guard let menu = entry.record else {
+            return nil
+        }
+        var items: [PropValue] = []
+        if case .list(let list) = menu["items"] {
+            items = list
+        }
+        return NMenuBarMenu(
+            label: menu["label"]?.text ?? "", items: menuItems(items), strong: menu["strong"]?.flag ?? false)
     }
 
     /// Menu items from their JSON objects, whose commands do nothing.
@@ -152,6 +171,8 @@ extension OverlaysNode {
                 disabled: props.disabled)
         case .choiceMenu(let title, let status, let choices, let value):
             NChoiceMenu(title: title, status: status, choices: choices, value: .constant(value))
+        case .menuBar(let menus, let label, let surface):
+            NMenuBar(menus: menus, label: label, surface: surface)
         }
     }
 }
