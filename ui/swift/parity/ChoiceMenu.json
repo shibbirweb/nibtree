@@ -1,0 +1,206 @@
+[
+  {
+    "id": "choice-menu-status",
+    "width": 280,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "ChoiceMenu",
+          "props": {
+            "title": "Keep Awake",
+            "status": "On",
+            "choices": [
+              {
+                "value": "off",
+                "label": "Off",
+                "description": "Let the computer sleep as usual."
+              },
+              {
+                "value": "agents",
+                "label": "While agents run",
+                "description": "Stay awake until the last agent ends."
+              },
+              {
+                "value": "always",
+                "label": "Always",
+                "description": "Stay awake while the app is open."
+              }
+            ],
+            "value": "agents"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "choice-menu-popover",
+    "width": 300,
+    "height": 220,
+    "node": {
+      "component": "Popover",
+      "props": {
+        "open": true,
+        "label": "Keep Awake",
+        "width": "small",
+        "padding": "menu"
+      },
+      "children": [
+        {
+          "component": "ChoiceMenu",
+          "props": {
+            "title": "Keep Awake",
+            "status": "Off",
+            "choices": [
+              {
+                "value": "off",
+                "label": "Off",
+                "description": "Let the computer sleep as usual."
+              },
+              {
+                "value": "agents",
+                "label": "While agents run",
+                "description": "Stay awake until the last agent ends."
+              },
+              {
+                "value": "always",
+                "label": "Always",
+                "description": "Stay awake while the app is open."
+              }
+            ],
+            "value": "off"
+          }
+        }
+      ],
+      "slots": {
+        "trigger": [
+          {
+            "component": "Text",
+            "text": "Keep Awake"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "choice-menu-labels",
+    "width": 220,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "ChoiceMenu",
+          "props": {
+            "title": "Sort by",
+            "choices": [
+              {
+                "value": "name",
+                "label": "Name"
+              },
+              {
+                "value": "date",
+                "label": "Date changed",
+                "description": ""
+              },
+              {
+                "value": "size",
+                "label": "Size"
+              }
+            ],
+            "value": "size"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "choice-menu-none-picked",
+    "width": 240,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "ChoiceMenu",
+          "props": {
+            "title": "Merge style",
+            "status": "Not set",
+            "choices": [
+              {
+                "value": "merge",
+                "label": "Merge commit"
+              },
+              {
+                "value": "squash",
+                "label": "Squash",
+                "description": "One commit for the whole branch."
+              }
+            ],
+            "value": ""
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "choice-menu-long-text",
+    "width": 220,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "ChoiceMenu",
+          "props": {
+            "title": "What happens to the changes you have not committed",
+            "status": "Asks every time",
+            "choices": [
+              {
+                "value": "stash",
+                "label": "Stash them first and bring them back afterwards",
+                "description": "Your changes wait in a stash while the branch is switched, then come back."
+              },
+              {
+                "value": "keep",
+                "label": "Keep them",
+                "description": "Git refuses when a file would be overwritten."
+              }
+            ],
+            "value": "stash"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "choice-menu-empty",
+    "width": 240,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "ChoiceMenu",
+          "props": {
+            "title": "Terminal profile",
+            "status": "None found",
+            "choices": [],
+            "value": ""
+          }
+        }
+      ]
+    }
+  }
+]
