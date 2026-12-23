@@ -1,0 +1,157 @@
+[
+  {
+    "id": "tree-row-tones",
+    "width": 280,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "default.ts", "label": "default.ts" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tone": "default", "badge": "D" }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "dim.ts", "label": "dim.ts" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tone": "dim", "badge": "T" }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "faint.ts", "label": "faint.ts" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tone": "faint", "badge": "?" }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "accent.ts", "label": "accent.ts" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tone": "accent", "badge": "R" }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "gone.ts", "label": "gone.ts" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tone": "danger", "strike": true, "badge": "D", "badgeTitle": "Deleted, staged" }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "new.ts", "label": "new.ts" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tone": "success", "badge": "A" }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "changed.ts", "label": "changed.ts" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": {
+              "tone": "warning",
+              "badge": "M",
+              "badgeTitle": "Modified, not staged",
+              "title": "/work/changed.ts"
+            }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "no tone.ts", "label": "no tone.ts" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "badge": "U" }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "folder", "label": "folder" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder",
+            "decoration": { "tone": "warning", "dot": true }
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "plain dot", "label": "plain dot" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder",
+            "decoration": { "dot": true }
+          }
+        }
+      ]
+    }
+  }
+]

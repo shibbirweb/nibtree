@@ -51,6 +51,8 @@ enum RowsNode: Sendable {
         let actions: [NFileRowAction]
     }
 
+    case treeRow(TreeRowProps)
+
     case listRow(
         label: String, description: String, icon: GMIconName?, highlighted: Bool, disabled: Bool,
         trailing: [ResolvedNode]?)
@@ -138,6 +140,14 @@ enum RowsNode: Sendable {
                     selected: node.flag("selected"), nested: node.flag("nested"),
                     variant: node.string("variant").flatMap(NFileRowVariant.init) ?? .changes, checked: checked,
                     title: node.string("title"), actions: actions))
+        case "TreeRow":
+            self = .treeRow(
+                TreeRowProps(
+                    row: Self.treeData(node.record("row") ?? [:]), icon: node.string("icon").flatMap(GMIconName.init),
+                    selected: node.flag("selected"), focused: node.flag("focused"),
+                    decoration: node.record("decoration").map(Self.treeDecoration), renaming: node.flag("renaming"),
+                    dropTarget: node.flag("dropTarget"), detail: node.slots?["detail"].map { ResolvedNode.list($0) },
+                    customIcon: node.slots?["customIcon"].map { ResolvedNode.list($0) }))
         case "ListRow":
             self = .listRow(
                 label: node.string("label") ?? "", description: node.string("description") ?? "",
@@ -189,6 +199,8 @@ extension RowsNode {
                 kind: props.kind, name: props.name, directory: props.directory, note: props.note, badge: props.badge,
                 icon: props.icon, selected: props.selected, nested: props.nested, variant: props.variant,
                 checked: props.checked.map { .constant($0) }, title: props.title, actions: props.actions)
+        case .treeRow(let props):
+            props.view
         case .listRow(let label, let description, let icon, let highlighted, let disabled, let trailing):
             if let trailing {
                 NListRow(

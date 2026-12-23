@@ -1,0 +1,204 @@
+[
+  {
+    "id": "tree-row-custom-icon",
+    "width": 280,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "components", "label": "components" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": true
+            },
+            "icon": "folder"
+          },
+          "slots": { "customIcon": [{ "component": "Icon", "props": { "name": "folder", "size": "normal" } }] }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "App.svelte", "label": "App.svelte" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file"
+          },
+          "slots": {
+            "customIcon": [{ "component": "FileIcon", "props": { "view": { "kind": "image", "icon": "svelte" } } }]
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "lib.rs", "label": "lib.rs" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "cut": true }
+          },
+          "slots": {
+            "customIcon": [{ "component": "FileIcon", "props": { "view": { "kind": "image", "icon": "rust" } } }]
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "ignored.svelte", "label": "ignored.svelte" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "ignored": true }
+          },
+          "slots": {
+            "customIcon": [{ "component": "FileIcon", "props": { "view": { "kind": "image", "icon": "svelte" } } }]
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "notes.md", "label": "notes.md" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "ignored": true }
+          },
+          "slots": {
+            "customIcon": [
+              { "component": "FileIcon", "props": { "view": { "kind": "mask", "glyph": "markdown", "tone": "gray" } } }
+            ]
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "nibtree", "label": "nibtree" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder",
+            "decoration": { "repo": true }
+          },
+          "slots": { "customIcon": [{ "component": "Icon", "props": { "name": "folder", "size": "normal" } }] }
+        }
+      ]
+    }
+  },
+  {
+    "id": "tree-row-detail",
+    "width": 300,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "main.ts", "label": "main.ts" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file"
+          },
+          "slots": {
+            "detail": [{ "component": "Text", "props": { "tone": "faint", "size": "small" }, "text": "2 KB" }]
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "app.ts", "label": "app.ts" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tone": "warning", "badge": "M" }
+          },
+          "slots": {
+            "detail": [{ "component": "Text", "props": { "tone": "faint", "size": "small" }, "text": "14 KB" }]
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "src", "label": "src" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder",
+            "decoration": { "tone": "success", "dot": true }
+          },
+          "slots": {
+            "detail": [{ "component": "Text", "props": { "tone": "faint", "size": "small" }, "text": "12 files" }]
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "dist", "label": "dist" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder",
+            "decoration": { "ignored": true }
+          },
+          "slots": {
+            "detail": [{ "component": "Text", "props": { "tone": "faint", "size": "small" }, "text": "8 MB" }]
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "photo.png", "label": "photo.png" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tag": "LFS" }
+          },
+          "slots": {
+            "detail": [{ "component": "Text", "props": { "tone": "faint", "size": "small" }, "text": "3 MB" }]
+          }
+        }
+      ]
+    }
+  }
+]

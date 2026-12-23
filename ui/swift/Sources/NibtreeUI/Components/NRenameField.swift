@@ -31,6 +31,16 @@ public struct NRenameField: View {
         self.onInput = onInput
     }
 
+    /// The field in a tree row: the row's own look, with the first `selected` UTF-16 units of the name selected (a
+    /// file's name up to its extension).
+    init(treeName: String, selected: Int, onRename: @escaping (String?) -> Void) {
+        look = NRenameFieldLook(value: treeName, invalid: false, style: .treeRow, selected: selected)
+        _text = State(initialValue: treeName)
+        label = "New name"
+        self.onRename = onRename
+        onInput = nil
+    }
+
     private func finish(_ name: String?) {
         guard !done else {
             return
@@ -72,6 +82,11 @@ public struct NRenameField: View {
                     }
                     .onSubmit { finish(text) }
                     .onExitCommand { finish(nil) }
+                    .background {
+                        if let selected = look.selected {
+                            NRenameSelection(name: look.spec.text, length: selected)
+                        }
+                    }
             }
         }
         .layoutValue(key: NStackGrows.self, value: true)
@@ -83,93 +98,5 @@ public struct NRenameField: View {
         .accessibilityElement(children: live ? .contain : .ignore)
         .accessibilityLabel(label)
         .accessibilityValue(text)
-    }
-}
-
-/// The field's box and, until the text field takes over, its first look: the name selected.
-struct NRenameFieldLook: Sendable {
-    /// The CSS `1px solid` border.
-    nonisolated static let border = 1.0
-    /// The text's left edge in the box.
-    nonisolated static let inset = border + GMRenameFieldTokens.paddingX
-
-    let invalid: Bool
-    let spec: NTextSpec
-    var font: NTypography.FontKey { spec.font }
-
-    @MainActor
-    init(value: String, invalid: Bool) {
-        let font = NTypography.FontKey(GMTextStyles.body)
-        spec = NTextSpec(
-            text: value, font: font, kerning: 0, tabular: false, truncate: false,
-            line: NTextMetrics.lineBox(font, lineHeight: nil), tone: .text, strike: false)
-        self.invalid = invalid
-    }
-
-    /// The width with nothing on offer: WebKit's 20 characters plus padding and border.
-    @MainActor
-    var naturalWidth: CGFloat {
-        NInputLook.fieldWidth(font) + 2 * Self.inset
-    }
-
-    /// The selection's height: the font's ascent and descent together, rounded (WebKit), centered in the line.
-    @MainActor
-    var selectionHeight: CGFloat {
-        let appKit = NTypography.nsFont(font)
-        return (appKit.ascender - appKit.descender).rounded()
-    }
-
-    @MainActor
-    func draw(size: CGSize, palette: Palette, scale: CGFloat, text: Bool, dark: Bool, in cg: CGContext) {
-        let radius = GMRenameFieldTokens.radius
-        let box = CGRect(origin: .zero, size: size)
-        let outer = CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil)
-        cg.addPath(outer)
-        cg.setFillColor(palette.cgColor(.editorBg))
-        cg.fillPath()
-        cg.addPath(outer)
-        cg.addPath(
-            CGPath(
-                roundedRect: box.insetBy(dx: Self.border, dy: Self.border), cornerWidth: radius - Self.border,
-                cornerHeight: radius - Self.border, transform: nil))
-        cg.setFillColor(palette.cgColor(invalid ? .danger : .accent))
-        cg.fillPath(using: .evenOdd)
-        guard text, !spec.text.isEmpty else {
-            return
-        }
-        let origin = spec.state.origin
-        let layout = spec.state.layout ?? spec.layout(width: nil)
-        let room = max(0, size.width - 2 * Self.inset)
-        // The text box clips what does not fit, as a text field scrolls its text.
-        cg.clip(to: CGRect(x: Self.inset, y: 0, width: room, height: size.height))
-        cg.translateBy(
-            x: origin.x - (origin.x * scale).rounded() / scale + Self.inset,
-            y: origin.y - (origin.y * scale).rounded() / scale + (size.height - spec.line.height) / 2)
-        let high = selectionHeight
-        cg.setFillColor(NWebKitColors.selection(dark: dark))
-        cg.fill(CGRect(x: 0, y: (spec.line.height - high) / 2, width: layout.width, height: high))
-        let color = NWebKitColors.selectedText(dark: dark) ?? palette.cgColor(.text)
-        NTextEngine.draw(layout, line: spec.line, color: color, strike: nil, scale: scale, in: cg)
-    }
-}
-
-/// The field's size: the token height, and the width on offer (a row's share) or WebKit's own; SwiftUI's text field
-/// sits in the text's place.
-private struct NRenameFieldFrame: Layout {
-    let look: NRenameFieldLook
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let offer = proposal.width.flatMap { $0.isFinite ? $0 : nil }
-        let width = offer ?? MainActor.assumeIsolated { look.naturalWidth }
-        return CGSize(width: width, height: GMRenameFieldTokens.height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        look.spec.state.origin = bounds.origin
-        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
-        let inset = NRenameFieldLook.inset
-        subviews.dropFirst().first?.place(
-            at: CGPoint(x: bounds.minX + inset, y: bounds.midY), anchor: .leading,
-            proposal: ProposedViewSize(width: max(0, bounds.width - 2 * inset), height: nil))
     }
 }
