@@ -7,6 +7,7 @@ extension Stories {
         Story("ToastHost", group: "Overlays") { ToastHostStory() },
         Story("WindowLayer", group: "Overlays") { WindowLayerStory() },
         Story("Popover", group: "Overlays") { PopoverStory() },
+        Story("Menu", group: "Overlays") { MenuStory() },
     ]
 }
 

@@ -6,6 +6,16 @@ enum OverlaysNode: Sendable {
     case toastHost(items: [NToastItem])
     case windowLayer(label: String, children: [ResolvedNode])
     case popover(PopoverProps, trigger: [ResolvedNode], children: [ResolvedNode])
+    case menu(MenuProps)
+
+    struct MenuProps: Sendable {
+        let items: [NMenuItem]
+        let x: Double
+        let y: Double
+        let alignEnd: Bool
+        let keyboard: Bool
+        let label: String
+    }
 
     struct PopoverProps: Sendable {
         let open: Bool
@@ -37,8 +47,34 @@ enum OverlaysNode: Sendable {
                     layer: node.string("layer").flatMap(NPopoverLayer.init(rawValue:)) ?? .anchor,
                     autofocus: node.flag("autofocus")),
                 trigger: ResolvedNode.list(node.slots?["trigger"]), children: ResolvedNode.list(node.children))
+        case "Menu":
+            self = .menu(
+                MenuProps(
+                    items: Self.menuItems(node.list("items") ?? []), x: node.number("x") ?? 0,
+                    y: node.number("y") ?? 0, alignEnd: node.flag("alignEnd"), keyboard: node.flag("keyboard"),
+                    label: node.string("label") ?? "Menu"))
         default:
             return nil
+        }
+    }
+
+    /// Menu items from their JSON objects, whose commands do nothing.
+    private static func menuItems(_ values: [PropValue]) -> [NMenuItem] {
+        values.compactMap { value in
+            guard let item = value.record else {
+                return nil
+            }
+            guard let label = item["label"]?.text else {
+                return .separator
+            }
+            let disabled = item["disabled"]?.flag ?? false
+            if case .list(let submenu) = item["submenu"] {
+                return .submenu(NMenuSubmenu(label: label, submenu: menuItems(submenu), disabled: disabled))
+            }
+            return .command(
+                NMenuCommand(
+                    label: label, disabled: disabled, danger: item["danger"]?.flag ?? false,
+                    hint: item["hint"]?.text, checked: item["checked"]?.flag, action: {}))
         }
     }
 
@@ -74,6 +110,10 @@ extension OverlaysNode {
             } content: {
                 ScenarioChildren(nodes: children)
             }
+        case .menu(let props):
+            NMenu(
+                items: props.items, x: props.x, y: props.y, alignEnd: props.alignEnd, keyboard: props.keyboard,
+                label: props.label, onclose: { _, _ in })
         }
     }
 }
