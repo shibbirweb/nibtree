@@ -19,6 +19,29 @@ enum NCodeLines {
         return lines
     }
 
+    /// The text cut at every kind of newline as CodeMirror cuts it, tabs filled in: a last newline does start a line,
+    /// and an empty text is one empty line.
+    static func editor(_ text: String, tabSize: Int) -> [String] {
+        var lines: [String] = []
+        var line: [UInt8] = []
+        var afterReturn = false
+        for byte in text.utf8 {
+            if byte == newline, afterReturn {
+                afterReturn = false
+                continue
+            }
+            afterReturn = byte == carriageReturn
+            if byte == newline || byte == carriageReturn {
+                lines.append(expandTabs(String(decoding: line, as: UTF8.self), tabSize: tabSize))
+                line.removeAll(keepingCapacity: true)
+            } else {
+                line.append(byte)
+            }
+        }
+        lines.append(expandTabs(String(decoding: line, as: UTF8.self), tabSize: tabSize))
+        return lines
+    }
+
     /// Each tab as the spaces up to the next multiple of `tabSize`, which is where CSS's `tab-size` puts it in a
     /// font whose characters are all as wide.
     static func expandTabs(_ line: String, tabSize: Int) -> String {
