@@ -235,6 +235,10 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
   on one line). A component's notes go in its doc comment and results file; the advisor updates the chapters.
 - D11 (2026-12-23): `opus` in the Model column means Opus 5.6, started by its full id `claude-opus-5-6` (part 1 ran
   on 5.5 through the alias). Reason: the owner's instruction.
+- D12 (2026-12-23): component PRs skip the Rust, app package and browser workflows and run the frontend job on Linux
+  (`ci.yml`); #44 runs everything. A PR gets this once `origin/feat/GM-146-swift-ui-library` is merged into it or its
+  next push. Jobs dropped with "not acquired by Runner" are re-run (`gh run rerun <run> --failed`), not fixed.
+  Reason: macOS runners were the bottleneck, and the owner asked for the fastest setup.
 
 ## Handoff
 
