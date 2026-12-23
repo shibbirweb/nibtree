@@ -32,4 +32,4 @@
   - By hand in the story: typing, Return, Shift+Return, Escape and Tab between the fields; the two Focus buttons;
     clicking previous and next keeps the keyboard in the field.
 - CI: see the pull request; only the two frontend jobs run.
-- PR: number added after it is opened (draft, into `feat/GM-146-swift-ui-library`).
+- PR: #245 (draft, into `feat/GM-146-swift-ui-library`).
