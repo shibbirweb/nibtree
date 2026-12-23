@@ -36,4 +36,4 @@
   - By hand in the story: typing, Return, Shift+Return and Escape; Find opens the bar with its text selected; the
     buttons keep the keyboard in the field; closing with the pointer on Close leaves no tooltip behind.
 - CI: see the pull request; only the two frontend jobs run.
-- PR: not opened yet (into `feat/GM-146-swift-ui-library`).
+- PR: #246 (draft, into `feat/GM-146-swift-ui-library`).
