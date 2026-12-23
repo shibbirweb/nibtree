@@ -29,6 +29,7 @@ export const layoutPartDocs: ComponentDoc[] = [
   {
     name: "PaneRow",
     group: "Layout",
+    states: ["hover", "dragging"],
     summary: "Views side by side in one panel, like split terminals: shares of the width, lines between, focus line.",
     usage:
       "Use inside a positioned panel. With `onresize` a handle between two panes moves their split: it gets the " +

@@ -127,7 +127,7 @@ extension NSplitPane where Second == EmptyView {
 
 extension View {
     /// Exactly the room the split gives, from the top left, clipped: a pane with none shows nothing, like the web's.
-    fileprivate func paneFrame() -> some View {
+    func paneFrame() -> some View {
         frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading).clipped()
     }
 }
