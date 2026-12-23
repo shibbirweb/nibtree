@@ -152,7 +152,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 
 - [x] Plan drafted 2026-12-18.
 - [x] Part 1 CI baseline
-- [ ] Part 2 PaletteRow
+- [x] Part 2 PaletteRow
 - [x] Part 3 Notification
 - [ ] Part 4 OptionList
 - [ ] Part 5 BulletList

@@ -53,6 +53,9 @@ round: a 1.5 point ring in AppKit's secondary label color, or the accent with a 
 **Focus rings.** `NSelect` lets AppKit draw its keyboard focus ring: watching the focus to draw the web's own ring
 cost a column of drop-downs a third more time.
 
+**Props with a type of their own.** A prop typed in `logic/` becomes a struct: PaletteRow's `item` is an
+`NPaletteItem`, and `onpick` is an `onPick` closure that reads `NSEvent.modifierFlags`.
+
 ## Bugs we fixed
 
 **A field that should fill its column kept its own width.** Input's `fill` scenario showed a short field where the
