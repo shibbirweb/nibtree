@@ -1,0 +1,278 @@
+[
+  {
+    "id": "menu-file",
+    "width": 280,
+    "height": 220,
+    "node": {
+      "component": "Menu",
+      "props": {
+        "items": [
+          {
+            "label": "Open",
+            "hint": "⌘↓"
+          },
+          {
+            "label": "Open to the Side"
+          },
+          {
+            "separator": true
+          },
+          {
+            "label": "Copy",
+            "submenu": [
+              {
+                "label": "Path"
+              },
+              {
+                "label": "Relative Path"
+              }
+            ]
+          },
+          {
+            "label": "Rename...",
+            "disabled": true
+          },
+          {
+            "separator": true
+          },
+          {
+            "label": "Delete",
+            "danger": true
+          }
+        ],
+        "x": 24,
+        "y": 16,
+        "label": "File"
+      }
+    }
+  },
+  {
+    "id": "menu-checks",
+    "width": 280,
+    "height": 170,
+    "node": {
+      "component": "Menu",
+      "props": {
+        "items": [
+          {
+            "label": "Word Wrap",
+            "checked": true,
+            "hint": "⌥Z"
+          },
+          {
+            "label": "Minimap",
+            "checked": false,
+            "hint": "⌘M"
+          },
+          {
+            "label": "Line Numbers",
+            "checked": true
+          },
+          {
+            "separator": true
+          },
+          {
+            "label": "Editor Settings..."
+          }
+        ],
+        "x": 16,
+        "y": 12,
+        "keyboard": true,
+        "label": "View"
+      }
+    }
+  },
+  {
+    "id": "menu-lit-submenu",
+    "width": 280,
+    "height": 110,
+    "node": {
+      "component": "Menu",
+      "props": {
+        "items": [
+          {
+            "label": "Open With",
+            "submenu": [
+              {
+                "label": "Finder"
+              },
+              {
+                "label": "Terminal"
+              }
+            ]
+          },
+          {
+            "label": "Reveal in Finder"
+          }
+        ],
+        "x": 20,
+        "y": 20,
+        "keyboard": true,
+        "label": "Open"
+      }
+    }
+  },
+  {
+    "id": "menu-lit-danger",
+    "width": 280,
+    "height": 110,
+    "node": {
+      "component": "Menu",
+      "props": {
+        "items": [
+          {
+            "label": "Delete Branch",
+            "danger": true,
+            "hint": "⌫"
+          },
+          {
+            "label": "Cancel"
+          }
+        ],
+        "x": 20,
+        "y": 20,
+        "keyboard": true,
+        "label": "Branch"
+      }
+    }
+  },
+  {
+    "id": "menu-disabled",
+    "width": 280,
+    "height": 170,
+    "node": {
+      "component": "Menu",
+      "props": {
+        "items": [
+          {
+            "label": "Undo",
+            "disabled": true,
+            "hint": "⌘Z"
+          },
+          {
+            "label": "Pinned",
+            "disabled": true,
+            "checked": true
+          },
+          {
+            "label": "Recent",
+            "disabled": true,
+            "submenu": []
+          },
+          {
+            "label": "Discard Changes",
+            "disabled": true,
+            "danger": true
+          },
+          {
+            "label": "Redo",
+            "hint": "⇧⌘Z"
+          }
+        ],
+        "x": 20,
+        "y": 16,
+        "keyboard": true,
+        "label": "Edit"
+      }
+    }
+  },
+  {
+    "id": "menu-align-end",
+    "width": 320,
+    "height": 120,
+    "node": {
+      "component": "Menu",
+      "props": {
+        "items": [
+          {
+            "label": "Pull with Rebase",
+            "hint": "⇧⌘P"
+          },
+          {
+            "label": "Fetch All Remotes",
+            "hint": "⌥⇧⌘F"
+          },
+          {
+            "label": "Prune"
+          }
+        ],
+        "x": 300,
+        "y": 20,
+        "alignEnd": true,
+        "label": "More"
+      }
+    }
+  },
+  {
+    "id": "menu-long",
+    "width": 640,
+    "height": 120,
+    "node": {
+      "component": "Menu",
+      "props": {
+        "items": [
+          {
+            "label": "Compare feature/tax-rules-for-the-european-union-and-norway with develop",
+            "hint": "⌥⇧⌘D"
+          },
+          {
+            "label": "Merge feature/tax-rules-for-the-european-union-and-norway into develop"
+          },
+          {
+            "label": "Дальше: naïve café"
+          }
+        ],
+        "x": 20.5,
+        "y": 20.25,
+        "label": "Branch"
+      }
+    }
+  },
+  {
+    "id": "menu-separators",
+    "width": 280,
+    "height": 130,
+    "node": {
+      "component": "Menu",
+      "props": {
+        "items": [
+          {
+            "separator": true
+          },
+          {
+            "label": "Cut"
+          },
+          {
+            "separator": true
+          },
+          {
+            "separator": true
+          },
+          {
+            "label": "Paste"
+          },
+          {
+            "separator": true
+          }
+        ],
+        "x": 20,
+        "y": 20,
+        "label": "Edit"
+      }
+    }
+  },
+  {
+    "id": "menu-empty",
+    "width": 280,
+    "height": 60,
+    "node": {
+      "component": "Menu",
+      "props": {
+        "items": [],
+        "x": 20,
+        "y": 20,
+        "label": "Nothing"
+      }
+    }
+  }
+]

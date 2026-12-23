@@ -118,6 +118,13 @@ indirect enum PropValue: Decodable, Sendable {
         return nil
     }
 
+    var flag: Bool? {
+        if case .bool(let value) = self {
+            return value
+        }
+        return nil
+    }
+
     /// Any object, its words as `.string`s.
     var record: [String: PropValue]? {
         switch self {

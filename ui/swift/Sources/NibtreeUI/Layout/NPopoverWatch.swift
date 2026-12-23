@@ -71,11 +71,18 @@ final class NPopoverWatch {
 
     /// Whether a point of the window is on the trigger or the panel.
     private func holds(_ point: CGPoint, in window: NSWindow) -> Bool {
-        guard let content = window.contentView else {
+        guard let spot = Self.spot(point, in: window) else {
             return true
         }
+        return trigger.contains(spot) || panel.contains(spot)
+    }
+
+    /// A point of the window (an event's) from the top left of its content, as SwiftUI's global space counts.
+    static func spot(_ point: CGPoint, in window: NSWindow) -> CGPoint? {
+        guard let content = window.contentView else {
+            return nil
+        }
         let spot = content.convert(point, from: nil)
-        let fromTop = content.isFlipped ? spot : CGPoint(x: spot.x, y: content.bounds.height - spot.y)
-        return trigger.contains(fromTop) || panel.contains(fromTop)
+        return content.isFlipped ? spot : CGPoint(x: spot.x, y: content.bounds.height - spot.y)
     }
 }
