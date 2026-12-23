@@ -21,6 +21,7 @@ extension Stories {
         Story("ResizeHandle", group: "Layout") { SplitPaneStory(direction: .column) },
         Story("SplitPane", group: "Layout") { SplitPaneStory(direction: .row) },
         Story("PaneRow", group: "Layout") { PaneRowStory() },
+        Story("ListBox", group: "Layout") { ListBoxStory() },
         Story("MergeStackFrame", group: "Editor") { MergeStackStory() },
         Story("ZoomBar", group: "Editor") {
             NStack(direction: .row, gap: .xs, align: .center) {
@@ -160,6 +161,43 @@ private struct PaneRowStory: View {
         let next = max(minShare * total, min(share * total, pair - minShare * total))
         terminals[index].share = next
         terminals[index + 1].share = pair - next
+    }
+}
+
+private struct ListBoxStory: View {
+    @State private var commits = 3
+
+    var body: some View {
+        NStack(gap: .sm) {
+            NListBox(label: "Remotes") {
+                ForEach(["origin", "upstream"], id: \.self) { remote in
+                    NStack(direction: .row, gap: .sm, padding: .sm, align: .center, line: .bottom) {
+                        NStack(gap: .xxs, grow: true) {
+                            NText(remote, weight: .semibold)
+                            NText("git@github.com:\(remote)/storefront.git", tone: .dim, size: .small, truncate: true)
+                        }
+                        NIconButton(icon: .trash, label: "Remove \(remote)", iconSize: .compact, size: .small) {}
+                    }
+                }
+            }
+            NListBox(label: "Commits to push", maxHeight: .small, minHeight: .list) {
+                if commits == 0 {
+                    NEmptyState(title: "Nothing to push", titleTone: .dim)
+                }
+                ForEach(0..<commits, id: \.self) { index in
+                    NRow(size: .history, line: true) {
+                        NText("Commit \(index + 1)")
+                        NSpacer()
+                        NText("a1b2c3\(index)", tone: .dim, size: .small, mono: true)
+                    }
+                }
+            }
+            NStack(direction: .row, gap: .sm) {
+                NButton("Add a commit") { commits += 1 }
+                NButton("Push all") { commits = 0 }
+            }
+        }
+        .frame(width: 360)
     }
 }
 

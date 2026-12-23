@@ -7,7 +7,14 @@ enum ListsNode: Sendable {
     /// `values` is the `item` slot drawn for each item (its `$value` text replaced).
     case bulletList(items: [String], label: String?, emptyText: String, values: [[ResolvedNode]]?)
     case list(ListProps, empty: [ResolvedNode])
+    case listBox(BoxProps, children: [ResolvedNode])
     case listRegion(RegionProps, children: [ResolvedNode])
+
+    struct BoxProps: Sendable {
+        let label: String
+        let maxHeight: NListBoxMaxHeight
+        let minHeight: NListBoxMinHeight
+    }
 
     struct RegionProps: Sendable {
         let label: String
@@ -80,6 +87,13 @@ enum ListsNode: Sendable {
                 fieldKeys: node.string("fieldKeys").flatMap(NListFieldKeys.init) ?? .enter,
                 follow: node.flag("follow"), clickActivates: node.flag("clickActivates"))
             self = .list(props, empty: ResolvedNode.list(node.slots?["empty"]))
+        case "ListBox":
+            self = .listBox(
+                BoxProps(
+                    label: node.string("label") ?? "",
+                    maxHeight: node.string("maxHeight").flatMap(NListBoxMaxHeight.init) ?? .none,
+                    minHeight: node.string("minHeight").flatMap(NListBoxMinHeight.init) ?? .none),
+                children: ResolvedNode.list(node.children))
         case "ListRegion":
             self = .listRegion(
                 RegionProps(
@@ -118,6 +132,10 @@ extension ListsNode {
                 ScenarioChildren.content(state.selected ? entry.chosen : entry.rest)
             } empty: {
                 ScenarioChildren(nodes: empty)
+            }
+        case .listBox(let props, let children):
+            NListBox(label: props.label, maxHeight: props.maxHeight, minHeight: props.minHeight) {
+                ScenarioChildren.content(children)
             }
         case .listRegion(let props, let children):
             NListRegion(

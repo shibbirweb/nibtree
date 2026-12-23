@@ -31,4 +31,12 @@ struct RowTests {
         #expect(look(.tree, depth: 2).padding.left == GMRowTokens.treePaddingX + 2 * GMRowTokens.indent)
         #expect(look(.entry, line: true).height(content: 16) == 16 + 2 * GMRowTokens.entryPaddingY + 1)
     }
+
+    @Test("a list box's last row has its line's point under its own height")
+    func lineOutside() {
+        #expect(look(.list, line: true).height(content: 16, lineOutside: true) == GMRowTokens.listHeight + 1)
+        #expect(look(.entry, line: true).height(content: 16, lineOutside: true) == 17 + 2 * GMRowTokens.entryPaddingY)
+        #expect(look(.section, line: true).height(content: 0, lineOutside: true) == GMRowTokens.sectionHeight + 1)
+        #expect(look(.list).height(content: 16, lineOutside: true) == GMRowTokens.listHeight)
+    }
 }

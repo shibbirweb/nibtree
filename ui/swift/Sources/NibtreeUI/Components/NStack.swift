@@ -134,6 +134,7 @@ private struct NStackChrome: ViewModifier {
                         }
                     }
                 }
+                .layoutValue(key: NEndLine.self, value: line == .bottom ? .added : .none)
         }
     }
 }

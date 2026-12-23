@@ -1,0 +1,241 @@
+[
+  {
+    "id": "list-box-remotes",
+    "width": 360,
+    "node": {
+      "component": "ListBox",
+      "props": { "label": "Remotes", "maxHeight": "none", "minHeight": "none" },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "align": "center", "gap": "sm", "padding": "sm", "line": "bottom" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "grow": true, "gap": "xxs" },
+              "children": [
+                { "component": "Text", "props": { "weight": "semibold" }, "text": "origin" },
+                {
+                  "component": "Text",
+                  "props": { "tone": "dim", "size": "small", "truncate": true },
+                  "text": "git@github.com:you/storefront.git"
+                }
+              ]
+            },
+            {
+              "component": "IconButton",
+              "props": { "icon": "trash", "label": "Remove origin", "size": "small", "iconSize": "compact" }
+            }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "align": "center", "gap": "sm", "padding": "sm", "line": "bottom" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "grow": true, "gap": "xxs" },
+              "children": [
+                { "component": "Text", "props": { "weight": "semibold" }, "text": "upstream" },
+                {
+                  "component": "Text",
+                  "props": { "tone": "dim", "size": "small", "truncate": true },
+                  "text": "https://github.com/shop/a-storefront-with-a-very-long-repository-name/and-a-path.git"
+                }
+              ]
+            },
+            {
+              "component": "IconButton",
+              "props": { "icon": "trash", "label": "Remove upstream", "size": "small", "iconSize": "compact" }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "list-box-commits",
+    "width": 420,
+    "node": {
+      "component": "ListBox",
+      "props": { "label": "Commits to push", "maxHeight": "medium", "minHeight": "list" },
+      "children": [
+        {
+          "component": "Row",
+          "props": { "size": "history", "line": true },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "grow": true },
+              "children": [{ "component": "Text", "props": { "truncate": true }, "text": "Round tax to cents" }]
+            },
+            { "component": "Text", "props": { "tone": "dim", "size": "small" }, "text": "Ada Lovelace" },
+            { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "a1b2c3d" }
+          ]
+        },
+        {
+          "component": "Row",
+          "props": { "size": "history", "line": true },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "grow": true },
+              "children": [
+                {
+                  "component": "Text",
+                  "props": { "truncate": true },
+                  "text": "Add the cart page with every product the shop sells and its long description"
+                }
+              ]
+            },
+            { "component": "Text", "props": { "tone": "dim", "size": "small" }, "text": "Alan Turing" },
+            { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "9f8e7d6" }
+          ]
+        },
+        {
+          "component": "Row",
+          "props": { "size": "history", "line": true },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "grow": true },
+              "children": [{ "component": "Text", "props": { "truncate": true }, "text": "Fix the login redirect" }]
+            },
+            { "component": "Text", "props": { "tone": "dim", "size": "small" }, "text": "Grace Hopper" },
+            { "component": "Text", "props": { "mono": true, "tone": "dim", "size": "compact" }, "text": "5c4b3a2" }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "list-box-files",
+    "width": 380,
+    "node": {
+      "component": "ListBox",
+      "props": { "label": "Files to shelve", "maxHeight": "large", "minHeight": "none" },
+      "children": [
+        {
+          "component": "FileRow",
+          "props": {
+            "variant": "list",
+            "kind": "modified",
+            "name": "main.ts",
+            "directory": "src",
+            "checked": true,
+            "selected": true
+          }
+        },
+        {
+          "component": "FileRow",
+          "props": {
+            "variant": "list",
+            "kind": "added",
+            "name": "tax.ts",
+            "directory": "src/lib/a/folder/deep/enough/to/be/cut/at/the/end",
+            "checked": true
+          }
+        },
+        {
+          "component": "FileRow",
+          "props": {
+            "variant": "list",
+            "kind": "deleted",
+            "name": "old.ts",
+            "directory": "src/lib",
+            "checked": false,
+            "note": "staged"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "list-box-folders",
+    "width": 280,
+    "node": {
+      "component": "ListBox",
+      "props": { "label": "Folder contents", "maxHeight": "small", "minHeight": "none" },
+      "children": [
+        {
+          "component": "Row",
+          "props": { "line": true, "selected": true },
+          "children": [
+            { "component": "Icon", "props": { "name": "folder", "size": "regular", "tone": "dim" } },
+            { "component": "Text", "text": "docs" }
+          ]
+        },
+        {
+          "component": "Row",
+          "props": { "line": true },
+          "children": [
+            { "component": "Icon", "props": { "name": "folder", "size": "regular", "tone": "dim" } },
+            { "component": "Text", "text": "src" }
+          ]
+        },
+        {
+          "component": "Row",
+          "props": { "line": true, "selected": true },
+          "children": [
+            { "component": "Icon", "props": { "name": "folder", "size": "regular", "tone": "dim" } },
+            { "component": "Text", "text": "tests" }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "list-box-calls",
+    "width": 360,
+    "node": {
+      "component": "ListBox",
+      "props": { "label": "Recent calls", "maxHeight": "none", "minHeight": "none" },
+      "children": [
+        {
+          "component": "Row",
+          "props": { "size": "entry", "line": true },
+          "children": [
+            { "component": "Text", "props": { "size": "small", "tone": "success" }, "text": "ok" },
+            { "component": "Text", "props": { "mono": true, "size": "codeSmall" }, "text": "list_components" },
+            { "component": "Tag", "props": { "size": "small" }, "text": "MCP" },
+            { "component": "Text", "props": { "tone": "dim", "size": "small", "tabular": true }, "text": "12 ms" }
+          ]
+        },
+        {
+          "component": "Row",
+          "props": { "size": "entry", "line": true },
+          "children": [
+            { "component": "Text", "props": { "size": "small", "tone": "danger" }, "text": "error" },
+            { "component": "Text", "props": { "mono": true, "size": "codeSmall" }, "text": "get_component" },
+            { "component": "Tag", "props": { "size": "small" }, "text": "MCP" },
+            { "component": "Text", "props": { "tone": "dim", "size": "small", "tabular": true }, "text": "3 ms" }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "list-box-empty",
+    "width": 320,
+    "node": {
+      "component": "ListBox",
+      "props": { "label": "Folder contents", "maxHeight": "xsmall", "minHeight": "list" },
+      "children": [{ "component": "EmptyState", "props": { "title": "No folders here", "titleTone": "dim" } }]
+    }
+  },
+  {
+    "id": "list-box-loading",
+    "width": 320,
+    "node": {
+      "component": "ListBox",
+      "props": { "label": "Commits to push", "maxHeight": "xlarge", "minHeight": "list" },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "paddingX": "mdPlus", "paddingY": "lgPlus" },
+          "children": [{ "component": "Text", "props": { "tone": "dim" }, "text": "Reading commits..." }]
+        }
+      ]
+    }
+  }
+]
