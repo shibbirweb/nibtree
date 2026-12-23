@@ -46,6 +46,22 @@ extension Stories {
         Story("Collapsible", group: "Navigation") { CollapsibleStory() },
         Story("Breadcrumbs", group: "Navigation") { BreadcrumbsStory() },
         Story("FontSample", group: "Editor") { FontSampleStory() },
+        Story("CodeBlock", group: "Editor") {
+            NStack(gap: .md) {
+                NCodeBlock(text: "On branch main\nnothing to commit, working tree clean", label: "Output")
+                NCodeBlock(text: "git pull --rebase origin main", variant: .command, label: "Command")
+                NCodeBlock(text: "error: could not apply 4f1c2ab", variant: .detail, label: "Error")
+                NCodeBlock(
+                    text: (1...30).map { "\tline \($0)" }.joined(separator: "\n"), variant: .preview,
+                    maxHeight: .small, label: "Gist content")
+                NCodeBlock(text: "The host key is not known yet.\nTrust it?", variant: .prompt)
+                NStack(direction: .row, gap: .xs, align: .center) {
+                    NCodeBlock(text: "~/.nibtree", variant: .value)
+                    NButton("Copy") {}
+                }
+            }
+            .frame(width: 360)
+        },
     ]
 }
 

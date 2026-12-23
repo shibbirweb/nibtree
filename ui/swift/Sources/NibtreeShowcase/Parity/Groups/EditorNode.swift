@@ -8,6 +8,7 @@ enum EditorNode: Sendable {
     case highlightText(text: String, ranges: [Range<Int>], variant: NHighlightTextVariant)
     case zoomBar(zoom: Double?, fitted: Double, disabled: Bool, fitTitle: String?, actualTitle: String?)
     case fontSample(FontSampleProps)
+    case codeBlock(text: String, variant: NCodeBlock.Variant, maxHeight: NCodeHeight, label: String?)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -53,6 +54,12 @@ enum EditorNode: Sendable {
                     fontWeight: node.number("fontWeight").map { Int($0) },
                     boldWeight: node.number("boldWeight").map { Int($0) },
                     ligatures: node.flag("ligatures", default: true)))
+        case "CodeBlock":
+            self = .codeBlock(
+                text: node.string("text") ?? "",
+                variant: node.string("variant").flatMap(NCodeBlock.Variant.init) ?? .output,
+                maxHeight: node.string("maxHeight").flatMap(NCodeHeight.init(rawValue:)) ?? .none,
+                label: node.string("label"))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -119,6 +126,8 @@ extension EditorNode {
                 lines: props.lines, label: props.label, variant: props.variant, fontFamily: props.fontFamily,
                 fontSize: props.fontSize, fontWeight: props.fontWeight, boldWeight: props.boldWeight,
                 letterSpacing: props.letterSpacing, lineHeight: props.lineHeight, ligatures: props.ligatures)
+        case .codeBlock(let text, let variant, let maxHeight, let label):
+            NCodeBlock(text: text, variant: variant, maxHeight: maxHeight, label: label)
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
         }

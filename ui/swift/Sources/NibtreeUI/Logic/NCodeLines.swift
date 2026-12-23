@@ -1,0 +1,42 @@
+/// A plain text block's lines, as `white-space: pre` shows them.
+enum NCodeLines {
+    private static let newline = UInt8(ascii: "\n")
+    private static let carriageReturn = UInt8(ascii: "\r")
+
+    /// The text cut at its newlines (Windows ones too) with its tabs filled in. A last newline adds no line, and an
+    /// empty text has none. Read as bytes, since Swift sees "\r\n" as one character that is not a newline.
+    static func split(_ text: String, tabSize: Int) -> [String] {
+        if text.isEmpty {
+            return []
+        }
+        var lines = text.utf8.split(separator: newline, omittingEmptySubsequences: false).map { bytes in
+            let line = String(decoding: bytes.last == carriageReturn ? bytes.dropLast() : bytes, as: UTF8.self)
+            return expandTabs(line, tabSize: tabSize)
+        }
+        if lines.count > 1, lines.last == "" {
+            lines.removeLast()
+        }
+        return lines
+    }
+
+    /// Each tab as the spaces up to the next multiple of `tabSize`, which is where CSS's `tab-size` puts it in a
+    /// font whose characters are all as wide.
+    static func expandTabs(_ line: String, tabSize: Int) -> String {
+        guard tabSize > 0, line.contains("\t") else {
+            return line
+        }
+        var shown = ""
+        var column = 0
+        for character in line {
+            if character == "\t" {
+                let count = tabSize - column % tabSize
+                shown += String(repeating: " ", count: count)
+                column += count
+            } else {
+                shown.append(character)
+                column += 1
+            }
+        }
+        return shown
+    }
+}
