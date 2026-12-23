@@ -29,3 +29,4 @@
     name again, click outside, press Escape, run an item.
   - Whether the new menu listens to the keys right after a switch: its mark is replaced through `.id`.
 - CI: see the pull request; only the two frontend jobs run.
+- PR: #241 (draft, into `feat/GM-146-swift-ui-library`).
