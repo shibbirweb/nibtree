@@ -1,0 +1,173 @@
+[
+  {
+    "id": "option-list-themes",
+    "width": 320,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "OptionList",
+          "props": {
+            "groups": [
+              {
+                "label": "Light",
+                "options": [
+                  {
+                    "id": "light",
+                    "name": "Light"
+                  }
+                ]
+              },
+              {
+                "label": "Dark",
+                "options": [
+                  {
+                    "id": "dark",
+                    "name": "Dark"
+                  },
+                  {
+                    "id": "monokai-charcoal",
+                    "name": "Monokai Charcoal"
+                  }
+                ]
+              }
+            ],
+            "value": "monokai-charcoal",
+            "label": "Color theme"
+          },
+          "slots": {
+            "option": [
+              {
+                "component": "ThemeSwatch",
+                "props": {
+                  "colors": {
+                    "background": "#272822",
+                    "foreground": "#f8f8f2",
+                    "border": "#3e3d32",
+                    "keyword": "#f92672",
+                    "string": "#e6db74",
+                    "accent": "#a6e22e",
+                    "selection": "#49483e"
+                  },
+                  "label": "Theme"
+                }
+              },
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "option-list-none-picked",
+    "width": 260,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "OptionList",
+          "props": {
+            "groups": [
+              {
+                "label": "Local",
+                "options": [
+                  {
+                    "id": "main",
+                    "name": "main"
+                  },
+                  {
+                    "id": "develop",
+                    "name": "develop"
+                  }
+                ]
+              },
+              {
+                "label": "Remote",
+                "options": [
+                  {
+                    "id": "origin-main",
+                    "name": "origin/main"
+                  },
+                  {
+                    "id": "origin-develop",
+                    "name": "origin/develop"
+                  },
+                  {
+                    "id": "upstream-main",
+                    "name": "upstream/main"
+                  }
+                ]
+              }
+            ],
+            "value": null,
+            "label": "Branch"
+          },
+          "slots": {
+            "option": [
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "option-list-first-picked",
+    "width": 240,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "OptionList",
+          "props": {
+            "groups": [
+              {
+                "label": "Font size",
+                "options": [
+                  {
+                    "id": "small",
+                    "name": "Small"
+                  },
+                  {
+                    "id": "medium",
+                    "name": "Medium"
+                  },
+                  {
+                    "id": "large",
+                    "name": "Large"
+                  }
+                ]
+              }
+            ],
+            "value": "small",
+            "label": "Font size"
+          },
+          "slots": {
+            "option": [
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]
