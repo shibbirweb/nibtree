@@ -7,6 +7,7 @@ enum LayoutNode: Sendable {
     case splitHandle(SplitHandleProps)
     case resizeHandle(ResizeHandleProps)
     case splitPane(SplitPaneProps, first: [ResolvedNode], second: [ResolvedNode]?)
+    case paneRow(PaneRowProps)
     case divider(NDividerDirection, strong: Bool)
     case spacer
     case treeLine(NTreeLine.Position)
@@ -97,6 +98,11 @@ enum LayoutNode: Sendable {
                     label: node.string("label") ?? "", extent: node.number("extent"), inPanel: node.flag("inPanel")),
                 first: ResolvedNode.list(slots["first"]),
                 second: slots["second"].map { ResolvedNode.list($0) })
+        case "PaneRow":
+            self = .paneRow(
+                PaneRowProps(
+                    panes: PaneRowProps.panes(node), focused: node.string("focused"),
+                    resizeLabel: node.string("resizeLabel") ?? "Resize panes", resizable: node.flag("resizable")))
         case "Divider":
             self = .divider(
                 node.string("direction").flatMap(NDividerDirection.init) ?? .horizontal,
@@ -195,6 +201,8 @@ extension LayoutNode {
                     ScenarioChildren(nodes: first)
                 }
             }
+        case .paneRow(let props):
+            props.view
         case .divider(let direction, let strong):
             NDivider(direction: direction, strong: strong)
         case .spacer:

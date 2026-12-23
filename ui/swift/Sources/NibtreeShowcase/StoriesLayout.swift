@@ -20,6 +20,7 @@ extension Stories {
         Story("SplitHandle", group: "Layout") { SplitHandleStory() },
         Story("ResizeHandle", group: "Layout") { SplitPaneStory(direction: .column) },
         Story("SplitPane", group: "Layout") { SplitPaneStory(direction: .row) },
+        Story("PaneRow", group: "Layout") { PaneRowStory() },
         Story("MergeStackFrame", group: "Editor") { MergeStackStory() },
         Story("ZoomBar", group: "Editor") {
             NStack(direction: .row, gap: .xs, align: .center) {
@@ -129,6 +130,36 @@ private struct SplitPaneStory: View {
             NStack(padding: .sm) { NText("Second takes the rest", tone: .dim) }
         }
         .frame(width: 360, height: 220)
+    }
+}
+
+private struct PaneRowStory: View {
+    struct Terminal: NPaneShare {
+        let key: String
+        var share: Double
+    }
+
+    @State private var terminals = [
+        Terminal(key: "zsh", share: 1), Terminal(key: "build", share: 1), Terminal(key: "agent", share: 2),
+    ]
+
+    var body: some View {
+        NPaneRow(
+            panes: terminals, focused: "build", resizeLabel: "Resize split terminals",
+            onresize: { index, share, minShare in resize(index: index, share: share, minShare: minShare) }
+        ) { terminal, _ in
+            NStack(padding: .sm) { NText(terminal.key) }
+        }
+        .frame(width: 560, height: 160)
+    }
+
+    /// Moves the split after `index`: the two panes beside it keep their sum, each at least the smallest share.
+    private func resize(index: Int, share: Double, minShare: Double) {
+        let total = terminals.reduce(0) { $0 + $1.share }
+        let pair = terminals[index].share + terminals[index + 1].share
+        let next = max(minShare * total, min(share * total, pair - minShare * total))
+        terminals[index].share = next
+        terminals[index + 1].share = pair - next
     }
 }
 

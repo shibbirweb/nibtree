@@ -1,0 +1,275 @@
+[
+  {
+    "id": "pane-row-focused",
+    "width": 320,
+    "height": 80,
+    "node": {
+      "component": "PaneRow",
+      "props": {
+        "panes": [
+          {
+            "key": "zsh",
+            "share": 1
+          },
+          {
+            "key": "build",
+            "share": 1
+          }
+        ],
+        "focused": "build"
+      },
+      "slots": {
+        "zsh": [
+          {
+            "component": "Stack",
+            "props": {
+              "padding": "sm"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "text": "zsh"
+              }
+            ]
+          }
+        ],
+        "build": [
+          {
+            "component": "Stack",
+            "props": {
+              "padding": "sm"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "tone": "dim"
+                },
+                "text": "Build output"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "pane-row-shares",
+    "width": 400,
+    "height": 80,
+    "node": {
+      "component": "PaneRow",
+      "props": {
+        "panes": [
+          {
+            "key": "zsh",
+            "share": 1
+          },
+          {
+            "key": "build",
+            "share": 1
+          },
+          {
+            "key": "agent",
+            "share": 2
+          }
+        ],
+        "focused": "agent"
+      },
+      "slots": {
+        "zsh": [
+          {
+            "component": "Stack",
+            "props": {
+              "padding": "sm"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "text": "zsh"
+              }
+            ]
+          }
+        ],
+        "build": [
+          {
+            "component": "Stack",
+            "props": {
+              "padding": "sm"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "tone": "dim"
+                },
+                "text": "Build output"
+              }
+            ]
+          }
+        ],
+        "agent": [
+          {
+            "component": "Stack",
+            "props": {
+              "padding": "sm"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "text": "The agent has half the width"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "pane-row-alone",
+    "width": 320,
+    "height": 60,
+    "node": {
+      "component": "PaneRow",
+      "props": {
+        "panes": [
+          {
+            "key": "zsh",
+            "share": 1
+          }
+        ],
+        "focused": "zsh"
+      },
+      "slots": {
+        "zsh": [
+          {
+            "component": "Stack",
+            "props": {
+              "padding": "sm"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "text": "One pane has no focus line"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "pane-row-hover",
+    "width": 320,
+    "height": 80,
+    "node": {
+      "component": "PaneRow",
+      "props": {
+        "panes": [
+          {
+            "key": "zsh",
+            "share": 1
+          },
+          {
+            "key": "build",
+            "share": 1
+          }
+        ],
+        "focused": "zsh",
+        "resizeLabel": "Resize split terminals",
+        "resizable": true
+      },
+      "slots": {
+        "zsh": [
+          {
+            "component": "Stack",
+            "props": {
+              "padding": "sm"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "text": "zsh"
+              }
+            ]
+          }
+        ],
+        "build": [
+          {
+            "component": "Stack",
+            "props": {
+              "padding": "sm"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "tone": "dim"
+                },
+                "text": "Build output"
+              }
+            ]
+          }
+        ]
+      },
+      "state": "hover"
+    }
+  },
+  {
+    "id": "pane-row-dragging",
+    "width": 320,
+    "height": 80,
+    "node": {
+      "component": "PaneRow",
+      "props": {
+        "panes": [
+          {
+            "key": "zsh",
+            "share": 1
+          },
+          {
+            "key": "build",
+            "share": 1
+          }
+        ],
+        "focused": "zsh",
+        "resizeLabel": "Resize split terminals",
+        "resizable": true
+      },
+      "slots": {
+        "zsh": [
+          {
+            "component": "Stack",
+            "props": {
+              "padding": "sm"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "text": "zsh"
+              }
+            ]
+          }
+        ],
+        "build": [
+          {
+            "component": "Stack",
+            "props": {
+              "padding": "sm"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "tone": "dim"
+                },
+                "text": "Build output"
+              }
+            ]
+          }
+        ]
+      },
+      "state": "dragging"
+    }
+  }
+]
