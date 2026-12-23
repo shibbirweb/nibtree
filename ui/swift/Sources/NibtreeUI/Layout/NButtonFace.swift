@@ -27,7 +27,7 @@ struct NButtonFace: View {
     ) {
         let radius = look.radius
         let box = CGRect(origin: .zero, size: size)
-        let outer = CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        let outer = outline(box, radius: radius, joined: look.joined)
         let resting = look.pressed ? look.colors.pressedBackground : look.colors.background
         let background = hovering ? look.colors.hover ?? resting : resting
         if let background {
@@ -37,15 +37,29 @@ struct NButtonFace: View {
         }
         if let border = look.colors.border, look.border > 0 {
             let width = look.border
-            let inner = radius - width
             cg.addPath(outer)
-            cg.addPath(
-                CGPath(
-                    roundedRect: box.insetBy(dx: width, dy: width), cornerWidth: inner, cornerHeight: inner,
-                    transform: nil))
+            cg.addPath(outline(box.insetBy(dx: width, dy: width), radius: radius - width, joined: look.joined))
             cg.setFillColor(palette.cgColor(border))
             cg.fillPath(using: .evenOdd)
         }
+    }
+
+    /// The box with round corners, square ones on the side joined to another button.
+    private static func outline(_ box: CGRect, radius: CGFloat, joined: NButtonSide?) -> CGPath {
+        guard let joined else {
+            return CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        }
+        let round = joined == .leading ? box.maxX : box.minX
+        let square = joined == .leading ? box.minX : box.maxX
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: square, y: box.minY))
+        path.addArc(
+            tangent1End: CGPoint(x: round, y: box.minY), tangent2End: CGPoint(x: round, y: box.maxY), radius: radius)
+        path.addArc(
+            tangent1End: CGPoint(x: round, y: box.maxY), tangent2End: CGPoint(x: square, y: box.maxY), radius: radius)
+        path.addLine(to: CGPoint(x: square, y: box.maxY))
+        path.closeSubpath()
+        return path
     }
 
     private static func content(

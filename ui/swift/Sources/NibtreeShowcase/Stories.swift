@@ -87,6 +87,7 @@ enum Stories {
             }
         },
         Story("Button", group: "Actions") { ButtonStory() },
+        Story("SplitButton", group: "Actions") { SplitButtonStory() },
         Story("IconButton", group: "Actions") {
             NStack(direction: .row, gap: .xs, align: .center) {
                 NIconButton(icon: .settings, label: "Settings") {}

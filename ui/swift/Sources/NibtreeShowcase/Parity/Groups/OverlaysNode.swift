@@ -59,7 +59,7 @@ enum OverlaysNode: Sendable {
     }
 
     /// Menu items from their JSON objects, whose commands do nothing.
-    private static func menuItems(_ values: [PropValue]) -> [NMenuItem] {
+    static func menuItems(_ values: [PropValue]) -> [NMenuItem] {
         values.compactMap { value in
             guard let item = value.record else {
                 return nil

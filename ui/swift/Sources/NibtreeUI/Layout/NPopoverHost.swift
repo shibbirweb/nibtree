@@ -2,19 +2,21 @@ import NibtreeTokens
 import SwiftUI
 
 extension View {
-    /// Shows the open `layer: .window` popovers of the views inside over this view, kept inside it. Put it on a
-    /// window's content, inside `.nibtreeTheme`.
+    /// Shows the open `layer: .window` popovers and button menus of the views inside over this view, kept inside it.
+    /// Put it on a window's content, inside `.nibtreeTheme`.
     public func nibtreePopovers() -> some View {
         modifier(NPopoverHost())
     }
 }
 
-/// An open window popover on its way to the host: where its trigger is, and its panel.
+/// An open window popover or button menu on its way to the host: where its trigger is, and what to show for it.
 struct NPopoverFloat: Identifiable {
     let id: ObjectIdentifier
     let anchor: Anchor<CGRect>
-    let look: NPopoverLook
-    let panel: AnyView
+    /// The panel's look, by which the host places it; nil for a menu, which fills the room and places itself.
+    let look: NPopoverLook?
+    /// What to show, given where the trigger is in the room.
+    let panel: @MainActor (CGRect) -> AnyView
 }
 
 struct NPopoverFloats: PreferenceKey {
@@ -33,9 +35,10 @@ private struct NPopoverHost: ViewModifier {
                     GeometryReader { room in
                         NPopoverRoom {
                             ForEach(floats) { float in
-                                float.panel.layoutValue(
+                                let trigger = room[float.anchor]
+                                float.panel(trigger).layoutValue(
                                     key: NPopoverSpot.self,
-                                    value: NPopoverSpot(trigger: room[float.anchor], look: float.look))
+                                    value: float.look.map { NPopoverSpot(trigger: trigger, look: $0) })
                             }
                         }
                     }
@@ -54,7 +57,8 @@ private struct NPopoverSpot: LayoutValueKey {
     let look: NPopoverLook
 }
 
-/// The whole room on offer, with each panel by its trigger. A panel wider than the room gets the room's width.
+/// The whole room on offer, with each panel by its trigger and each menu over all of it. A panel wider than the room
+/// gets the room's width.
 private struct NPopoverRoom: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         proposal.replacingUnspecifiedDimensions(by: .zero)
@@ -64,6 +68,7 @@ private struct NPopoverRoom: Layout {
         let widest = max(0, bounds.width - 2 * GMPopoverTokens.windowInset)
         for subview in subviews {
             guard let spot = subview[NPopoverSpot.self] else {
+                subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
                 continue
             }
             var size = subview.sizeThatFits(.unspecified)

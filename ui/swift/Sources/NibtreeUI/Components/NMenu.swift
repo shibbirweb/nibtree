@@ -6,7 +6,8 @@ import SwiftUI
 /// Right opens a submenu, Left and Escape close.
 ///
 /// Put it in an overlay of the window's content while it is open. It fills that room, draws only the menu, and lets
-/// everything else through; `x` and `y` count from the room's top left, and the menu stays inside the room.
+/// everything else through; `x` and `y` count from the room's top left, and the menu stays inside the room. A button
+/// that opens one, such as `NSplitButton`, sends it up to the view with `.nibtreePopovers()` instead (`NMenuMark`).
 ///
 /// The keys work it without the keyboard's focus, as in a system menu: the view that had the keyboard keeps it, so
 /// `restoreFocus` in `onclose` matters only to an owner that moved the focus itself. `chosen`: a command ran.
@@ -38,6 +39,13 @@ public struct NMenu: View {
         self.onclose = onclose
         self.onstep = onstep
         _path = State(initialValue: NMenuPath(items: items, keyboard: keyboard))
+    }
+
+    /// The menu listening through its button's watch, which knows where the button is (`NMenuMark`).
+    func watched(by watch: NMenuWatch) -> NMenu {
+        var menu = self
+        menu._watch = State(initialValue: watch)
+        return menu
     }
 
     public var body: some View {

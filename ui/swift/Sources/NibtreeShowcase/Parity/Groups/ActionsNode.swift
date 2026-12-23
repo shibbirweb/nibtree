@@ -17,6 +17,18 @@ enum ActionsNode: Sendable {
     /// The web's `title` is `.help` in SwiftUI.
     case tile(icon: GMIconName, label: String, title: String?)
     case toggleButton(ToggleButtonProps)
+    case splitButton(SplitButtonProps)
+
+    struct SplitButtonProps: Sendable {
+        let text: String
+        let items: [NMenuItem]
+        let menuLabel: String
+        let variant: NSplitButtonVariant
+        let size: NSplitButtonSize
+        let icon: GMIconName?
+        let disabled, actionDisabled: Bool
+        let title: String?
+    }
 
     struct ToggleButtonProps: Sendable {
         let pressed: Bool
@@ -153,6 +165,15 @@ enum ActionsNode: Sendable {
                     icon: node.string("icon").flatMap(GMIconName.init),
                     variant: node.string("variant").flatMap(NToggleButtonVariant.init) ?? .plain,
                     disabled: node.flag("disabled"), title: node.string("title")))
+        case "SplitButton":
+            self = .splitButton(
+                SplitButtonProps(
+                    text: node.string("text") ?? "", items: OverlaysNode.menuItems(node.list("items") ?? []),
+                    menuLabel: node.string("menuLabel") ?? "",
+                    variant: node.string("variant").flatMap(NSplitButtonVariant.init) ?? .primary,
+                    size: node.string("size").flatMap(NSplitButtonSize.init) ?? .normal,
+                    icon: node.string("icon").flatMap(GMIconName.init), disabled: node.flag("disabled"),
+                    actionDisabled: node.flag("actionDisabled"), title: node.string("title")))
         case "Tile":
             self = .tile(
                 icon: node.string("icon").flatMap(GMIconName.init) ?? .folder, label: node.string("label") ?? "",
@@ -219,6 +240,11 @@ extension ActionsNode {
             NToggleButton(
                 pressed: .constant(props.pressed), label: props.label, text: props.text, icon: props.icon,
                 variant: props.variant, disabled: props.disabled, title: props.title)
+        case .splitButton(let props):
+            NSplitButton(
+                props.text, items: props.items, menuLabel: props.menuLabel, variant: props.variant, size: props.size,
+                icon: props.icon, disabled: props.disabled, actionDisabled: props.actionDisabled, title: props.title
+            ) {}
         case .tile(let icon, let label, let title):
             if let title {
                 NTile(icon: icon, label: label) {}.help(title)
