@@ -15,6 +15,7 @@ indirect enum ResolvedNode: Sendable {
     case navigation(NavigationNode)
     case chrome(ChromeNode)
     case rows(RowsNode)
+    case lists(ListsNode)
     /// A node with a forced interaction state: its own node, drawn with `nibtreeForcedState` set.
     case stated(NInteractionState, ResolvedNode)
     case unknown
@@ -106,6 +107,8 @@ indirect enum ResolvedNode: Sendable {
             self = .chrome(chrome)
         } else if let rows = RowsNode(node) {
             self = .rows(rows)
+        } else if let lists = ListsNode(node) {
+            self = .lists(lists)
         } else {
             self = .unknown
         }
@@ -158,6 +161,8 @@ struct ScenarioView: View {
         case .chrome(let inner):
             inner.view
         case .rows(let inner):
+            inner.view
+        case .lists(let inner):
             inner.view
         case .stated(let state, let inner):
             content(inner).environment(\.nibtreeForcedState, state)

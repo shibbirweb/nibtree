@@ -1,0 +1,92 @@
+[
+  {
+    "id": "bullet-list-plain",
+    "width": 300,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "BulletList",
+          "props": {
+            "items": ["Editor font size", "Theme", "Word wrap"],
+            "label": "Changed settings"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "bullet-list-mono",
+    "width": 300,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "BulletList",
+          "props": {
+            "items": ["editorFontSize", "theme", "wordWrap"],
+            "label": "Changed settings"
+          },
+          "slots": {
+            "item": [
+              {
+                "component": "Text",
+                "text": "$value",
+                "props": {
+                  "mono": true
+                }
+              },
+              {
+                "component": "Text",
+                "text": ": changed"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "bullet-list-wraps",
+    "width": 200,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "BulletList",
+          "props": {
+            "items": ["Short one", "A long fact that wraps onto more than one line beside its bullet", "Last one"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "bullet-list-empty",
+    "width": 300,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "BulletList",
+          "props": {
+            "items": [],
+            "emptyText": "Nothing changed yet"
+          }
+        }
+      ]
+    }
+  }
+]
