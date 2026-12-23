@@ -27,3 +27,4 @@
   - `choice-menu-long-text`: the head's two wrapped texts are the likeliest to differ from WebKit.
   - By hand in the story: open Keep Awake, press Tab, the arrows and Return, and check that the keys reach the menu.
 - CI: see the pull request; only the two frontend jobs run.
+- PR: #240 (draft, into `feat/GM-146-swift-ui-library`).
