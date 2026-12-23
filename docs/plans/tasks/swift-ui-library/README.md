@@ -9,8 +9,8 @@ The work is split into short parts. Run each part in its own new session so the 
 ## How to start a part
 
 The advisor (the session in `/Users/shibbir/Personal/git-merger`) starts each part in a new session by itself,
-checks it from these files and CI, and moves on to the next part as soon as the Swift UI CI passes. Up to three
-component parts run at once, each in its own worktree (D6).
+checks it from these files and CI, merges it once the frontend jobs pass, and starts the next one. One component
+part runs at a time, in its own worktree (D13, D14).
 
 To start a part by hand, start a new session in the part's worktree (Steps of the part file) with one line:
 
@@ -60,13 +60,13 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - Commit only to your part's branch (part 1: the integration branch). The only merge allowed is
   `git merge origin/feat/GM-146-swift-ui-library` into your part branch. Never rewrite history, never force
   push. The advisor merges part PRs into the integration branch.
-- Push after each commit, then wait for CI on that commit (`gh run watch <run id> --exit-status`, in the
-  background). **The Swift UI CI passes** when "Swift UI library (build, test)" and "Swift UI parity (match)"
-  pass, and "Swift UI parity (speed)" fails on no scenario outside the known list in `ci-baseline.md`. A scenario
-  of a component this part does not touch may be re-run once on the same commit (`gh run rerun --job`): passing
-  then counts as a pass, failing again goes to the advisor (D8). Fix what this part broke. A failure in a job this
-  part did not touch goes into Handoff, not into a fix.
-- A component is done only at 99% or better match in light and dark and faster than its web twin, in CI.
+- Push after each commit, then wait for the two frontend jobs on it: "Frontend (check + Vitest)" and "Windows frontend
+  (check + Vitest)". Fix what this part broke. The macOS Swift jobs are skipped on component PRs (D13), so nothing
+  compiles the Swift code before part 58: say "not compiled" in the results file, never "passes".
+- Because of that, read your Swift code once more before the last push, as the compiler would (warnings are errors):
+  every name, argument label, order and access level you use exists in the file that declares it; imports, generics,
+  `@MainActor` and `Sendable` fit; every switch is complete; no unused values. Then read it against the web CSS.
+- Aim at 99% match in light and dark and faster than web, with the patterns of the finished twins. Part 58 checks it.
 - Never commit `.claude/` or the untracked `docs/plans/*.md` notes.
 - No em-dash characters in any file.
 
@@ -147,6 +147,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 | 55 | `part-55-merge-view.md` | opus | NMergeView: twin, story, scenarios, tests; Swift CI green |
 | 56 | `part-56-terminal-screen.md` | opus | NTerminalScreen: twin, story, scenarios, tests; Swift CI green |
 | 57 | `part-57-terminal-view.md` | opus | NTerminalView: twin, story, scenarios, tests; Swift CI green |
+| 58 | `part-58-test-everything.md` | opus | Every macOS check green on the common branch, fixes included |
 
 ## Status
 
@@ -154,10 +155,10 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 1 CI baseline
 - [x] Part 2 PaletteRow
 - [x] Part 3 Notification
-- [ ] Part 4 OptionList
-- [ ] Part 5 BulletList
-- [ ] Part 6 FontSample
-- [ ] Part 7 PaneRow
+- [x] Part 4 OptionList
+- [x] Part 5 BulletList
+- [x] Part 6 FontSample
+- [x] Part 7 PaneRow
 - [ ] Part 8 CodeBlock
 - [ ] Part 9 CodeView
 - [ ] Part 10 PatchView
@@ -208,6 +209,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [ ] Part 55 MergeView
 - [ ] Part 56 TerminalScreen
 - [ ] Part 57 TerminalView
+- [ ] Part 58 Test everything
 
 ## Decisions
 
@@ -239,6 +241,14 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
   (`ci.yml`); #44 runs everything. A PR gets this once `origin/feat/GM-146-swift-ui-library` is merged into it or its
   next push. Jobs dropped with "not acquired by Runner" are re-run (`gh run rerun <run> --failed`), not fixed.
   Reason: macOS runners were the bottleneck, and the owner asked for the fastest setup.
+- D13 (2026-12-24): component PRs skip the macOS Swift jobs too, and parts merge once the frontend jobs pass. Build,
+  tests, match and speed run at the end, in part 58. Replaces the CI gate of D1 and D8 for parts 8 to 57. Parts 4 to
+  7 merged on what had passed by then. Reason: the owner's instruction, macOS runners were the bottleneck.
+- D14 (2026-12-24): one component at a time, in order, until the last. Replaces D6. Three parts move,
+  since they are built from a later one: 11 SplitButton runs after 25 Menu, 49 RichEditorHost before 47, and 53
+  MergeConnector before 51. Reason: the owner's instruction.
+- D15 (2026-12-24): parts 8 to 57 carry one shared Code section; the session settles the design itself from the web
+  component and the nearest finished twin. Reason: every part runs on Opus 5.6 and reads those files anyway.
 
 ## Handoff
 

@@ -54,7 +54,9 @@ round: a 1.5 point ring in AppKit's secondary label color, or the accent with a 
 cost a column of drop-downs a third more time.
 
 **Props with a type of their own.** A prop typed in `logic/` becomes a struct: PaletteRow's `item` is an
-`NPaletteItem`, and `onpick` is an `onPick` closure that reads `NSEvent.modifierFlags`.
+`NPaletteItem`, and `onpick` is an `onPick` closure that reads `NSEvent.modifierFlags`. A snippet drawn per item becomes
+a builder closure: `NOptionList` takes `option` as `@ViewBuilder (Option) -> Content` and `optionKey` as a closure,
+its picked id a `Binding<String?>`.
 
 ## Bugs we fixed
 

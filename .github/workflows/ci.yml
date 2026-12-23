@@ -97,6 +97,8 @@ jobs:
 
   swift-ui:
     name: Swift UI library (build, test)
+    # Component pull requests skip the macOS jobs (runners are scarce): the common branch's own pull request runs them.
+    if: github.base_ref != 'feat/GM-146-swift-ui-library'
     # The SwiftUI components (ui/swift) that the native app is built from; the tokens they use are checked fresh by
     # the frontend job's Vitest run.
     runs-on: macos-latest
@@ -128,6 +130,7 @@ jobs:
   # runner that is not taking pictures at the same time.
   swift-parity:
     name: Swift UI parity (${{ matrix.check }})
+    if: github.base_ref != 'feat/GM-146-swift-ui-library'
     runs-on: macos-latest
     strategy:
       fail-fast: false
