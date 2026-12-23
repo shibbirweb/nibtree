@@ -1,0 +1,294 @@
+[
+  {
+    "id": "data-table-small",
+    "width": 420,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Commits",
+        "columns": [
+          {
+            "id": "subject",
+            "label": "Subject",
+            "width": "fill"
+          },
+          {
+            "id": "date",
+            "label": "Date",
+            "width": "small",
+            "tone": "dim"
+          }
+        ],
+        "rows": [
+          {
+            "id": "f0a1c2d",
+            "strong": "true",
+            "subject": "Round tax to cents",
+            "author": "Ada Lovelace",
+            "date": "28 Oct 2026",
+            "hash": "f0a1c2d"
+          },
+          {
+            "id": "9e3779b",
+            "subject": "Add the cart total",
+            "author": "Alan Turing",
+            "date": "27 Oct 2026",
+            "hash": "9e3779b"
+          },
+          {
+            "id": "3c6ef37",
+            "subject": "Merge branch 'feature/cart'",
+            "author": "Ada Lovelace",
+            "date": "25 Oct 2026",
+            "hash": "3c6ef37"
+          },
+          {
+            "id": "daa66d2",
+            "subject": "First commit",
+            "author": "Grace Hopper",
+            "date": "1 Oct 2026",
+            "hash": "daa66d2"
+          }
+        ],
+        "rowHeight": "compact",
+        "height": "small"
+      }
+    }
+  },
+  {
+    "id": "data-table-medium",
+    "width": 420,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Commits",
+        "columns": [
+          {
+            "id": "subject",
+            "label": "Subject",
+            "width": "fill"
+          },
+          {
+            "id": "date",
+            "label": "Date",
+            "width": "small",
+            "tone": "dim"
+          }
+        ],
+        "rows": [
+          {
+            "id": "f0a1c2d",
+            "strong": "true",
+            "subject": "Round tax to cents",
+            "author": "Ada Lovelace",
+            "date": "28 Oct 2026",
+            "hash": "f0a1c2d"
+          },
+          {
+            "id": "9e3779b",
+            "subject": "Add the cart total",
+            "author": "Alan Turing",
+            "date": "27 Oct 2026",
+            "hash": "9e3779b"
+          },
+          {
+            "id": "3c6ef37",
+            "subject": "Merge branch 'feature/cart'",
+            "author": "Ada Lovelace",
+            "date": "25 Oct 2026",
+            "hash": "3c6ef37"
+          },
+          {
+            "id": "daa66d2",
+            "subject": "First commit",
+            "author": "Grace Hopper",
+            "date": "1 Oct 2026",
+            "hash": "daa66d2"
+          }
+        ],
+        "rowHeight": "normal",
+        "height": "medium"
+      }
+    }
+  },
+  {
+    "id": "data-table-large",
+    "width": 420,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Commits",
+        "columns": [
+          {
+            "id": "subject",
+            "label": "Subject",
+            "width": "fill"
+          },
+          {
+            "id": "date",
+            "label": "Date",
+            "width": "small",
+            "tone": "dim"
+          }
+        ],
+        "rows": [
+          {
+            "id": "f0a1c2d",
+            "strong": "true",
+            "subject": "Round tax to cents",
+            "author": "Ada Lovelace",
+            "date": "28 Oct 2026",
+            "hash": "f0a1c2d"
+          },
+          {
+            "id": "9e3779b",
+            "subject": "Add the cart total",
+            "author": "Alan Turing",
+            "date": "27 Oct 2026",
+            "hash": "9e3779b"
+          },
+          {
+            "id": "3c6ef37",
+            "subject": "Merge branch 'feature/cart'",
+            "author": "Ada Lovelace",
+            "date": "25 Oct 2026",
+            "hash": "3c6ef37"
+          },
+          {
+            "id": "daa66d2",
+            "subject": "First commit",
+            "author": "Grace Hopper",
+            "date": "1 Oct 2026",
+            "hash": "daa66d2"
+          }
+        ],
+        "rowHeight": "comfortable",
+        "height": "large"
+      }
+    }
+  },
+  {
+    "id": "data-table-relaxed",
+    "width": 420,
+    "height": 120,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Commits",
+        "columns": [
+          {
+            "id": "subject",
+            "label": "Subject",
+            "width": "fill"
+          },
+          {
+            "id": "date",
+            "label": "Date",
+            "width": "small",
+            "tone": "dim"
+          }
+        ],
+        "rows": [
+          {
+            "id": "f0a1c2d",
+            "strong": "true",
+            "subject": "Round tax to cents",
+            "author": "Ada Lovelace",
+            "date": "28 Oct 2026",
+            "hash": "f0a1c2d"
+          },
+          {
+            "id": "9e3779b",
+            "subject": "Add the cart total",
+            "author": "Alan Turing",
+            "date": "27 Oct 2026",
+            "hash": "9e3779b"
+          },
+          {
+            "id": "3c6ef37",
+            "subject": "Merge branch 'feature/cart'",
+            "author": "Ada Lovelace",
+            "date": "25 Oct 2026",
+            "hash": "3c6ef37"
+          }
+        ],
+        "rowHeight": "relaxed",
+        "height": "fill"
+      }
+    }
+  },
+  {
+    "id": "data-table-empty",
+    "width": 480,
+    "height": 200,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Commits",
+        "columns": [
+          {
+            "id": "subject",
+            "label": "Subject",
+            "width": "fill"
+          },
+          {
+            "id": "author",
+            "label": "Author",
+            "width": "medium",
+            "tone": "dim"
+          },
+          {
+            "id": "date",
+            "label": "Date",
+            "width": "small",
+            "tone": "dim"
+          }
+        ],
+        "rows": []
+      },
+      "slots": {
+        "empty": [
+          {
+            "component": "EmptyState",
+            "props": {
+              "title": "No commits yet",
+              "hint": "Commit something and it shows here",
+              "icon": "commit"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "data-table-empty-plain",
+    "width": 480,
+    "height": 80,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Commits",
+        "columns": [
+          {
+            "id": "subject",
+            "label": "Subject",
+            "width": "fill"
+          },
+          {
+            "id": "author",
+            "label": "Author",
+            "width": "medium",
+            "tone": "dim"
+          },
+          {
+            "id": "date",
+            "label": "Date",
+            "width": "small",
+            "tone": "dim"
+          }
+        ],
+        "rows": []
+      }
+    }
+  }
+]

@@ -12,6 +12,7 @@ extension Stories {
         Story("Tree", group: "Navigation") { TreeStory() },
         Story("TreeRow", group: "Navigation") { TreeRowStory() },
         Story("Table", group: "Navigation") { TableStory() },
+        Story("DataTable", group: "Navigation") { DataTableStory() },
     ]
 }
 

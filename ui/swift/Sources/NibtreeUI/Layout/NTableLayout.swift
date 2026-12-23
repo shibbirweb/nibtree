@@ -124,7 +124,7 @@ struct NTableRows: Layout {
     }
 
     /// A view's own size, its exact width where SwiftUI's is rounded up.
-    private static func natural(_ subview: LayoutSubview) -> CGSize {
+    static func natural(_ subview: LayoutSubview) -> CGSize {
         let size = subview.sizeThatFits(.unspecified)
         guard let exact = subview[NExactWidth.self], exact <= size.width else {
             return size

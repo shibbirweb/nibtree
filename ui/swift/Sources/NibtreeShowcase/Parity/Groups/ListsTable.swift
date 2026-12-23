@@ -9,14 +9,16 @@ extension ListsNode {
         let multiple: Bool
         let selection: [String]
 
-        /// A column of the scenario: the web's `{ id, label, width }`.
+        /// A column of the scenario: the web's `{ id, label, width, tone, mono, small }`.
         static func column(_ entry: PropValue) -> NDataColumn? {
             guard let column = entry.record, let id = column["id"]?.text else {
                 return nil
             }
+            let flag = { (name: String) -> Bool in if case .bool(true)? = column[name] { true } else { false } }
             return NDataColumn(
                 id: id, label: column["label"]?.text ?? "",
-                width: column["width"]?.text.flatMap(NDataColumnWidth.init) ?? .fill)
+                width: column["width"]?.text.flatMap(NDataColumnWidth.init) ?? .fill,
+                tone: column["tone"]?.text.flatMap(NText.Tone.init), mono: flag("mono"), small: flag("small"))
         }
 
         @MainActor
