@@ -9,6 +9,8 @@ enum EditorNode: Sendable {
     case zoomBar(zoom: Double?, fitted: Double, disabled: Bool, fitTitle: String?, actualTitle: String?)
     case fontSample(FontSampleProps)
     case codeBlock(text: String, variant: NCodeBlock.Variant, maxHeight: NCodeHeight, label: String?)
+    case codeView(
+        source: String, language: NCodeView.Language, lineNumbers: Bool, copy: Bool, maxHeight: NCodeHeight)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -60,6 +62,12 @@ enum EditorNode: Sendable {
                 variant: node.string("variant").flatMap(NCodeBlock.Variant.init) ?? .output,
                 maxHeight: node.string("maxHeight").flatMap(NCodeHeight.init(rawValue:)) ?? .none,
                 label: node.string("label"))
+        case "CodeView":
+            self = .codeView(
+                source: node.string("source") ?? "",
+                language: node.string("language").flatMap(NCodeView.Language.init) ?? .plain,
+                lineNumbers: node.flag("lineNumbers", default: true), copy: node.flag("copy", default: true),
+                maxHeight: node.string("maxHeight").flatMap(NCodeHeight.init(rawValue:)) ?? .large)
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -128,6 +136,9 @@ extension EditorNode {
                 letterSpacing: props.letterSpacing, lineHeight: props.lineHeight, ligatures: props.ligatures)
         case .codeBlock(let text, let variant, let maxHeight, let label):
             NCodeBlock(text: text, variant: variant, maxHeight: maxHeight, label: label)
+        case .codeView(let source, let language, let lineNumbers, let copy, let maxHeight):
+            NCodeView(
+                source: source, language: language, lineNumbers: lineNumbers, copy: copy, maxHeight: maxHeight)
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
         }

@@ -62,6 +62,23 @@ extension Stories {
             }
             .frame(width: 360)
         },
+        Story("CodeView", group: "Editor") {
+            NStack(gap: .md) {
+                NCodeView(
+                    source: [
+                        "import { repoStore } from \"$lib/stores/repo.svelte\";", "",
+                        "export function changedFiles(): number {",
+                        "  return repoStore.status?.files.length ?? 0;", "}",
+                    ].joined(separator: "\n"), language: .ts)
+                NCodeView(source: "$ git push\nEverything up-to-date", lineNumbers: false, copy: false)
+                NCodeView(
+                    source: "# Notes\n\nSome *quiet* and **loud** words with a [link](https://nibtree.dev).",
+                    language: .md)
+                NCodeView(
+                    source: (1...400).map { "line \($0)" }.joined(separator: "\n"), maxHeight: .small)
+            }
+            .frame(width: 480)
+        },
     ]
 }
 
