@@ -27,7 +27,7 @@
     `natural` is no longer private).
   - In `ui/swift/Sources/NibtreeShowcase`: `StoriesDataTable.swift`, `Parity/Groups/ListsDataTable.swift` (new);
     `StoriesNavigationLists.swift`, `Parity/Groups/ListsNode.swift`, `Parity/Groups/ListsTable.swift` (changed).
-  - `ui/swift/parity/DataTable.json` and `DataTable.sizes.json`,
+  - `ui/swift/parity/DataTable.json`, `DataTable.cells.json`, `DataTable.sizes.json` and `DataTable.widths.json`,
     `ui/swift/Tests/NibtreeUITests/DataTableTests.swift`, `ui/web/src/native/adapters/DataTable.svelte`.
 - Open questions:
   - `CommitGraph` has no twin yet (part 41): the story and the scenarios use a commit icon as the lead.
