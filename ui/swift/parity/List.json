@@ -1,0 +1,239 @@
+[
+  {
+    "id": "list-multiple",
+    "width": 300,
+    "node": {
+      "component": "List",
+      "props": {
+        "label": "Changed files",
+        "role": "listbox",
+        "multiple": true,
+        "selected": "README.md",
+        "selection": ["src/tax.ts", "README.md"],
+        "items": [
+          {
+            "id": "src/cart.ts",
+            "name": "src/cart.ts"
+          },
+          {
+            "id": "src/tax.ts",
+            "name": "src/tax.ts"
+          },
+          {
+            "id": "src/old.ts",
+            "name": "src/old.ts"
+          },
+          {
+            "id": "README.md",
+            "name": "README.md"
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Row",
+            "children": [
+              {
+                "component": "Icon",
+                "props": {
+                  "name": "file",
+                  "size": "normal"
+                }
+              },
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "list-tree",
+    "width": 280,
+    "node": {
+      "component": "List",
+      "props": {
+        "label": "Branches",
+        "role": "tree",
+        "selected": "main",
+        "items": [
+          {
+            "id": "local",
+            "name": "Local",
+            "row": {
+              "expanded": true
+            }
+          },
+          {
+            "id": "main",
+            "name": "main",
+            "row": {
+              "depth": 1,
+              "expanded": "leaf"
+            }
+          },
+          {
+            "id": "feature/cart",
+            "name": "feature/cart",
+            "row": {
+              "depth": 1,
+              "expanded": "leaf"
+            }
+          },
+          {
+            "id": "remote",
+            "name": "Remote",
+            "row": {
+              "expanded": false
+            }
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Row",
+            "props": {
+              "size": "tree"
+            },
+            "children": [
+              {
+                "component": "Icon",
+                "props": {
+                  "name": "branch",
+                  "size": "normal"
+                }
+              },
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "list-plain",
+    "width": 320,
+    "node": {
+      "component": "List",
+      "props": {
+        "label": "Console",
+        "role": "list",
+        "height": "small",
+        "follow": true,
+        "items": [
+          {
+            "id": "1",
+            "name": "git fetch --prune origin"
+          },
+          {
+            "id": "2",
+            "name": "git status --porcelain=v2"
+          },
+          {
+            "id": "3",
+            "name": "git log -n 50"
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Row",
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "mono": true,
+                  "size": "small"
+                },
+                "text": "$name"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "list-driven",
+    "width": 320,
+    "node": {
+      "component": "List",
+      "props": {
+        "label": "Results",
+        "field": true,
+        "fieldKeys": "drive",
+        "clickActivates": true,
+        "virtual": "normal",
+        "height": "medium",
+        "items": [
+          {
+            "id": "recent",
+            "name": "Recent",
+            "heading": true
+          },
+          {
+            "id": "cart",
+            "name": "src/cart.ts"
+          },
+          {
+            "id": "tax",
+            "name": "src/tax.ts"
+          },
+          {
+            "id": "others",
+            "name": "Other files",
+            "heading": true
+          },
+          {
+            "id": "readme",
+            "name": "README.md"
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Row",
+            "children": [
+              {
+                "component": "Icon",
+                "props": {
+                  "name": "file",
+                  "size": "normal"
+                }
+              },
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        ],
+        "heading": [
+          {
+            "component": "Row",
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "tone": "dim",
+                  "size": "small"
+                },
+                "text": "$name"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

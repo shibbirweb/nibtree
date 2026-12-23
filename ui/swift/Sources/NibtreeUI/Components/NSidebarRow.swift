@@ -20,8 +20,8 @@ public enum NSidebarRowDepth: String, CaseIterable, Sendable {
 /// name, then a count, ahead/behind numbers, dim detail and the row's `actions` on hover. `section` draws a group
 /// heading in small capitals with its actions always at the end. A click toggles a group or calls `action` on a leaf.
 /// One canvas draws all of it but the actions. `title` is the row's tooltip; the web's `oncontextmenu` is the
-/// caller's `.contextMenu`. A selected row takes the inactive selection color until the lists' focus follows with
-/// the Tree component.
+/// caller's `.contextMenu`. In an `NList` its clicks select it, and it takes the strong selected color while the list
+/// has the keyboard.
 public struct NSidebarRow<Actions: View>: View {
     private let look: NSidebarRowLook
     private let title: String?
@@ -62,10 +62,11 @@ public struct NSidebarRow<Actions: View>: View {
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette
                     let scale = max(1, context.environment.displayScale)
+                    let strong = context.environment.nibtreeListFocused
                     context.withCGContext { cg in
                         look.draw(
-                            hovering: hot, acts: acts, placed: placed, size: size, palette: palette, scale: scale,
-                            in: cg)
+                            hovering: hot, strong: strong, acts: acts, placed: placed, size: size, palette: palette,
+                            scale: scale, in: cg)
                     }
                 }
             }
@@ -85,18 +86,20 @@ public struct NSidebarRow<Actions: View>: View {
                 }
             }
         }
-        .onTapGesture(count: 2) { doubleAction?() }
-        .onTapGesture {
-            if look.expanded == nil {
-                action?()
-            } else {
-                onToggle?()
-            }
-        }
+        .modifier(NRowTaps(single: press, double: { doubleAction?() }))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(look.label.text)
         .accessibilityAddTraits(look.selected ? [.isSelected, .isButton] : .isButton)
         .accessibilityValue(look.expanded.map { $0 ? "Expanded" : "Collapsed" } ?? "")
+    }
+
+    private func press(_ spot: CGPoint) -> Bool {
+        if look.expanded == nil {
+            action?()
+        } else {
+            onToggle?()
+        }
+        return true
     }
 }
 
