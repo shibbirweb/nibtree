@@ -1,0 +1,220 @@
+[
+  {
+    "id": "crumb-popup-folder",
+    "width": 400,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "component": "CrumbPopup",
+          "props": {
+            "label": "src/lib",
+            "entries": [
+              {
+                "id": "components",
+                "name": "components",
+                "icon": "folder",
+                "folder": true
+              },
+              {
+                "id": "cart.ts",
+                "name": "cart.ts",
+                "icon": "file",
+                "tone": "modified"
+              },
+              {
+                "id": "tax.ts",
+                "name": "tax.ts",
+                "icon": "file",
+                "tone": "added"
+              },
+              {
+                "id": "old.ts",
+                "name": "old.ts",
+                "icon": "file",
+                "tone": "conflict"
+              },
+              {
+                "id": "README.md",
+                "name": "README.md",
+                "icon": "file"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "crumb-popup-tones",
+    "width": 360,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "component": "CrumbPopup",
+          "props": {
+            "label": "src",
+            "selected": 6,
+            "entries": [
+              {
+                "id": "modified.ts",
+                "name": "modified.ts",
+                "fileIcon": {
+                  "kind": "image",
+                  "icon": "typescript"
+                },
+                "tone": "modified"
+              },
+              {
+                "id": "added.ts",
+                "name": "added.ts",
+                "fileIcon": {
+                  "kind": "image",
+                  "icon": "typescript"
+                },
+                "tone": "added"
+              },
+              {
+                "id": "conflict.ts",
+                "name": "conflict.ts",
+                "fileIcon": {
+                  "kind": "image",
+                  "icon": "typescript"
+                },
+                "tone": "conflict"
+              },
+              {
+                "id": "deleted.ts",
+                "name": "deleted.ts",
+                "fileIcon": null,
+                "tone": "deleted"
+              },
+              {
+                "id": "ignored.log",
+                "name": "ignored.log",
+                "fileIcon": null,
+                "tone": "ignored"
+              },
+              {
+                "id": "node_modules",
+                "name": "node_modules",
+                "icon": "folder",
+                "tone": "ignored",
+                "folder": true
+              },
+              {
+                "id": "search",
+                "name": "search",
+                "icon": "folder",
+                "tone": "search",
+                "folder": true
+              },
+              {
+                "id": "config.json",
+                "name": "config.json",
+                "fileIcon": {
+                  "kind": "mask",
+                  "glyph": "config",
+                  "tone": "gray"
+                }
+              },
+              {
+                "id": "no icon",
+                "name": "no icon"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "crumb-popup-filtered",
+    "width": 360,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "component": "CrumbPopup",
+          "props": {
+            "label": "src/lib",
+            "query": "cart",
+            "selected": 1,
+            "entries": [
+              {
+                "id": "CartItems.svelte",
+                "name": "CartItems.svelte",
+                "icon": "file",
+                "ranges": [[0, 4]]
+              },
+              {
+                "id": "cart.ts",
+                "name": "cart.ts",
+                "icon": "file",
+                "tone": "modified",
+                "ranges": [[0, 4]],
+                "title": "src/lib/cart.ts"
+              },
+              {
+                "id": "shopping-cart",
+                "name": "shopping-cart",
+                "icon": "folder",
+                "folder": true,
+                "ranges": [[9, 13]]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "crumb-popup-long",
+    "width": 240,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "component": "CrumbPopup",
+          "props": {
+            "label": "src",
+            "query": "a-filter-text-that-is-wider-than-its-field-shows",
+            "entries": [
+              {
+                "id": "a-really-long-folder-name-that-does-not-fit-in-the-list",
+                "name": "a-really-long-folder-name-that-does-not-fit-in-the-list",
+                "icon": "folder",
+                "folder": true,
+                "ranges": [[2, 8]]
+              },
+              {
+                "id": "a-really-long-file-name-that-does-not-fit-in-the-list.ts",
+                "name": "a-really-long-file-name-that-does-not-fit-in-the-list.ts",
+                "icon": "file",
+                "tone": "modified"
+              },
+              {
+                "id": "short.ts",
+                "name": "short.ts",
+                "icon": "file"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]
