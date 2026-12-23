@@ -1,4 +1,3 @@
-import AppKit
 import NibtreeTokens
 import SwiftUI
 
@@ -55,8 +54,9 @@ public struct NSplitButton: View {
             .accessibilityLabel(menuLabel)
             if isOpen {
                 NMenuMark(watch: watch) { arrow in
-                    NMenu(
-                        items: items, x: arrow.maxX, y: arrow.maxY + GMSpace.s1, alignEnd: true, keyboard: byKeyboard,
+                    let spot = NMenuPlace.point(below: arrow, alignEnd: true)
+                    return NMenu(
+                        items: items, x: spot.x, y: spot.y, alignEnd: true, keyboard: byKeyboard,
                         label: menuLabel, onclose: { _, _ in isOpen = false })
                 }
             }
@@ -79,8 +79,7 @@ public struct NSplitButton: View {
 
     private func toggle() {
         if !isOpen {
-            let type = NSApp?.currentEvent?.type
-            byKeyboard = type != .leftMouseUp && type != .leftMouseDown
+            byKeyboard = !NMenuWatch.isMouseClick
         }
         isOpen.toggle()
     }

@@ -6,6 +6,11 @@ enum NMenuPlace {
     /// Between a menu and the room's edges.
     static let margin = GMSpace.s2
 
+    /// Where a button's menu opens: just under the button, at its left edge, or its right edge with `alignEnd`.
+    static func point(below button: CGRect, alignEnd: Bool) -> CGPoint {
+        CGPoint(x: alignEnd ? button.maxX : button.minX, y: button.maxY + GMSpace.s1)
+    }
+
     /// The top left corner of a menu of `size` opened at a point (its right edge there with `alignEnd`), moved back
     /// inside the room when it would not fit.
     static func corner(of size: CGSize, at point: CGPoint, alignEnd: Bool, room: CGSize) -> CGPoint {

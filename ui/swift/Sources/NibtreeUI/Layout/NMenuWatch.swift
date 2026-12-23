@@ -16,6 +16,13 @@ final class NMenuWatch: NSObject {
 
     var isRunning: Bool { monitor != nil }
 
+    /// Whether the app is handling a mouse click now; a button pressed without one (VoiceOver) opens its menu on the
+    /// first item, as the web does for a click whose `detail` is 0.
+    static var isMouseClick: Bool {
+        let type = NSApp?.currentEvent?.type
+        return type == .leftMouseUp || type == .leftMouseDown
+    }
+
     /// Without a window (a picture being drawn) there is nothing to watch.
     func start(in window: NSWindow?, onKey: @escaping (NMenuKey) -> Void, onLeave: @escaping () -> Void) {
         stop()

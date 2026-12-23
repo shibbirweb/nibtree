@@ -1,3 +1,4 @@
+import NibtreeTokens
 import NibtreeUI
 import SwiftUI
 
@@ -7,6 +8,7 @@ enum OverlaysNode: Sendable {
     case windowLayer(label: String, children: [ResolvedNode])
     case popover(PopoverProps, trigger: [ResolvedNode], children: [ResolvedNode])
     case menu(MenuProps)
+    case menuButton(MenuButtonProps)
 
     struct MenuProps: Sendable {
         let items: [NMenuItem]
@@ -15,6 +17,15 @@ enum OverlaysNode: Sendable {
         let alignEnd: Bool
         let keyboard: Bool
         let label: String
+    }
+
+    struct MenuButtonProps: Sendable {
+        let items: [NMenuItem]
+        let label: String
+        let icon: GMIconName
+        let text: String
+        let alignEnd: Bool
+        let disabled: Bool
     }
 
     struct PopoverProps: Sendable {
@@ -53,6 +64,12 @@ enum OverlaysNode: Sendable {
                     items: Self.menuItems(node.list("items") ?? []), x: node.number("x") ?? 0,
                     y: node.number("y") ?? 0, alignEnd: node.flag("alignEnd"), keyboard: node.flag("keyboard"),
                     label: node.string("label") ?? "Menu"))
+        case "MenuButton":
+            self = .menuButton(
+                MenuButtonProps(
+                    items: Self.menuItems(node.list("items") ?? []), label: node.string("label") ?? "",
+                    icon: node.string("icon").flatMap(GMIconName.init) ?? .more, text: node.string("text") ?? "",
+                    alignEnd: node.flag("alignEnd"), disabled: node.flag("disabled")))
         default:
             return nil
         }
@@ -114,6 +131,10 @@ extension OverlaysNode {
             NMenu(
                 items: props.items, x: props.x, y: props.y, alignEnd: props.alignEnd, keyboard: props.keyboard,
                 label: props.label, onclose: { _, _ in })
+        case .menuButton(let props):
+            NMenuButton(
+                items: props.items, label: props.label, icon: props.icon, text: props.text, alignEnd: props.alignEnd,
+                disabled: props.disabled)
         }
     }
 }
