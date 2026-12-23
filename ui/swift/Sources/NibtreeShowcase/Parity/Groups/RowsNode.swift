@@ -6,6 +6,7 @@ import SwiftUI
 enum RowsNode: Sendable {
     case row(RowProps, content: [ResolvedNode], actions: [ResolvedNode]?)
     case popupRow(PopupRowProps)
+    case paletteRow(NPaletteItem, selected: Bool)
     case settingRow(SettingRowProps, control: [ResolvedNode])
 
     struct SettingRowProps: Sendable {
@@ -106,6 +107,8 @@ enum RowsNode: Sendable {
                     icon: node.string("icon").flatMap(GMIconName.init), hint: node.string("hint") ?? "",
                     current: node.flag("current"), chevron: node.flag("chevron"),
                     highlighted: node.flag("highlighted"), disabled: node.flag("disabled")))
+        case "PaletteRow":
+            self = .paletteRow(Self.paletteItem(node.record("item") ?? [:]), selected: node.flag("selected"))
         case "SidebarRow":
             let expanded: Bool? = if case .bool(let open)? = node.props?["expanded"] { open } else { nil }
             self = .sidebarRow(
@@ -158,6 +161,8 @@ extension RowsNode {
             ) {
                 ScenarioChildren(nodes: control)
             }
+        case .paletteRow(let item, let selected):
+            NPaletteRow(item: item, selected: selected)
         case .popupRow(let props):
             NPopupRow(
                 label: props.label, variant: props.variant, icon: props.icon, hint: props.hint, current: props.current,
@@ -216,5 +221,49 @@ extension RowsNode {
                 }
             }
         }
+    }
+}
+
+extension RowsNode {
+    /// A scenario's palette item: logic/palette.ts's `PaletteItem` in JSON, its file icon named as in a FileRow.
+    static func paletteItem(_ item: [String: PropValue]) -> NPaletteItem {
+        let text = { (name: String) in item[name]?.text }
+        let flag = { (name: String) -> Bool in
+            guard case .bool(let on)? = item[name] else {
+                return false
+            }
+            return on
+        }
+        let ranges = { (name: String) -> [Range<Int>] in
+            guard case .list(let pairs)? = item[name] else {
+                return []
+            }
+            return pairs.compactMap { pair in
+                guard case .list(let ends) = pair, ends.count == 2, let start = ends[0].numberValue,
+                    let end = ends[1].numberValue
+                else {
+                    return nil
+                }
+                return Int(start)..<Int(max(start, end))
+            }
+        }
+        let badge = item["badge"]?.record.flatMap { badge -> NPaletteItem.Badge? in
+            guard let letter = badge["letter"]?.text, let tone = badge["tone"]?.text.flatMap(NSymbolBadge.Tone.init)
+            else {
+                return nil
+            }
+            return NPaletteItem.Badge(letter: letter, tone: tone, title: badge["title"]?.text)
+        }
+        let fileIcon = item["fileIcon"]?.record.flatMap { view in
+            ActionsNode.fileIconView(view.compactMapValues { $0.text })
+        }
+        return NPaletteItem(
+            id: text("id") ?? "", title: text("title") ?? "", ranges: ranges("ranges"),
+            icon: text("icon").flatMap(GMIconName.init), fileIcon: fileIcon, badge: badge, category: text("category"),
+            categoryRanges: ranges("categoryRanges"), depth: Int(item["depth"]?.numberValue ?? 0),
+            container: text("container"), detail: text("detail"), folder: text("folder"),
+            folderRanges: ranges("folderRanges"), tooltip: text("tooltip"), keys: text("keys"), prefix: text("prefix"),
+            section: text("section"), checked: flag("checked"), disabled: flag("disabled"), reason: text("reason"),
+            tone: text("tone").flatMap(NPaletteItem.Tone.init), dirty: flag("dirty"))
     }
 }
