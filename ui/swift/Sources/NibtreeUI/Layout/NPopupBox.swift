@@ -11,25 +11,28 @@ struct NPopupBox: View {
     nonisolated static let border = 1.0
 
     let radius: CGFloat
+    /// The popup shadow, or another one, such as a dialog's while it is moved.
+    var shadow = GMShadows.popup
 
     var body: some View {
-        let radius = radius
+        let (radius, shadow) = (radius, shadow)
+        let reach = shadow.blur + abs(shadow.y)
         Canvas(opaque: false, rendersAsynchronously: false) { context, size in
             let palette = context.environment.nibtreePalette
-            let reach = Self.reach
             let box = CGRect(x: reach, y: reach, width: size.width - 2 * reach, height: size.height - 2 * reach)
             context.withCGContext { cg in
-                Self.draw(box, radius: radius, palette: palette, in: cg)
+                Self.draw(box, radius: radius, shadow: shadow, palette: palette, in: cg)
             }
         }
-        .padding(-Self.reach)
+        .padding(-reach)
     }
 
     /// The shadow, the panel color and the border of a box at `box`, for a canvas that draws more on top.
-    static func draw(_ box: CGRect, radius: CGFloat, palette: Palette, in cg: CGContext) {
+    static func draw(
+        _ box: CGRect, radius: CGFloat, shadow: GMShadow = GMShadows.popup, palette: Palette, in cg: CGContext
+    ) {
         // CSS shrinks corners too big for their box; Core Graphics crashes on them.
         let radius = min(radius, box.width / 2, box.height / 2)
-        let shadow = GMShadows.popup
         let shade = palette.isDark ? shadow.dark : shadow.light
         let outline = CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil)
         cg.saveGState()

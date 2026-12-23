@@ -12,6 +12,7 @@ extension Stories {
         Story("ChoiceMenu", group: "Overlays") { ChoiceMenuStory() },
         Story("MenuBar", group: "Overlays") { MenuBarStory() },
         Story("CrumbPopup", group: "Overlays") { CrumbPopupStory() },
+        Story("Dialog", group: "Overlays") { DialogStory() },
     ]
 }
 
