@@ -179,7 +179,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 25 Menu
 - [x] Part 26 MenuButton
 - [x] Part 27 ChoiceMenu
-- [ ] Part 28 MenuBar
+- [x] Part 28 MenuBar
 - [ ] Part 29 CrumbPopup
 - [ ] Part 30 Dialog
 - [ ] Part 31 CommandPalette
