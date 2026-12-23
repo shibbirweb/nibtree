@@ -128,18 +128,26 @@ extension EnvironmentValues {
         set { self[NListKey.self] = newValue }
     }
 
-    /// Whether a selected row shows the strong color: its list has the keyboard, or (`driven`) a field drives it.
-    var nibtreeListFocused: Bool { nibtreeList != nil && isFocused }
-    var nibtreeListActive: Bool { nibtreeList.map { isFocused || $0.driven } ?? false }
+    /// Whether a selected row shows the strong color: its list, or the `NListRegion` around it, has the keyboard, or
+    /// (`driven`) a field drives its list. A file row looks for a region that is a listbox, a sidebar row for a tree.
+    func nibtreeListFocused(in role: NListRegionRole) -> Bool {
+        nibtreeRegionFocused == role || (nibtreeList != nil && isFocused)
+    }
+
+    var nibtreeListActive: Bool {
+        nibtreeRegionFocused != nil || (nibtreeList.map { isFocused || $0.driven } ?? false)
+    }
 }
 
 /// A row's clicks. In a list they go to the list too, which selects the row, and a double click is the second of two
-/// clicks, so selecting never waits; alone, a row has its own two gestures. `single` gets the spot in the row (its `x`
-/// is the list's too, as rows start at the list's edge) and returns whether the click was the row's, not a control's.
+/// clicks, so selecting never waits. In an `NListRegion` they give it the keyboard, and a double click is told the same
+/// way. Alone, a row has its own two gestures. `single` gets the spot in the row (its `x` is the list's too, as rows
+/// start at the list's edge) and returns whether the click was the row's, not a control's.
 struct NRowTaps: ViewModifier {
     let single: @MainActor (CGPoint) -> Bool
     let double: @MainActor () -> Void
     @Environment(\.nibtreeList) private var list
+    @Environment(\.nibtreeRegion) private var region
 
     func body(content: Content) -> some View {
         if let list {
@@ -151,6 +159,16 @@ struct NRowTaps: ViewModifier {
                     double()
                 }
                 list.press?(spot)
+            }
+        } else if let region {
+            content.onTapGesture(coordinateSpace: .local) { spot in
+                guard single(spot) else {
+                    return
+                }
+                if NListCore.clicks == 2 {
+                    double()
+                }
+                region.takeFocus?()
             }
         } else {
             content

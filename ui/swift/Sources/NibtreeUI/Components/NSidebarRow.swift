@@ -21,7 +21,7 @@ public enum NSidebarRowDepth: String, CaseIterable, Sendable {
 /// heading in small capitals with its actions always at the end. A click toggles a group or calls `action` on a leaf.
 /// One canvas draws all of it but the actions. `title` is the row's tooltip; the web's `oncontextmenu` is the
 /// caller's `.contextMenu`. In an `NList` its clicks select it, and it takes the strong selected color while the list
-/// has the keyboard.
+/// has the keyboard, as in an `NListRegion` that is a tree.
 public struct NSidebarRow<Actions: View>: View {
     private let look: NSidebarRowLook
     private let title: String?
@@ -62,7 +62,7 @@ public struct NSidebarRow<Actions: View>: View {
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette
                     let scale = max(1, context.environment.displayScale)
-                    let strong = context.environment.nibtreeListFocused
+                    let strong = context.environment.nibtreeListFocused(in: .tree)
                     context.withCGContext { cg in
                         look.draw(
                             hovering: hot, strong: strong, acts: acts, placed: placed, size: size, palette: palette,

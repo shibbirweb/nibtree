@@ -1,0 +1,94 @@
+import AppKit
+import NibtreeTokens
+import SwiftUI
+import Testing
+
+@testable import NibtreeUI
+
+/// NListRegion around the app's own rows: its size, its focus for the rows inside, and its active row.
+@Suite("ListRegion")
+@MainActor
+struct ListRegionTests {
+    /// What the region's callbacks were given.
+    private final class Log: @unchecked Sendable {
+        var shown: [String] = []
+        var focused = 0
+    }
+
+    private func region(rows: Int, paddingY: NSpacing = .none) -> some View {
+        NListRegion(label: "Rows", paddingY: paddingY) {
+            ForEach(0..<rows, id: \.self) { index in
+                NRow { NText("row \(index)") }
+            }
+        }
+    }
+
+    private func size(_ view: some View, room: CGFloat = 1000) -> CGSize {
+        NSHostingController(rootView: view).sizeThatFits(in: CGSize(width: 300, height: room))
+    }
+
+    private func own(_ view: some View) -> CGSize {
+        size(view.fixedSize(horizontal: false, vertical: true))
+    }
+
+    @Test("its own height is its rows and the padding above and under them")
+    func natural() {
+        let row = GMRowTokens.listHeight
+        #expect(own(region(rows: 3)) == CGSize(width: 300, height: 3 * row))
+        #expect(own(region(rows: 3, paddingY: .xs)).height == 3 * row + 2 * GMSpace.s2)
+        #expect(own(region(rows: 0, paddingY: .lg)).height == 2 * GMSpace.s6)
+        #expect(own(region(rows: 0)).height == 0)
+    }
+
+    @Test("it takes the height on offer, more or less than its rows need")
+    func fills() {
+        #expect(size(region(rows: 2), room: 200).height == 200)
+        #expect(size(region(rows: 40), room: 200).height == 200)
+    }
+
+    @Test("in a stack it gives way to what stands below it")
+    func shrinks() {
+        let stack = NStack(gap: .none, grow: true) {
+            region(rows: 40)
+            NRow { NText("below") }
+        }
+        #expect(size(stack, room: 200).height == 200)
+    }
+
+    @Test("rows take the strong color while the region has the keyboard, each kind in its own role")
+    func strong() {
+        var values = EnvironmentValues()
+        #expect(!values.nibtreeListActive)
+        #expect(!values.nibtreeListFocused(in: .listbox))
+        values.nibtreeRegionFocused = .listbox
+        #expect(values.nibtreeListActive)
+        #expect(values.nibtreeListFocused(in: .listbox))
+        #expect(!values.nibtreeListFocused(in: .tree))
+        values.nibtreeRegionFocused = .tree
+        #expect(values.nibtreeListActive)
+        #expect(values.nibtreeListFocused(in: .tree))
+    }
+
+    @Test("reveal shows the active row as it is now, and nothing without one")
+    func reveal() {
+        let (log, core) = (Log(), NListRegionCore())
+        core.showActive()
+        core.show = { log.shown.append($0) }
+        core.showActive()
+        #expect(log.shown.isEmpty)
+        core.activeId = "first"
+        core.activeId = "second"
+        core.showActive()
+        #expect(log.shown == ["second"])
+    }
+
+    @Test("the control gives the region the keyboard")
+    func control() {
+        let (log, core, control) = (Log(), NListRegionCore(), NListRegionControl())
+        control.focus()
+        core.takeFocus = { log.focused += 1 }
+        control.core = core
+        control.focus()
+        #expect(log.focused == 1)
+    }
+}

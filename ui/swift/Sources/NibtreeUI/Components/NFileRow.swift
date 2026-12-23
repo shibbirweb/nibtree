@@ -27,7 +27,7 @@ public struct NFileRowAction: Sendable {
 /// `onSelect`, a double click `onActivate`. `checked` adds a box for lists that pick files, such as Shelve. One canvas
 /// draws all of it but the buttons. `title` is the row's tooltip; the web's `id`, `keepFocus` and `oncontextmenu`
 /// belong to its lists (the context menu is the caller's `.contextMenu`). In an `NList` its clicks select it, and it
-/// takes the strong selected color while the list has the keyboard.
+/// takes the strong selected color while the list has the keyboard, as in an `NListRegion` that is a listbox.
 public struct NFileRow: View {
     private let look: NFileRowLook
     @Binding private var checked: Bool

@@ -5,6 +5,7 @@ import SwiftUI
 extension Stories {
     static let navigationLists: [Story] = [
         Story("List", group: "Navigation") { ListStory() },
+        Story("ListRegion", group: "Navigation") { ListRegionStory() },
     ]
 }
 
@@ -183,5 +184,66 @@ private struct ConsoleList: View {
         ) { line, _ in
             NRow { NText("git fetch #\(line)", size: .small, mono: true) }
         }
+    }
+}
+
+/// Two groups the app arranges itself; the arrow keys move over the rows of both, and the last ones scroll into view.
+private struct ListRegionStory: View {
+    private struct Group: Identifiable {
+        let id: String
+        let files: [String]
+    }
+
+    private static let groups = [
+        Group(id: "Staged", files: ["src/main.ts", "README.md"]),
+        Group(id: "Changes", files: ["src/app.css", "src/lib/api.ts", "package.json"]),
+    ]
+    private static let rows = groups.flatMap { group in group.files.map { "\(group.id):\($0)" } }
+
+    @State private var current = "Staged:src/main.ts"
+    @State private var closed: Set<String> = []
+    @State private var list = NListRegionControl()
+
+    private func open(_ group: String) -> Binding<Bool> {
+        Binding(
+            get: { !closed.contains(group) },
+            set: { opened in
+                if opened {
+                    closed.remove(group)
+                } else {
+                    closed.insert(group)
+                }
+            })
+    }
+
+    private func move(_ press: KeyPress) -> KeyPress.Result {
+        guard press.key == .downArrow || press.key == .upArrow else {
+            return .ignored
+        }
+        let index = (Self.rows.firstIndex(of: current) ?? 0) + (press.key == .downArrow ? 1 : -1)
+        current = Self.rows[max(0, min(Self.rows.count - 1, index))]
+        list.reveal()
+        return .handled
+    }
+
+    var body: some View {
+        NListRegion(label: "Changed files", activeId: current, paddingY: .xs, onKeyDown: { move($0) }) {
+            ForEach(Self.groups) { group in
+                NCollapsible(title: group.id, open: open(group.id), count: group.files.count) {
+                    ForEach(group.files, id: \.self) { file in
+                        let row = "\(group.id):\(file)"
+                        let parts = file.split(separator: "/")
+                        NFileRow(
+                            kind: .modified, name: parts.last.map(String.init) ?? file,
+                            directory: parts.dropLast().joined(separator: "/"), selected: row == current,
+                            onSelect: { current = row }
+                        )
+                        .id(row)
+                    }
+                }
+            }
+        }
+        .control(list)
+        .frame(height: NViewHeight.small.points)
     }
 }
