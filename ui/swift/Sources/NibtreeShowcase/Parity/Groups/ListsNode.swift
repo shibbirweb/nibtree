@@ -9,11 +9,17 @@ enum ListsNode: Sendable {
     case list(ListProps, empty: [ResolvedNode])
     case listBox(BoxProps, children: [ResolvedNode])
     case listRegion(RegionProps, children: [ResolvedNode])
+    case pickList(PickProps)
 
     struct BoxProps: Sendable {
         let label: String
         let maxHeight: NListBoxMaxHeight
         let minHeight: NListBoxMinHeight
+    }
+
+    struct PickProps: Sendable {
+        let items: [NPickItem]
+        let label, placeholder, emptyText, query: String
     }
 
     struct RegionProps: Sendable {
@@ -102,9 +108,25 @@ enum ListsNode: Sendable {
                     activeId: node.string("activeId"),
                     paddingY: node.string("paddingY").flatMap(NSpacing.init) ?? .none),
                 children: ResolvedNode.list(node.children))
+        case "PickList":
+            self = .pickList(
+                PickProps(
+                    items: (node.list("items") ?? []).compactMap(Self.pickItem), label: node.string("label") ?? "",
+                    placeholder: node.string("placeholder") ?? "Type to filter",
+                    emptyText: node.string("emptyText") ?? "Nothing matches", query: node.string("query") ?? ""))
         default:
             return nil
         }
+    }
+
+    private static func pickItem(_ entry: PropValue) -> NPickItem? {
+        guard let item = entry.record, let value = item["value"]?.text else {
+            return nil
+        }
+        let flag = { (name: String) -> Bool in if case .bool(true)? = item[name] { true } else { false } }
+        return NPickItem(
+            value: value, label: item["label"]?.text ?? "", description: item["description"]?.text,
+            group: item["group"]?.text, pinned: flag("pinned"), disabled: flag("disabled"))
     }
 }
 
@@ -144,6 +166,10 @@ extension ListsNode {
             ) {
                 ScenarioChildren.content(children)
             }
+        case .pickList(let props):
+            NPickList(
+                items: props.items, label: props.label, placeholder: props.placeholder, emptyText: props.emptyText,
+                query: Binding.constant(props.query), onPick: { _ in })
         }
     }
 }

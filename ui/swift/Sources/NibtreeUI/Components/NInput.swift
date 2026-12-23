@@ -11,6 +11,7 @@ import SwiftUI
 public struct NInput: View {
     @Binding private var value: String
     private let look: NInputLook
+    private var returnEdits = true
     @State private var editing = false
     @FocusState private var typing: Bool
 
@@ -23,10 +24,18 @@ public struct NInput: View {
             invalid: invalid, mono: mono, width: width, placeholder: placeholder, disabled: disabled, label: label)
     }
 
+    /// The input at rest leaves Return to the view around it, for a filter whose Return picks (`NPickList`).
+    func passingReturn() -> NInput {
+        var input = self
+        input.returnEdits = false
+        return input
+    }
+
     /// A key pressed while the input has the keyboard's focus at rest: printable text and Return start editing (the
     /// text typed so far kept), anything else (Tab, arrows, Escape) goes on to the window.
     private func start(typing press: KeyPress) -> KeyPress.Result {
-        guard !look.disabled, Self.startsEditing(press.characters, isReturn: press.key == .return) else {
+        let isReturn = returnEdits && press.key == .return
+        guard !look.disabled, Self.startsEditing(press.characters, isReturn: isReturn) else {
             return .ignored
         }
         if press.key != .return {
