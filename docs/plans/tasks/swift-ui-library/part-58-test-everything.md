@@ -19,6 +19,8 @@ better in light and dark) and speed (faster than web, `ci-baseline.md` rows asid
   use them first, in match and speed.
 - Gaps no part owns: `NRow` does not shorten a long `NText(truncate:)` (part 13); the toast timers have no Swift store
   and VoiceOver does not announce a toast (part 12).
+- Reported by part 15, for the owner: the web `ListBox` may squash fixed-height rows past `maxHeight` before it scrolls
+  (its children can shrink). The Swift rows keep their height.
 
 ## Code
 
