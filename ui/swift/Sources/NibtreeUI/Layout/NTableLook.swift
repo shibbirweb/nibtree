@@ -120,8 +120,8 @@ struct NTableLook: Sendable {
         let edge = Self.edge(origin.y, scale: scale)
         for row in rows {
             // `.item.selected` comes after `.item:hover`, so the pick's color wins.
-            let fill: GMColorToken? = selected.contains(row) ? .selected : row == hovered ? .hover : nil
-            guard let fill else {
+            let color: GMColorToken? = selected.contains(row) ? .selected : row == hovered ? .hover : nil
+            guard let fill = color else {
                 continue
             }
             let from = edge(box.minY + top(row))
