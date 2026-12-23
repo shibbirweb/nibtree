@@ -21,7 +21,7 @@ struct Story: Identifiable, Sendable {
 /// Sources/NibtreeUI/Components.
 @MainActor
 enum Stories {
-    static let all: [Story] = basics + layout + feedback + forms + navigation + chrome
+    static let all: [Story] = basics + layout + feedback + forms + navigation + chrome + lists
 
     static let basics: [Story] = [
         Story("Stack", group: "Layout") {
