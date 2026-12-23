@@ -58,7 +58,7 @@ extension OverlaysNode {
 
     /// The nodes, or no view at all.
     @MainActor @ViewBuilder
-    private static func slot(_ nodes: [ResolvedNode]) -> some View {
+    static func slot(_ nodes: [ResolvedNode]) -> some View {
         if !nodes.isEmpty {
             ScenarioChildren(nodes: nodes)
         }

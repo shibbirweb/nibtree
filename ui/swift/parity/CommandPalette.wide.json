@@ -1,0 +1,198 @@
+[
+  {
+    "id": "command-palette-wide",
+    "width": 800,
+    "height": 800,
+    "node": {
+      "component": "CommandPalette",
+      "props": {
+        "open": true,
+        "label": "Search Everywhere",
+        "size": "wide",
+        "query": "total",
+        "status": "3 matches in 2 files"
+      },
+      "slots": {
+        "scopes": [
+          {
+            "component": "Tabs",
+            "props": {
+              "label": "Search in",
+              "variant": "underline",
+              "value": "text",
+              "tabs": [
+                {
+                  "value": "all",
+                  "label": "All"
+                },
+                {
+                  "value": "files",
+                  "label": "Files"
+                },
+                {
+                  "value": "text",
+                  "label": "Text"
+                }
+              ]
+            }
+          }
+        ],
+        "fieldStart": [
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "chevron-down",
+              "label": "Hide Replace Field",
+              "size": "small",
+              "iconSize": "normal"
+            }
+          }
+        ],
+        "fieldEnd": [
+          {
+            "component": "SearchToggles",
+            "props": {
+              "options": {
+                "matchCase": true,
+                "wholeWords": false,
+                "regex": false
+              }
+            }
+          }
+        ],
+        "replace": [
+          {
+            "component": "Stack",
+            "props": {
+              "grow": true
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "width": "fill",
+                  "placeholder": "Replace with"
+                }
+              }
+            ]
+          },
+          {
+            "component": "Button",
+            "props": {
+              "size": "small"
+            },
+            "text": "Replace All"
+          }
+        ],
+        "results": [
+          {
+            "component": "PaletteRow",
+            "props": {
+              "item": {
+                "id": "1",
+                "title": "const total = 0;",
+                "ranges": [[6, 11]],
+                "folder": "src/lib/cart.ts",
+                "icon": "file"
+              },
+              "selected": true
+            }
+          },
+          {
+            "component": "PaletteRow",
+            "props": {
+              "item": {
+                "id": "2",
+                "title": "return total;",
+                "ranges": [[7, 12]],
+                "folder": "src/lib/cart.ts",
+                "icon": "file"
+              }
+            }
+          },
+          {
+            "component": "PaletteRow",
+            "props": {
+              "item": {
+                "id": "3",
+                "title": "total: number",
+                "ranges": [[0, 5]],
+                "folder": "src/lib/tax.ts",
+                "icon": "file"
+              }
+            }
+          }
+        ],
+        "footer": [
+          {
+            "component": "Text",
+            "props": {
+              "size": "small",
+              "tone": "faint"
+            },
+            "text": "Enter opens"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "command-palette-wide-list",
+    "width": 800,
+    "height": 800,
+    "node": {
+      "component": "CommandPalette",
+      "props": {
+        "open": true,
+        "label": "Search Everywhere",
+        "size": "wide",
+        "query": "ca",
+        "items": [
+          {
+            "id": "src/lib/cart.ts",
+            "title": "cart.ts",
+            "ranges": [[0, 2]],
+            "icon": "file",
+            "folder": "src/lib",
+            "section": "Files"
+          },
+          {
+            "id": "src/lib/cache.ts",
+            "title": "cache.ts",
+            "ranges": [[0, 2]],
+            "fileIcon": {
+              "kind": "image",
+              "icon": "typescript"
+            },
+            "folder": "src/lib",
+            "section": "Files"
+          },
+          {
+            "id": "src/scan.ts",
+            "title": "scan.ts",
+            "ranges": [[1, 3]],
+            "fileIcon": {
+              "kind": "image",
+              "icon": "typescript"
+            },
+            "folder": "src",
+            "tone": "modified",
+            "dirty": true,
+            "section": "Files"
+          },
+          {
+            "id": "calc",
+            "title": "calcTotal",
+            "ranges": [[0, 2]],
+            "badge": {
+              "letter": "F",
+              "tone": "function"
+            },
+            "container": "Cart",
+            "section": "Symbols"
+          }
+        ]
+      }
+    }
+  }
+]

@@ -9,7 +9,8 @@ enum NCrumbKey: Sendable {
         case keep
     }
 
-    private var step: Int? {
+    /// How far the key moves the highlight; nil for a key that does not move it by rows.
+    var step: Int? {
         switch self {
         case .up: -1
         case .down: 1

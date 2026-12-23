@@ -13,6 +13,7 @@ enum OverlaysNode: Sendable {
     case menuBar(menus: [NMenuBarMenu], label: String, surface: NMenuBarSurface)
     case crumbPopup(CrumbPopupProps)
     case dialog(DialogProps, slots: DialogSlots)
+    case commandPalette(CommandPaletteProps, slots: CommandPaletteSlots)
 
     struct MenuProps: Sendable {
         let items: [NMenuItem]
@@ -104,6 +105,22 @@ enum OverlaysNode: Sendable {
                     contentTitle: node.string("contentTitle") ?? "", enterSubmits: node.flag("enterSubmits"),
                     dismissible: node.flag("dismissible", default: true)),
                 slots: DialogSlots(node))
+        case "CommandPalette":
+            self = .commandPalette(
+                CommandPaletteProps(
+                    open: node.flag("open"),
+                    items: (node.list("items") ?? []).compactMap { $0.record.map(RowsNode.paletteItem) },
+                    query: node.string("query") ?? "", placeholder: node.string("placeholder") ?? "Type to search",
+                    status: node.string("status") ?? "",
+                    statusTone: node.string("statusTone").flatMap(NCommandPaletteStatusTone.init(rawValue:))
+                        ?? .faint,
+                    emptyText: node.string("emptyText") ?? "Nothing found",
+                    fieldIcon: node.string("fieldIcon").flatMap(GMIconName.init) ?? .search,
+                    fieldSize: node.string("fieldSize").flatMap(NCommandPaletteFieldSize.init(rawValue:)) ?? .normal,
+                    size: node.string("size").flatMap(NCommandPaletteSize.init(rawValue:)) ?? .normal,
+                    label: node.string("label") ?? "", preferred: node.string("preferred"),
+                    field: node.flag("field")),
+                slots: CommandPaletteSlots(node))
         default:
             return nil
         }
@@ -202,6 +219,8 @@ extension OverlaysNode {
                 label: props.label, anchor: props.anchor, onpick: { _ in })
         case .dialog(let props, let slots):
             Self.drawDialog(props, slots: slots)
+        case .commandPalette(let props, let slots):
+            Self.drawCommandPalette(props, slots: slots)
         }
     }
 }

@@ -13,6 +13,7 @@ extension Stories {
         Story("MenuBar", group: "Overlays") { MenuBarStory() },
         Story("CrumbPopup", group: "Overlays") { CrumbPopupStory() },
         Story("Dialog", group: "Overlays") { DialogStory() },
+        Story("CommandPalette", group: "Overlays") { CommandPaletteStory() },
     ]
 }
 
