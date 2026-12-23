@@ -28,6 +28,11 @@ enum NOpenLayers {
     }
 
     static func isTop(_ owner: AnyObject, in window: NSWindow) -> Bool {
-        entries.last { $0.window === window && $0.owner != nil }?.owner === owner
+        top(in: window) === owner
+    }
+
+    /// The topmost open layer of `window`, if any.
+    static func top(in window: NSWindow) -> AnyObject? {
+        entries.last { $0.window === window && $0.owner != nil }?.owner
     }
 }

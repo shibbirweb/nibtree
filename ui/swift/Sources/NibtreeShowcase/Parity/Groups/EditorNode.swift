@@ -12,6 +12,7 @@ enum EditorNode: Sendable {
     case codeView(
         source: String, language: NCodeView.Language, lineNumbers: Bool, copy: Bool, maxHeight: NCodeHeight)
     case patchView(patch: String, lines: [NPatchLine]?, note: String, label: String)
+    case findBar(FindBarProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -78,6 +79,18 @@ enum EditorNode: Sendable {
                 patch: node.string("patch") ?? texts.joined(separator: "\n"),
                 lines: node.list("lines").map { $0.map(Self.patchLine) }, note: node.string("note") ?? "",
                 label: node.string("label") ?? "")
+        case "FindBar":
+            self = .findBar(
+                FindBarProps(
+                    query: node.string("query") ?? "", replacement: node.string("replacement") ?? "",
+                    options: FindBarProps.options(node.record("options")), showReplace: node.flag("showReplace"),
+                    editable: node.flag("editable", default: true), current: Int(node.number("current") ?? 0),
+                    total: Int(node.number("total") ?? 0), counter: node.string("counter"),
+                    active: node.props?["active"]?.flag, problem: node.string("problem"),
+                    label: node.string("label") ?? "Find in file",
+                    titles: FindBarProps.titles(node.object("titles")),
+                    toggleTitles: FindBarProps.toggleTitles(node.object("toggleTitles")),
+                    selectAll: node.flag("selectAll"), exclude: node.flag("exclude")))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -156,6 +169,8 @@ extension EditorNode {
                 source: source, language: language, lineNumbers: lineNumbers, copy: copy, maxHeight: maxHeight)
         case .patchView(let patch, let lines, let note, let label):
             NPatchView(patch: patch, lines: lines, note: note, label: label)
+        case .findBar(let props):
+            props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
         }
