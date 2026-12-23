@@ -6,6 +6,7 @@ extension Stories {
     static let navigationLists: [Story] = [
         Story("List", group: "Navigation") { ListStory() },
         Story("ListRegion", group: "Navigation") { ListRegionStory() },
+        Story("PickList", group: "Navigation") { PickListStory() },
     ]
 }
 
