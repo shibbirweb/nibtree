@@ -6,6 +6,8 @@ import AppKit
 final class NMenuWatch: NSObject {
     /// Where the menu and its open submenus are, in their window's content from its top left.
     var panels: [[Int]: CGRect] = [:]
+    /// Where the button that opened the menu is, if one did: a click on it is the button's, which closes the menu.
+    var trigger = CGRect.null
     var onKey: ((NMenuKey) -> Void)?
     /// A press outside every open menu, or another window or app came to the front.
     var onLeave: (() -> Void)?
@@ -63,6 +65,9 @@ final class NMenuWatch: NSObject {
         if panels.values.contains(where: { $0.contains(spot) }) {
             // A right click on the menu is not one on the views under it.
             return event.type == .leftMouseDown
+        }
+        if event.type == .leftMouseDown, trigger.contains(spot) {
+            return true
         }
         onLeave?()
         return true

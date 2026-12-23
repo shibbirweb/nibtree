@@ -90,7 +90,7 @@ public struct NPopover<Trigger: View, Content: View>: View {
             let look = look
             let shown = AnyView(panel)
             spot.anchorPreference(key: NPopoverFloats.self, value: .bounds) { anchor in
-                [NPopoverFloat(id: id, anchor: anchor, look: look, panel: shown)]
+                [NPopoverFloat(id: id, anchor: anchor, look: look, panel: { _ in shown })]
             }
         } else {
             spot

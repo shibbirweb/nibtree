@@ -50,6 +50,8 @@ struct NButtonLook: Sendable {
     var labelLast = false
     /// The words underlined under the pointer, as a link's.
     var underlineOnHover = false
+    /// The side that touches another button (a split button's), whose corners are square.
+    var joined: NButtonSide?
     /// Where the layout put the content, for the canvas: a label view's width is known only there.
     let placed = NButtonPlaced()
 
@@ -172,6 +174,10 @@ extension NButtonLook {
         fixedWidth = size == .tiny && iconOnly ? GMButtonTokens.iconOnlyTinyWidth : nil
         maxWidth = variant == .ghost ? GMButtonTokens.ghostMaxWidth : .infinity
     }
+}
+
+enum NButtonSide: Sendable {
+    case leading, trailing
 }
 
 final class NButtonPlaced: @unchecked Sendable {

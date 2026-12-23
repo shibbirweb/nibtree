@@ -61,7 +61,8 @@ extension NButton {
             spinning: false, badge: badge, disabled: disabled, action: action, label: label())
     }
 
-    private init(
+    /// A button with a look of its own, such as a half of an `NSplitButton`.
+    init(
         with look: NButtonLook, spinning: Bool, badge: Int?, disabled: Bool, action: @escaping () -> Void, label: Label
     ) {
         self.look = look
