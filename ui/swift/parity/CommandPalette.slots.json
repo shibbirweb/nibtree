@@ -1,0 +1,158 @@
+[
+  {
+    "id": "command-palette-recent",
+    "width": 700,
+    "height": 240,
+    "node": {
+      "component": "CommandPalette",
+      "props": {
+        "open": true,
+        "label": "Recent Files",
+        "placeholder": "Type to filter",
+        "fieldSize": "compact",
+        "preferred": "tax",
+        "items": [
+          {
+            "id": "cart",
+            "title": "cart.ts",
+            "fileIcon": {
+              "kind": "image",
+              "icon": "typescript"
+            },
+            "folder": "src/lib"
+          },
+          {
+            "id": "tax",
+            "title": "tax.ts",
+            "fileIcon": {
+              "kind": "image",
+              "icon": "typescript"
+            },
+            "folder": "src/lib",
+            "tone": "added"
+          },
+          {
+            "id": "readme",
+            "title": "README.md",
+            "icon": "file"
+          }
+        ]
+      },
+      "slots": {
+        "head": [
+          {
+            "component": "Stack",
+            "props": {
+              "grow": true
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "weight": "semibold"
+                },
+                "text": "Recent Files"
+              }
+            ]
+          },
+          {
+            "component": "ToggleButton",
+            "props": {
+              "variant": "filter",
+              "label": "Edited only",
+              "text": "Edited only"
+            }
+          }
+        ],
+        "rowEnd": [
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "x",
+              "label": "Remove",
+              "size": "micro",
+              "iconSize": "compact"
+            }
+          }
+        ],
+        "footer": [
+          {
+            "component": "Text",
+            "props": {
+              "size": "small",
+              "tone": "faint"
+            },
+            "text": "Enter opens"
+          },
+          {
+            "component": "Text",
+            "props": {
+              "size": "small",
+              "tone": "faint"
+            },
+            "text": "Delete removes"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "command-palette-wrapped-hints",
+    "width": 700,
+    "height": 240,
+    "node": {
+      "component": "CommandPalette",
+      "props": {
+        "open": true,
+        "label": "Recent Files",
+        "items": [
+          {
+            "id": "cart",
+            "title": "cart.ts",
+            "fileIcon": {
+              "kind": "image",
+              "icon": "typescript"
+            },
+            "folder": "src/lib"
+          }
+        ]
+      },
+      "slots": {
+        "footer": [
+          {
+            "component": "Text",
+            "props": {
+              "size": "small",
+              "tone": "faint"
+            },
+            "text": "Enter opens the file in the active pane"
+          },
+          {
+            "component": "Text",
+            "props": {
+              "size": "small",
+              "tone": "faint"
+            },
+            "text": "Command and Enter open it to the side"
+          },
+          {
+            "component": "Text",
+            "props": {
+              "size": "small",
+              "tone": "faint"
+            },
+            "text": "Command and Delete remove it from this list"
+          },
+          {
+            "component": "Text",
+            "props": {
+              "size": "small",
+              "tone": "faint"
+            },
+            "text": "Escape closes"
+          }
+        ]
+      }
+    }
+  }
+]
