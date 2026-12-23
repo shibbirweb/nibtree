@@ -1,0 +1,171 @@
+[
+  {
+    "id": "tree-custom-icons",
+    "width": 280,
+    "node": {
+      "component": "Tree",
+      "props": {
+        "label": "Icons",
+        "nodes": [
+          {
+            "id": "web",
+            "label": "web",
+            "children": [
+              {
+                "id": "web/App.svelte",
+                "label": "App.svelte"
+              },
+              {
+                "id": "web/notes.md",
+                "label": "notes.md"
+              }
+            ]
+          },
+          {
+            "id": "logo",
+            "label": "logo.psd",
+            "decoration": {
+              "tag": "LFS"
+            }
+          },
+          {
+            "id": "rust",
+            "label": "lib.rs",
+            "decoration": {
+              "cut": true
+            }
+          }
+        ],
+        "expanded": ["web"],
+        "selected": "web/App.svelte",
+        "height": "small"
+      },
+      "slots": {
+        "customIcon-web": [
+          {
+            "component": "Icon",
+            "props": {
+              "name": "folder",
+              "size": "normal"
+            }
+          }
+        ],
+        "customIcon-web/App.svelte": [
+          {
+            "component": "FileIcon",
+            "props": {
+              "view": {
+                "kind": "image",
+                "icon": "svelte"
+              }
+            }
+          }
+        ],
+        "customIcon-web/notes.md": [
+          {
+            "component": "Icon",
+            "props": {
+              "name": "file",
+              "size": "normal"
+            }
+          }
+        ],
+        "customIcon-logo": [
+          {
+            "component": "Icon",
+            "props": {
+              "name": "file",
+              "size": "normal"
+            }
+          }
+        ],
+        "customIcon-rust": [
+          {
+            "component": "FileIcon",
+            "props": {
+              "view": {
+                "kind": "image",
+                "icon": "rust"
+              }
+            }
+          }
+        ],
+        "detail-web": [
+          {
+            "component": "Text",
+            "text": "2 files",
+            "props": {
+              "tone": "faint",
+              "size": "small"
+            }
+          }
+        ],
+        "detail-web/App.svelte": [
+          {
+            "component": "Text",
+            "text": "4 KB",
+            "props": {
+              "tone": "faint",
+              "size": "small"
+            }
+          }
+        ],
+        "detail-logo": [
+          {
+            "component": "Text",
+            "text": "12 MB",
+            "props": {
+              "tone": "faint",
+              "size": "small"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "tree-named-icons",
+    "width": 260,
+    "node": {
+      "component": "Tree",
+      "props": {
+        "label": "Shop",
+        "nodes": [
+          {
+            "id": "repo",
+            "label": "shop",
+            "icon": "folder",
+            "decoration": {
+              "root": true
+            },
+            "children": [
+              {
+                "id": "cart",
+                "label": "cart",
+                "icon": "branch",
+                "decoration": {
+                  "repo": true
+                },
+                "children": []
+              },
+              {
+                "id": "commit",
+                "label": "Round tax to cents",
+                "icon": "commit",
+                "decoration": {
+                  "open": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "plain",
+            "label": "plain.txt"
+          }
+        ],
+        "expanded": ["repo"],
+        "height": "small"
+      }
+    }
+  }
+]

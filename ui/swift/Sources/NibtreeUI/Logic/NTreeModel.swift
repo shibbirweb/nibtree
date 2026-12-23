@@ -71,6 +71,12 @@ public struct NTreeRowData<Node: NTreeNode> {
 
 extension NTreeRowData: Sendable where Node: Sendable {}
 
+/// What a key asks a tree to do: `select` a row by its index, the rest by the row's id.
+enum NTreeAction: Equatable, Sendable {
+    case select(Int)
+    case expand(String), collapse(String), open(String)
+}
+
 /// The rules of ui/web's logic/treeModel.ts and TreeRow.svelte.
 public enum NTreeModel {
     /// The tree as the rows on screen: an open folder's children follow it.
@@ -89,6 +95,63 @@ public enum NTreeModel {
         }
         visit(nodes, depth: 0, parent: nil)
         return rows
+    }
+
+    /// What a key does on the row at `index` (nil when none is selected); nil for a key the tree does not use.
+    static func action<Node: NTreeNode>(
+        for key: NListInput.Key, at index: Int?, in rows: [NTreeRowData<Node>]
+    ) -> NTreeAction? {
+        guard !rows.isEmpty else {
+            return nil
+        }
+        let row = index.flatMap { rows.indices.contains($0) ? rows[$0] : nil }
+        let current = index ?? -1
+        switch key {
+        case .step(.down):
+            return .select(min(rows.count - 1, current + 1))
+        case .step(.up):
+            return .select(max(0, current - 1))
+        case .step(.home):
+            return .select(0)
+        case .step(.end):
+            return .select(rows.count - 1)
+        case .right:
+            guard let row, row.isFolder else {
+                return nil
+            }
+            return row.expanded ? .select(current + 1) : .expand(row.node.id)
+        case .left:
+            if let row, row.expanded {
+                return .collapse(row.node.id)
+            }
+            guard let parent = row?.parent, let above = rows.firstIndex(where: { $0.node.id == parent }) else {
+                return nil
+            }
+            return .select(above)
+        case .enter:
+            guard let row else {
+                return nil
+            }
+            guard row.isFolder else {
+                return .open(row.node.id)
+            }
+            return row.expanded ? .collapse(row.node.id) : .expand(row.node.id)
+        case .step(.pageUp), .step(.pageDown), .menu, .f10, .letter:
+            return nil
+        }
+    }
+
+    /// The node with this id, in an open folder or not.
+    static func find<Node: NTreeNode>(_ id: String, in nodes: [Node]) -> Node? {
+        for node in nodes {
+            if node.id == id {
+                return node
+            }
+            if let children = node.children, let found = find(id, in: children) {
+                return found
+            }
+        }
+        return nil
     }
 
     /// How much of a name a rename selects, in UTF-16 units: all of a folder's, a file's up to its extension.

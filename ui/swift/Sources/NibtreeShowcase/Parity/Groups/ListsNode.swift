@@ -13,6 +13,7 @@ enum ListsNode: Sendable {
     case reorderList(ReorderProps, [ReorderEntry])
     /// `rows` is the `row` slot drawn for each item: `$name` in its texts is its name, its `row` adds props.
     case virtualList(VirtualProps, rows: [[ResolvedNode]])
+    case tree(TreeProps)
 
     struct BoxProps: Sendable {
         let label: String
@@ -167,6 +168,18 @@ enum ListsNode: Sendable {
                                 .adding(item["row"]?.record ?? [:])
                         })
                 })
+        case "Tree":
+            self = .tree(
+                TreeProps(
+                    nodes: (node.list("nodes") ?? []).compactMap(TreeEntry.init), label: node.string("label") ?? "",
+                    expanded: (node.list("expanded") ?? []).compactMap(\.text), selected: node.string("selected"),
+                    multiple: node.flag("multiple"), selection: (node.list("selection") ?? []).compactMap(\.text),
+                    focused: node.props?["focused"] == nil || node.flag("focused"),
+                    height: node.string("height").flatMap(NViewHeight.init) ?? .fill,
+                    renaming: node.string("renaming"), reveal: node.string("reveal") == "center" ? .center : .nearest,
+                    draggable: node.flag("draggable"), dropRoot: node.flag("dropRoot"),
+                    empty: node.string("empty") ?? "", details: TreeProps.slots("detail", of: node),
+                    customIcons: TreeProps.slots("customIcon", of: node)))
         default:
             return nil
         }
@@ -241,6 +254,8 @@ extension ListsNode {
             ) { nodes, _ in
                 ScenarioChildren.content(nodes)
             }
+        case .tree(let props):
+            props.view
         }
     }
 }
