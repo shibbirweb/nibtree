@@ -49,6 +49,22 @@ struct NListBoxLook: Sendable {
     }
 }
 
+/// The box itself, behind its rows: the editor background in a rounded border.
+struct NListBoxFace: View {
+    var body: some View {
+        Canvas(opaque: false, rendersAsynchronously: false) { context, size in
+            MainActor.assumeIsolated {
+                let palette = context.environment.nibtreePalette
+                context.withCGContext { cg in
+                    NOptionListLook.drawBox(
+                        box: CGRect(origin: .zero, size: size), fill: .editorBg, focused: false, palette: palette,
+                        in: cg)
+                }
+            }
+        }
+    }
+}
+
 /// The box inside its border, where its rows show (`overflow` cuts at the padding box, rounded with the border).
 struct NListBoxInside: Shape {
     func path(in rect: CGRect) -> Path {
