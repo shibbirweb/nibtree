@@ -4,11 +4,14 @@ import SwiftUI
 /// The overlay components, resolved from a scenario node.
 enum OverlaysNode: Sendable {
     case toastHost(items: [NToastItem])
+    case windowLayer(label: String, children: [ResolvedNode])
 
     init?(_ node: ScenarioNode) {
         switch node.component {
         case "ToastHost":
             self = .toastHost(items: (node.list("items") ?? []).compactMap { Self.toast($0) })
+        case "WindowLayer":
+            self = .windowLayer(label: node.string("label") ?? "", children: ResolvedNode.list(node.children))
         default:
             return nil
         }
@@ -34,6 +37,8 @@ extension OverlaysNode {
         switch self {
         case .toastHost(let items):
             NToastHost(items: items, ondismiss: { _ in })
+        case .windowLayer(let label, let children):
+            NWindowLayer(label: label) { ScenarioChildren(nodes: children) }
         }
     }
 }
