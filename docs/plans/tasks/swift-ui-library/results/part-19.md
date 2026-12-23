@@ -2,7 +2,7 @@
 
 - Done: `NTreeRow`, the Swift twin of the web `TreeRow`, written but **not compiled**: no Swift job runs before part 58
   (D13). Same props as the web: `row`, `icon`, `selected`, `focused`, `decoration`, `renaming`, `dropTarget`, `detail`,
-  `customIcon`, `onclick`, `ondblclick` and `onrename`. Also its story, nine parity scenarios, `TreeRowTests` (12
+  `customIcon`, `onclick`, `ondblclick` and `onrename`. Also its story, nine parity scenarios, `TreeRowTests` (11
   tests), the harness case and a web adapter (JSON cannot hold the snippets and handlers).
 - Left: compile, tests, match and speed, all in part 58.
 - Decisions:
