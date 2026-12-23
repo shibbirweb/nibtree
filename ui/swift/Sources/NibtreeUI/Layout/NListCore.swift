@@ -16,6 +16,8 @@ final class NListCore: @unchecked Sendable {
     /// The current row's index, kept in view while it opens (`measure`).
     var current: Int?
     var follow = false
+    /// `center` moves only a row that is out of view (`NVirtualList`).
+    var centersHidden = false
     var press: (@MainActor (CGPoint) -> Void)?
     var fieldKey: (@MainActor (KeyPress) -> KeyPress.Result)?
     var takeFocus: (@MainActor () -> Void)?
@@ -80,7 +82,8 @@ extension NListCore {
         }
         pending = nil
         if let index = key() {
-            host.show(top: spans.top(index), bottom: spans.top(index + 1), place: place)
+            host.show(
+                top: spans.top(index), bottom: spans.top(index + 1), place: place, onlyHidden: centersHidden)
         }
     }
 

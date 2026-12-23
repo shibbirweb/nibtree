@@ -43,8 +43,10 @@ final class NListHostView: NSView {
 
     private var clip: NSClipView? { enclosingScrollView?.contentView }
 
-    /// The part of the rows in view.
-    private func seen(in clip: NSClipView) -> CGRect { convert(clip.bounds, from: clip) }
+    /// The part of the rows in view, in a scroll view.
+    var seen: CGRect? { clip.map { rowsSeen(in: $0) } }
+
+    private func rowsSeen(in clip: NSClipView) -> CGRect { convert(clip.bounds, from: clip) }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
@@ -71,7 +73,7 @@ final class NListHostView: NSView {
 
     @objc private func clipScrolled() {
         if let clip {
-            core?.scrolled(to: seen(in: clip), total: bounds.height)
+            core?.scrolled(to: rowsSeen(in: clip), total: bounds.height)
         }
         settleSoon()
     }
@@ -101,23 +103,29 @@ final class NListHostView: NSView {
         }
         core?.showPending()
         if let clip {
-            onSettle?(seen(in: clip))
+            onSettle?(rowsSeen(in: clip))
         }
     }
 
     /// Scrolls the nearest scroll view (the list's own, or the one the list sits in) to a box of the rows.
-    func show(top: CGFloat, bottom: CGFloat, place: NRevealPlace) {
-        guard let clip, let scroll = enclosingScrollView else {
-            return
-        }
-        let seen = seen(in: clip)
+    func show(top: CGFloat, bottom: CGFloat, place: NRevealPlace, onlyHidden: Bool = false) {
         guard
-            let target = NRowSpans.scroll(toShow: top, bottom, from: seen.minY, height: seen.height, place: place)
+            let box = seen,
+            let target = NRowSpans.scroll(
+                toShow: top, bottom, from: box.minY, height: box.height, place: place, onlyHidden: onlyHidden)
         else {
             return
         }
+        scroll(to: target)
+    }
+
+    /// Scrolls that scroll view so the view starts `top` points down the rows, or as near as they go.
+    func scroll(to top: CGFloat) {
+        guard let clip, let scroll = enclosingScrollView, let box = seen else {
+            return
+        }
         var room = clip.bounds
-        room.origin = convert(CGRect(x: seen.minX, y: target, width: seen.width, height: seen.height), to: clip).origin
+        room.origin = convert(CGRect(x: box.minX, y: top, width: box.width, height: box.height), to: clip).origin
         clip.scroll(to: clip.constrainBoundsRect(room).origin)
         scroll.reflectScrolledClipView(clip)
     }

@@ -1,0 +1,228 @@
+[
+  {
+    "id": "virtual-list-commits",
+    "width": 320,
+    "node": {
+      "component": "VirtualList",
+      "props": {
+        "label": "Commits",
+        "height": "small",
+        "items": [
+          {
+            "name": "Commit number 1"
+          },
+          {
+            "name": "Commit number 2"
+          },
+          {
+            "name": "Commit number 3"
+          },
+          {
+            "name": "Commit number 4"
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "md",
+              "padding": "xs"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "mono": true,
+                  "tone": "dim",
+                  "size": "small"
+                },
+                "text": "9e3779b"
+              },
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "virtual-list-kept",
+    "width": 300,
+    "node": {
+      "component": "VirtualList",
+      "props": {
+        "label": "History",
+        "rowHeight": "relaxed",
+        "height": "medium",
+        "keepInView": 2,
+        "reveal": "center",
+        "items": [
+          {
+            "name": "Add tax rules"
+          },
+          {
+            "name": "Round tax to cents"
+          },
+          {
+            "name": "Fix a typo",
+            "row": {
+              "selected": true
+            }
+          },
+          {
+            "name": "Add the cart page"
+          },
+          {
+            "name": "Show the total"
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Row",
+            "props": {
+              "size": "history"
+            },
+            "children": [
+              {
+                "component": "Icon",
+                "props": {
+                  "name": "commit",
+                  "size": "normal"
+                }
+              },
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "virtual-list-fills",
+    "width": 300,
+    "height": 220,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "grow": true,
+        "gap": "none"
+      },
+      "children": [
+        {
+          "component": "VirtualList",
+          "props": {
+            "label": "Files",
+            "rowHeight": "normal",
+            "height": "fill",
+            "reveal": "nearest",
+            "items": [
+              {
+                "name": "src/cart.ts"
+              },
+              {
+                "name": "src/tax.ts"
+              },
+              {
+                "name": "README.md"
+              }
+            ]
+          },
+          "slots": {
+            "row": [
+              {
+                "component": "Row",
+                "children": [
+                  {
+                    "component": "Icon",
+                    "props": {
+                      "name": "commit",
+                      "size": "normal"
+                    }
+                  },
+                  {
+                    "component": "Text",
+                    "text": "$name"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "component": "Stack",
+          "props": {
+            "padding": "md",
+            "surface": "alt",
+            "line": "top"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "props": {
+                "tone": "dim",
+                "size": "small"
+              },
+              "text": "3 files"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "virtual-list-long-names",
+    "width": 260,
+    "node": {
+      "component": "VirtualList",
+      "props": {
+        "label": "Changed files",
+        "height": "xsmall",
+        "items": [
+          {
+            "row": {
+              "kind": "modified",
+              "name": "a-component-with-a-very-long-file-name.svelte",
+              "directory": "src/lib/components"
+            }
+          },
+          {
+            "row": {
+              "kind": "added",
+              "name": "index.ts",
+              "directory": "src/lib/components/settings/appearance/themes"
+            }
+          },
+          {
+            "row": {
+              "kind": "deleted",
+              "name": "old.ts",
+              "directory": "src"
+            }
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "FileRow",
+            "props": {
+              "variant": "list"
+            }
+          }
+        ]
+      }
+    }
+  }
+]

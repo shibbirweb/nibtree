@@ -74,10 +74,15 @@ enum NRowSpans: Equatable, Sendable {
     }
 
     /// The scroll position that shows a box from `top` to `bottom`; nil when it is in view already.
+    /// `onlyHidden` leaves a box in view alone for `center` too, which otherwise always moves it to the middle.
     static func scroll(
-        toShow top: CGFloat, _ bottom: CGFloat, from current: CGFloat, height: CGFloat, place: NRevealPlace
+        toShow top: CGFloat, _ bottom: CGFloat, from current: CGFloat, height: CGFloat, place: NRevealPlace,
+        onlyHidden: Bool = false
     ) -> CGFloat? {
         if place == .center {
+            if onlyHidden, scroll(toShow: top, bottom, from: current, height: height, place: .nearest) == nil {
+                return nil
+            }
             return max(0, ((top + bottom - height) / 2).rounded())
         }
         if top < current {
