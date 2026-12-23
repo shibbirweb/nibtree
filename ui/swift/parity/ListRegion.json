@@ -1,0 +1,296 @@
+[
+  {
+    "id": "list-region-changes",
+    "width": 300,
+    "node": {
+      "component": "ListRegion",
+      "props": {
+        "label": "Changed files",
+        "role": "listbox",
+        "paddingY": "xs"
+      },
+      "children": [
+        {
+          "component": "Collapsible",
+          "props": {
+            "title": "Staged",
+            "count": 2
+          },
+          "children": [
+            {
+              "component": "FileRow",
+              "props": {
+                "kind": "modified",
+                "name": "main.ts",
+                "directory": "src",
+                "selected": true
+              }
+            },
+            {
+              "component": "FileRow",
+              "props": {
+                "kind": "added",
+                "name": "tax.ts",
+                "directory": "src/lib"
+              }
+            }
+          ]
+        },
+        {
+          "component": "Collapsible",
+          "props": {
+            "title": "Changes",
+            "count": 3
+          },
+          "children": [
+            {
+              "component": "FileRow",
+              "props": {
+                "kind": "modified",
+                "name": "app.css",
+                "directory": "src"
+              }
+            },
+            {
+              "component": "FileRow",
+              "props": {
+                "kind": "deleted",
+                "name": "old.ts",
+                "directory": "src/lib/old"
+              }
+            },
+            {
+              "component": "FileRow",
+              "props": {
+                "kind": "renamed",
+                "name": "README.md",
+                "note": "from readme.md"
+              }
+            }
+          ]
+        },
+        {
+          "component": "Collapsible",
+          "props": {
+            "title": "Untracked",
+            "count": 1,
+            "open": false
+          },
+          "children": [
+            {
+              "component": "FileRow",
+              "props": {
+                "kind": "untracked",
+                "name": "notes.txt"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "list-region-tree",
+    "width": 280,
+    "node": {
+      "component": "ListRegion",
+      "props": {
+        "label": "Projects",
+        "role": "tree",
+        "busy": true,
+        "activeId": "cart",
+        "paddingY": "sm"
+      },
+      "children": [
+        {
+          "component": "SidebarRow",
+          "props": {
+            "label": "Projects",
+            "section": true,
+            "count": 2
+          }
+        },
+        {
+          "component": "Row",
+          "props": {
+            "size": "section",
+            "expanded": true,
+            "mark": true
+          },
+          "children": [
+            {
+              "component": "Text",
+              "props": {
+                "weight": "semibold"
+              },
+              "text": "shop"
+            }
+          ]
+        },
+        {
+          "component": "Row",
+          "props": {
+            "size": "tree",
+            "depth": 1,
+            "expanded": "leaf",
+            "selected": true
+          },
+          "children": [
+            {
+              "component": "Icon",
+              "props": {
+                "name": "branch",
+                "size": "normal"
+              }
+            },
+            {
+              "component": "Text",
+              "text": "feature/cart"
+            }
+          ]
+        },
+        {
+          "component": "Row",
+          "props": {
+            "size": "section",
+            "expanded": false
+          },
+          "children": [
+            {
+              "component": "Text",
+              "props": {
+                "weight": "semibold"
+              },
+              "text": "website"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "list-region-fills",
+    "width": 300,
+    "height": 260,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "grow": true,
+        "gap": "none"
+      },
+      "children": [
+        {
+          "component": "ListRegion",
+          "props": {
+            "label": "Changed files",
+            "paddingY": "md"
+          },
+          "children": [
+            {
+              "component": "Collapsible",
+              "props": {
+                "title": "Changes",
+                "count": 2
+              },
+              "children": [
+                {
+                  "component": "FileRow",
+                  "props": {
+                    "kind": "modified",
+                    "name": "a-component-with-a-very-long-name-that-does-not-fit.svelte",
+                    "directory": "src/lib/views/changes/parts"
+                  }
+                },
+                {
+                  "component": "FileRow",
+                  "props": {
+                    "kind": "added",
+                    "name": "cart.ts",
+                    "directory": "a/very/long/folder/path/that/has/to/be/shortened/in/the/row"
+                  }
+                }
+              ]
+            },
+            {
+              "component": "Stack",
+              "props": {
+                "padding": "md",
+                "surface": "alt",
+                "line": "top"
+              },
+              "children": [
+                {
+                  "component": "Text",
+                  "props": {
+                    "tone": "dim",
+                    "size": "small"
+                  },
+                  "text": "Nothing else changed in this repository since the last commit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": {
+            "padding": "md",
+            "line": "top"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "text": "Below the region"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "list-region-empty",
+    "width": 240,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "none"
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "padding": "sm",
+            "line": "bottom"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "text": "Changes"
+            }
+          ]
+        },
+        {
+          "component": "ListRegion",
+          "props": {
+            "label": "Changed files",
+            "paddingY": "lg"
+          },
+          "children": []
+        },
+        {
+          "component": "Stack",
+          "props": {
+            "padding": "sm",
+            "line": "top"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "text": "No files"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

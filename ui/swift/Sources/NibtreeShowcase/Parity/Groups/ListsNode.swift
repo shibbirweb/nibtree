@@ -7,6 +7,15 @@ enum ListsNode: Sendable {
     /// `values` is the `item` slot drawn for each item (its `$value` text replaced).
     case bulletList(items: [String], label: String?, emptyText: String, values: [[ResolvedNode]]?)
     case list(ListProps, empty: [ResolvedNode])
+    case listRegion(RegionProps, children: [ResolvedNode])
+
+    struct RegionProps: Sendable {
+        let label: String
+        let role: NListRegionRole
+        let busy: Bool
+        let activeId: String?
+        let paddingY: NSpacing
+    }
 
     struct ListProps: Sendable {
         let items: [ListEntry]
@@ -71,6 +80,14 @@ enum ListsNode: Sendable {
                 fieldKeys: node.string("fieldKeys").flatMap(NListFieldKeys.init) ?? .enter,
                 follow: node.flag("follow"), clickActivates: node.flag("clickActivates"))
             self = .list(props, empty: ResolvedNode.list(node.slots?["empty"]))
+        case "ListRegion":
+            self = .listRegion(
+                RegionProps(
+                    label: node.string("label") ?? "",
+                    role: node.string("role").flatMap(NListRegionRole.init) ?? .listbox, busy: node.flag("busy"),
+                    activeId: node.string("activeId"),
+                    paddingY: node.string("paddingY").flatMap(NSpacing.init) ?? .none),
+                children: ResolvedNode.list(node.children))
         default:
             return nil
         }
@@ -101,6 +118,13 @@ extension ListsNode {
                 ScenarioChildren.content(state.selected ? entry.chosen : entry.rest)
             } empty: {
                 ScenarioChildren(nodes: empty)
+            }
+        case .listRegion(let props, let children):
+            NListRegion(
+                label: props.label, role: props.role, busy: props.busy, activeId: props.activeId,
+                paddingY: props.paddingY
+            ) {
+                ScenarioChildren.content(children)
             }
         }
     }

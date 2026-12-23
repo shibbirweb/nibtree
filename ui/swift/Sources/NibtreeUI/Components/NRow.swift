@@ -31,7 +31,8 @@ public enum NRowActionsShown: String, CaseIterable, Sendable {
 /// (texts, icons, tags; an `NSpacer` pushes what follows to the end). Icons with no tone of their own take the row's
 /// color, faint when `disabled` (an `NText` keeps its own, as the web's Text does). The web's `title` is SwiftUI's own
 /// `.help(...)`; `cursor`, `id` and `item` belong to the web's lists. In an `NList` it lights up without an `action`,
-/// takes the strong selected color while the list has the keyboard, and its clicks select it.
+/// takes the strong selected color while the list has the keyboard, and its clicks select it. In an `NListRegion` it
+/// takes that color too, and its clicks give the region the keyboard.
 public struct NRow<Content: View, Actions: View>: View {
     private let look: NRowLook
     private let label: String?

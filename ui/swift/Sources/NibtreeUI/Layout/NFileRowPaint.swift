@@ -10,7 +10,8 @@ extension NFileRowLook {
         let parts = parts(width: size.width, actions: hovering ? placed.actions : nil)
         if selected || hovering {
             context.withCGContext { cg in
-                let chosen: GMColorToken = context.environment.nibtreeListFocused ? .selected : .selectedInactive
+                let strong = context.environment.nibtreeListFocused(in: .listbox)
+                let chosen: GMColorToken = strong ? .selected : .selectedInactive
                 cg.setFillColor(palette.cgColor(selected ? chosen : .hover))
                 cg.fill(CGRect(origin: .zero, size: size))
             }
