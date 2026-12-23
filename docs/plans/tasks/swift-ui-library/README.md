@@ -166,7 +166,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 12 ToastHost
 - [x] Part 13 List
 - [x] Part 14 ListRegion
-- [ ] Part 15 ListBox
+- [x] Part 15 ListBox
 - [ ] Part 16 PickList
 - [ ] Part 17 ReorderList
 - [ ] Part 18 VirtualList
