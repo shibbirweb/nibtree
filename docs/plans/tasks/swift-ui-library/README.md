@@ -52,18 +52,20 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 
 - Follow `CLAUDE.md` and the line standard: every file at most 120 columns and 300 lines (split files, generated
   data too).
-- **Never build or test on this laptop**: no `swift build`, `swift run`, `bun run ui:swift*` except coverage,
-  `bun run test`, `bun run check`, `cargo` builds, tests or clippy, or the app. GitHub CI builds and tests
-  everything; compile errors show up there. Locally allowed: editing, `bun run format`, `bun run ui:tokens`,
-  `bun run ui:docs`, `bun run ui:swift:coverage`, git and gh.
+- **Never build, test, lint or check on this laptop** (this overrides the "before reporting done" list in
+  `CLAUDE.md`): no `swift build` or `swift run`, no `bun run` check, test, format, `ui:swift*` or wiki check, no
+  `cargo`, not the app. GitHub CI does all of it. Locally allowed: editing, git and gh, and
+  `bun --bun prettier --write <file>` on the JSON and Svelte files the part itself wrote.
 - Never run `cargo fmt` or `rustfmt`. Never post global mouse or key events to test UI.
 - Commit only to your part's branch (part 1: the integration branch). The only merge allowed is
   `git merge origin/feat/GM-146-swift-ui-library` into your part branch. Never rewrite history, never force
   push. The advisor merges part PRs into the integration branch.
 - Push after each commit, then wait for CI on that commit (`gh run watch <run id> --exit-status`, in the
   background). **The Swift UI CI passes** when "Swift UI library (build, test)" and "Swift UI parity (match)"
-  pass, and "Swift UI parity (speed)" fails on no scenario outside the known list in `ci-baseline.md`. Fix what
-  this part broke. A failure in a job this part did not touch goes into Handoff, not into a fix.
+  pass, and "Swift UI parity (speed)" fails on no scenario outside the known list in `ci-baseline.md`. A scenario
+  of a component this part does not touch may be re-run once on the same commit (`gh run rerun --job`): passing
+  then counts as a pass, failing again goes to the advisor (D8). Fix what this part broke. A failure in a job this
+  part did not touch goes into Handoff, not into a fix.
 - A component is done only at 99% or better match in light and dark and faster than its web twin, in CI.
 - Never commit `.claude/` or the untracked `docs/plans/*.md` notes.
 - No em-dash characters in any file.
@@ -151,7 +153,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Plan drafted 2026-12-18.
 - [x] Part 1 CI baseline
 - [ ] Part 2 PaletteRow
-- [ ] Part 3 Notification
+- [x] Part 3 Notification
 - [ ] Part 4 OptionList
 - [ ] Part 5 BulletList
 - [ ] Part 6 FontSample
@@ -225,6 +227,14 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - D5 (2026-12-18): order: simple, lists, overlays, shell, engines (CodeEditor, DiffView, MergeView, terminal
   last). A part too big for one session stops with `Part N blocked: split` and the advisor adds `Nb` parts.
   Reason: later components are built from earlier ones.
+- D8 (2026-12-23): speed scenarios of untouched components flap by a few ms between runs of the same code. Only
+  scenarios seen failing on the integration branch are baseline rows; any other gets one re-run. Reason: accept
+  known noise without hiding a real slowdown.
+- D9 (2026-12-23): no local lint, check or format run either, only code, PR and CI. Reason: the owner's instruction.
+- D10 (2026-12-23): component parts do not edit `Swift-UI-Library.md` (at its word limit, and every PR conflicted
+  on one line). A component's notes go in its doc comment and results file; the advisor updates the chapters.
+- D11 (2026-12-23): `opus` in the Model column means Opus 5.6, started by its full id `claude-opus-5-6` (part 1 ran
+  on 5.5 through the alias). Reason: the owner's instruction.
 
 ## Handoff
 

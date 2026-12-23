@@ -13,6 +13,8 @@ id>/annotations`).
 | Swift UI parity (speed) | Failed: 265 of 267 pass, the 2 below fail | 50159939875 | Job 154679827214 |
 | fieldset-dim | Swift 39.7 / web 33.0 | 50159939875 | NFieldset, existing; no part touches it |
 | toolbar-top-bars | Swift 483.6 / web 438.0 | 50159939875 | NToolbar, existing; no part touches it |
+| toolbar-boxed-bars | Swift 649.7 / web 600.0 | 50195292555 | NToolbar; `5803fc23`, no component merged yet |
+| zoom-bar-actual | Swift 88.6 / web 76.0 | 50195292555 | NZoomBar; `5803fc23`, no component merged yet |
 | Browser version: Linux x64 | Git menu UI tests flaky (see below) | 50159939830 | Not Swift; fails elsewhere too |
 
 ## Browser version: Linux x64

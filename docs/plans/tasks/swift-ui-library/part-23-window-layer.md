@@ -26,8 +26,7 @@ To be written just before this part starts.
    - worktree `/Users/shibbir/prefetch/git-merger/swift-window-layer`
    - branch `feat/GM-215-swift-window-layer`
 2. Write `NWindowLayer` as the Code section says, with its story, scenarios in
-   `parity/WindowLayer.json`, tests, and the Swift chapter lines it names.
-   Run `bun run ui:swift:coverage` and `bun run format`.
+   `parity/WindowLayer.json` and tests. Run no check, test or lint here: CI does (README rules).
 3. Commit as `feat:[GM-215] Swift twin of WindowLayer`, push, and open a draft PR into
    `feat/GM-146-swift-ui-library` titled the same. Wait for CI on it.
 4. Fix what fails in the Swift UI CI (compile errors included), commit, push, wait again. Clean stop point: after
@@ -39,7 +38,7 @@ To be written just before this part starts.
 
 - The Swift UI CI passes on the PR's head commit (README rules), with WindowLayer's scenarios at 99% or better and
   faster than web.
-- `bun run ui:swift:coverage` no longer lists WindowLayer, and the PR has no conflicts.
+- `parity/WindowLayer.json` exists (that is what coverage counts), and the PR has no conflicts.
 - `results/part-23.md` holds Done, Left, Decisions, Files, Open questions, the PR number and the CI
   match and speed lines for WindowLayer's scenarios, committed on the part branch.
 

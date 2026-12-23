@@ -26,8 +26,7 @@ To be written just before this part starts.
    - worktree `/Users/shibbir/prefetch/git-merger/swift-terminal-view`
    - branch `feat/GM-215-swift-terminal-view`
 2. Write `NTerminalView` as the Code section says, with its story, scenarios in
-   `parity/TerminalView.json`, tests, and the Swift chapter lines it names.
-   Run `bun run ui:swift:coverage` and `bun run format`.
+   `parity/TerminalView.json` and tests. Run no check, test or lint here: CI does (README rules).
 3. Commit as `feat:[GM-215] Swift twin of TerminalView`, push, and open a draft PR into
    `feat/GM-146-swift-ui-library` titled the same. Wait for CI on it.
 4. Fix what fails in the Swift UI CI (compile errors included), commit, push, wait again. Clean stop point: after
@@ -39,7 +38,7 @@ To be written just before this part starts.
 
 - The Swift UI CI passes on the PR's head commit (README rules), with TerminalView's scenarios at 99% or better and
   faster than web.
-- `bun run ui:swift:coverage` no longer lists TerminalView, and the PR has no conflicts.
+- `parity/TerminalView.json` exists (that is what coverage counts), and the PR has no conflicts.
 - `results/part-57.md` holds Done, Left, Decisions, Files, Open questions, the PR number and the CI
   match and speed lines for TerminalView's scenarios, committed on the part branch.
 
