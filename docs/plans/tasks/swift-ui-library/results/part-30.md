@@ -40,4 +40,4 @@
   - By hand in the story: Escape with a menu open over a dialog, the form's first field, Cmd+Return, moving the message
     and Settings by their titles, the panel's scrolling, and an arrow key in a list after a dialog closed.
 - CI: see the pull request; only the two frontend jobs run.
-- PR: PRNUM (draft, into `feat/GM-146-swift-ui-library`).
+- PR: #243 (draft, into `feat/GM-146-swift-ui-library`).
