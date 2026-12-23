@@ -57,6 +57,8 @@ enum FeedbackNode: Sendable {
     case dragGhost(text: String, x: Double, y: Double)
     case cornerCard(message: String, action: [ResolvedNode]?)
     case logo(size: NLogo.Size, label: String)
+    /// `closable` stands for an `ondismiss` (the close button's room).
+    case notification(NotificationProps)
 
     struct MeterProps: Sendable {
         let fraction: Double
@@ -179,6 +181,15 @@ enum FeedbackNode: Sendable {
         case "CornerCard":
             self = .cornerCard(
                 message: node.string("message") ?? "", action: node.slots?["action"].map { ResolvedNode.list($0) })
+        case "Notification":
+            self = .notification(
+                NotificationProps(
+                    kind: node.string("kind").flatMap(NNotification.Kind.init) ?? .info,
+                    title: node.string("title") ?? "", detail: node.string("detail"), source: node.string("source"),
+                    time: node.number("time").map { Date(timeIntervalSince1970: $0 / 1000) },
+                    actionLabel: node.string("actionLabel"),
+                    variant: node.string("variant").flatMap(NNotification.Variant.init) ?? .balloon,
+                    unread: node.flag("unread"), closable: node.flag("closable")))
         case "DragGhost":
             self = .dragGhost(text: node.string("text") ?? "", x: node.number("x") ?? 0, y: node.number("y") ?? 0)
         case "RefLabel":
@@ -272,6 +283,8 @@ extension FeedbackNode {
             } else {
                 NCornerCard(message: message)
             }
+        case .notification(let props):
+            props.view
         case .dragGhost(let text, let x, let y):
             NDragGhost(text: text, x: x, y: y)
         case .refLabel(let kind, let label, let title, let icon):
