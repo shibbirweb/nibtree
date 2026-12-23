@@ -11,6 +11,12 @@ struct NStackGrows: LayoutValueKey {
     static let defaultValue = false
 }
 
+/// Set with `NStackGrows` on a child that scrolls what does not fit: it may get less than its content's length, like
+/// `min-height: 0` with `overflow: auto`.
+struct NStackShrinks: LayoutValueKey {
+    static let defaultValue = false
+}
+
 /// A child's own cross-axis alignment in the stack it sits in, like CSS `align-self`: `NDivider` stretches across a
 /// column and centers in a row whatever the stack's `align`.
 struct NStackAlignSelf: LayoutValueKey {

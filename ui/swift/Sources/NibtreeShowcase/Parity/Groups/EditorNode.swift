@@ -11,6 +11,7 @@ enum EditorNode: Sendable {
     case codeBlock(text: String, variant: NCodeBlock.Variant, maxHeight: NCodeHeight, label: String?)
     case codeView(
         source: String, language: NCodeView.Language, lineNumbers: Bool, copy: Bool, maxHeight: NCodeHeight)
+    case patchView(patch: String, lines: [NPatchLine]?, note: String, label: String)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -70,6 +71,13 @@ enum EditorNode: Sendable {
                 language: node.string("language").flatMap(NCodeView.Language.init) ?? .plain,
                 lineNumbers: node.flag("lineNumbers", default: true), copy: node.flag("copy", default: true),
                 maxHeight: node.string("maxHeight").flatMap(NCodeHeight.init(rawValue:)) ?? .large)
+        case "PatchView":
+            // A list of lines, when the patch is too long for one line of JSON.
+            let texts = (node.list("patch") ?? []).compactMap(\.text)
+            self = .patchView(
+                patch: node.string("patch") ?? texts.joined(separator: "\n"),
+                lines: node.list("lines").map { $0.map(Self.patchLine) }, note: node.string("note") ?? "",
+                label: node.string("label") ?? "")
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -98,6 +106,11 @@ enum EditorNode: Sendable {
             }
         }
         return NSampleLine(line["text"]?.text ?? "", dim: isOn(line["dim"]), parts: parts)
+    }
+
+    private static func patchLine(_ value: PropValue) -> NPatchLine {
+        let line = value.record ?? [:]
+        return NPatchLine(line["kind"]?.text.flatMap(NPatchLine.Kind.init) ?? .context, line["text"]?.text ?? "")
     }
 
     private static func isOn(_ value: PropValue?) -> Bool {
@@ -141,6 +154,8 @@ extension EditorNode {
         case .codeView(let source, let language, let lineNumbers, let copy, let maxHeight):
             NCodeView(
                 source: source, language: language, lineNumbers: lineNumbers, copy: copy, maxHeight: maxHeight)
+        case .patchView(let patch, let lines, let note, let label):
+            NPatchView(patch: patch, lines: lines, note: note, label: label)
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
         }
