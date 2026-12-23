@@ -45,7 +45,39 @@ extension Stories {
         },
         Story("Collapsible", group: "Navigation") { CollapsibleStory() },
         Story("Breadcrumbs", group: "Navigation") { BreadcrumbsStory() },
+        Story("FontSample", group: "Editor") { FontSampleStory() },
     ]
+}
+
+private struct FontSampleStory: View {
+    @State private var ligatures = true
+
+    var body: some View {
+        NStack(gap: .md) {
+            NStack(direction: .row, gap: .xs, align: .center) {
+                NSwitch(checked: $ligatures, label: "Ligatures")
+                NText("Ligatures")
+            }
+            NFontSample(
+                lines: [
+                    NSampleLine("function greet(name) {"),
+                    NSampleLine("  return `Hello, ${name}!`; // 0O 1lI => != ==="),
+                    NSampleLine("}"),
+                ], label: "Editor font", fontFamily: "JetBrains Mono, monospace", fontSize: 13, ligatures: ligatures)
+            NFontSample(
+                lines: [
+                    NSampleLine(parts: [
+                        NSamplePart("~/storefront main", dim: true), NSamplePart(" \u{276F} git log --oneline"),
+                    ]),
+                    NSampleLine(parts: [
+                        NSamplePart("a1b2c3d", bold: true), NSamplePart(" fix: a => b != c === d -> e"),
+                    ]),
+                    NSampleLine("0O 1lI { } [ ] | && ||"),
+                ], label: "Terminal font", variant: .terminal, fontFamily: "Menlo, monospace", fontSize: 12,
+                boldWeight: 700, lineHeight: 1.2, ligatures: ligatures)
+        }
+        .frame(width: 420)
+    }
 }
 
 private struct CollapsibleStory: View {

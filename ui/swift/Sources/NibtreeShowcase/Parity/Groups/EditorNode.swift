@@ -7,6 +7,17 @@ enum EditorNode: Sendable {
     case mergeStackFrame(MergeStackFrameProps, resultEnd: [ResolvedNode])
     case highlightText(text: String, ranges: [Range<Int>], variant: NHighlightTextVariant)
     case zoomBar(zoom: Double?, fitted: Double, disabled: Bool, fitTitle: String?, actualTitle: String?)
+    case fontSample(FontSampleProps)
+
+    struct FontSampleProps: Sendable {
+        let lines: [NSampleLine]
+        let label: String
+        let variant: NFontSample.Variant
+        let fontFamily: String?
+        let fontSize, letterSpacing, lineHeight: Double?
+        let fontWeight, boldWeight: Int?
+        let ligatures: Bool
+    }
 
     struct MergeStackFrameProps: Sendable {
         let label: String
@@ -32,6 +43,16 @@ enum EditorNode: Sendable {
             self = .zoomBar(
                 zoom: node.number("zoom"), fitted: node.number("fitted") ?? 1, disabled: node.flag("disabled"),
                 fitTitle: node.string("fitTitle"), actualTitle: node.string("actualTitle"))
+        case "FontSample":
+            self = .fontSample(
+                FontSampleProps(
+                    lines: (node.list("lines") ?? []).map(Self.sampleLine), label: node.string("label") ?? "",
+                    variant: node.string("variant").flatMap(NFontSample.Variant.init) ?? .editor,
+                    fontFamily: node.string("fontFamily"), fontSize: node.number("fontSize"),
+                    letterSpacing: node.number("letterSpacing"), lineHeight: node.number("lineHeight"),
+                    fontWeight: node.number("fontWeight").map { Int($0) },
+                    boldWeight: node.number("boldWeight").map { Int($0) },
+                    ligatures: node.flag("ligatures", default: true)))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -48,6 +69,25 @@ enum EditorNode: Sendable {
         default:
             return nil
         }
+    }
+
+    private static func sampleLine(_ value: PropValue) -> NSampleLine {
+        let line = value.record ?? [:]
+        var parts: [NSamplePart] = []
+        if case .list(let values) = line["parts"] {
+            parts = values.map { value in
+                let part = value.record ?? [:]
+                return NSamplePart(part["text"]?.text ?? "", dim: isOn(part["dim"]), bold: isOn(part["bold"]))
+            }
+        }
+        return NSampleLine(line["text"]?.text ?? "", dim: isOn(line["dim"]), parts: parts)
+    }
+
+    private static func isOn(_ value: PropValue?) -> Bool {
+        if case .bool(let flag) = value {
+            return flag
+        }
+        return false
     }
 }
 
@@ -74,6 +114,11 @@ extension EditorNode {
                 zoom: .constant(zoom), fitted: fitted, disabled: disabled,
                 fitTitle: fitTitle ?? "Fit the image in the view",
                 actualTitle: actualTitle ?? "Show the image at its real size")
+        case .fontSample(let props):
+            NFontSample(
+                lines: props.lines, label: props.label, variant: props.variant, fontFamily: props.fontFamily,
+                fontSize: props.fontSize, fontWeight: props.fontWeight, boldWeight: props.boldWeight,
+                letterSpacing: props.letterSpacing, lineHeight: props.lineHeight, ligatures: props.ligatures)
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
         }
