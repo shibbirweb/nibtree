@@ -3,7 +3,7 @@
 - Done: `NCodeView`, the Swift twin of the web `CodeView`, written but **not compiled**: no Swift job runs before
   part 58 (D13). One canvas draws the box, the line numbers and the code at rest. It becomes selectable text once the
   pointer is over it, and a scroll view once the code does not fit, where the line numbers stay at the left. Also its
-  story, eight parity scenarios, `CodeViewTests` (6 tests), `CodeHighlightTests` (11 tests) and the harness case. No
+  story, eight parity scenarios, `CodeViewTests` (6 tests), `CodeHighlightTests` (10 tests) and the harness case. No
   web adapter was needed.
 - Left: compile, tests, match and speed, all in part 58.
 - Decisions:
@@ -21,7 +21,7 @@
 - Files (under `ui/swift`): `Sources/NibtreeUI/Components/NCodeView.swift`;
   `Sources/NibtreeUI/Layout/NCodeViewLook.swift` (sizes, drawing), `NCodeViewLayout.swift` (layout, pages, Copy
   button), `NCodePage.swift` (lines, fonts, colors); `Sources/NibtreeUI/Logic/NCodeSheet.swift`,
-  `NCodeScript*.swift` (5 files), `NCodeMarkup.swift`, `NCodeStyles.swift`, `NCodeMarkdown*.swift` (2 files) and
+  `NCodeScript*.swift` (6 files), `NCodeMarkup.swift`, `NCodeStyles.swift`, `NCodeMarkdown*.swift` (2 files) and
   `NCodeLines.swift` (its `editor` function); `Sources/NibtreeShowcase/Parity/Groups/EditorNode.swift`,
   `Sources/NibtreeShowcase/StoriesNavigation.swift`, `parity/CodeView.json`,
   `Tests/NibtreeUITests/CodeViewTests.swift`, `Tests/NibtreeUITests/CodeHighlightTests.swift`.
