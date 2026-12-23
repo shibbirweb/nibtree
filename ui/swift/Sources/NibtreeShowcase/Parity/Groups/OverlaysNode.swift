@@ -9,6 +9,7 @@ enum OverlaysNode: Sendable {
     case popover(PopoverProps, trigger: [ResolvedNode], children: [ResolvedNode])
     case menu(MenuProps)
     case menuButton(MenuButtonProps)
+    case choiceMenu(title: String, status: String, choices: [NChoiceMenuItem<String>], value: String)
 
     struct MenuProps: Sendable {
         let items: [NMenuItem]
@@ -70,9 +71,23 @@ enum OverlaysNode: Sendable {
                     items: Self.menuItems(node.list("items") ?? []), label: node.string("label") ?? "",
                     icon: node.string("icon").flatMap(GMIconName.init) ?? .more, text: node.string("text") ?? "",
                     alignEnd: node.flag("alignEnd"), disabled: node.flag("disabled")))
+        case "ChoiceMenu":
+            self = .choiceMenu(
+                title: node.string("title") ?? "", status: node.string("status") ?? "",
+                choices: (node.list("choices") ?? []).compactMap { Self.choice($0) },
+                value: node.string("value") ?? "")
         default:
             return nil
         }
+    }
+
+    /// A choice menu's choice from its JSON object.
+    private static func choice(_ entry: PropValue) -> NChoiceMenuItem<String>? {
+        guard let choice = entry.record, let value = choice["value"]?.text else {
+            return nil
+        }
+        return NChoiceMenuItem(
+            value: value, label: choice["label"]?.text ?? "", description: choice["description"]?.text)
     }
 
     /// Menu items from their JSON objects, whose commands do nothing.
@@ -135,6 +150,8 @@ extension OverlaysNode {
             NMenuButton(
                 items: props.items, label: props.label, icon: props.icon, text: props.text, alignEnd: props.alignEnd,
                 disabled: props.disabled)
+        case .choiceMenu(let title, let status, let choices, let value):
+            NChoiceMenu(title: title, status: status, choices: choices, value: .constant(value))
         }
     }
 }

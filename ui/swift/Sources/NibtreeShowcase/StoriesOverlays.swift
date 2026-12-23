@@ -9,6 +9,7 @@ extension Stories {
         Story("Popover", group: "Overlays") { PopoverStory() },
         Story("Menu", group: "Overlays") { MenuStory() },
         Story("MenuButton", group: "Overlays") { MenuButtonStory() },
+        Story("ChoiceMenu", group: "Overlays") { ChoiceMenuStory() },
     ]
 }
 
