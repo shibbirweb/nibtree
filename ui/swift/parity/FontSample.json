@@ -1,0 +1,260 @@
+[
+  {
+    "id": "font-sample-editor",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "FontSample",
+          "props": {
+            "label": "Editor font",
+            "variant": "editor",
+            "fontFamily": "Menlo, monospace",
+            "fontSize": 13,
+            "ligatures": true,
+            "lines": [
+              {
+                "text": "function greet(name) {"
+              },
+              {
+                "text": "  // 0O 1lI => != ===",
+                "dim": true
+              },
+              {
+                "text": "  return `Hello, ${name}!`;"
+              },
+              {
+                "text": "}"
+              }
+            ]
+          }
+        },
+        {
+          "component": "FontSample",
+          "props": {
+            "label": "Blank line",
+            "fontFamily": "Menlo",
+            "lines": [
+              {
+                "text": "const total = 0;"
+              },
+              {},
+              {
+                "text": "let next = 1;"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "font-sample-terminal",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "FontSample",
+          "props": {
+            "label": "Terminal font",
+            "variant": "terminal",
+            "fontFamily": "Menlo, monospace",
+            "fontSize": 12,
+            "lineHeight": 1.2,
+            "boldWeight": 700,
+            "lines": [
+              {
+                "parts": [
+                  {
+                    "text": "~/storefront main",
+                    "dim": true
+                  },
+                  {
+                    "text": " $ git log --oneline"
+                  }
+                ]
+              },
+              {
+                "parts": [
+                  {
+                    "text": "a1b2c3d",
+                    "bold": true
+                  },
+                  {
+                    "text": " fix: a => b != c === d -> e"
+                  }
+                ]
+              },
+              {
+                "text": "0O 1lI { } [ ] | && ||"
+              }
+            ]
+          }
+        },
+        {
+          "component": "FontSample",
+          "props": {
+            "label": "Normal line height",
+            "variant": "terminal",
+            "fontFamily": "Menlo, monospace",
+            "fontSize": 14,
+            "lines": [
+              {
+                "parts": [
+                  {
+                    "text": "~/storefront main",
+                    "dim": true
+                  },
+                  {
+                    "text": " $ git log --oneline"
+                  }
+                ]
+              },
+              {
+                "parts": [
+                  {
+                    "text": "a1b2c3d",
+                    "bold": true
+                  },
+                  {
+                    "text": " fix: a => b != c === d -> e"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "font-sample-no-ligatures",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "FontSample",
+          "props": {
+            "label": "No ligatures",
+            "fontFamily": "Menlo, monospace",
+            "fontSize": 13,
+            "ligatures": false,
+            "lines": [
+              {
+                "text": "function greet(name) {"
+              },
+              {
+                "text": "  // 0O 1lI => != ===",
+                "dim": true
+              },
+              {
+                "text": "  return `Hello, ${name}!`;"
+              },
+              {
+                "text": "}"
+              }
+            ]
+          }
+        },
+        {
+          "component": "FontSample",
+          "props": {
+            "label": "Joined letters off",
+            "fontFamily": "Helvetica Neue",
+            "fontSize": 15,
+            "ligatures": false,
+            "lines": [
+              {
+                "text": "office waffle fjord affine"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "font-sample-spacing",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "FontSample",
+          "props": {
+            "label": "Wide and bold",
+            "fontFamily": "Menlo, monospace",
+            "fontSize": 12,
+            "fontWeight": 700,
+            "letterSpacing": 1,
+            "lines": [
+              {
+                "text": "function greet(name) {"
+              },
+              {
+                "text": "  // 0O 1lI => != ===",
+                "dim": true
+              }
+            ]
+          }
+        },
+        {
+          "component": "FontSample",
+          "props": {
+            "label": "Light text, regular bold parts",
+            "variant": "terminal",
+            "fontFamily": "Helvetica Neue",
+            "fontSize": 13,
+            "fontWeight": 300,
+            "boldWeight": 500,
+            "letterSpacing": 0.5,
+            "lineHeight": 1.4,
+            "lines": [
+              {
+                "parts": [
+                  {
+                    "text": "~/storefront main",
+                    "dim": true
+                  },
+                  {
+                    "text": " $ git log --oneline"
+                  }
+                ]
+              },
+              {
+                "parts": [
+                  {
+                    "text": "a1b2c3d",
+                    "bold": true
+                  },
+                  {
+                    "text": " fix: a => b != c === d -> e"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]
