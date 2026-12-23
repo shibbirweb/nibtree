@@ -33,4 +33,4 @@
     column where WebKit's is sharp.
   - By hand in the story: open the menu, click the arrow again, click outside, run an item, press Escape.
 - CI: see the pull request; only the two frontend jobs run.
-- PR: PRNUM (draft, into `feat/GM-146-swift-ui-library`).
+- PR: #238 (draft, into `feat/GM-146-swift-ui-library`).
