@@ -183,7 +183,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 29 CrumbPopup
 - [x] Part 30 Dialog
 - [x] Part 31 CommandPalette
-- [ ] Part 32 FindBar
+- [x] Part 32 FindBar
 - [ ] Part 33 FloatingFindBar
 - [ ] Part 34 PeekPanel
 - [ ] Part 35 TabStrip
