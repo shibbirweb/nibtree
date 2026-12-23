@@ -1,0 +1,240 @@
+[
+  {
+    "id": "table-conflicts",
+    "width": 480,
+    "node": {
+      "component": "Table",
+      "props": {
+        "label": "Conflicts",
+        "columns": [
+          {
+            "id": "path",
+            "label": "Name",
+            "width": "fill"
+          },
+          {
+            "id": "kind",
+            "label": "Yours / Theirs",
+            "width": "side"
+          },
+          {
+            "id": "resolved",
+            "label": "Resolved",
+            "width": "xsmall"
+          }
+        ],
+        "rows": [
+          {
+            "id": "src/lib/cart.ts",
+            "path": "src/lib/cart.ts",
+            "kind": "Both modified",
+            "resolved": "No"
+          },
+          {
+            "id": "src/lib/tax.ts",
+            "path": "src/lib/tax.ts",
+            "kind": "Deleted by them",
+            "resolved": "No"
+          },
+          {
+            "id": "README.md",
+            "path": "README.md",
+            "kind": "Both added",
+            "resolved": "Yes"
+          }
+        ],
+        "selected": "src/lib/cart.ts"
+      },
+      "slots": {
+        "cell": [
+          {
+            "component": "Text",
+            "text": "$value"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "table-several",
+    "width": 480,
+    "node": {
+      "component": "Table",
+      "props": {
+        "label": "Conflicts, several",
+        "columns": [
+          {
+            "id": "path",
+            "label": "Name",
+            "width": "fill"
+          },
+          {
+            "id": "kind",
+            "label": "Yours / Theirs",
+            "width": "side"
+          },
+          {
+            "id": "resolved",
+            "label": "Resolved",
+            "width": "xsmall"
+          }
+        ],
+        "rows": [
+          {
+            "id": "src/lib/cart.ts",
+            "path": "src/lib/cart.ts",
+            "kind": "Both modified",
+            "resolved": "No"
+          },
+          {
+            "id": "src/lib/tax.ts",
+            "path": "src/lib/tax.ts",
+            "kind": "Deleted by them",
+            "resolved": "No"
+          },
+          {
+            "id": "README.md",
+            "path": "README.md",
+            "kind": "Both added",
+            "resolved": "Yes"
+          }
+        ],
+        "multiple": true,
+        "selection": ["src/lib/cart.ts", "README.md"]
+      },
+      "slots": {
+        "cell": [
+          {
+            "component": "Text",
+            "text": "$value"
+          }
+        ],
+        "cell-kind": [
+          {
+            "component": "Text",
+            "props": {
+              "tone": "dim"
+            },
+            "text": "$value"
+          }
+        ],
+        "cell-resolved": [
+          {
+            "component": "Text",
+            "props": {
+              "tone": "dim",
+              "size": "small"
+            },
+            "text": "$value"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "table-widths",
+    "width": 860,
+    "node": {
+      "component": "Table",
+      "props": {
+        "label": "Files",
+        "columns": [
+          {
+            "id": "name",
+            "label": "Name",
+            "width": "fill"
+          },
+          {
+            "id": "status",
+            "label": "Status",
+            "width": "xsmall"
+          },
+          {
+            "id": "size",
+            "label": "Size",
+            "width": "small"
+          },
+          {
+            "id": "branch",
+            "label": "Branch",
+            "width": "side"
+          },
+          {
+            "id": "date",
+            "label": "Date",
+            "width": "medium"
+          },
+          {
+            "id": "author",
+            "label": "Last author",
+            "width": "large"
+          }
+        ],
+        "rows": [
+          {
+            "id": "1",
+            "name": "cart.ts",
+            "status": "Added",
+            "size": "12 KB",
+            "branch": "main",
+            "date": "12 March 2026",
+            "author": "Ada Lovelace"
+          },
+          {
+            "id": "2",
+            "name": "tax.ts",
+            "status": "Changed",
+            "size": "4 KB",
+            "branch": "develop",
+            "date": "2 April 2026",
+            "author": "Grace Hopper"
+          }
+        ]
+      },
+      "slots": {
+        "cell": [
+          {
+            "component": "Text",
+            "text": "$value"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "table-empty",
+    "width": 360,
+    "node": {
+      "component": "Table",
+      "props": {
+        "label": "No conflicts",
+        "columns": [
+          {
+            "id": "path",
+            "label": "Name",
+            "width": "fill"
+          },
+          {
+            "id": "kind",
+            "label": "Yours / Theirs",
+            "width": "side"
+          },
+          {
+            "id": "resolved",
+            "label": "Resolved",
+            "width": "xsmall"
+          }
+        ],
+        "rows": []
+      },
+      "slots": {
+        "cell": [
+          {
+            "component": "Text",
+            "text": "$value"
+          }
+        ]
+      }
+    }
+  }
+]

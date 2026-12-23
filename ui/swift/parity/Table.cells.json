@@ -1,0 +1,199 @@
+[
+  {
+    "id": "table-long-names",
+    "width": 340,
+    "node": {
+      "component": "Table",
+      "props": {
+        "label": "Changed files",
+        "selected": "2",
+        "columns": [
+          {
+            "id": "path",
+            "label": "File",
+            "width": "fill"
+          },
+          {
+            "id": "change",
+            "label": "Last changed by",
+            "width": "xsmall"
+          }
+        ],
+        "rows": [
+          {
+            "id": "1",
+            "path": "src/lib/components/settings/appearance/theme-picker.svelte",
+            "change": "Ada"
+          },
+          {
+            "id": "2",
+            "path": "docs/a-very-long-file-name-that-does-not-fit-in-its-column.md",
+            "change": "A very long name"
+          },
+          {
+            "id": "3",
+            "path": "README.md",
+            "change": "Grace"
+          }
+        ]
+      },
+      "slots": {
+        "cell": [
+          {
+            "component": "Text",
+            "props": {
+              "truncate": true
+            },
+            "text": "$value"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "table-views",
+    "width": 420,
+    "node": {
+      "component": "Table",
+      "props": {
+        "label": "Branches",
+        "multiple": true,
+        "selection": ["main"],
+        "columns": [
+          {
+            "id": "name",
+            "label": "Branch",
+            "width": "fill"
+          },
+          {
+            "id": "state",
+            "label": "State",
+            "width": "small"
+          }
+        ],
+        "rows": [
+          {
+            "id": "main",
+            "name": "main",
+            "state": "Current"
+          },
+          {
+            "id": "cart",
+            "name": "feature/add-the-cart-page-with-a-total-and-the-tax",
+            "state": "Ahead"
+          }
+        ]
+      },
+      "slots": {
+        "cell-name": [
+          {
+            "component": "Icon",
+            "props": {
+              "name": "branch",
+              "size": "normal"
+            }
+          },
+          {
+            "component": "Text",
+            "props": {
+              "truncate": true
+            },
+            "text": "$value"
+          }
+        ],
+        "cell-state": [
+          {
+            "component": "StatusDot",
+            "props": {
+              "tone": "success"
+            }
+          },
+          {
+            "component": "Text",
+            "props": {
+              "tone": "dim",
+              "size": "small"
+            },
+            "text": "$value"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "table-fills",
+    "width": 420,
+    "height": 220,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "grow": true,
+        "gap": "none"
+      },
+      "children": [
+        {
+          "component": "Table",
+          "props": {
+            "label": "Conflicts",
+            "columns": [
+              {
+                "id": "path",
+                "label": "Name",
+                "width": "fill"
+              },
+              {
+                "id": "kind",
+                "label": "Yours / Theirs",
+                "width": "side"
+              },
+              {
+                "id": "resolved",
+                "label": "Resolved",
+                "width": "xsmall"
+              }
+            ],
+            "rows": [
+              {
+                "id": "src/lib/cart.ts",
+                "path": "src/lib/cart.ts",
+                "kind": "Both modified",
+                "resolved": "No"
+              },
+              {
+                "id": "src/lib/tax.ts",
+                "path": "src/lib/tax.ts",
+                "kind": "Deleted by them",
+                "resolved": "No"
+              }
+            ],
+            "selected": "src/lib/tax.ts"
+          },
+          "slots": {
+            "cell": [
+              {
+                "component": "Text",
+                "text": "$value"
+              }
+            ]
+          }
+        },
+        {
+          "component": "Stack",
+          "props": {
+            "padding": "md"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "props": {
+                "tone": "dim",
+                "size": "small"
+              },
+              "text": "2 conflicts"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
