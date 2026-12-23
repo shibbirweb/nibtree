@@ -15,6 +15,10 @@ better in light and dark) and speed (faster than web, `ci-baseline.md` rows asid
 - Parts 8 to 57 were written without a Swift compiler, so expect compile errors first.
 - `BulletListTests` (part 5) never ran in CI before its merge. OptionList's and FontSample's one speed re-run, and
   PaneRow's, had not finished (`zoom-bar-fitted`, `iconbutton-sizes`, `zoom-badge-closed`, `split-handle-dragging`).
+- `NStackLayout` changed in part 10 and `NRow`, `NFileRow` and `NSidebarRow` in part 13: check the older scenarios that
+  use them first, in match and speed.
+- Gaps no part owns: `NRow` does not shorten a long `NText(truncate:)` (part 13); the toast timers have no Swift store
+  and VoiceOver does not announce a toast (part 12).
 
 ## Code
 
