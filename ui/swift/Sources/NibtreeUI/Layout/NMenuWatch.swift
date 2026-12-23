@@ -34,6 +34,7 @@ final class NMenuWatch: NSObject {
         self.onLeave = onLeave
         NotificationCenter.default.addObserver(
             self, selector: #selector(windowLeft), name: NSWindow.didResignKeyNotification, object: window)
+        NOpenLayers.open(self, in: window)
         monitor = NSEvent.addLocalMonitorForEvents(
             matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown]
         ) { [weak self] event in
@@ -48,6 +49,7 @@ final class NMenuWatch: NSObject {
         if let monitor {
             NSEvent.removeMonitor(monitor)
         }
+        NOpenLayers.close(self)
         NotificationCenter.default.removeObserver(self)
         monitor = nil
         onKey = nil

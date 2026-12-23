@@ -1,0 +1,255 @@
+[
+  {
+    "id": "dialog-message",
+    "width": 560,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "Stash your changes?",
+        "variant": "message",
+        "width": "small"
+      },
+      "children": [
+        {
+          "component": "Text",
+          "props": {
+            "tone": "dim"
+          },
+          "text": "Checkout needs a clean working tree."
+        }
+      ],
+      "slots": {
+        "actions": [
+          {
+            "component": "Button",
+            "text": "Cancel"
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "primary"
+            },
+            "text": "Stash"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dialog-message-long",
+    "width": 560,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "Delete the branch feature/a-rather-long-name-for-a-branch that is not merged anywhere?",
+        "dismissible": true,
+        "movable": true,
+        "urgent": true
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "gap": "md"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "props": {
+                "tone": "dim"
+              },
+              "text": "No other branch or remote has its 14 commits. Git removes them for good after a while."
+            },
+            {
+              "component": "Checkbox",
+              "props": {
+                "label": "Delete it on origin too"
+              }
+            }
+          ]
+        }
+      ],
+      "slots": {
+        "actions": [
+          {
+            "component": "Button",
+            "text": "Cancel"
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "danger-primary"
+            },
+            "text": "Delete"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dialog-message-bare",
+    "width": 560,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "Working"
+      },
+      "children": [
+        {
+          "component": "Text",
+          "text": "Reading the repository."
+        }
+      ]
+    }
+  },
+  {
+    "id": "dialog-icon",
+    "width": 640,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "Password for github.com",
+        "subtitle": "git asks for this to continue in storefront.",
+        "icon": "lock",
+        "iconTone": "accent",
+        "enterSubmits": true,
+        "width": "medium"
+      },
+      "children": [
+        {
+          "component": "Input",
+          "props": {
+            "value": "",
+            "placeholder": "Enter submits",
+            "width": "fill"
+          }
+        }
+      ],
+      "slots": {
+        "actions": [
+          {
+            "component": "Button",
+            "text": "Cancel"
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "primary"
+            },
+            "text": "Continue"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dialog-form",
+    "width": 620,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "New Branch",
+        "variant": "form",
+        "width": "normal"
+      },
+      "children": [
+        {
+          "component": "Field",
+          "props": {
+            "label": "Name",
+            "hint": "Created from main",
+            "look": "compact"
+          },
+          "children": [
+            {
+              "component": "Input",
+              "props": {
+                "value": "feature/login",
+                "width": "fill"
+              }
+            }
+          ]
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "variant": "command",
+            "text": "git switch -c feature/login"
+          }
+        }
+      ],
+      "slots": {
+        "actions": [
+          {
+            "component": "Button",
+            "text": "Cancel"
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "primary"
+            },
+            "text": "Create"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dialog-form-footnote",
+    "width": 620,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "Force push",
+        "subtitle": "Replaces the commits on origin/main.",
+        "icon": "alert",
+        "iconTone": "danger",
+        "variant": "form",
+        "dismissible": false
+      },
+      "children": [
+        {
+          "component": "Text",
+          "text": "Two commits on the remote are not in your branch."
+        }
+      ],
+      "slots": {
+        "footnote": [
+          {
+            "component": "Text",
+            "props": {
+              "variant": "hint"
+            },
+            "text": "This cannot be undone."
+          }
+        ],
+        "actions": [
+          {
+            "component": "Button",
+            "text": "Cancel"
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "danger-primary"
+            },
+            "text": "Force push"
+          }
+        ]
+      }
+    }
+  }
+]

@@ -36,6 +36,7 @@ final class NCrumbPopupWatch {
         }
         self.window = window
         keyboard.remember(in: window)
+        NOpenLayers.open(self, in: window)
         monitor = NSEvent.addLocalMonitorForEvents(
             matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown]
         ) { [weak self] event in
@@ -50,6 +51,7 @@ final class NCrumbPopupWatch {
         if let monitor {
             NSEvent.removeMonitor(monitor)
         }
+        NOpenLayers.close(self)
         monitor = nil
         onKey = nil
         onLeave = nil

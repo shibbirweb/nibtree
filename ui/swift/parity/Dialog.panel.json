@@ -1,0 +1,212 @@
+[
+  {
+    "id": "dialog-panel",
+    "width": 840,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "Keyboard Shortcuts",
+        "variant": "panel",
+        "width": "xlarge"
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "direction": "row",
+            "align": "center",
+            "justify": "between",
+            "paddingY": "xs"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "text": "Go to File"
+            },
+            {
+              "component": "Kbd",
+              "props": {
+                "keys": "⌘P"
+              }
+            }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": {
+            "direction": "row",
+            "align": "center",
+            "justify": "between",
+            "paddingY": "xs"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "text": "Commit"
+            },
+            {
+              "component": "Kbd",
+              "props": {
+                "keys": "⌘↩"
+              }
+            }
+          ]
+        }
+      ],
+      "slots": {
+        "toolbar": [
+          {
+            "component": "Toolbar",
+            "props": {
+              "variant": "dialog",
+              "label": "Filter"
+            },
+            "children": [
+              {
+                "component": "SearchField",
+                "props": {
+                  "label": "Filter shortcuts",
+                  "placeholder": "Filter shortcuts"
+                }
+              }
+            ]
+          }
+        ],
+        "footnote": [
+          {
+            "component": "Link",
+            "props": {
+              "size": "small"
+            },
+            "text": "Edit keys in Settings"
+          }
+        ],
+        "actions": [
+          {
+            "component": "Button",
+            "text": "Close"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dialog-panel-icon",
+    "width": 700,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "What's New",
+        "subtitle": "Version 1.4.0",
+        "icon": "star",
+        "iconTone": "success",
+        "variant": "panel",
+        "width": "large"
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "gap": "sm"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "text": "Dialogs move by their title."
+            },
+            {
+              "component": "Text",
+              "props": {
+                "tone": "dim"
+              },
+              "text": "The commit graph draws faster."
+            }
+          ]
+        }
+      ],
+      "slots": {
+        "actions": [
+          {
+            "component": "Button",
+            "text": "Close"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dialog-panel-empty",
+    "width": 700,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "Remotes",
+        "variant": "panel"
+      },
+      "children": []
+    }
+  },
+  {
+    "id": "dialog-view",
+    "width": 1000,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "Local History: cart.ts",
+        "subtitle": "storefront/src/lib",
+        "icon": "history",
+        "iconTone": "warning",
+        "variant": "view",
+        "width": "full"
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "direction": "row",
+            "grow": true
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "padding": "md",
+                "surface": "alt"
+              },
+              "children": [
+                {
+                  "component": "Text",
+                  "text": "Today"
+                }
+              ]
+            },
+            {
+              "component": "Stack",
+              "props": {
+                "grow": true,
+                "padding": "md"
+              },
+              "children": [
+                {
+                  "component": "Text",
+                  "props": {
+                    "tone": "dim"
+                  },
+                  "text": "The diff goes here, filling the box."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

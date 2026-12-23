@@ -31,6 +31,7 @@ final class NPopoverWatch {
         if remembering {
             keyboard.remember(in: window)
         }
+        NOpenLayers.open(self, in: window)
         monitor = NSEvent.addLocalMonitorForEvents(
             matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown]
         ) { [weak self] event in
@@ -45,6 +46,7 @@ final class NPopoverWatch {
         if let monitor {
             NSEvent.removeMonitor(monitor)
         }
+        NOpenLayers.close(self)
         monitor = nil
         close = nil
     }

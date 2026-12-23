@@ -12,6 +12,7 @@ enum OverlaysNode: Sendable {
     case choiceMenu(title: String, status: String, choices: [NChoiceMenuItem<String>], value: String)
     case menuBar(menus: [NMenuBarMenu], label: String, surface: NMenuBarSurface)
     case crumbPopup(CrumbPopupProps)
+    case dialog(DialogProps, slots: DialogSlots)
 
     struct MenuProps: Sendable {
         let items: [NMenuItem]
@@ -91,6 +92,18 @@ enum OverlaysNode: Sendable {
                     placeholder: node.string("placeholder") ?? "Filter", message: node.string("message") ?? "",
                     error: node.flag("error"), note: node.string("note") ?? "", label: node.string("label") ?? "",
                     anchor: node.record("anchor").map { Self.box($0) }))
+        case "Dialog":
+            self = .dialog(
+                DialogProps(
+                    open: node.flag("open"), title: node.string("title") ?? "",
+                    variant: node.string("variant").flatMap(NDialogVariant.init(rawValue:)) ?? .message,
+                    subtitle: node.string("subtitle") ?? "", icon: node.string("icon").flatMap(GMIconName.init),
+                    iconTone: node.string("iconTone").flatMap(NDialogHeadIconTone.init(rawValue:)) ?? .accent,
+                    width: node.string("width").flatMap(NDialogWidth.init(rawValue:)),
+                    urgent: node.flag("urgent"), movable: node.flag("movable"),
+                    contentTitle: node.string("contentTitle") ?? "", enterSubmits: node.flag("enterSubmits"),
+                    dismissible: node.flag("dismissible", default: true)),
+                slots: DialogSlots(node))
         default:
             return nil
         }
@@ -187,6 +200,8 @@ extension OverlaysNode {
                 entries: props.entries, query: .constant(props.query), selected: .constant(props.selected),
                 placeholder: props.placeholder, message: props.message, error: props.error, note: props.note,
                 label: props.label, anchor: props.anchor, onpick: { _ in })
+        case .dialog(let props, let slots):
+            Self.drawDialog(props, slots: slots)
         }
     }
 }
