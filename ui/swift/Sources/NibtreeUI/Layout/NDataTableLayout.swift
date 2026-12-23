@@ -189,7 +189,7 @@ struct NDataTableRow<Lead: View, Cells: View>: View {
     var body: some View {
         let (look, texts, strong, selected, hovering) = (look, texts, strong, selected, hovering)
         let placed = NTablePlaced()
-        NDataRowLayout(look: look, placed: placed) {
+        let row = NDataRowLayout(look: look, placed: placed) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, size in
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette
@@ -207,7 +207,25 @@ struct NDataTableRow<Lead: View, Cells: View>: View {
             cells
         }
         .onHover { self.hovering = $0 }
-        .modifier(NDataRowSpoken(texts: texts, selected: selected))
+        let spoken = NDataRowSpoken(texts: texts, selected: selected)
+        // Plain words have nothing inside that needs the row's color.
+        if look.leads || texts.isEmpty {
+            row.modifier(NDataRowColor(selected: selected, hovering: hovering)).modifier(spoken)
+        } else {
+            row.modifier(spoken)
+        }
+    }
+}
+
+/// Tells the views in a row its color (the web's `--row-bg`), which ref labels mix into theirs.
+private struct NDataRowColor: ViewModifier {
+    let selected: Bool
+    let hovering: Bool
+    @Environment(\.nibtreeListActive) private var active
+
+    func body(content: Content) -> some View {
+        let chosen: GMColorToken = active ? .selected : .selectedInactive
+        content.environment(\.nibtreeRowBackground, selected ? chosen : hovering ? .hover : .panel)
     }
 }
 
