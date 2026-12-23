@@ -37,7 +37,7 @@ extension NTreeRowLook {
         }
         if let icon, placed.icon == nil, let x = parts.icon {
             cg.saveGState()
-            cg.setAlpha(cut ? Self.fadedShare : 1)
+            cg.setAlpha(cut ? CGFloat(Self.fadedShare) : 1)
             brush.glyph(icon, .normal, x: x, tone: iconTone)
             cg.restoreGState()
         }
@@ -60,7 +60,7 @@ extension NTreeRowLook {
         // `overflow: hidden`: WebKit clips to the name's box on whole device pixels.
         cg.clip(to: brush.snapped(CGRect(x: parts.name, y: 0, width: parts.nameWidth, height: brush.size.height)))
         if cut {
-            cg.setAlpha(Self.fadedShare)
+            cg.setAlpha(CGFloat(Self.fadedShare))
             cg.beginTransparencyLayer(auxiliaryInfo: nil)
         }
         brush.words(name, x: parts.name, top: (brush.size.height - name.line.height) / 2, room: parts.nameWidth)

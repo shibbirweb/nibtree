@@ -45,7 +45,7 @@ private struct NFileIconFace: View {
                 return
             }
             context.withCGContext { cg in
-                cg.setAlpha(share)
+                cg.setAlpha(CGFloat(share))
                 // A bitmap's y runs up, the canvas's down.
                 cg.translateBy(x: 0, y: size.height)
                 cg.scaleBy(x: 1, y: -1)
@@ -56,13 +56,13 @@ private struct NFileIconFace: View {
 }
 
 private struct NPictureShareKey: EnvironmentKey {
-    static let defaultValue: CGFloat = 1
+    static let defaultValue = 1.0
 }
 
 extension EnvironmentValues {
     /// How opaque a file icon's picture is, like the web tree's `.ignored .icon img`; a glyph in a theme color keeps
     /// its own.
-    var nibtreePictureShare: CGFloat {
+    var nibtreePictureShare: Double {
         get { self[NPictureShareKey.self] }
         set { self[NPictureShareKey.self] = newValue }
     }
