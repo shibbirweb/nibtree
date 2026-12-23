@@ -38,4 +38,4 @@
   - By hand in the story: typing with the arrows, Ctrl+N, Tab and Escape; open "lib" and see row 21 in view; hold
     Down to the end; press outside, and press the crumb again.
 - CI: see the pull request; only the two frontend jobs run.
-- PR: #NNN (draft, into `feat/GM-146-swift-ui-library`).
+- PR: #242 (draft, into `feat/GM-146-swift-ui-library`).
