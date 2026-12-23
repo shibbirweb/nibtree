@@ -6,6 +6,7 @@ extension Stories {
     static let overlays: [Story] = [
         Story("ToastHost", group: "Overlays") { ToastHostStory() },
         Story("WindowLayer", group: "Overlays") { WindowLayerStory() },
+        Story("Popover", group: "Overlays") { PopoverStory() },
     ]
 }
 

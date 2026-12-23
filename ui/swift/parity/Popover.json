@@ -1,0 +1,267 @@
+[
+  {
+    "id": "popover-below",
+    "width": 300,
+    "height": 130,
+    "node": {
+      "component": "Popover",
+      "props": {
+        "open": true,
+        "label": "AI usage details",
+        "placement": "below",
+        "align": "start",
+        "width": "small",
+        "padding": "menu",
+        "textSize": "normal",
+        "layer": "anchor"
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "gap": "sm", "padding": "sm" },
+          "children": [
+            { "component": "Text", "props": { "weight": "semibold" }, "text": "Claude Code" },
+            {
+              "component": "Stack",
+              "props": { "gap": "xs" },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": { "direction": "row", "justify": "between" },
+                  "children": [
+                    { "component": "Text", "props": { "size": "small" }, "text": "5-hour" },
+                    { "component": "Text", "props": { "size": "small" }, "text": "42%" }
+                  ]
+                },
+                { "component": "ProgressBar", "props": { "value": 0.42, "label": "5-hour limit" } }
+              ]
+            }
+          ]
+        }
+      ],
+      "slots": {
+        "trigger": [{ "component": "IconButton", "props": { "icon": "bot", "label": "AI usage", "active": true } }]
+      }
+    }
+  },
+  {
+    "id": "popover-above-panel",
+    "width": 360,
+    "height": 190,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none", "padding": "lg", "grow": true, "justify": "end" },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "gap": "md", "align": "center", "justify": "between" },
+          "children": [
+            { "component": "Text", "text": "main" },
+            {
+              "component": "Popover",
+              "props": {
+                "open": true,
+                "label": "AI usage details",
+                "placement": "above",
+                "align": "end",
+                "width": "medium",
+                "padding": "panel",
+                "textSize": "small"
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": { "gap": "md" },
+                  "children": [
+                    { "component": "Text", "props": { "weight": "semibold", "size": "small" }, "text": "AI usage" },
+                    {
+                      "component": "Stack",
+                      "props": { "direction": "row", "justify": "between" },
+                      "children": [
+                        { "component": "Text", "props": { "size": "small" }, "text": "Weekly" },
+                        { "component": "Text", "props": { "size": "small", "tone": "dim" }, "text": "71%" }
+                      ]
+                    },
+                    { "component": "ProgressBar", "props": { "value": 0.71, "label": "Weekly limit" } },
+                    { "component": "Text", "props": { "size": "small", "tone": "dim" }, "text": "Resets on Monday" }
+                  ]
+                }
+              ],
+              "slots": {
+                "trigger": [
+                  { "component": "IconButton", "props": { "icon": "bot", "label": "AI usage", "active": true } }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "popover-menu",
+    "width": 320,
+    "height": 150,
+    "node": {
+      "component": "Popover",
+      "props": { "open": true, "label": "Worktrees", "width": "auto", "padding": "menu" },
+      "children": [
+        {
+          "component": "PopupRow",
+          "props": { "label": "main", "variant": "item", "icon": "folder", "hint": "~/code/nibtree", "current": true }
+        },
+        {
+          "component": "PopupRow",
+          "props": {
+            "label": "feature/login",
+            "variant": "item",
+            "icon": "folder",
+            "hint": "~/code/login",
+            "highlighted": true
+          }
+        }
+      ],
+      "slots": {
+        "trigger": [{ "component": "IconButton", "props": { "icon": "folder", "label": "Worktrees", "active": true } }]
+      }
+    }
+  },
+  {
+    "id": "popover-long-text",
+    "width": 400,
+    "height": 170,
+    "node": {
+      "component": "Popover",
+      "props": { "open": true, "label": "About", "width": "large", "padding": "panel" },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "gap": "sm" },
+          "children": [
+            {
+              "component": "Text",
+              "props": { "truncate": true, "weight": "semibold" },
+              "text": "feature/a-very-long-branch-name-that-does-not-fit-on-one-line-of-the-panel"
+            },
+            {
+              "component": "Text",
+              "props": { "tone": "dim" },
+              "text": "The limit counts every session on this account, on this computer or another."
+            }
+          ]
+        }
+      ],
+      "slots": {
+        "trigger": [{ "component": "IconButton", "props": { "icon": "bot", "label": "AI usage", "active": true } }]
+      }
+    }
+  },
+  {
+    "id": "popover-over-content",
+    "width": 320,
+    "height": 150,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "sm", "padding": "md", "align": "start" },
+      "children": [
+        {
+          "component": "Popover",
+          "props": { "open": true, "label": "AI usage details", "width": "small" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "gap": "sm", "padding": "sm" },
+              "children": [
+                { "component": "Text", "props": { "weight": "semibold" }, "text": "Claude Code" },
+                {
+                  "component": "Stack",
+                  "props": { "gap": "xs" },
+                  "children": [
+                    {
+                      "component": "Stack",
+                      "props": { "direction": "row", "justify": "between" },
+                      "children": [
+                        { "component": "Text", "props": { "size": "small" }, "text": "5-hour" },
+                        { "component": "Text", "props": { "size": "small" }, "text": "42%" }
+                      ]
+                    },
+                    { "component": "ProgressBar", "props": { "value": 0.42, "label": "5-hour limit" } }
+                  ]
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "trigger": [{ "component": "IconButton", "props": { "icon": "bot", "label": "AI usage", "active": true } }]
+          }
+        },
+        { "component": "Text", "text": "These lines come after the trigger" },
+        { "component": "Text", "text": "and lie under the panel," },
+        { "component": "Text", "text": "which covers a part of them." }
+      ]
+    }
+  },
+  {
+    "id": "popover-closed",
+    "width": 200,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "gap": "sm", "padding": "md", "align": "center" },
+      "children": [
+        {
+          "component": "Popover",
+          "props": { "open": false, "label": "AI usage details" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "gap": "sm", "padding": "sm" },
+              "children": [
+                { "component": "Text", "props": { "weight": "semibold" }, "text": "Claude Code" },
+                {
+                  "component": "Stack",
+                  "props": { "gap": "xs" },
+                  "children": [
+                    {
+                      "component": "Stack",
+                      "props": { "direction": "row", "justify": "between" },
+                      "children": [
+                        { "component": "Text", "props": { "size": "small" }, "text": "5-hour" },
+                        { "component": "Text", "props": { "size": "small" }, "text": "42%" }
+                      ]
+                    },
+                    { "component": "ProgressBar", "props": { "value": 0.42, "label": "5-hour limit" } }
+                  ]
+                }
+              ]
+            }
+          ],
+          "slots": {
+            "trigger": [{ "component": "IconButton", "props": { "icon": "bot", "label": "AI usage", "active": false } }]
+          }
+        },
+        {
+          "component": "Popover",
+          "props": { "open": false, "label": "Commit Options", "layer": "window" },
+          "children": [{ "component": "Text", "text": "Commit Options" }],
+          "slots": {
+            "trigger": [{ "component": "IconButton", "props": { "icon": "settings", "label": "Commit Options" } }]
+          }
+        },
+        { "component": "Text", "props": { "tone": "dim" }, "text": "Ready" }
+      ]
+    }
+  },
+  {
+    "id": "popover-empty",
+    "width": 120,
+    "height": 60,
+    "node": {
+      "component": "Popover",
+      "props": { "open": true, "label": "Empty" },
+      "children": [],
+      "slots": {
+        "trigger": [{ "component": "IconButton", "props": { "icon": "bot", "label": "AI usage", "active": true } }]
+      }
+    }
+  }
+]

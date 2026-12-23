@@ -27,6 +27,8 @@ struct NPopupBox: View {
 
     /// The shadow, the panel color and the border of a box at `box`, for a canvas that draws more on top.
     static func draw(_ box: CGRect, radius: CGFloat, palette: Palette, in cg: CGContext) {
+        // CSS shrinks corners too big for their box; Core Graphics crashes on them.
+        let radius = min(radius, box.width / 2, box.height / 2)
         let shadow = GMShadows.popup
         let shade = palette.isDark ? shadow.dark : shadow.light
         let outline = CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil)
@@ -39,7 +41,7 @@ struct NPopupBox: View {
         cg.setFillColor(palette.cgColor(.panel))
         cg.fillPath()
         cg.restoreGState()
-        let inner = radius - border
+        let inner = max(0, radius - border)
         cg.addPath(outline)
         cg.addPath(
             CGPath(

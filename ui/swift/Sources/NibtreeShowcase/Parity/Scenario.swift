@@ -8,6 +8,9 @@ struct Scenario: Decodable, Sendable {
     let height: Double?
     let node: ScenarioNode
 
+    /// Whether an open popover in it floats over the window, so its frame needs `.nibtreePopovers()`.
+    var floats: Bool { node.floats }
+
     /// Every scenario of every file in `folder`.
     static func load(from folder: URL) throws -> [Scenario] {
         let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
@@ -26,6 +29,12 @@ struct ScenarioNode: Decodable, Sendable {
     let slots: [String: [ScenarioNode]]?
     /// Drawn as if hovered, pressed, focused or dragged (`nibtreeForcedState`).
     let state: String?
+
+    var floats: Bool {
+        let nested = (children ?? []) + (slots ?? [:]).values.flatMap { $0 }
+        let own = component == "Popover" && flag("open") && string("layer") == "window"
+        return own || nested.contains { $0.floats }
+    }
 
     /// The node with `placeholder` in its text and its children's replaced, for a slot that is a template per item.
     func replacing(_ placeholder: String, with value: String) -> ScenarioNode {
