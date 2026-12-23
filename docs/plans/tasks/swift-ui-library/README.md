@@ -172,7 +172,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 18 VirtualList
 - [x] Part 19 TreeRow
 - [x] Part 20 Tree
-- [ ] Part 21 Table
+- [x] Part 21 Table
 - [ ] Part 22 DataTable
 - [ ] Part 23 WindowLayer
 - [ ] Part 24 Popover
