@@ -136,13 +136,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Comparing every picture takes most of an hour on one runner and timing every scenario two, so several share
-        # the scenarios. For now the timing has only a short list (ui/swift/parity/speed-ids.txt), which one can do.
+        # Comparing every picture takes most of an hour on one runner and timing every scenario two, so three
+        # runners share the scenarios of each.
         include:
           - { check: match, label: match 1, part: --part=1/3 }
           - { check: match, label: match 2, part: --part=2/3 }
           - { check: match, label: match 3, part: --part=3/3 }
-          - { check: speed, label: speed 1 }
+          - { check: speed, label: speed 1, part: --part=1/3 }
+          - { check: speed, label: speed 2, part: --part=2/3 }
+          - { check: speed, label: speed 3, part: --part=3/3 }
     steps:
       - uses: actions/checkout@v4
 
