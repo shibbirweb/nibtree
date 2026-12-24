@@ -51,10 +51,11 @@ class NElementView: NSView {
     /// The host is as big as the mounted views, so it must hear when they change.
     var sizesHost = false
 
-    private var onready: Ready?
-    private var cleanup: (@MainActor () -> Void)?
-    private var waiting = false
-    private var told = CGSize.zero
+    // Final, as the subclass in another file must not refer to them: the debug build does not link otherwise.
+    private final var onready: Ready?
+    private final var cleanup: (@MainActor () -> Void)?
+    private final var waiting = false
+    private final var told = CGSize.zero
 
     init(onready: @escaping Ready) {
         self.onready = onready
@@ -88,7 +89,7 @@ class NElementView: NSView {
         }
     }
 
-    private func tell() {
+    private final func tell() {
         waiting = false
         guard window != nil, let onready else {
             return
@@ -118,7 +119,7 @@ class NElementView: NSView {
     }
 
     /// A mounted view changed its own frame, such as an editor whose text got another line.
-    @objc private func mountedMoved() {
+    @objc private final func mountedMoved() {
         if sizesHost {
             needsLayout = true
         }
@@ -148,7 +149,7 @@ class NElementView: NSView {
         invalidateIntrinsicContentSize()
     }
 
-    private func share() {
+    private final func share() {
         let height = bounds.height / CGFloat(max(1, subviews.count))
         for (index, view) in subviews.enumerated() {
             let frame = CGRect(x: 0, y: height * CGFloat(index), width: bounds.width, height: height)
