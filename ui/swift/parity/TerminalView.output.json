@@ -1,0 +1,103 @@
+[
+  {
+    "id": "terminal-view-wrap",
+    "width": 300,
+    "height": 160,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "output": ["Your branch is ahead of 'origin/main'. Use 'git push' to publish your commits.", "", "$ "]
+      }
+    }
+  },
+  {
+    "id": "terminal-view-wide",
+    "width": 480,
+    "height": 120,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "output": ["name 日本語 end", "café naïve", "┌──────┐", "│ box  │", "└──────┘", ""]
+      }
+    }
+  },
+  {
+    "id": "terminal-view-ligatures",
+    "width": 480,
+    "height": 100,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "ligatures": true,
+        "output": ["a => b != c -> d", ""]
+      }
+    }
+  },
+  {
+    "id": "terminal-view-starting",
+    "width": 480,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "height": "small",
+        "status": "starting",
+        "message": "Starting zsh"
+      }
+    }
+  },
+  {
+    "id": "terminal-view-failed",
+    "width": 560,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "height": "medium",
+        "status": "failed",
+        "message": "The shell could not start",
+        "detail": "zsh: no such file or directory",
+        "retry": true,
+        "output": ["$ "]
+      }
+    }
+  },
+  {
+    "id": "terminal-view-drop",
+    "width": 480,
+    "height": 140,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "dropTarget": true,
+        "output": ["$ cat ", ""]
+      }
+    }
+  },
+  {
+    "id": "terminal-view-find",
+    "width": 640,
+    "height": 200,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "output": ["$ bun run build", "error: cannot find module", "error: build failed", "$ "]
+      },
+      "children": [
+        {
+          "component": "FloatingFindBar",
+          "props": {
+            "query": "error",
+            "counter": "2 of 2",
+            "label": "Find in terminal"
+          }
+        }
+      ]
+    }
+  }
+]

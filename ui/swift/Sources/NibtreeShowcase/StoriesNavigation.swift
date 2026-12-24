@@ -101,6 +101,7 @@ extension Stories {
         Story("MergeFrame", group: "Editor") { MergeFrameStory() },
         Story("MergeView", group: "Editor") { MergeViewStory() },
         Story("TerminalScreen", group: "Editor") { TerminalScreenStory() },
+        Story("TerminalView", group: "Editor") { TerminalViewStory() },
     ]
 }
 
