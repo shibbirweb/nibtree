@@ -57,9 +57,12 @@ public struct NMarkdownPreview: View {
         return NRichEditorHost(
             label: label, variant: .preview, onkeydown: onkeydown, onscroll: { _ in model.scrolled() }
         ) {
-            NMarkdownView(
-                page: page, version: model.version, label: label, place: model.place, onToggle: ontoggletask,
-                onLink: { model.follow($0) })
+            // An empty file, or one not on screen yet, is only the host's page.
+            if !page.boxes.isEmpty {
+                NMarkdownView(
+                    page: page, version: model.version, label: label, place: model.place, onToggle: ontoggletask,
+                    onLink: { model.follow($0) })
+            }
         }
         .control(model.control)
         .onAppear {

@@ -107,8 +107,10 @@ public struct NDataTable<Row, Lead: View, Cell: View, Empty: View>: View {
             strong: strong(row), selected: selected
         ) {
             if let lead {
-                NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start) { lead(row) }
-                    .frame(width: look.leadWidth, height: look.rowHeight, alignment: .topLeading)
+                // As big as the row's layout offers: the lead's width and the row's height.
+                let box = NStackLayout(
+                    axis: .vertical, spacing: 0, align: .stretch, justify: .start, fills: true, boxed: true)
+                box { lead(row) }
                     .clipped()
                     .layoutValue(key: NDataPart.self, value: .lead)
             }
