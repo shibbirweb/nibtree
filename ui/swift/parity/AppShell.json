@@ -1,0 +1,167 @@
+[
+  {
+    "id": "app-shell-flat",
+    "width": 900,
+    "node": {
+      "component": "AppShell",
+      "props": {
+        "look": "flat",
+        "height": "large",
+        "sidebarWidth": 220,
+        "rightWidth": 200,
+        "bottomHeight": 90,
+        "sidebarLabel": "Resize the changes",
+        "rightLabel": "Resize the branches",
+        "bottomLabel": "Resize the terminal"
+      },
+      "slots": {
+        "header": [
+          {
+            "component": "AppHeader",
+            "props": { "look": "flat", "tint": "none" },
+            "slots": { "start": [{ "component": "Text", "props": { "weight": "semibold" }, "text": "storefront" }] }
+          }
+        ],
+        "banners": [
+          {
+            "component": "Notice",
+            "props": { "tone": "danger", "variant": "banner", "icon": "alert" },
+            "children": [
+              { "component": "Text", "props": { "weight": "semibold" }, "text": "Merging feature into main" }
+            ]
+          }
+        ],
+        "leftBar": [
+          {
+            "component": "ActivityBar",
+            "props": {
+              "label": "Left panels",
+              "active": "changes",
+              "items": [
+                { "id": "changes", "icon": "git-compare", "label": "Changes", "badge": 4 },
+                { "id": "log", "icon": "history", "label": "Log", "dot": true }
+              ]
+            }
+          }
+        ],
+        "sidebar": [{ "component": "EmptyState", "props": { "title": "Sidebar", "hint": "Changes" } }],
+        "editor": [{ "component": "EmptyState", "props": { "title": "Editor", "hint": "Keeps at least 360 px" } }],
+        "bottom": [{ "component": "EmptyState", "props": { "title": "Terminal" } }],
+        "right": [{ "component": "EmptyState", "props": { "title": "Branches" } }],
+        "rightBar": [
+          {
+            "component": "ActivityBar",
+            "props": {
+              "label": "Right panels",
+              "side": "right",
+              "items": [{ "id": "branches", "icon": "branch", "label": "Branches" }]
+            }
+          }
+        ],
+        "statusBar": [
+          {
+            "component": "StatusBar",
+            "props": { "look": "flat" },
+            "slots": { "start": [{ "component": "StatusItem", "props": { "icon": "branch", "text": "main" } }] }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "app-shell-rounded",
+    "width": 900,
+    "node": {
+      "component": "AppShell",
+      "props": {
+        "look": "rounded",
+        "tint": "blue",
+        "height": "large",
+        "sidebarWidth": 220,
+        "rightWidth": 200,
+        "bottomHeight": 90
+      },
+      "slots": {
+        "header": [
+          {
+            "component": "AppHeader",
+            "props": { "look": "rounded", "tint": "none" },
+            "slots": { "start": [{ "component": "Text", "props": { "weight": "semibold" }, "text": "storefront" }] }
+          }
+        ],
+        "banners": [
+          {
+            "component": "Notice",
+            "props": { "tone": "danger", "variant": "banner", "icon": "alert" },
+            "children": [
+              { "component": "Text", "props": { "weight": "semibold" }, "text": "Merging feature into main" }
+            ]
+          }
+        ],
+        "leftBar": [
+          {
+            "component": "ActivityBar",
+            "props": {
+              "label": "Left panels",
+              "active": "changes",
+              "items": [
+                { "id": "changes", "icon": "git-compare", "label": "Changes", "badge": 4 },
+                { "id": "log", "icon": "history", "label": "Log", "dot": true }
+              ]
+            }
+          }
+        ],
+        "sidebar": [{ "component": "EmptyState", "props": { "title": "Sidebar", "hint": "Changes" } }],
+        "editor": [{ "component": "EmptyState", "props": { "title": "Editor", "hint": "Keeps at least 360 px" } }],
+        "bottom": [{ "component": "EmptyState", "props": { "title": "Terminal" } }],
+        "right": [{ "component": "EmptyState", "props": { "title": "Branches" } }],
+        "rightBar": [
+          {
+            "component": "ActivityBar",
+            "props": {
+              "label": "Right panels",
+              "side": "right",
+              "items": [{ "id": "branches", "icon": "branch", "label": "Branches" }]
+            }
+          }
+        ],
+        "statusBar": [
+          {
+            "component": "StatusBar",
+            "props": { "look": "rounded" },
+            "slots": { "start": [{ "component": "StatusItem", "props": { "icon": "branch", "text": "main" } }] }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "app-shell-editor-only",
+    "width": 480,
+    "node": {
+      "component": "AppShell",
+      "props": { "height": "small" },
+      "slots": { "editor": [{ "component": "EmptyState", "props": { "title": "Editor" } }] }
+    }
+  },
+  {
+    "id": "app-shell-fills",
+    "width": 640,
+    "height": 300,
+    "node": {
+      "component": "AppShell",
+      "props": { "height": "fill", "sidebarWidth": 200 },
+      "slots": {
+        "sidebar": [{ "component": "EmptyState", "props": { "title": "Sidebar" } }],
+        "editor": [{ "component": "EmptyState", "props": { "title": "Editor" } }],
+        "statusBar": [
+          {
+            "component": "StatusBar",
+            "props": { "look": "flat" },
+            "slots": { "start": [{ "component": "StatusItem", "props": { "icon": "branch", "text": "main" } }] }
+          }
+        ]
+      }
+    }
+  }
+]

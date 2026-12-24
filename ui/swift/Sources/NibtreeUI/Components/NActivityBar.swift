@@ -89,10 +89,11 @@ public struct NActivityBar: View {
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette
                     let scale = max(1, context.environment.displayScale)
+                    let bare = context.environment.nibtreeInShellFrame
                     context.withCGContext { cg in
                         NActivityBarPaint.draw(
                             entries: entries, placed: placed, active: chosen, hovered: hot, side: side, size: size,
-                            palette: palette, scale: scale, in: cg)
+                            bare: bare, palette: palette, scale: scale, in: cg)
                     }
                 }
             }

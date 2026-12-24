@@ -10,6 +10,7 @@ enum LayoutNode: Sendable {
     case paneRow(PaneRowProps)
     case splitGrid(SplitGridProps)
     case appHeader(AppHeaderProps)
+    case appShell(AppShellProps)
     case divider(NDividerDirection, strong: Bool)
     case spacer
     case treeLine(NTreeLine.Position)
@@ -118,6 +119,17 @@ enum LayoutNode: Sendable {
                     look: node.string("look").flatMap(NAppHeaderStyle.init) ?? .flat,
                     tint: node.string("tint").flatMap(NProjectTint.init) ?? .none,
                     windowControls: node.flag("windowControls"), slots: node.slots ?? [:]))
+        case "AppShell":
+            self = .appShell(
+                AppShellProps(
+                    look: node.string("look").flatMap(NAppShellStyle.init) ?? .flat,
+                    tint: node.string("tint").flatMap(NProjectTint.init) ?? .none,
+                    height: node.string("height").flatMap(NViewHeight.init) ?? .fill,
+                    sidebarWidth: node.number("sidebarWidth"), rightWidth: node.number("rightWidth"),
+                    bottomHeight: node.number("bottomHeight"), sidebarLabel: node.string("sidebarLabel"),
+                    rightLabel: node.string("rightLabel"), bottomLabel: node.string("bottomLabel"),
+                    bottomHidden: node.flag("bottomHidden"),
+                    slots: (node.slots ?? [:]).mapValues { ResolvedNode.list($0) }))
         case "Divider":
             self = .divider(
                 node.string("direction").flatMap(NDividerDirection.init) ?? .horizontal,
@@ -221,6 +233,8 @@ extension LayoutNode {
         case .splitGrid(let props):
             props.view
         case .appHeader(let props):
+            props.view
+        case .appShell(let props):
             props.view
         case .divider(let direction, let strong):
             NDivider(direction: direction, strong: strong)

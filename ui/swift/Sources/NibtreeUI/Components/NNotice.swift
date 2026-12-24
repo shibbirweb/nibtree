@@ -21,6 +21,7 @@ public struct NNotice<Message: View, Action: View>: View {
     private let look: NNoticeLook
     private let message: Message
     private let action: Action
+    @Environment(\.nibtreeInShellFrame) private var inShellFrame
 }
 
 extension NNotice where Message == EmptyView, Action == EmptyView {
@@ -65,6 +66,7 @@ extension NNotice {
     }
 
     public var body: some View {
+        let look = look.framed(inShellFrame)
         NNoticeFrame(look: look) {
             NNoticeFace(look: look)
                 .accessibilityLabel(look.words?.text ?? "")
@@ -98,11 +100,11 @@ private struct NNoticeFace: View {
     @MainActor
     private static func draw(_ look: NNoticeLook, size: CGSize, palette: Palette, scale: CGFloat, in cg: CGContext) {
         let box = CGRect(origin: .zero, size: size)
-        let radius = look.banner ? 0 : min(GMNoticeTokens.radius, size.height / 2, size.width / 2)
+        let radius = min(look.radius, size.height / 2, size.width / 2)
         cg.addPath(CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil))
         cg.setFillColor(look.background(palette))
         cg.fillPath()
-        if look.banner {
+        if look.bottom > 0 {
             cg.setFillColor(palette.cgColor(.borderStrong))
             cg.fill(CGRect(x: 0, y: size.height - look.bottom, width: size.width, height: look.bottom))
         }
