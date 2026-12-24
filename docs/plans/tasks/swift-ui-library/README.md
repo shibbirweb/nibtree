@@ -194,7 +194,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 40 FormatToolbar
 - [x] Part 41 CommitGraph
 - [x] Part 42 ImageCanvas
-- [ ] Part 43 MediaView
+- [x] Part 43 MediaView
 - [ ] Part 44 MediaCompare
 - [ ] Part 45 ElementHost
 - [ ] Part 46 MarkdownView
