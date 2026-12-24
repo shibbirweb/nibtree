@@ -4,12 +4,17 @@ Branch `feat/GM-215-swift-test-everything`, draft PR #271 into `feat/GM-146-swif
 
 ## Stage 1: build, tests, stories
 
-The library and the showcase compile since `672eebfd`. Tests and stories have not run yet. Fixed:
+Passed: CI run 51554144719, job 159333113314 (build with warnings as errors, 710 tests, every story). Fixed:
 
 - `NNotice`: its `body` sits in an extension, where Swift does not make it a view builder, so it needs `return`.
 - `NListCore.onNearEnd`: a plain closure, as the list's own is; the main actor type refused it.
 - `NMergeView`: the result's edit closure has a type of its own; inside the call the compiler gave up.
 - CrumbPopup story: its coordinate space's name is `nonisolated`, as `onGeometryChange` reads it off the main actor.
+- `NElementView`: private members are final, or the debug build does not link its subclass in another file.
+- `NCodeEditorText`: a long text has its full height before it is scrolled. The layout manager estimated it, so a merge
+  pane that follows another one stopped too early (`MergeViewPaneTests.scrolling`).
+- Three expectations compared an `Int` or a `Double` with a `CGFloat` inside `#expect`, which is never equal. Same
+  values, now of one type.
 - The prop check (`scripts/parity/props.ts`) stopped reading a component's harness at an argument such as
   `default: true`, so it reported props that are read. It now ends only at a `case` or `default:` that starts a line.
 - PeekPanel: `peek-panel-bare` names its height, `large` (the default), which no scenario did.
