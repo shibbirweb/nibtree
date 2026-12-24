@@ -142,11 +142,16 @@ Fixed so far, all built and tested (run 51610676470, job 159521952641: 710 tests
 - CommandPalette, Dialog, RichEditorHost, Tree: one layout each; the highlight and a page that fits need no second pass
   and no AppKit view.
 
-- Second batch, built and in timing (run 51612035722): Stack, Button, SplitGrid, WindowLayer, MenuBar, CodeBlock,
-  MediaView, TerminalScreen, ReorderList (empty), AppShell, EmptyState, PickList and DataTable (rows of only words are
-  one canvas), AppHeader.
-- Third batch, committed after it: Popover, TreeRow, ZoomBar, SplitButton, Fieldset, MarkdownPreview, MarkdownView,
-  List, ElementHost, SplitGrid's pointer.
+- Second batch (run 51612035722: build, 710 tests and every story pass in job 159526432111): Stack, Button, SplitGrid,
+  WindowLayer, MenuBar, CodeBlock, MediaView, TerminalScreen, ReorderList (empty), AppShell, EmptyState, PickList and
+  DataTable (rows of only words are one canvas), AppHeader. Timed in jobs 159526432308 and 159526432240: 36 of 72 of
+  the short list pass, of which 65 failed before. Swift / web before and after: `command-palette-plain` 3.71 to 1.15,
+  `rich-editor-host-empty` 3.35 to 1.02, `data-table-medium` 1.54 to 0.72, `pick-list-branches` 1.58 to 0.48.
+- Third batch (run 51624004674): Popover, TreeRow, ZoomBar, SplitButton, Fieldset, MarkdownPreview, MarkdownView, List,
+  ElementHost, and one `@State` per component (each costs about 1.1 ms).
+
+Some nearly empty scenarios may never pass: `tree-empty-long` is 63 / 29, and the focus, keys, hover, drag and
+VoiceOver a tree has cost more than 29 ms by themselves. Leaving them out would only be for the timing.
 
 `reorder-list-groups`: the heights are exact all the way up (66.171875 in the text area, 74.171875 in the stack around
 it), so SwiftUI does not round the stack. The pixel comes from where the views under it are drawn.
