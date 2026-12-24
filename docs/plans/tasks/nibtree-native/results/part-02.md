@@ -51,7 +51,7 @@ For part 3: `main.swift` should call `Core.prepare()` first and end with its cod
   would have nine parameters, more than clippy allows.
 - Calls start one after the other, and each runs up to its first wait before the next starts. Reason: with a task for
   each call, two keys sent to a terminal could change places.
-- A call before `nibtree_start` is answered with an error once the core starts. Reason: before that there is no callback.
+- A call before `nibtree_start` is answered with an error once the core starts. Reason: no callback exists yet.
 - After `nibtree_shutdown` no event or stream message starts, but commands that still run may reply, so the context
   pointer must live until the process ends.
 - `nibtree_start` picks the settings folder again, so a program that skips `nibtree_prepare` never uses `~/.nibtree`.
