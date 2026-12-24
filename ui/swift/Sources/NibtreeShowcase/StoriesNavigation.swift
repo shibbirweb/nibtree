@@ -12,6 +12,7 @@ extension Stories {
             }
         },
         Story("TabStrip", group: "Navigation") { TabStripStory() },
+        Story("SessionTabs", group: "Navigation") { SessionTabsStory() },
         Story("ActivityBar", group: "Navigation") {
             NActivityBar(
                 entries: [

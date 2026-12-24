@@ -9,6 +9,7 @@ enum NavigationNode: Sendable {
         NEditorTabData, active: Bool, focused: Bool, layout: NEditorTabLayout, look: NEditorTabLookStyle, lifted: Bool,
         closable: Bool)
     case tabStrip(TabStripProps)
+    case sessionTabs(SessionTabsProps)
     case activityBar(entries: [NActivityEntry], active: String?, label: String, side: NActivityBarSide)
     case breadcrumbs(crumbs: [NCrumb], label: String, open: Int?, variant: NBreadcrumbs.Variant, at: ScenarioFixed?)
 
@@ -45,6 +46,11 @@ enum NavigationNode: Sendable {
                     look: node.string("look").flatMap(NEditorTabLookStyle.init) ?? .flat,
                     newLabel: node.string("newLabel") ?? "New tab", closable: node.flag("closable"),
                     addable: node.flag("addable"), trailing: ResolvedNode.list(node.slots?["trailing"])))
+        case "SessionTabs":
+            self = .sessionTabs(
+                SessionTabsProps(
+                    sessions: (node.list("sessions") ?? []).compactMap { $0.record.map(Self.session) },
+                    value: node.string("value"), label: node.string("label") ?? "", closable: node.flag("closable")))
         case "ActivityBar":
             let entries = (node.list("items") ?? []).map { entry -> NActivityEntry in
                 guard let item = entry.record else {
@@ -109,6 +115,8 @@ extension NavigationNode {
                 tab: tab, active: active, focused: focused, layout: layout, look: look, lifted: lifted,
                 closable: closable)
         case .tabStrip(let props):
+            props.view
+        case .sessionTabs(let props):
             props.view
         case .activityBar(let entries, let active, let label, let side):
             NActivityBar(entries: entries, active: .constant(active), label: label, side: side)
