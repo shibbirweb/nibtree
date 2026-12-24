@@ -20,11 +20,15 @@ struct NTextSpec {
     /// Read from the palette when drawing, so a text has no environment dependency of its own (cheaper to build).
     let tone: GMColorToken
     let strike: Bool
+    /// A word longer than the width stays whole and passes it (a Text without `overflow-wrap`).
+    var keepsWords = false
     let state = NTextState()
 
     @MainActor
     func layout(width: CGFloat?) -> NTextEngine.Layout {
-        NTextEngine.layout(text, font: font, kerning: kerning, tabular: tabular, truncate: truncate, width: width)
+        NTextEngine.layout(
+            text, font: font, kerning: kerning, tabular: tabular, truncate: truncate, width: width,
+            keepsWords: keepsWords)
     }
 }
 
@@ -101,8 +105,10 @@ private struct NTextFrame: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
         spec.state.layout = layout(proposal.width, &cache)
         spec.state.origin = bounds.origin
-        // The canvas may draw a hair past an exact fractional width: give it room, it does not clip.
-        let room = ProposedViewSize(width: bounds.width.rounded(.up) + 1, height: bounds.height)
+        // The canvas may draw a hair past an exact fractional width, or a long word past it: give it room, it does not
+        // clip.
+        let widest = spec.keepsWords ? max(bounds.width, spec.state.layout?.width ?? 0) : bounds.width
+        let room = ProposedViewSize(width: widest.rounded(.up) + 1, height: bounds.height)
         subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: room)
     }
 }

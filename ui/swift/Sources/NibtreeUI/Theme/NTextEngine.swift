@@ -20,6 +20,7 @@ public enum NTextEngine {
         let kerning: CGFloat
         let tabular: Bool
         let truncate: Bool
+        let keepsWords: Bool
         let width: CGFloat?
     }
 
@@ -49,13 +50,17 @@ public enum NTextEngine {
     }
 
     /// The lines of `text` in `width` points (nil for one unbroken line): wrapped like CSS, or cut with an ellipsis
-    /// when `truncate` is set.
+    /// when `truncate` is set. `keepsWords` leaves a word longer than the width whole, past it, as CSS does without
+    /// `overflow-wrap`.
     public static func layout(
-        _ text: String, font: NTypography.FontKey, kerning: CGFloat, tabular: Bool, truncate: Bool, width: CGFloat?
+        _ text: String, font: NTypography.FontKey, kerning: CGFloat, tabular: Bool, truncate: Bool, width: CGFloat?,
+        keepsWords: Bool = false
     ) -> Layout {
         // Rounded up to WebKit's 1/64 steps: a text offered exactly its own width must fit, not wrap.
         let limit = width.map { ($0 * 64).rounded(.up) / 64 }
-        let key = Key(text: text, font: font, kerning: kerning, tabular: tabular, truncate: truncate, width: limit)
+        let key = Key(
+            text: text, font: font, kerning: kerning, tabular: tabular, truncate: truncate, keepsWords: keepsWords,
+            width: limit)
         if let cached = layouts[key] {
             return cached
         }
@@ -67,7 +72,7 @@ public enum NTextEngine {
             if truncate {
                 lines = [truncated(string, full: full, limit: limit)]
             } else {
-                lines = wrapped(string, width: limit)
+                lines = wrapped(string, width: limit, keepsWords: keepsWords)
             }
         }
         let widest = lines.map { CGFloat(CTLineGetTypographicBounds($0, nil, nil, nil)) }.max() ?? 0
@@ -94,16 +99,38 @@ public enum NTextEngine {
         return CTLineCreateTruncatedLine(full, Double(limit), .end, dots) ?? full
     }
 
-    private static func wrapped(_ string: NSAttributedString, width: CGFloat) -> [CTLine] {
+    /// The start of `text` that fits in `width`, with no ellipsis: when `text-overflow` cuts a span, the ellipsis has
+    /// the font and the color of the box around it, so the caller draws it.
+    static func start(of text: String, font: NTypography.FontKey, width: CGFloat) -> String {
+        let string = attributed(text, font: NTypography.nsFont(font), kerning: 0, tabular: false)
+        let typesetter = CTTypesetterCreateWithAttributedString(string)
+        let count = CTTypesetterSuggestClusterBreak(typesetter, 0, Double(max(0, width)))
+        return string.attributedSubstring(from: NSRange(location: 0, length: min(count, string.length))).string
+    }
+
+    private static func wrapped(_ string: NSAttributedString, width: CGFloat, keepsWords: Bool) -> [CTLine] {
         let typesetter = CTTypesetterCreateWithAttributedString(string)
         var lines: [CTLine] = []
         var start = 0
         while start < string.length {
-            let count = max(1, CTTypesetterSuggestLineBreak(typesetter, start, Double(width)))
+            var count = max(1, CTTypesetterSuggestLineBreak(typesetter, start, Double(width)))
+            if keepsWords {
+                count = max(count, wordLength(string.string, from: start))
+            }
             lines.append(CTTypesetterCreateLine(typesetter, CFRange(location: start, length: count)))
             start += count
         }
         return lines
+    }
+
+    /// How far it is from `start`, a line's first character, to the first place where a line may break.
+    private static func wordLength(_ text: String, from start: Int) -> Int {
+        let text = text as CFString
+        let rest = CFRange(location: start, length: CFStringGetLength(text) - start)
+        let words = CFStringTokenizerCreate(nil, text, rest, kCFStringTokenizerUnitLineBreak, nil)
+        CFStringTokenizerAdvanceToNextToken(words)
+        let word = CFStringTokenizerGetCurrentTokenRange(words)
+        return word.location == kCFNotFound ? 0 : word.location + word.length - start
     }
 
     /// Draws `layout` in a context whose origin is the text's top left, one line per `line.height`, each on its
