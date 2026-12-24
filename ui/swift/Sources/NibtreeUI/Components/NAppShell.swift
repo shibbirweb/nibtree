@@ -207,8 +207,9 @@ public struct NAppShell<
 
     /// Content in a column that fills its box and is cut at it, like the web's flex panels.
     private func filled(_ content: some View, spills: Bool = false) -> some View {
-        NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start, fills: true) { content }
-            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+        let column = NStackLayout(
+            axis: .vertical, spacing: 0, align: .stretch, justify: .start, fills: true, boxed: true)
+        return column { content }
             .clipShape(NAppShellClip(radius: look.rounded ? GMAppShellTokens.panelRadius : 0, spills: spills))
     }
 

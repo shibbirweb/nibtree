@@ -67,11 +67,6 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
         }
         .contentShape(Rectangle())
         .onContinuousHover { phase in hovered(phase) }
-        .onChange(of: keyboard) { _, groupId in
-            if let groupId {
-                onFocus?(groupId)
-            }
-        }
         .onDisappear { watch.stop() }
         .layoutValue(key: NStackGrows.self, value: true)
     }
@@ -80,11 +75,10 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
     private func section(_ entry: Entry, index: Int) -> some View {
         let column = NStackLayout(
             axis: .vertical, spacing: 0, align: .stretch, justify: .start, insets: look.insets(of: entry.rect),
-            fills: true)
+            fills: true, boxed: true)
         return column { group(entry, index) }
-            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
             .clipShape(NSplitGridClip(style: look))
-            .focused($keyboard, equals: entry.id)
+            .modifier(NSplitGridFocus(groupId: entry.id, onFocus: onFocus, keyboard: $keyboard))
             .accessibilityElement(children: .contain)
             .accessibilityLabel(groups.count > 1 ? "Editor group \(index + 1)" : "Editor")
             .accessibilityAddTraits(focused == entry.id ? .isSelected : [])

@@ -147,3 +147,26 @@ final class NSplitGridWatch {
         press = nil
     }
 }
+
+/// Tells the app when the keyboard enters a group. A focus watch costs more than all the rest of a group, so a grid
+/// whose app does not listen has none.
+struct NSplitGridFocus: ViewModifier {
+    let groupId: String
+    let onFocus: ((String) -> Void)?
+    /// The group the keyboard is in.
+    let keyboard: FocusState<String?>.Binding
+
+    func body(content: Content) -> some View {
+        if let onFocus {
+            content
+                .focused(keyboard, equals: groupId)
+                .onChange(of: keyboard.wrappedValue) { _, now in
+                    if now == groupId {
+                        onFocus(groupId)
+                    }
+                }
+        } else {
+            content
+        }
+    }
+}

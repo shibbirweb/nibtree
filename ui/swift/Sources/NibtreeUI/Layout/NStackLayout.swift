@@ -16,6 +16,8 @@ struct NStackLayout: Layout {
     var height: CGFloat?
     var minHeight: CGFloat?
     var width: CGFloat?
+    /// Exactly the room on offer: content too long for it goes off the end.
+    var boxed = false
 
     private func main(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.width : size.height }
     private func cross(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.height : size.width }
@@ -106,6 +108,9 @@ struct NStackLayout: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        if boxed, let width = proposal.width, let height = proposal.height, width.isFinite, height.isFinite {
+            return CGSize(width: width, height: height)
+        }
         let size = flexSize(proposal: set(proposal), subviews: subviews, cache: &cache)
         return CGSize(
             width: width ?? size.width, height: height ?? max(size.height, minHeight ?? size.height))

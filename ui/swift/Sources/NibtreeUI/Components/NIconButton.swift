@@ -60,11 +60,8 @@ extension NIconButton {
     public var body: some View {
         NButtonFrame(look: look) {
             NButtonFace(look: look, hovering: hovering && !disabled)
-            label
-                .environment(\.nibtreeCurrentColor, look.colors.text)
-                .layoutValue(key: NButtonPart.self, value: .label)
-            if look.spinning {
-                NButtonExtras(look: look, spinning: true, badge: nil)
+            if Label.self != EmptyView.self || look.spinning {
+                NButtonExtras(look: look, spinning: look.spinning, badge: nil, label: label)
             }
         }
         .opacity(disabled ? look.disabledOpacity : 1)
