@@ -72,12 +72,35 @@ enum NAppHeaderPart: LayoutValueKey {
 struct NAppHeaderFrame: Layout {
     let look: NAppHeaderLook
 
-    private func part(_ part: NAppHeaderPart.Part, _ subviews: Subviews) -> LayoutSubview? {
-        subviews.first { $0[NAppHeaderPart.self] == part }
+    /// The views of the menu row, one under the other, and of the end side.
+    private static let menuRow = NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start)
+    private static let endRow = NShrinkRow(spacing: GMAppHeaderTokens.sideGap, wraps: true)
+
+    /// The views of a part, which stand next to each other.
+    private func views(_ part: NAppHeaderPart.Part, _ subviews: Subviews) -> Subviews {
+        let all = subviews.indices.filter { subviews[$0][NAppHeaderPart.self] == part }
+        return subviews[(all.first ?? 0)..<(all.last.map { $0 + 1 } ?? 0)]
+    }
+
+    private func menuSize(_ subviews: Subviews, width: CGFloat?) -> CGSize? {
+        let views = views(.menu, subviews)
+        guard !views.isEmpty else {
+            return nil
+        }
+        var sizes = Self.menuRow.makeCache(subviews: views)
+        return Self.menuRow.sizeThatFits(
+            proposal: ProposedViewSize(width: width, height: nil), subviews: views, cache: &sizes)
     }
 
     private func menuHeight(_ subviews: Subviews, width: CGFloat?) -> CGFloat? {
-        part(.menu, subviews)?.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+        menuSize(subviews, width: width)?.height
+    }
+
+    private func endSize(_ subviews: Subviews, width: CGFloat?) -> CGSize {
+        let views = views(.end, subviews)
+        var sizes = Self.endRow.makeCache(subviews: views)
+        return Self.endRow.sizeThatFits(
+            proposal: ProposedViewSize(width: width, height: nil), subviews: views, cache: &sizes)
     }
 
     private func menuWidth(_ width: CGFloat) -> CGFloat { max(0, width - look.menuLeft) }
@@ -88,11 +111,10 @@ struct NAppHeaderFrame: Layout {
         if let offer {
             return CGSize(width: offer, height: height)
         }
-        let sides = [NAppHeaderPart.Part.start, .end].reduce(CGFloat(0)) { width, side in
-            width + (part(side, subviews)?.sizeThatFits(.unspecified).width ?? 0)
-        }
+        let start = views(.start, subviews).first?.sizeThatFits(.unspecified).width ?? 0
+        let sides = start + endSize(subviews, width: nil).width
         let natural = look.leading + sides + GMAppHeaderTokens.gap + GMAppHeaderTokens.paddingX
-        let menu = part(.menu, subviews)?.sizeThatFits(.unspecified).width ?? 0
+        let menu = menuSize(subviews, width: nil)?.width ?? 0
         return CGSize(width: max(natural, look.menuLeft + menu), height: height)
     }
 
@@ -100,27 +122,34 @@ struct NAppHeaderFrame: Layout {
         let rowWidth = menuWidth(bounds.width)
         let menu = menuHeight(subviews, width: rowWidth)
         let middle = bounds.minY + look.middle(menu: menu)
-        let end = part(.end, subviews)?.sizeThatFits(.unspecified).width ?? 0
+        let end = endSize(subviews, width: nil).width
         let sides = look.sides(width: bounds.width, end: end)
         for subview in subviews {
             switch subview[NAppHeaderPart.self] {
             case .face:
                 subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
-            case .menu:
-                subview.place(
-                    at: CGPoint(x: bounds.minX + look.menuLeft, y: bounds.minY), anchor: .topLeading,
-                    proposal: ProposedViewSize(width: rowWidth, height: menu))
+            case .menu, .end:
+                break
             case .start:
                 subview.place(
                     at: CGPoint(x: bounds.minX + look.leading, y: middle), anchor: .leading,
                     proposal: ProposedViewSize(width: sides.start, height: nil))
-            case .end:
-                // Packed at the right: what does not fit goes on to the left, over the start side.
-                subview.place(
-                    at: CGPoint(x: bounds.maxX - GMAppHeaderTokens.paddingX, y: middle), anchor: .trailing,
-                    proposal: ProposedViewSize(width: sides.end, height: nil))
             }
         }
+        let bar = CGRect(x: bounds.minX + look.menuLeft, y: bounds.minY, width: rowWidth, height: menu ?? 0)
+        let menuViews = views(.menu, subviews)
+        var menuSizes = Self.menuRow.makeCache(subviews: menuViews)
+        Self.menuRow.placeSubviews(
+            in: bar, proposal: ProposedViewSize(bar.size), subviews: menuViews, cache: &menuSizes)
+        // Packed at the right: what does not fit goes on to the left, over the start side.
+        let packed = endSize(subviews, width: sides.end)
+        let corner = CGPoint(
+            x: bounds.maxX - GMAppHeaderTokens.paddingX - packed.width, y: middle - packed.height / 2)
+        let endViews = views(.end, subviews)
+        var endSizes = Self.endRow.makeCache(subviews: endViews)
+        Self.endRow.placeSubviews(
+            in: CGRect(origin: corner, size: packed), proposal: ProposedViewSize(width: sides.end, height: nil),
+            subviews: endViews, cache: &endSizes)
     }
 }
 
