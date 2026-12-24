@@ -142,8 +142,11 @@ Fixed so far, all built and tested (run 51610676470, job 159521952641: 710 tests
 - CommandPalette, Dialog, RichEditorHost, Tree: one layout each; the highlight and a page that fits need no second pass
   and no AppKit view.
 
-Pushed after it, not yet seen by CI: Stack, Button, SplitGrid, WindowLayer, MenuBar, CodeBlock, MediaView,
-TerminalScreen, ReorderList (empty), AppShell, EmptyState.
+- Second batch, built and in timing (run 51612035722): Stack, Button, SplitGrid, WindowLayer, MenuBar, CodeBlock,
+  MediaView, TerminalScreen, ReorderList (empty), AppShell, EmptyState, PickList and DataTable (rows of only words are
+  one canvas), AppHeader.
+- Third batch, committed after it: Popover, TreeRow, ZoomBar, SplitButton, Fieldset, MarkdownPreview, MarkdownView, List,
+  ElementHost, SplitGrid's pointer.
 
 `reorder-list-groups`: the heights are exact all the way up (66.171875 in the text area, 74.171875 in the stack around
 it), so SwiftUI does not round the stack. The pixel comes from where the views under it are drawn.
