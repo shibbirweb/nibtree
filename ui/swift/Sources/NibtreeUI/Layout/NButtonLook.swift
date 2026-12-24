@@ -48,6 +48,8 @@ struct NButtonLook: Sendable {
     var countFollowsText = false
     /// A label view after the count (an icon button's children), not in the words' place.
     var labelLast = false
+    /// The label's place is there with nothing in it, so the gap before it is too (a ghost button with only an icon).
+    var emptyLabel = false
     /// A label view gives way when the button is squeezed (a ghost button's `min-width: 0`).
     var labelShrinks = false
     /// The words underlined under the pointer, as a link's.
@@ -89,6 +91,12 @@ struct NButtonLook: Sendable {
         return layout
     }
 
+    /// The words' width, or nil without any.
+    @MainActor
+    private var wordsWidth: CGFloat? {
+        words.text.isEmpty ? (emptyLabel ? 0 : nil) : Self.lines(words).width
+    }
+
     /// The x of each part from the content's left, and the content's width; `label` is a label view's width.
     @MainActor
     func parts(label: CGFloat?) -> (lead: CGFloat, words: CGFloat, count: CGFloat, trailing: CGFloat, width: CGFloat) {
@@ -104,8 +112,8 @@ struct NButtonLook: Sendable {
             return start
         }
         let lead = leadPoints.map(add) ?? 0
-        let wordsWidth = labelLast ? nil : label ?? (words.text.isEmpty ? nil : Self.lines(words).width)
-        var wordsX = wordsWidth.map(add) ?? x
+        let labelWidth = labelLast ? nil : label ?? wordsWidth
+        var wordsX = labelWidth.map(add) ?? x
         let countX = count.map { add(Self.lines($0).width) } ?? x
         if labelLast, let label {
             wordsX = add(label)
@@ -176,6 +184,7 @@ extension NButtonLook {
         fixedWidth = size == .tiny && iconOnly ? GMButtonTokens.iconOnlyTinyWidth : nil
         maxWidth = variant == .ghost ? GMButtonTokens.ghostMaxWidth : .infinity
         labelShrinks = variant == .ghost && labelled
+        emptyLabel = variant == .ghost && iconOnly
     }
 }
 
