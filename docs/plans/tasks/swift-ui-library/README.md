@@ -188,7 +188,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 34 PeekPanel
 - [x] Part 35 TabStrip
 - [x] Part 36 SessionTabs
-- [ ] Part 37 SplitGrid
+- [x] Part 37 SplitGrid
 - [ ] Part 38 AppHeader
 - [ ] Part 39 AppShell
 - [ ] Part 40 FormatToolbar
