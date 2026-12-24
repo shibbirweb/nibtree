@@ -165,7 +165,7 @@ this order.
 - [x] Plan drafted 2026-12-25.
 - [x] Part 1 Packages, CI and an empty window
 - [x] Part 2 The Rust side of the bridge
-- [ ] Part 3 The Swift client and the messy demo
+- [x] Part 3 The Swift client and the messy demo
 - [ ] Part 4 A window that opens a real repository
 - [ ] Part 5 Pictures of both apps side by side
 - [ ] Part 6 Settings store and color themes
