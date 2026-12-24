@@ -146,5 +146,66 @@
         }
       ]
     }
+  },
+  {
+    "id": "text-area-mono-rows",
+    "width": 320,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "sm",
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "TextArea",
+          "props": {
+            "value": "line small",
+            "mono": true,
+            "rows": "small"
+          }
+        },
+        {
+          "component": "Text",
+          "text": "Under small"
+        },
+        {
+          "component": "TextArea",
+          "props": {
+            "value": "line normal",
+            "mono": true,
+            "rows": "normal"
+          }
+        },
+        {
+          "component": "Text",
+          "text": "Under normal"
+        },
+        {
+          "component": "TextArea",
+          "props": {
+            "value": "line large",
+            "mono": true,
+            "rows": "large"
+          }
+        },
+        {
+          "component": "Text",
+          "text": "Under large"
+        },
+        {
+          "component": "TextArea",
+          "props": {
+            "value": "line xlarge",
+            "mono": true,
+            "rows": "xlarge"
+          }
+        },
+        {
+          "component": "Text",
+          "text": "Under xlarge"
+        }
+      ]
+    }
   }
 ]

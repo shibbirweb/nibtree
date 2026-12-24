@@ -42,7 +42,8 @@ struct NTextAreaLook: Sendable {
     /// The box's height: the rows' lines with padding and border, or the set height.
     var boxHeight: CGFloat {
         switch height {
-        case .rows: CGFloat(rows.count) * line.height + 2 * (GMInputTokens.paddingY + NInputLook.border)
+        // WebKit makes the rows a whole number of points high, which shows with the mono text's 17.4 point lines.
+        case .rows: (CGFloat(rows.count) * line.height).rounded() + 2 * (GMInputTokens.paddingY + NInputLook.border)
         case .short: GMTextAreaTokens.shortHeight
         case .tall: GMTextAreaTokens.tallHeight
         }
