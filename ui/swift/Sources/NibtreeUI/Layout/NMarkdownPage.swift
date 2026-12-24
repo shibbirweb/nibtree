@@ -14,9 +14,9 @@ final class NMarkdownPage: @unchecked Sendable {
         let turned: Set<Int>
     }
 
-    /// `.md-body`'s own sizes in markdown.css.
-    private static let widest: CGFloat = 920
-    private static let padding = EdgeInsets(top: 20, leading: 32, bottom: 48, trailing: 32)
+    /// `.md-body`'s own sizes in markdown.css, which `NRichEditorHost` gives an AppKit editor too.
+    static let widest: CGFloat = 920
+    static let padding = EdgeInsets(top: 20, leading: 32, bottom: 48, trailing: 32)
 
     /// The pages in use, and the HTML of the sources; both are emptied when their text passes `limit` characters.
     @MainActor private static var pages: [Key: NMarkdownPage] = [:]

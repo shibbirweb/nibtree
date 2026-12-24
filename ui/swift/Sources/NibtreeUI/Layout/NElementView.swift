@@ -111,11 +111,23 @@ final class NElementView: NSView {
 
     override func didAddSubview(_ subview: NSView) {
         super.didAddSubview(subview)
+        subview.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(mountedMoved), name: NSView.frameDidChangeNotification, object: subview)
         needsLayout = true
+    }
+
+    /// A mounted view changed its own frame, such as an editor whose text got another line.
+    @objc private func mountedMoved() {
+        if sizesHost {
+            needsLayout = true
+        }
     }
 
     override func willRemoveSubview(_ subview: NSView) {
         super.willRemoveSubview(subview)
+        NotificationCenter.default.removeObserver(
+            self, name: NSView.frameDidChangeNotification, object: subview)
         needsLayout = true
     }
 

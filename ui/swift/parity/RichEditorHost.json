@@ -1,0 +1,126 @@
+[
+  {
+    "id": "rich-editor-host-document",
+    "width": 560,
+    "height": 320,
+    "node": {
+      "component": "RichEditorHost",
+      "props": {
+        "label": "Release notes",
+        "variant": "editor",
+        "html": [
+          "<div class=\"md-block\"><h1>Release notes</h1></div>",
+          "<div class=\"md-block\"><p>Type here. <strong>Bold</strong> and <code>code</code> work,",
+          " and so does a <a href=\"#\">link</a>.</p></div>",
+          "<div class=\"md-block\"><ul><li>Search in Settings</li><li>Faster scrolling in long files</li></ul></div>"
+        ]
+      }
+    }
+  },
+  {
+    "id": "rich-editor-host-preview",
+    "width": 480,
+    "height": 240,
+    "node": {
+      "component": "RichEditorHost",
+      "props": {
+        "label": "README.md",
+        "variant": "preview",
+        "html": [
+          "<div class=\"md-block\"><h2>Setup</h2></div>",
+          "<div class=\"md-block\"><p>Install it, then open the folder.</p></div>"
+        ]
+      }
+    }
+  },
+  {
+    "id": "rich-editor-host-notice",
+    "width": 560,
+    "height": 340,
+    "node": {
+      "component": "RichEditorHost",
+      "props": {
+        "label": "Release notes",
+        "notice": "This file is read-only: it is outside the repository.",
+        "html": [
+          "<div class=\"md-block\"><h1>Release notes</h1></div>",
+          "<div class=\"md-block\"><p>Type here. <strong>Bold</strong> and <code>code</code> work,",
+          " and so does a <a href=\"#\">link</a>.</p></div>",
+          "<div class=\"md-block\"><ul><li>Search in Settings</li><li>Faster scrolling in long files</li></ul></div>"
+        ]
+      }
+    }
+  },
+  {
+    "id": "rich-editor-host-loading",
+    "width": 420,
+    "height": 140,
+    "node": {
+      "component": "RichEditorHost",
+      "props": {
+        "label": "README.md",
+        "status": "Loading editor...",
+        "variant": "editor"
+      }
+    }
+  },
+  {
+    "id": "rich-editor-host-failed",
+    "width": 420,
+    "height": 320,
+    "node": {
+      "component": "RichEditorHost",
+      "props": {
+        "label": "README.md",
+        "status": "The editor failed to load: its module could not be read. Close this tab and open it again.",
+        "notice": "This file is read-only: it has a table that would change here. Use the text editor for it."
+      }
+    }
+  },
+  {
+    "id": "rich-editor-host-notice-wraps",
+    "width": 360,
+    "height": 360,
+    "node": {
+      "component": "RichEditorHost",
+      "props": {
+        "label": "README.md",
+        "notice": "This file is read-only: it has a table that would change here. Use the text editor for it.",
+        "html": [
+          "<div class=\"md-block\"><h2>Setup</h2></div>",
+          "<div class=\"md-block\"><p>Install it, then open the folder.</p></div>"
+        ]
+      }
+    }
+  },
+  {
+    "id": "rich-editor-host-wide",
+    "width": 1100,
+    "height": 260,
+    "node": {
+      "component": "RichEditorHost",
+      "props": {
+        "label": "README.md",
+        "notice": "This file is read-only: it is outside the repository.",
+        "html": [
+          "<div class=\"md-block\"><h2>Setup</h2></div>",
+          "<div class=\"md-block\"><p>Install it, then open the folder.</p></div>"
+        ]
+      }
+    }
+  },
+  {
+    "id": "rich-editor-host-empty",
+    "width": 320,
+    "height": 120,
+    "node": {
+      "component": "RichEditorHost",
+      "props": {
+        "label": "Empty",
+        "status": "",
+        "notice": "",
+        "variant": "preview"
+      }
+    }
+  }
+]
