@@ -38,8 +38,6 @@ dialog-message
 dialog-icon
 pick-list-pinned-only
 pick-list-nothing
-pick-list-empty
-data-table-cells
 data-table-long-names
 data-table-large
 data-table-empty-plain
@@ -64,11 +62,7 @@ code-block-output
 code-block-boxes
 window-layer-bar-only
 window-layer-empty
-split-button-action-disabled
 menu-bar-empty
 table-empty
-list-plain
 button-sizes
 text-sizes
-table-widths
-patch-view-fills
