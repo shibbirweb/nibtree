@@ -6,12 +6,25 @@ import { CHANNEL_TOLERANCE } from "./compare";
 /** The window every scenario is drawn in; a component's `vw` and `vh` are shares of it. */
 export const PAGE_SIZE = { width: 1000, height: 800 } as const;
 
+/** WebKit leaves out a block with `content-visibility: auto` that it takes for off screen, such as the first one of a
+ *  Markdown editor that lost the focus. The picture shows them all, each still a box of its own as with `auto`. */
+async function drawEveryBlock(): Promise<void> {
+  for (const block of document.querySelectorAll<HTMLElement>("#frame *")) {
+    if (getComputedStyle(block).getPropertyValue("content-visibility") === "auto") {
+      block.style.setProperty("content-visibility", "visible");
+      block.style.setProperty("contain", "layout style paint");
+    }
+  }
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+}
+
 /**
  * The scenario's frame as WebKit draws it, animations at rest: endless ones at their start, others at their end. The
  * app's page hides what its window has no room for, so a larger frame gets a larger window for its picture, and a few
  * frames to draw what came into view (an editor draws only the lines in sight).
  */
 export async function framePicture(page: Page, path?: string): Promise<Buffer> {
+  await page.evaluate(drawEveryBlock);
   const frame = page.locator("#frame");
   const box = await frame.boundingBox();
   const width = Math.max(PAGE_SIZE.width, Math.ceil(box?.width ?? 0));
