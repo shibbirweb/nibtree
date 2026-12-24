@@ -4,7 +4,7 @@ Branch `feat/GM-215-swift-test-everything`, draft PR #271 into `feat/GM-146-swif
 
 ## Stage 1: build, tests, stories
 
-Passed: CI run 51554144719, job 159333113314 (build with warnings as errors, 710 tests, every story). Fixed:
+Passed, last on `d4b1a9ac`: CI run 51597544190, job 159495281886 (build with warnings as errors, tests, every story). Fixed:
 
 - `NNotice`: its `body` sits in an extension, where Swift does not make it a view builder, so it needs `return`.
 - `NListCore.onNearEnd`: a plain closure, as the list's own is; the main actor type refused it.
@@ -127,3 +127,16 @@ Most are empty or very small scenarios: what costs is a component's fixed part (
 - MarkdownEditor (or WebKit): once the editor lost the focus, its first block was not drawn in the pictures. Seen only
   there; worth a look in the app: open a file in the rich editor, then click outside it.
 - `PatchView.svelte`: an empty line after every patch, before the note.
+
+## Handoff
+
+- Done: stage 1, and stage 2 but for one scenario. Both frontend jobs pass on `d4b1a9ac`.
+- Left: `reorder-list-groups` (Stage 2, Open), then stage 3: 97 speed scenarios, 3 of them baseline rows.
+- Not seen by any check: everything the "By hand" lines of parts 8 to 57 name. No app ran.
+- Decisions for the advisor: the speed check is three CI jobs (`ci.yml`), so there are five Swift jobs, not three.
+  `toast-host-one` and `toast-host-long` are 20 points wider and `list-long-names` got its missing names; no limit
+  changed.
+- For the chapters (D10): `Swift-UI-WebKit.md` lacks the rules found here: the ellipsis of a cut span, long words,
+  breaks around a slash, wrapped text in a column, bullets, the caret's room, `content-visibility`.
+- CI: macOS jobs that wait about 15 minutes are cancelled. `gh run rerun --job <id>` starts one again, once its run has
+  ended. A push cancels the run before it, so push rarely.
