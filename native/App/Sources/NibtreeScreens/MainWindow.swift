@@ -26,3 +26,11 @@ public final class MainWindow: NSWindow {
         center()
     }
 }
+
+func brokenOnPurpose() -> Int {
+    "not a number"
+}
+
+func warnsOnPurpose() {
+    let neverUsed = 1
+}
