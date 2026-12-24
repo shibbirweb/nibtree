@@ -1,0 +1,229 @@
+[
+  {
+    "id": "diff-frame-split",
+    "width": 640,
+    "height": 200,
+    "node": {
+      "component": "DiffFrame",
+      "props": {
+        "label": "server.ts",
+        "layout": "split",
+        "sideLabels": { "original": "Index", "modified": "Working tree" },
+        "ratio": 0.5
+      },
+      "slots": {
+        "original": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 3000;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" }
+            ]
+          }
+        ],
+        "modified": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const port = Number(env.PORT ?? 3000);"
+              },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff-frame-ratio",
+    "width": 640,
+    "height": 200,
+    "node": {
+      "component": "DiffFrame",
+      "props": {
+        "label": "server.ts",
+        "sideLabels": { "original": "Index", "modified": "Working tree" },
+        "ratio": 0.35
+      },
+      "slots": {
+        "original": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 3000;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" }
+            ]
+          }
+        ],
+        "modified": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const port = Number(env.PORT ?? 3000);"
+              },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff-frame-connected",
+    "width": 640,
+    "height": 200,
+    "node": {
+      "component": "DiffFrame",
+      "props": {
+        "label": "server.ts",
+        "sideLabels": { "original": "Index", "modified": "Working tree" },
+        "ribbons": [
+          { "index": 0, "kind": "modified", "aTop": 8, "aBottom": 26, "bTop": 8, "bBottom": 26 },
+          { "index": 1, "kind": "added", "aTop": 60, "aBottom": 60, "bTop": 60, "bBottom": 96 },
+          { "index": 2, "kind": "deleted", "aTop": 100, "aBottom": 136, "bTop": 124, "bBottom": 124 }
+        ],
+        "applySide": "left",
+        "apply": true,
+        "applyTitle": "Stage this change",
+        "ratio": 0.4,
+        "ruler": true
+      },
+      "slots": {
+        "original": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 3000;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" }
+            ]
+          }
+        ],
+        "modified": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const port = Number(env.PORT ?? 3000);"
+              },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ],
+        "overview": [{ "component": "Stack", "props": { "surface": "alt", "grow": true }, "children": [] }]
+      }
+    }
+  },
+  {
+    "id": "diff-frame-revert",
+    "width": 640,
+    "height": 200,
+    "node": {
+      "component": "DiffFrame",
+      "props": {
+        "label": "server.ts",
+        "sideLabels": { "original": "Index", "modified": "Working tree" },
+        "ribbons": [
+          { "index": 0, "kind": "modified", "aTop": 8, "aBottom": 26, "bTop": 8, "bBottom": 26 },
+          { "index": 1, "kind": "added", "aTop": 60, "aBottom": 60, "bTop": 60, "bBottom": 96 },
+          { "index": 2, "kind": "deleted", "aTop": 100, "aBottom": 136, "bTop": 124, "bBottom": 124 }
+        ],
+        "applySide": "right",
+        "apply": true,
+        "revert": true,
+        "applyTitle": "Stage this change",
+        "revertTitle": "Revert this change",
+        "colors": "newToOld",
+        "ratio": 0.6
+      },
+      "slots": {
+        "original": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 3000;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" }
+            ]
+          }
+        ],
+        "modified": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const port = Number(env.PORT ?? 3000);"
+              },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff-frame-ribbons",
+    "width": 640,
+    "height": 200,
+    "node": {
+      "component": "DiffFrame",
+      "props": {
+        "label": "server.ts",
+        "sideLabels": { "original": "Index", "modified": "Working tree" },
+        "ribbons": [
+          { "index": 0, "kind": "modified", "aTop": 8, "aBottom": 26, "bTop": 8, "bBottom": 26 },
+          { "index": 1, "kind": "added", "aTop": 60, "aBottom": 60, "bTop": 60, "bBottom": 96 },
+          { "index": 2, "kind": "deleted", "aTop": 100, "aBottom": 136, "bTop": 124, "bBottom": 124 }
+        ],
+        "colors": "oldToNew"
+      },
+      "slots": {
+        "original": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 3000;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" }
+            ]
+          }
+        ],
+        "modified": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const port = Number(env.PORT ?? 3000);"
+              },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ]
+      }
+    }
+  }
+]
