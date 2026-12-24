@@ -1,4 +1,4 @@
-<!-- The scenario at its width on the theme's panel color, marked ready once fonts are loaded. -->
+<!-- The scenario at its width on the theme's panel color, marked ready once fonts and pictures are loaded. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import type { Scenario } from "../../../swift/scripts/parity/scenario";
@@ -7,8 +7,16 @@
   let { scenario }: { scenario: Scenario | null } = $props();
   let ready = $state(false);
 
+  /** Every image decoded (or failed), and a frame for a component that sizes itself once its image has loaded. */
+  async function picturesLoaded(): Promise<void> {
+    if (document.images.length > 0) {
+      await Promise.all(Array.from(document.images, (image) => image.decode().catch(() => undefined)));
+      await new Promise((done) => requestAnimationFrame(done));
+    }
+  }
+
   onMount(() => {
-    void document.fonts.ready.then(() => (ready = true));
+    void document.fonts.ready.then(picturesLoaded).then(() => (ready = true));
   });
 </script>
 

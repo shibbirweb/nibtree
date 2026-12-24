@@ -17,6 +17,7 @@ enum EditorNode: Sendable {
     case peekPanel(PeekPanelProps)
     case formatToolbar(FormatToolbarProps)
     case commitGraph(CommitGraphProps)
+    case imageCanvas(ImageCanvasProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -121,6 +122,13 @@ enum EditorNode: Sendable {
                     row: CommitGraphProps.row(node.record("row")), laneCount: Int(node.number("laneCount") ?? 1),
                     rowHeight: node.string("rowHeight").flatMap(NRowHeight.init(rawValue:)) ?? .relaxed,
                     head: node.flag("head"), merge: node.flag("merge"), nodeOnly: node.flag("nodeOnly")))
+        case "ImageCanvas":
+            // A list of pieces, as an image is too long for one line of JSON.
+            let pieces = (node.list("src") ?? []).compactMap(\.text)
+            self = .imageCanvas(
+                ImageCanvasProps(
+                    src: node.string("src") ?? pieces.joined(), alt: node.string("alt") ?? "",
+                    scale: node.number("scale")))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -208,6 +216,8 @@ extension EditorNode {
         case .formatToolbar(let props):
             props.view
         case .commitGraph(let props):
+            props.view
+        case .imageCanvas(let props):
             props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
