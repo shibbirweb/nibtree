@@ -72,6 +72,8 @@ extension EditorNode {
             props.view
         case .mergeView(let props):
             props.view
+        case .terminalScreen(let props):
+            props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
         }

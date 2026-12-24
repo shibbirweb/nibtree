@@ -30,23 +30,7 @@ enum EditorNode: Sendable {
     case diffView(DiffViewProps)
     case mergeFrame(MergeFrameProps)
     case mergeView(MergeViewProps)
-
-    struct FontSampleProps: Sendable {
-        let lines: [NSampleLine]
-        let label: String
-        let variant: NFontSample.Variant
-        let fontFamily: String?
-        let fontSize, letterSpacing, lineHeight: Double?
-        let fontWeight, boldWeight: Int?
-        let ligatures: Bool
-    }
-
-    struct MergeStackFrameProps: Sendable {
-        let label: String
-        let labels: NMergeLabels
-        let fileName: String
-        let topHeight, ratio: Double
-    }
+    case terminalScreen(TerminalScreenProps)
 
     init?(_ node: ScenarioNode) {
         switch node.component {
@@ -263,6 +247,17 @@ enum EditorNode: Sendable {
                     language: node.string("language").flatMap(NCodeLanguage.init(rawValue:)) ?? .plain,
                     height: node.string("height").flatMap(NViewHeight.init(rawValue:)) ?? .fill,
                     label: node.string("label") ?? "", apply: node.flag("apply"), ignore: node.flag("ignore")))
+        case "TerminalScreen":
+            self = .terminalScreen(
+                TerminalScreenProps(
+                    id: node.string("id"),
+                    height: node.string("height").flatMap(NViewHeight.init(rawValue:)) ?? .fill,
+                    hidden: node.flag("hidden"),
+                    status: node.string("status").flatMap(NTerminalScreenStatus.init(rawValue:)) ?? .ready,
+                    message: node.string("message") ?? "", detail: node.string("detail") ?? "",
+                    ligatures: node.flag("ligatures"), dropTarget: node.flag("dropTarget"),
+                    bell: Int(node.number("bell") ?? 0), retry: node.flag("retry"),
+                    children: ResolvedNode.list(node.children)))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in

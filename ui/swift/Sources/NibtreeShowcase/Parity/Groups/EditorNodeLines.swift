@@ -1,7 +1,24 @@
 import NibtreeUI
 
-/// The Editor group's lines, read from a scenario's lists.
+/// The Editor group's lines, read from a scenario's lists, and the props of its first components.
 extension EditorNode {
+    struct FontSampleProps: Sendable {
+        let lines: [NSampleLine]
+        let label: String
+        let variant: NFontSample.Variant
+        let fontFamily: String?
+        let fontSize, letterSpacing, lineHeight: Double?
+        let fontWeight, boldWeight: Int?
+        let ligatures: Bool
+    }
+
+    struct MergeStackFrameProps: Sendable {
+        let label: String
+        let labels: NMergeLabels
+        let fileName: String
+        let topHeight, ratio: Double
+    }
+
     /// A text prop, or its list of lines when it is too long for one line of JSON.
     static func text(_ node: ScenarioNode, _ name: String) -> String {
         node.string(name) ?? (node.list(name) ?? []).compactMap(\.text).joined(separator: "\n")
