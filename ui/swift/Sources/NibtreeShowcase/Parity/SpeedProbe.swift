@@ -13,6 +13,7 @@ enum SpeedProbe {
             return false
         }
         pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0)
+        measureTextArea()
         let cases = Self.cases + Self.partCases + Self.passCases
         var best = Array(repeating: Double.infinity, count: cases.count)
         // Round after round, so a slow moment of the machine does not fall on one case.
@@ -146,6 +147,57 @@ extension SpeedProbe {
         Case("NElementHost empty") { NElementHost(label: "Slot", fill: .grow).frame(width: 300, height: 40) },
         Case("NWindowLayer empty") { NWindowLayer(label: "Merge") { EmptyView() }.frame(width: 300, height: 40) },
     ]
+}
+
+extension SpeedProbe {
+    /// The heights of a text area of 17.4 point lines, as each view around it reports them.
+    fileprivate static func measureTextArea() {
+        let area = NTextArea(value: .constant("Round tax"), mono: true)
+        let stack = NStack(paddingX: .md, paddingY: .xs) { area }
+        let erased = NStack(paddingX: .md, paddingY: .xs) { AnyView(area) }
+        let list = VStack {
+            ProbeHeight(name: "text area") { area }
+            ProbeHeight(name: "stack") { stack }
+            ProbeHeight(name: "stack, erased inside") { erased }
+            ProbeHeight(name: "erased stack") { AnyView(erased) }
+            ProbeHeight(name: "erased stack, layoutValue") {
+                AnyView(erased).layoutValue(key: ProbeKey.self, value: true)
+            }
+            ProbeHeight(name: "plain layout of 70.17") { ProbeFixed(height: 70.17) { ProbeCanvas() } }
+        }
+        .frame(width: 460)
+        .nibtreeTheme()
+        let renderer = ImageRenderer(content: list)
+        renderer.scale = 2
+        _ = renderer.cgImage
+    }
+}
+
+/// Prints its child's height each time it is asked for its own.
+private struct ProbeHeight: Layout {
+    let name: String
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews.first?.sizeThatFits(ProposedViewSize(width: 400, height: nil)) ?? .zero
+        print("height \(name): \(size.height)")
+        return size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+    }
+}
+
+private struct ProbeFixed: Layout {
+    let height: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        CGSize(width: proposal.width ?? 100, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+    }
 }
 
 private struct ProbeWrites: View {
