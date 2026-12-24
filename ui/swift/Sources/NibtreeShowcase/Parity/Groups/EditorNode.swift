@@ -18,6 +18,7 @@ enum EditorNode: Sendable {
     case formatToolbar(FormatToolbarProps)
     case commitGraph(CommitGraphProps)
     case imageCanvas(ImageCanvasProps)
+    case mediaView(MediaViewProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -129,6 +130,15 @@ enum EditorNode: Sendable {
                 ImageCanvasProps(
                     src: node.string("src") ?? pieces.joined(), alt: node.string("alt") ?? "",
                     scale: node.number("scale")))
+        case "MediaView":
+            // The image's pieces, as in an ImageCanvas.
+            let pieces = (node.list("src") ?? []).compactMap(\.text)
+            self = .mediaView(
+                MediaViewProps(
+                    kind: node.string("kind").flatMap(NMediaKind.init(rawValue:)) ?? .binary,
+                    src: node.string("src") ?? pieces.joined(), name: node.string("name") ?? "",
+                    info: node.string("info") ?? "", message: node.string("message") ?? "",
+                    zoom: node.number("zoom"), actions: ResolvedNode.list(node.slots?["actions"])))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -218,6 +228,8 @@ extension EditorNode {
         case .commitGraph(let props):
             props.view
         case .imageCanvas(let props):
+            props.view
+        case .mediaView(let props):
             props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)

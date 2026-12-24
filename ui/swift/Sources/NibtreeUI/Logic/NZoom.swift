@@ -1,7 +1,7 @@
 import Foundation
 
 /// Image zoom for media previews, the Swift side of ui/web `logic/zoom.ts`: fixed steps for zoom in and out, the zoom
-/// that fits an image (or both images of a compare) in its box, and the zoom's words.
+/// that fits an image (or both images of a compare) in its box, and the words for a zoom and an image's size.
 public enum NZoom {
     public static let steps: [Double] = [0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8]
 
@@ -29,5 +29,11 @@ public enum NZoom {
     /// The zoom in percent, like "150%".
     public static func label(_ zoom: Double) -> String {
         "\(Int((zoom * 100).rounded()))%"
+    }
+
+    /// An image's head line: its dimensions once known, then the caller's size and type.
+    public static func mediaInfo(_ natural: CGSize?, _ info: String) -> String {
+        let size = natural.map { "\(Int($0.width.rounded())) x \(Int($0.height.rounded())) px" } ?? ""
+        return [size, info].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
