@@ -1,0 +1,127 @@
+[
+  {
+    "id": "markdown-view-document",
+    "width": 560,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": [
+          "# Storefront",
+          "",
+          "A small shop that runs on **Svelte** and `Rust`. See the [guide](https://example.com), or read",
+          "the *whole* story with ~~no~~ ***many*** words in it.",
+          "",
+          "## Setup",
+          "",
+          "Install it, then run `bun run dev` in the folder.  ",
+          "The page opens on its own.",
+          "",
+          "### Options",
+          "",
+          "A paragraph under a small heading, with an escaped \\*star\\* and &copy; 2026.",
+          "",
+          "#### Ports",
+          "",
+          "The shop listens on 4000.",
+          "",
+          "##### Notes",
+          "",
+          "Small print.",
+          "",
+          "###### Legal",
+          "",
+          "---",
+          "",
+          "After the rule."
+        ],
+        "label": "README.md",
+        "variant": "document"
+      }
+    }
+  },
+  {
+    "id": "markdown-view-lists",
+    "width": 520,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": [
+          "Before you start:",
+          "",
+          "- Clone the repository",
+          "- Install the tools",
+          "  - Bun",
+          "  - Rust",
+          "    - with clippy",
+          "- Run it",
+          "",
+          "1. Pick a branch",
+          "2. Commit your work, with a message long enough that it has to go on to a second line of the item",
+          "3. Push",
+          "",
+          "8. Starts at eight",
+          "9. Nine",
+          "10. Ten",
+          "",
+          "- Loose items",
+          "",
+          "- have paragraphs"
+        ],
+        "label": "README.md",
+        "variant": "document"
+      }
+    }
+  },
+  {
+    "id": "markdown-view-tasks",
+    "width": 460,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": [
+          "## Tasks",
+          "",
+          "- [x] Cart",
+          "- [ ] Checkout with `cards`",
+          "- [ ] A long task that wraps to a second line when the page is narrow",
+          "",
+          "Done soon."
+        ],
+        "label": "README.md",
+        "variant": "document"
+      }
+    }
+  },
+  {
+    "id": "markdown-view-long",
+    "width": 360,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": [
+          "# A heading that is long enough to wrap",
+          "",
+          "Words wrap at spaces and a_very_long_name_without_any_space_in_it_that_is_wider_than_the_page breaks.",
+          "",
+          "`a code word that is long enough to go on to the next line of the paragraph` ends here.",
+          "",
+          "See https://example.com/docs/getting-started and mail ada@example.com."
+        ],
+        "label": "README.md",
+        "variant": "document"
+      }
+    }
+  },
+  {
+    "id": "markdown-view-empty",
+    "width": 320,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": "",
+        "label": "README.md",
+        "variant": "document"
+      }
+    }
+  }
+]

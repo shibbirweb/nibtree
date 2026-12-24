@@ -20,6 +20,7 @@ enum EditorNode: Sendable {
     case imageCanvas(ImageCanvasProps)
     case mediaView(MediaViewProps)
     case mediaCompare(MediaCompareProps)
+    case markdownView(MarkdownViewProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -143,6 +144,14 @@ enum EditorNode: Sendable {
         case "MediaCompare":
             self = .mediaCompare(
                 MediaCompareProps(sides: MediaCompareProps.sides(node.list("sides")), zoom: node.number("zoom")))
+        case "MarkdownView":
+            // A list of lines, when the text is too long for one line of JSON.
+            let texts = (node.list("source") ?? []).compactMap(\.text)
+            self = .markdownView(
+                MarkdownViewProps(
+                    source: node.string("source") ?? texts.joined(separator: "\n"),
+                    label: node.string("label") ?? "",
+                    variant: node.string("variant").flatMap(NMarkdownView.Variant.init) ?? .document))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -236,6 +245,8 @@ extension EditorNode {
         case .mediaView(let props):
             props.view
         case .mediaCompare(let props):
+            props.view
+        case .markdownView(let props):
             props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)

@@ -6,12 +6,14 @@ import SwiftUI
 enum NBulletMarker {
     private static let padding = 7
 
-    /// The disc in an item whose text starts at the list's indent and whose first baseline is at `baseline`.
-    static func rect(ascent: Int, baseline: CGFloat) -> CGRect {
+    /// The disc in an item whose text starts at `indent` and whose first baseline is at `baseline`.
+    static func rect(
+        ascent: Int, baseline: CGFloat, left indent: CGFloat = GMBulletListTokens.indent
+    ) -> CGRect {
         let offset = ascent * 2 / 3
         let size = CGFloat((offset + 1) / 2)
         // The marker's box starts a point further left than its disc.
-        let left = GMBulletListTokens.indent - CGFloat(offset + padding + 1) + 1
+        let left = indent - CGFloat(offset + padding + 1) + 1
         let top = baseline - CGFloat(ascent) + CGFloat(3 * (ascent - offset) / 2)
         return CGRect(x: left, y: top, width: size, height: size)
     }

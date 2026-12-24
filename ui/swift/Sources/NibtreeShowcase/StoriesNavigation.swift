@@ -90,6 +90,7 @@ extension Stories {
         Story("ImageCanvas", group: "Editor") { ImageCanvasStory() },
         Story("MediaView", group: "Editor") { MediaViewStory() },
         Story("MediaCompare", group: "Editor") { MediaCompareStory() },
+        Story("MarkdownView", group: "Editor") { MarkdownViewStory() },
     ]
 }
 

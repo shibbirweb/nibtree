@@ -1,0 +1,148 @@
+[
+  {
+    "id": "markdown-view-quote",
+    "width": 500,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": [
+          "> Ship the beta before Friday.",
+          "> It has **two** fixes.",
+          ">",
+          "> - one",
+          "> - two",
+          "",
+          "After the quote.",
+          "",
+          "> ### Title in a quote",
+          "> > A quote in a quote."
+        ],
+        "label": "README.md",
+        "variant": "document"
+      }
+    }
+  },
+  {
+    "id": "markdown-view-code",
+    "width": 560,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": [
+          "Run it:",
+          "",
+          "```ts",
+          "export function total(items: number[]) {",
+          "\treturn items.reduce((sum, item) => sum + item, 0);",
+          "}",
+          "",
+          "total([1, 2]);",
+          "```",
+          "",
+          "    indented code",
+          "    has no language",
+          "",
+          "Then `git push`."
+        ],
+        "label": "README.md",
+        "variant": "document"
+      }
+    }
+  },
+  {
+    "id": "markdown-view-table",
+    "width": 560,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": [
+          "| Branch | State | Ahead |",
+          "| --- | :---: | ---: |",
+          "| main | clean | 0 |",
+          "| feat/cart | `dirty` | 12 |",
+          "| fix/long-name | **conflict** | 3 |",
+          "",
+          "After the table."
+        ],
+        "label": "README.md",
+        "variant": "document"
+      }
+    }
+  },
+  {
+    "id": "markdown-view-table-wraps",
+    "width": 420,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": [
+          "| Setting | What it does |",
+          "| --- | --- |",
+          "| Autosave | Writes the file a moment after you stop typing, or when the window loses its focus |",
+          "| Wrap | Breaks long lines |"
+        ],
+        "label": "README.md",
+        "variant": "document"
+      }
+    }
+  },
+  {
+    "id": "markdown-view-html",
+    "width": 500,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": [
+          "<p align=\"center\">Built with <b>care</b><br>by the team</p>",
+          "",
+          "Press <kbd>Cmd</kbd> + <kbd>S</kbd> to save, H<sub>2</sub>O and x<sup>2</sup>.",
+          "",
+          "<script>alert(1)</script>",
+          "",
+          "<div>Words in a box</div>"
+        ],
+        "label": "README.md",
+        "variant": "document"
+      }
+    }
+  },
+  {
+    "id": "markdown-view-wide",
+    "width": 1000,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": [
+          "# Centered",
+          "",
+          "A document is never wider than 920 points, and it stays in the middle of a wider place."
+        ],
+        "label": "README.md",
+        "variant": "document"
+      }
+    }
+  },
+  {
+    "id": "markdown-view-notes",
+    "width": 420,
+    "node": {
+      "component": "MarkdownView",
+      "props": {
+        "source": [
+          "### Added",
+          "",
+          "- Search in Settings, with `Cmd+F`",
+          "- A **faster** file list that stays smooth with long names in it",
+          "",
+          "#### Fixed",
+          "",
+          "The graph keeps its place.",
+          "",
+          "- One more thing"
+        ],
+        "label": "Release notes",
+        "variant": "notes"
+      }
+    }
+  }
+]
