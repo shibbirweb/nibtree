@@ -35,3 +35,4 @@
   - `app-header-controls`: the menu row starts at 72, the pickers at 80.
   - By hand in the story: turn on Narrow, drag and double click the last header's empty space, open its menus.
 - CI: see the pull request; only the two frontend jobs run.
+- PR: #251 (draft, into `feat/GM-146-swift-ui-library`).
