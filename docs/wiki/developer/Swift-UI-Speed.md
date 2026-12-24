@@ -48,6 +48,30 @@ web's time). Handles draw nothing until pointed at, so a frame or split makes th
 it and keeps them, or at once when VoiceOver is on. On macOS a split view's divider is not in the Tab order, so the
 handles are adjusted with VoiceOver's increment and decrement instead of the web's arrow keys.
 
+## What each thing costs
+
+Measured on GitHub's runner with 200 copies of a plain box (6.7 ms), one thing added at a time:
+
+| Added | Cost in ms |
+| --- | --- |
+| A second canvas in the same layout | 1 |
+| A hover, tap, key, `onChange` or accessibility modifier, a clip | 0.5 to 2 each |
+| A layout inside a layout, with its canvas | 4 |
+| `.focused($state)` on a focusable view | 9 |
+| A text, a button | 10, 15 |
+| `ScrollView`, `ViewThatFits` | 25, 46 |
+
+So a container is one layout and one canvas, and puts its caller's views straight into that layout: a view is marked
+with its slot (`layoutValue`), and the layout hands each slot's views (`subviews[range]`) to `NStackLayout`'s own
+functions. The command palette, the dialog, the app shell and header, the tree and the rich editor's page work this
+way. An empty command palette went from about 17 views to 4.
+
+Two more rules came out of it:
+
+- Rows of only words are one canvas for all of them (`NPickList`, `NDataTable`), and a click finds its row by height.
+- Nothing listens for an app that did not ask: a split grid has a focus watch only with `onFocus`, a page that fits
+  has no AppKit view for scrolling.
+
 ## Where the code lives
 
 | File | What it does |
