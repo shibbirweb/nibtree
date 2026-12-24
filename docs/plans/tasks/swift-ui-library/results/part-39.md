@@ -38,3 +38,4 @@
   - `app-shell-empty-slots`: an empty `banners` slot takes no room.
   - By hand in the story: drag both edges, close panels from the bars, hide the terminal, change the look.
 - CI: see the pull request; only the two frontend jobs run.
+- PR: #252 (draft, into `feat/GM-146-swift-ui-library`).
