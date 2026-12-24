@@ -187,6 +187,9 @@ async function commitFromChanges(g: Group): Promise<void> {
     .first();
   await message.click();
   await page.keyboard.type("commit from the Changes panel");
+  // Git has the file staged before the app has finished staging it, and the app ignores Cmd+Enter while it is busy.
+  const commitButton = g.changes().getByRole("button", { name: "Commit", exact: true }).last();
+  await g.until(() => commitButton.isEnabled({ timeout: 1000 }).catch(() => false));
   await page.keyboard.press("ControlOrMeta+Enter");
   await g.expect(
     "Changes panel: Cmd+Enter in the message commits the staged file",
