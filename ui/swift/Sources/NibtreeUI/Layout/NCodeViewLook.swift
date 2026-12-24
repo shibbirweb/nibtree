@@ -29,7 +29,7 @@ struct NCodeViewLook: Sendable {
 
     @MainActor
     init(source: String, language: NCodeView.Language, lineNumbers: Bool, maxHeight: NCodeHeight) {
-        page = NCodePage.shared(source, language: language)
+        page = NCodePage.shared(source, language: language.code)
         numbered = lineNumbers
         cap = maxHeight.points
         line = NTextMetrics.lineBox(numberFont, lineHeight: GMLineHeight.relaxed)

@@ -94,6 +94,7 @@ extension Stories {
         Story("RichEditorHost", group: "Editor") { RichEditorHostStory() },
         Story("MarkdownPreview", group: "Editor") { MarkdownPreviewStory() },
         Story("MarkdownEditor", group: "Editor") { MarkdownEditorStory() },
+        Story("CodeEditor", group: "Editor") { CodeEditorStory() },
     ]
 }
 

@@ -1,0 +1,281 @@
+[
+  {
+    "id": "code-editor-ts",
+    "width": 560,
+    "height": 300,
+    "node": {
+      "component": "CodeEditor",
+      "props": {
+        "label": "welcome.ts",
+        "value": [
+          "import { greet } from \"./greet\";",
+          "",
+          "// Say hello to everyone on the list.",
+          "export function welcome(names: string[], limit = 10): string[] {",
+          "  const shown = names.slice(0, limit);",
+          "  return shown.map((name) => greet(name));",
+          "}",
+          ""
+        ],
+        "language": "ts",
+        "height": "fill"
+      }
+    }
+  },
+  {
+    "id": "code-editor-js",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "counter.js",
+            "value": [
+              "class Counter {",
+              "  total = 0;",
+              "",
+              "  add(amount) {",
+              "    this.total += amount;",
+              "    return `now ${this.total}`;",
+              "  }",
+              "}"
+            ],
+            "language": "js",
+            "height": "small",
+            "readOnly": false,
+            "wrap": false,
+            "lineNumbers": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-markup",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "index.html",
+            "value": [
+              "<!-- The page -->",
+              "<main id=\"app\" class=\"wide\">",
+              "  <h1>Fish &amp; chips</h1>",
+              "</main>"
+            ],
+            "language": "html"
+          }
+        },
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "Hello.svelte",
+            "value": [
+              "<script lang=\"ts\">",
+              "  let { name = \"you\" }: Props = $props();",
+              "</script>",
+              "",
+              "<h1 class=\"title\">Hello {name}</h1>"
+            ],
+            "language": "svelte"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-css",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "title.css",
+            "value": [
+              "@import \"base.css\";",
+              "",
+              "/* The page's title */",
+              ".title:hover,",
+              "h1 > em {",
+              "  color: var(--accent);",
+              "  margin: 0 auto 4px;",
+              "  border: 1px solid #ff8800;",
+              "}",
+              "",
+              "@media (min-width: 600px) {",
+              "  #app {",
+              "    width: 50%;",
+              "  }",
+              "}"
+            ],
+            "language": "css"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-json",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "settings.json",
+            "value": [
+              "{",
+              "  \"theme\": \"gm-dark\",",
+              "  \"fontSize\": 13.5,",
+              "  \"wrap\": false,",
+              "  \"folders\": [\"src\", \"docs\"],",
+              "  \"last\": null",
+              "}"
+            ],
+            "language": "json",
+            "height": "small"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-markdown",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "NOTES.md",
+            "value": [
+              "# Release notes",
+              "",
+              "Some *quiet* and **loud** words, `code` and a",
+              "[link](https://nibtree.dev).",
+              "",
+              "- first item",
+              "- second item"
+            ],
+            "language": "md",
+            "height": "medium"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-python",
+    "width": 520,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "orders.py",
+            "value": [
+              "from dataclasses import dataclass",
+              "import os.path as path",
+              "",
+              "",
+              "@dataclass",
+              "class Order:",
+              "    \"\"\"One order.\"\"\"",
+              "",
+              "    total: float = 0.5",
+              "    items: list = None",
+              "",
+              "    async def add(self, *names, **rest) -> int:",
+              "        # Count them.",
+              "        for name in names:",
+              "            if name is not None and self.total >= 1:",
+              "                self.total += len(name) * 2",
+              "        return f\"{self.total:.2f} of {name!r}\""
+            ],
+            "language": "python",
+            "height": "large"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-rust",
+    "width": 560,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "order.rs",
+            "value": [
+              "use std::collections::HashMap;",
+              "",
+              "/// One order.",
+              "#[derive(Debug, Clone)]",
+              "pub struct Order {",
+              "    pub total: f64,",
+              "    names: Vec<String>,",
+              "}",
+              "",
+              "impl Order {",
+              "    pub fn add(&mut self, name: &str) -> Result<usize, Error> {",
+              "        let count = self.names.len() + 1;",
+              "        if count > 10 || name.is_empty() {",
+              "            return Err(Error::Full);",
+              "        }",
+              "        self.names.push(name.to_string());",
+              "        println!(\"added {} of {}\", name, count);",
+              "        match self.names.first() {",
+              "            Some(first) => Ok(first.len()),",
+              "            None => Ok(0),",
+              "        }",
+              "    }",
+              "}"
+            ],
+            "language": "rust"
+          }
+        }
+      ]
+    }
+  }
+]
