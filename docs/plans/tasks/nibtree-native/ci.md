@@ -14,14 +14,17 @@
 5. Send it through CI as below. Then merge the plan branch into the part branch and resolve conflicts.
 6. Finish `results/part-NN.md`, `features.md` and `library-gaps.md` in the same branch, and stop.
 
-macOS runners are scarce, so Linux does what it can first and macOS runs once the Linux jobs are green.
+macOS runners are scarce, so Linux and Windows gate a merge. macOS runs once they are green, and nobody waits for it.
 
 ## How a part's pull request uses them
 
 1. Open the part's PR as a **draft**. Each push to a draft runs only the Linux and Windows jobs below.
-2. When they are green, mark it ready (`gh pr ready`). That starts the macOS jobs. Every push after that runs them too,
-   and cancels the run before it, so read the whole log and fix everything it shows before pushing again.
-3. When kit code needs more than one fix, turn the PR back into a draft (`gh pr ready --undo`) until Linux is green.
+2. When they are green, mark it ready (`gh pr ready`). That starts the macOS jobs. The part does **not** wait for them:
+   it lists in its results what only macOS can prove as not checked yet, and ends. (The owner's rule, 2026-12-25.)
+3. The advisor merges on green Linux and Windows jobs. It reads the macOS run when it arrives and brings a failure to
+   the next part, which fixes it first.
+4. A push cancels the run before it, queued macOS jobs too, so put everything left into one push.
+5. When kit code needs more than one fix, turn the PR back into a draft (`gh pr ready --undo`) until Linux is green.
 
 A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <run> --failed`), not fixed.
 
@@ -37,6 +40,10 @@ A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <r
 - **RM**, Rust: tests and clippy. Runner: macOS. Runs: Ready, and `src-tauri` changed.
 - **P**, Screen pictures of the current app, beside the native ones. Runner: macOS. Runs: Label `native-pictures`; the
   pictures are cached.
+- L and R stay out of PRs into `develop`, where `ci.yml` runs the same and the full match. L matches the scenarios of
+  the components whose own files changed (`scripts/swift-touched.ts`). A changed file that several components share
+  (theme, tokens) is only named in a warning on the run: the milestone's full match covers it.
+- Until the workflow is in `develop`, GitHub lists it by the name the first try gave this path, `Native app (SwiftUI)`.
 
 `ci.yml` adds, for PRs into the plan branch:
 
@@ -58,7 +65,15 @@ open, since each merged part would start all of it again. Speed against the web 
 
 - Name `nibtree-native-app`, kept 14 days, from job A of any ready PR and from every milestone.
 - It is a zip made by `ditto`, because `upload-artifact` does not keep the bit that makes a file a program.
-- Apple Silicon only until part 69. It is signed "ad hoc", so macOS stops a copy downloaded with the browser. The way
-  that needs no setting: `gh run download <run> -n nibtree-native-app -D ~/Downloads/nibtree-native`, then
-  `ditto -x -k` on the zip. Not tried yet: part 1 confirms it and writes the exact lines here.
+- Apple Silicon only until part 69. It is signed "ad hoc", so macOS stops a copy downloaded with the browser. `gh`
+  leaves no download mark on the file, so its copy opens without a setting. The lines, with the run's number:
+
+  ```sh
+  gh run download <run> -n nibtree-native-app -D ~/Downloads/nibtree-native
+  ditto -x -k ~/Downloads/nibtree-native/nibtree-native.zip ~/Downloads/nibtree-native
+  open ~/Downloads/nibtree-native/"Nibtree Native.app"
+  ```
+
+  Part 1 tried the first two on the laptop (signature valid, no download mark); `open` is for the owner. Remove the
+  folder before a second download: `gh` does not replace a file.
 - It runs beside the current app and never touches `~/.nibtree`.
