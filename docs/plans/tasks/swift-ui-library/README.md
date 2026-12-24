@@ -249,6 +249,9 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
   MergeConnector before 51. Reason: the owner's instruction.
 - D15 (2026-12-24): parts 8 to 57 carry one shared Code section; the session settles the design itself from the web
   component and the nearest finished twin. Reason: every part runs on Opus 5.6 and reads those files anyway.
+- D16 (2026-12-24): part 58 works on `feat/GM-215-swift-test-everything`, a PR into the common branch on which the
+  Swift jobs do run (`ci.yml`). #44 runs everything once, after its merge. Reason: each push to #44 would also queue
+  the Rust, app package and browser jobs, and macOS runners are the bottleneck.
 
 ## Handoff
 

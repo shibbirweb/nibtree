@@ -28,15 +28,24 @@ better in light and dark) and speed (faster than web, `ci-baseline.md` rows asid
 
 ## Steps
 
-1. Push to the common branch and read "Swift UI library (build, test)" on #44. Fix compile errors file by file until
-   it builds, then the tests and stories.
-2. Read "Swift UI parity (match)" and fix every scenario under 99%, simplest components first.
-3. Read "Swift UI parity (speed)" and fix every scenario slower than web outside the baseline (one re-run, D8).
+Work on `feat/GM-215-swift-test-everything` with a draft PR into the common branch (D16). Read each failing job's log
+whole and fix every error it shows, and the same mistake in other files, before the next push: a round takes long.
+
+1. Build: "Swift UI library (build, test)" compiles, then its tests pass and every story renders.
+2. Match: fix every scenario under 99% in "Swift UI parity (match)", simplest components first.
+3. Speed: fix every scenario slower than web in "Swift UI parity (speed)" outside the baseline (one re-run, D8).
+
+After each stage, write it in `results/part-58.md`. If the session has grown long by then, stop there with
+`Part 58 blocked: stage N passed`: a new session goes on from the results file.
+
+- Never pass a check by weakening it: no lower threshold, no removed or loosened scenario or test, no new baseline
+  row, no warning turned off. A scenario that cannot match gets a line in the results file for the advisor.
+- A bug that is in the web component stays as it is and is listed.
 
 ## Done when
 
-- The three Swift jobs pass on one commit of the common branch, as the README's baseline rule counts it.
-- `results/part-58.md` lists each fix and the run ids.
+- The three Swift jobs and the two frontend jobs pass on one commit of the branch, by the README's baseline rule.
+- `results/part-58.md` lists each fix, the run ids, and what only a try by hand can show.
 
 ## Review before ending
 
