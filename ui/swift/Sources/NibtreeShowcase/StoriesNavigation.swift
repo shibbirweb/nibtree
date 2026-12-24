@@ -82,6 +82,7 @@ extension Stories {
         Story("PatchView", group: "Editor") { PatchViewStory() },
         Story("FindBar", group: "Editor") { FindBarStory() },
         Story("FloatingFindBar", group: "Editor") { FloatingFindBarStory() },
+        Story("PeekPanel", group: "Editor") { PeekPanelStory() },
     ]
 }
 
