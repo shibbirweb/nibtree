@@ -23,19 +23,40 @@ struct NCodeInk: Hashable, Sendable {
     static let invalid = NCodeInk(tone: .invalid)
 }
 
-/// The languages `NCodeView` colors. Svelte is read as HTML, as on the web.
+/// The languages code is colored in. Svelte is read as HTML, as on the web.
 enum NCodeHighlight {
-    /// One ink per UTF-16 unit of `source`, whose lines end in "\n".
     static func inks(_ source: String, language: NCodeView.Language) -> [NCodeInk] {
+        inks(source, of: language.code)
+    }
+
+    /// One ink per UTF-16 unit of `source`, whose lines end in "\n".
+    static func inks(_ source: String, of language: NCodeLanguage) -> [NCodeInk] {
         let sheet = NCodeSheet(source)
         let all = 0..<sheet.text.count
         switch language {
         case .plain: break
         case .ts, .js: NCodeScript.paint(sheet, all, typed: language == .ts)
         case .html, .svelte: NCodeMarkup.paint(sheet, all, matching: true)
+        case .css: NCodeStyles.paint(sheet, all)
+        case .json: NCodeData.paint(sheet, all)
         case .md: NCodeMarkdown.paint(sheet, all)
+        case .python: NCodePython.paint(sheet, all)
+        case .rust: NCodeRust.paint(sheet, all)
         }
         return sheet.inks
+    }
+}
+
+extension NCodeView.Language {
+    var code: NCodeLanguage {
+        switch self {
+        case .svelte: .svelte
+        case .html: .html
+        case .ts: .ts
+        case .js: .js
+        case .md: .md
+        case .plain: .plain
+        }
     }
 }
 

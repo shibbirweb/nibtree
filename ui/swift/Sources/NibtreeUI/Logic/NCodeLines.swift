@@ -42,6 +42,22 @@ enum NCodeLines {
         return lines
     }
 
+    /// The text with "\n" at the end of every line, as CodeMirror keeps it.
+    static func normalized(_ text: String) -> String {
+        guard text.utf8.contains(carriageReturn) else {
+            return text
+        }
+        var bytes: [UInt8] = []
+        var afterReturn = false
+        for byte in text.utf8 {
+            if byte != newline || !afterReturn {
+                bytes.append(byte == carriageReturn ? newline : byte)
+            }
+            afterReturn = byte == carriageReturn
+        }
+        return String(decoding: bytes, as: UTF8.self)
+    }
+
     /// Each tab as the spaces up to the next multiple of `tabSize`, which is where CSS's `tab-size` puts it in a
     /// font whose characters are all as wide.
     static func expandTabs(_ line: String, tabSize: Int) -> String {

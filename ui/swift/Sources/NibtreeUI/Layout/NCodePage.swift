@@ -3,8 +3,8 @@ import CoreText
 import NibtreeTokens
 import SwiftUI
 
-/// A source cut into lines and colored, shared by every code view that shows it. A line's Core Text line is made when
-/// it is first drawn, so a long file costs little until it is scrolled.
+/// A source cut into lines and colored, shared by every code view and resting editor that shows it. A line's Core Text
+/// line is made when it is first drawn, so a long file costs little until it is scrolled.
 final class NCodePage: @unchecked Sendable {
     /// Neighboring characters drawn alike.
     struct Run: Equatable, Sendable {
@@ -14,7 +14,7 @@ final class NCodePage: @unchecked Sendable {
 
     private struct Key: Hashable {
         let source: String
-        let language: NCodeView.Language
+        let language: NCodeLanguage
     }
 
     /// CodeMirror's `tab-size`.
@@ -33,7 +33,7 @@ final class NCodePage: @unchecked Sendable {
     @MainActor private var lines: [Int: CTLine] = [:]
 
     @MainActor
-    static func shared(_ source: String, language: NCodeView.Language) -> NCodePage {
+    static func shared(_ source: String, language: NCodeLanguage) -> NCodePage {
         let key = Key(source: source, language: language)
         if let page = pages[key] {
             return page
@@ -50,9 +50,9 @@ final class NCodePage: @unchecked Sendable {
     }
 
     @MainActor
-    private init(_ source: String, language: NCodeView.Language) {
+    private init(_ source: String, language: NCodeLanguage) {
         let texts = NCodeLines.editor(source, tabSize: Self.tabSize)
-        let inks = NCodeHighlight.inks(texts.joined(separator: "\n"), language: language)
+        let inks = NCodeHighlight.inks(texts.joined(separator: "\n"), of: language)
         var start = 0
         let rows = texts.map { text -> [Run] in
             let runs = Self.runs(text, inks: inks, from: start)
@@ -143,21 +143,54 @@ final class NCodePage: @unchecked Sendable {
     /// Draws one line with its baseline at `baseline`, which must be on a whole device pixel.
     @MainActor
     func draw(_ row: Int, x: CGFloat, baseline: CGFloat, palette: Palette, in cg: CGContext) {
-        if rows[row].isEmpty {
-            return
+        if !rows[row].isEmpty {
+            Self.draw(line(row), x: x, baseline: baseline, palette: palette, in: cg)
         }
+    }
+
+    /// Draws the units `part` of a line, such as one row of a wrapped one.
+    @MainActor
+    func draw(_ row: Int, part: Range<Int>, x: CGFloat, baseline: CGFloat, palette: Palette, in cg: CGContext) {
+        var (runs, start): ([Run], Int) = ([], 0)
+        for run in rows[row] {
+            let units = Array(run.text.utf16)
+            let kept = part.clamped(to: start..<start + units.count)
+            if !kept.isEmpty {
+                let slice = units[(kept.lowerBound - start)..<(kept.upperBound - start)]
+                runs.append(Run(text: String(decoding: slice, as: UTF16.self), ink: run.ink))
+            }
+            start += units.count
+        }
+        if !runs.isEmpty {
+            Self.draw(Self.line(runs), x: x, baseline: baseline, palette: palette, in: cg)
+        }
+    }
+
+    /// A line's units, and where each starts from its left edge, with the end of the last one.
+    @MainActor
+    func measure(_ row: Int) -> (units: [UInt16], offsets: [CGFloat]) {
+        let units = rows[row].flatMap { Array($0.text.utf16) }
+        if units.allSatisfy({ $0 < 0x80 }) {
+            return (units, (0...units.count).map { CGFloat($0) * Self.advance })
+        }
+        let line = line(row)
+        return (units, (0...units.count).map { CTLineGetOffsetForStringIndex(line, $0, nil) })
+    }
+
+    @MainActor
+    private static func draw(_ line: CTLine, x: CGFloat, baseline: CGFloat, palette: Palette, in cg: CGContext) {
         cg.saveGState()
         cg.setShouldSmoothFonts(false)
         cg.textMatrix = .identity
         cg.translateBy(x: x, y: baseline)
         cg.scaleBy(x: 1, y: -1)
-        for run in CTLineGetGlyphRuns(line(row)) as? [CTRun] ?? [] {
+        for run in CTLineGetGlyphRuns(line) as? [CTRun] ?? [] {
             let attributes = CTRunGetAttributes(run) as NSDictionary
-            let tone = (attributes[Self.toneKey] as? NSNumber).flatMap { NCodeInk.Tone(rawValue: $0.uint8Value) }
+            let tone = (attributes[toneKey] as? NSNumber).flatMap { NCodeInk.Tone(rawValue: $0.uint8Value) }
             cg.setFillColor(palette.cgColor((tone ?? .plain).color))
             cg.textPosition = .zero
             CTRunDraw(run, cg, CFRange(location: 0, length: 0))
-            if attributes[Self.underlineKey] != nil {
+            if attributes[underlineKey] != nil {
                 underline(run, in: cg)
             }
         }
@@ -166,11 +199,11 @@ final class NCodePage: @unchecked Sendable {
 
     /// A point thick, where the font puts it below the baseline.
     @MainActor
-    private func underline(_ run: CTRun, in cg: CGContext) {
+    private static func underline(_ run: CTRun, in cg: CGContext) {
         var start = CGPoint.zero
         CTRunGetPositions(run, CFRange(location: 0, length: 1), &start)
         let width = CGFloat(CTRunGetTypographicBounds(run, CFRange(location: 0, length: 0), nil, nil, nil))
-        let drop = (-Self.font(.plain).underlinePosition).rounded()
+        let drop = (-font(.plain).underlinePosition).rounded()
         cg.fill(CGRect(x: start.x, y: -drop - 1, width: width, height: 1))
     }
 

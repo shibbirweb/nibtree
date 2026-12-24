@@ -24,6 +24,7 @@ enum EditorNode: Sendable {
     case richEditorHost(RichEditorHostProps)
     case markdownPreview(MarkdownPreviewProps)
     case markdownEditor(MarkdownEditorProps)
+    case codeEditor(CodeEditorProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -181,6 +182,17 @@ enum EditorNode: Sendable {
                     label: node.string("label") ?? "", source: texts.joined(separator: "\n"),
                     docVersion: Int(node.number("docVersion") ?? 0),
                     initialScroll: node.number("initialScroll") ?? 0))
+        case "CodeEditor":
+            // A list of lines, as in a CodeView.
+            let lines = (node.list("value") ?? []).compactMap(\.text)
+            self = .codeEditor(
+                CodeEditorProps(
+                    value: node.string("value") ?? lines.joined(separator: "\n"),
+                    language: node.string("language").flatMap(NCodeLanguage.init(rawValue:)) ?? .plain,
+                    readOnly: node.flag("readOnly"), lineNumbers: node.flag("lineNumbers", default: true),
+                    wrap: node.flag("wrap"),
+                    height: node.string("height").flatMap(NViewHeight.init(rawValue:)) ?? .fill,
+                    label: node.string("label") ?? ""))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -197,30 +209,6 @@ enum EditorNode: Sendable {
         default:
             return nil
         }
-    }
-
-    private static func sampleLine(_ value: PropValue) -> NSampleLine {
-        let line = value.record ?? [:]
-        var parts: [NSamplePart] = []
-        if case .list(let values) = line["parts"] {
-            parts = values.map { value in
-                let part = value.record ?? [:]
-                return NSamplePart(part["text"]?.text ?? "", dim: isOn(part["dim"]), bold: isOn(part["bold"]))
-            }
-        }
-        return NSampleLine(line["text"]?.text ?? "", dim: isOn(line["dim"]), parts: parts)
-    }
-
-    private static func patchLine(_ value: PropValue) -> NPatchLine {
-        let line = value.record ?? [:]
-        return NPatchLine(line["kind"]?.text.flatMap(NPatchLine.Kind.init) ?? .context, line["text"]?.text ?? "")
-    }
-
-    private static func isOn(_ value: PropValue?) -> Bool {
-        if case .bool(let flag) = value {
-            return flag
-        }
-        return false
     }
 }
 
@@ -282,6 +270,8 @@ extension EditorNode {
         case .markdownPreview(let props):
             props.view
         case .markdownEditor(let props):
+            props.view
+        case .codeEditor(let props):
             props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
