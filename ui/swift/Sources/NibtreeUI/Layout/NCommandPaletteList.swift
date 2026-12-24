@@ -1,14 +1,14 @@
 import NibtreeTokens
 import SwiftUI
 
-/// A command palette's items under their section titles, or the message when there are none. Once they do not fit they
-/// are in a scroll view that makes only those in view.
-struct NCommandPaletteList<End: View>: View {
+/// A command palette's items under their section titles. While they fit, each is a view of the popup's own layout; once
+/// they do not, they are in a scroll view that makes only those in view.
+@MainActor
+struct NCommandPaletteList<End: View> {
     let look: NCommandPaletteLook
     let items: [NPaletteItem]
     let highlighted: Int
-    /// The room the palette floats in: its height limits the list's.
-    let room: CGSize
+    let scrolls: Bool
     let watch: NCommandPaletteWatch
     /// The list is the popup's last part, so its rows stay inside the round corners.
     let rounded: Bool
@@ -16,26 +16,33 @@ struct NCommandPaletteList<End: View>: View {
     let onPoint: (Int) -> Void
     let end: (NPaletteItem) -> End
 
-    var body: some View {
-        if look.scrolls(in: room) {
-            scroller.frame(height: look.listCap(in: room))
-        } else {
-            NCommandPaletteLook.listColumn { lines }
-        }
-    }
-
     @ViewBuilder
-    private var lines: some View {
-        if look.lines.isEmpty {
-            NCommandPaletteWords(spec: look.message, alignment: .leading)
+    var parts: some View {
+        if scrolls {
+            scroller.layoutValue(key: NCommandPalettePart.self, value: .scroller)
         } else {
             ForEach(look.lines) { line in
                 switch line.kind {
                 case .section(let title):
-                    NCommandPaletteWords(spec: title, alignment: .trailing)
+                    NTextCanvas(spec: title)
+                        .accessibilityLabel(title.text)
+                        .layoutValue(key: NCommandPalettePart.self, value: .section)
                 case .item(let index):
                     row(index)
+                        .layoutValue(key: NCommandPalettePart.self, value: .row)
                 }
+            }
+        }
+    }
+
+    /// The same lines in the scroll view.
+    private var lines: some View {
+        ForEach(look.lines) { line in
+            switch line.kind {
+            case .section(let title):
+                NCommandPaletteWords(spec: title)
+            case .item(let index):
+                row(index)
             }
         }
     }

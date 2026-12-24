@@ -9,6 +9,10 @@ final class NCommandPaletteWatch {
     /// Whether the palette used the key.
     var onKey: ((NSEvent) -> Bool)?
     let keyboard = NWindowLayerFocus()
+    /// The highlight for the items on show.
+    var highlight = NPaletteHighlight()
+    /// Where the popup's parts were laid out.
+    let placed = NCommandPalettePlaced()
     /// The item the pointer highlighted last, which needs no scrolling into view.
     var pointed: Int?
     /// Where the pointer rested when a key moved the highlight: rows that scroll under it do not take it back.
