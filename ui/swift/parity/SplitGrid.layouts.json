@@ -1,0 +1,164 @@
+[
+  {
+    "id": "split-grid-rounded",
+    "width": 400,
+    "height": 160,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none", "surface": "alt", "grow": true },
+      "children": [
+        {
+          "component": "SplitGrid",
+          "props": {
+            "groups": [
+              { "id": "cart", "rect": { "x": 0, "y": 0, "width": 0.6, "height": 1 } },
+              { "id": "tax", "rect": { "x": 0.6, "y": 0, "width": 0.4, "height": 0.5 } },
+              { "id": "readme", "rect": { "x": 0.6, "y": 0.5, "width": 0.4, "height": 0.5 } }
+            ],
+            "splitters": [
+              {
+                "id": "across",
+                "direction": "right",
+                "rect": { "x": 0, "y": 0, "width": 1, "height": 1 },
+                "ratio": 0.6
+              },
+              {
+                "id": "down",
+                "direction": "down",
+                "rect": { "x": 0.6, "y": 0, "width": 0.4, "height": 1 },
+                "ratio": 0.5
+              }
+            ],
+            "look": "rounded",
+            "focused": "cart"
+          },
+          "slots": {
+            "cart": [
+              {
+                "component": "Stack",
+                "props": { "padding": "sm" },
+                "children": [{ "component": "Text", "props": { "weight": "semibold" }, "text": "cart.ts" }]
+              },
+              {
+                "component": "Stack",
+                "props": { "padding": "sm", "surface": "editor", "grow": true },
+                "children": [{ "component": "Text", "props": { "mono": true }, "text": "const total = 0;" }]
+              }
+            ],
+            "tax": [
+              {
+                "component": "Stack",
+                "props": { "padding": "sm", "surface": "editor", "grow": true },
+                "children": [{ "component": "Text", "text": "tax.ts" }]
+              }
+            ],
+            "readme": [
+              {
+                "component": "Stack",
+                "props": { "padding": "sm" },
+                "children": [{ "component": "Text", "text": "README.md" }]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "split-grid-handles",
+    "width": 400,
+    "height": 160,
+    "node": {
+      "component": "SplitGrid",
+      "props": {
+        "groups": [
+          { "id": "cart", "rect": { "x": 0, "y": 0, "width": 0.6, "height": 1 } },
+          { "id": "tax", "rect": { "x": 0.6, "y": 0, "width": 0.4, "height": 0.5 } },
+          { "id": "readme", "rect": { "x": 0.6, "y": 0.5, "width": 0.4, "height": 0.5 } }
+        ],
+        "splitters": [
+          { "id": "across", "direction": "right", "rect": { "x": 0, "y": 0, "width": 1, "height": 1 }, "ratio": 0.6 },
+          { "id": "down", "direction": "down", "rect": { "x": 0.6, "y": 0, "width": 0.4, "height": 1 }, "ratio": 0.5 }
+        ]
+      },
+      "slots": {
+        "cart": [
+          {
+            "component": "Stack",
+            "props": { "padding": "sm" },
+            "children": [{ "component": "Text", "text": "cart.ts" }]
+          }
+        ],
+        "tax": [
+          {
+            "component": "Stack",
+            "props": { "padding": "sm" },
+            "children": [{ "component": "Text", "text": "tax.ts" }]
+          }
+        ],
+        "readme": [
+          {
+            "component": "Stack",
+            "props": { "padding": "sm" },
+            "children": [{ "component": "Text", "text": "README.md" }]
+          }
+        ],
+        "across": [
+          {
+            "component": "ResizeHandle",
+            "props": {
+              "size": 240,
+              "side": "left",
+              "preset": "pane",
+              "max": 340,
+              "label": "Resize the groups",
+              "inPanel": true
+            },
+            "state": "hover"
+          }
+        ],
+        "down": [
+          {
+            "component": "ResizeHandle",
+            "props": {
+              "size": 80,
+              "side": "top",
+              "preset": "pane",
+              "max": 136,
+              "label": "Resize the groups",
+              "inPanel": true
+            },
+            "state": "dragging"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "split-grid-one-rounded",
+    "width": 320,
+    "height": 100,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none", "surface": "alt", "grow": true },
+      "children": [
+        {
+          "component": "SplitGrid",
+          "props": {
+            "groups": [{ "id": "editor", "rect": { "x": 0, "y": 0, "width": 1, "height": 1 } }],
+            "look": "rounded"
+          },
+          "slots": {
+            "editor": [
+              {
+                "component": "Stack",
+                "props": { "padding": "sm", "surface": "editor", "grow": true },
+                "children": [{ "component": "Text", "text": "cart.ts" }]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]
