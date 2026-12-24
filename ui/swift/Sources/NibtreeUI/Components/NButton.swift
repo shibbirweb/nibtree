@@ -46,19 +46,21 @@ extension NButton where Label == EmptyView {
 }
 
 extension NButton {
-    /// A label of any views, such as a ghost picker's name and counts; the button's color is the views' current color.
-    public init(
+    /// A label of any views in a row, such as a ghost picker's name and counts; the button's color is the views'
+    /// current color. In a ghost button short of room, the label's truncated texts shorten.
+    public init<Content: View>(
         variant: NButtonVariant = .default, size: NButtonSize = .normal, icon: GMIconName? = nil,
         trailingIcon: GMIconName? = nil, pressed: Bool? = nil, badge: Int? = nil, count: Int? = nil,
         width: NButtonWidth = .auto, disabled: Bool = false, action: @escaping () -> Void,
-        @ViewBuilder label: () -> Label
-    ) {
+        @ViewBuilder label: () -> Content
+    ) where Label == NButtonWords<Content> {
         self.init(
             with: NButtonLook(
                 words: "", variant: variant, size: size, icon: icon, trailingIcon: trailingIcon, layout: nil,
                 layoutActive: false, spinning: false, pressed: pressed == true, count: count, fill: width == .fill,
                 labelled: true),
-            spinning: false, badge: badge, disabled: disabled, action: action, label: label())
+            spinning: false, badge: badge, disabled: disabled, action: action,
+            label: NButtonWords(spacing: variant == .ghost ? GMSpace.s2 : GMButtonTokens.gap, content: label()))
     }
 
     /// A button with a look of its own, such as a half of an `NSplitButton`.
@@ -98,6 +100,16 @@ extension NButton {
             return
         }
         action()
+    }
+}
+
+/// A button's label views in one row, as Button.svelte's `.label` lays them out.
+public struct NButtonWords<Content: View>: View {
+    let spacing: CGFloat
+    let content: Content
+
+    public var body: some View {
+        NShrinkRow(spacing: spacing) { content }
     }
 }
 

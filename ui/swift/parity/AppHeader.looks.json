@@ -1,0 +1,234 @@
+[
+  {
+    "id": "app-header-rounded",
+    "width": 700,
+    "node": {
+      "component": "AppHeader",
+      "props": { "look": "rounded", "tint": "red" },
+      "slots": {
+        "start": [
+          {
+            "component": "Stack",
+            "props": { "direction": "row", "gap": "xxs" },
+            "children": [
+              {
+                "component": "IconButton",
+                "props": { "icon": "arrow-left", "label": "Go back", "iconSize": "regular", "size": "header" }
+              },
+              {
+                "component": "IconButton",
+                "props": {
+                  "icon": "arrow-right",
+                  "label": "Go forward",
+                  "iconSize": "regular",
+                  "size": "header",
+                  "disabled": true
+                }
+              }
+            ]
+          },
+          { "component": "Divider", "props": { "direction": "vertical" } },
+          {
+            "component": "Button",
+            "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+            "children": [
+              { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "storefront" }
+            ]
+          },
+          {
+            "component": "Button",
+            "props": { "variant": "ghost", "icon": "branch", "trailingIcon": "chevron-down" },
+            "children": [
+              { "component": "Text", "props": { "truncate": true }, "text": "main" },
+              { "component": "Text", "props": { "size": "small", "tone": "dim" }, "text": "2 to push" }
+            ]
+          }
+        ],
+        "end": [
+          { "component": "IconButton", "props": { "icon": "settings", "label": "Settings", "iconSize": "regular" } }
+        ]
+      }
+    }
+  },
+  {
+    "id": "app-header-tints",
+    "width": 800,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "sm" },
+      "children": [
+        {
+          "component": "AppHeader",
+          "props": { "tint": "none" },
+          "slots": {
+            "start": [
+              {
+                "component": "Button",
+                "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+                "children": [
+                  { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "plain" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "component": "AppHeader",
+          "props": { "tint": "blue" },
+          "slots": {
+            "start": [
+              {
+                "component": "Button",
+                "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+                "children": [
+                  { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "storefront" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "component": "AppHeader",
+          "props": { "tint": "green" },
+          "slots": {
+            "start": [
+              {
+                "component": "Button",
+                "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+                "children": [
+                  { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "website" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "component": "AppHeader",
+          "props": { "tint": "magenta" },
+          "slots": {
+            "start": [
+              {
+                "component": "Button",
+                "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+                "children": [
+                  { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "design" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "component": "AppHeader",
+          "props": { "tint": "cyan" },
+          "slots": {
+            "start": [
+              {
+                "component": "Button",
+                "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+                "children": [
+                  { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "browser-demo" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "component": "AppHeader",
+          "props": { "tint": "red" },
+          "slots": {
+            "start": [
+              {
+                "component": "Button",
+                "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+                "children": [
+                  { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "billing" }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "app-header-controls",
+    "width": 640,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "sm" },
+      "children": [
+        {
+          "component": "AppHeader",
+          "props": { "windowControls": true, "tint": "green" },
+          "slots": {
+            "start": [
+              {
+                "component": "Stack",
+                "props": { "direction": "row", "gap": "xxs" },
+                "children": [
+                  {
+                    "component": "IconButton",
+                    "props": { "icon": "arrow-left", "label": "Go back", "iconSize": "regular", "size": "header" }
+                  },
+                  {
+                    "component": "IconButton",
+                    "props": {
+                      "icon": "arrow-right",
+                      "label": "Go forward",
+                      "iconSize": "regular",
+                      "size": "header",
+                      "disabled": true
+                    }
+                  }
+                ]
+              },
+              { "component": "Divider", "props": { "direction": "vertical" } },
+              {
+                "component": "Button",
+                "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+                "children": [
+                  { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "storefront" }
+                ]
+              }
+            ],
+            "end": [
+              { "component": "IconButton", "props": { "icon": "settings", "label": "Settings", "iconSize": "regular" } }
+            ]
+          }
+        },
+        {
+          "component": "AppHeader",
+          "props": { "windowControls": true },
+          "slots": {
+            "menuBar": [
+              {
+                "component": "MenuBar",
+                "props": {
+                  "surface": "none",
+                  "menus": [
+                    { "label": "Nibtree", "items": [{ "label": "About Nibtree" }], "strong": true },
+                    { "label": "File", "items": [{ "label": "New File" }] },
+                    { "label": "Edit", "items": [{ "label": "Undo" }] },
+                    { "label": "View", "items": [{ "label": "Word Wrap" }] }
+                  ]
+                }
+              }
+            ],
+            "start": [
+              {
+                "component": "Button",
+                "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+                "children": [
+                  { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "storefront" }
+                ]
+              }
+            ],
+            "end": [
+              { "component": "IconButton", "props": { "icon": "settings", "label": "Settings", "iconSize": "regular" } }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

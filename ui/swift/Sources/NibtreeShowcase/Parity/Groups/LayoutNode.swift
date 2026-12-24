@@ -9,6 +9,7 @@ enum LayoutNode: Sendable {
     case splitPane(SplitPaneProps, first: [ResolvedNode], second: [ResolvedNode]?)
     case paneRow(PaneRowProps)
     case splitGrid(SplitGridProps)
+    case appHeader(AppHeaderProps)
     case divider(NDividerDirection, strong: Bool)
     case spacer
     case treeLine(NTreeLine.Position)
@@ -110,6 +111,13 @@ enum LayoutNode: Sendable {
                     cells: SplitGridProps.cells(node), splitters: SplitGridProps.splitters(node),
                     handles: SplitGridProps.handles(node),
                     look: node.string("look").flatMap(NSplitGridStyle.init) ?? .flat, focused: node.string("focused")))
+        case "AppHeader":
+            self = .appHeader(
+                AppHeaderProps(
+                    busy: node.string("busy") ?? "", busyTitle: node.string("busyTitle"),
+                    look: node.string("look").flatMap(NAppHeaderStyle.init) ?? .flat,
+                    tint: node.string("tint").flatMap(NProjectTint.init) ?? .none,
+                    windowControls: node.flag("windowControls"), slots: node.slots ?? [:]))
         case "Divider":
             self = .divider(
                 node.string("direction").flatMap(NDividerDirection.init) ?? .horizontal,
@@ -211,6 +219,8 @@ extension LayoutNode {
         case .paneRow(let props):
             props.view
         case .splitGrid(let props):
+            props.view
+        case .appHeader(let props):
             props.view
         case .divider(let direction, let strong):
             NDivider(direction: direction, strong: strong)

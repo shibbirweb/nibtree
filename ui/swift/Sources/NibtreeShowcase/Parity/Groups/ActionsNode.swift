@@ -209,8 +209,7 @@ extension ActionsNode {
                 disabled: props.disabled
             ) {
             } label: {
-                // Button.svelte's ghost label: one row, `--space-2` apart.
-                NStack(direction: .row, gap: .xs, align: .center) { ScenarioChildren(nodes: children) }
+                ScenarioChildren(nodes: children)
             }
         case .iconButton(let props):
             NIconButton(
