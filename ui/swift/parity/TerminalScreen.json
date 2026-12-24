@@ -1,0 +1,240 @@
+[
+  {
+    "id": "terminal-screen-ready",
+    "width": 480,
+    "height": 160,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {
+        "id": "terminal-1",
+        "status": "ready",
+        "ligatures": true,
+        "bell": 2
+      }
+    }
+  },
+  {
+    "id": "terminal-screen-overlays",
+    "width": 640,
+    "height": 200,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {},
+      "children": [
+        {
+          "component": "FloatingFindBar",
+          "props": {
+            "query": "error",
+            "counter": "2 of 5",
+            "label": "Find in terminal"
+          }
+        },
+        {
+          "component": "CornerCard",
+          "props": {
+            "message": "Agent exited"
+          },
+          "slots": {
+            "action": [
+              {
+                "component": "Button",
+                "text": "Restart",
+                "props": {
+                  "size": "small"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "terminal-screen-starting",
+    "width": 480,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {
+        "height": "small",
+        "status": "starting",
+        "message": "Starting zsh..."
+      }
+    }
+  },
+  {
+    "id": "terminal-screen-starting-empty",
+    "width": 320,
+    "height": 120,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {
+        "status": "starting"
+      }
+    }
+  },
+  {
+    "id": "terminal-screen-starting-long",
+    "width": 240,
+    "height": 120,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {
+        "status": "starting",
+        "message": "Waiting for the login shell to read its profile and start the agent"
+      }
+    }
+  },
+  {
+    "id": "terminal-screen-failed",
+    "width": 560,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {
+        "height": "medium",
+        "status": "failed",
+        "message": "zsh could not start",
+        "detail": "No such file or directory",
+        "retry": true
+      }
+    }
+  },
+  {
+    "id": "terminal-screen-failed-message",
+    "width": 400,
+    "height": 140,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {
+        "status": "failed",
+        "message": "The terminal could not start"
+      }
+    }
+  },
+  {
+    "id": "terminal-screen-failed-empty",
+    "width": 320,
+    "height": 120,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {
+        "status": "failed",
+        "retry": true
+      }
+    }
+  },
+  {
+    "id": "terminal-screen-failed-long",
+    "width": 720,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {
+        "height": "large",
+        "status": "failed",
+        "message": "The shell of this terminal ended before it was ready",
+        "detail": "The program chosen in Settings could not be found on this computer. Choose another shell in Settings.",
+        "retry": true
+      },
+      "children": [
+        {
+          "component": "CornerCard",
+          "props": {
+            "message": "Agent exited"
+          },
+          "slots": {
+            "action": [
+              {
+                "component": "Button",
+                "text": "Restart",
+                "props": {
+                  "size": "small"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "terminal-screen-failed-narrow",
+    "width": 260,
+    "height": 240,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {
+        "status": "failed",
+        "message": "The shell of this terminal ended before it was ready",
+        "detail": "Unknown session 4f9d2c7be1a06358d4c7f2b9e8a1536074fbd29ce6a8135b07d4e2f91c6a8b35",
+        "retry": true
+      }
+    }
+  },
+  {
+    "id": "terminal-screen-drop",
+    "width": 480,
+    "height": 160,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {
+        "dropTarget": true
+      },
+      "children": [
+        {
+          "component": "CornerCard",
+          "props": {
+            "message": "Agent exited"
+          },
+          "slots": {
+            "action": [
+              {
+                "component": "Button",
+                "text": "Restart",
+                "props": {
+                  "size": "small"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "terminal-screen-drop-failed",
+    "width": 480,
+    "height": 180,
+    "node": {
+      "component": "TerminalScreen",
+      "props": {
+        "status": "failed",
+        "message": "zsh could not start",
+        "dropTarget": true
+      }
+    }
+  },
+  {
+    "id": "terminal-screen-hidden",
+    "width": 400,
+    "height": 120,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "Text",
+          "text": "The other tab"
+        },
+        {
+          "component": "TerminalScreen",
+          "props": {
+            "hidden": true,
+            "status": "starting",
+            "message": "Starting zsh..."
+          }
+        }
+      ]
+    }
+  }
+]

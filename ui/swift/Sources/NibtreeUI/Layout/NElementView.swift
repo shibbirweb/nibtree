@@ -35,7 +35,7 @@ struct NElementMount: NSViewRepresentable {
 }
 
 /// The element the app mounts its views in. It counts from the top, like a web page.
-final class NElementView: NSView {
+class NElementView: NSView {
     /// Gets the element; the function it may return runs when the element goes.
     typealias Ready = @MainActor (NSView) -> (@MainActor () -> Void)?
 
