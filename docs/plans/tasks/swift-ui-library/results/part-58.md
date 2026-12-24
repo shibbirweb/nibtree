@@ -69,7 +69,9 @@ points SwiftUI rounds away; it now passes that shift to the drawing as its `phas
 
 First full timing (jobs 159398701654, 159398701670 of run 51573803365, 159366439047 of run 51564100172): 635 of 732
 scenarios are faster than the web, 97 are not. Last timing of the short list (run 51633086542, job 159609553559, commit
-`f822f420`): 46 of the 97 are faster now, 51 are not. A scenario
+`f822f420`): 46 of the 97 are faster now, 51 are not. By the one re-run (D8, job 159622996176) **51 are faster and 46
+lose twice**: `tree-named-icons`, `media-view-image-unreadable`, `split-grid-long-text`, `toolbar-boxed-bars` and
+`table-empty` won the second time. A scenario
 dropped from the list as clearly faster counts by its own last timing. The 635 were not timed again after the rewrites.
 
 Left, as Swift / web ms, the worst component first. `toolbar-boxed-bars` is a row of `ci-baseline.md`:
@@ -143,9 +145,9 @@ in `ci.yml` the one speed job (three before, `--part=1/3` to `3/3`). Match stays
 
 ## Handoff
 
-- Done: stage 1 (713 tests and every story, job 159596986890) and stage 2 (732 of 732, job 159573110664). Both frontend
-  jobs pass on `f822f420`.
-- Left: stage 3, 51 scenarios (above). Then take back the temporary parts and let one full run of the three speed
+- Done: stage 1 (713 tests and every story, job 159596986890) and stage 2 (732 of 732: jobs 159609553256, 159622995944
+  and 159609553626, 244 each). Both frontend jobs pass too, all in run 51633086542 on `f822f420`.
+- Left: stage 3, the 46 scenarios above that lose twice. Then take back the temporary parts and let one full run of the three speed
   jobs decide. That run also has to time the 635 again.
 - Open question for the owner: the scenarios left are nearly empty, or lose by 3 to 25%. A tree with nothing in it must
   still hear focus, keys, hover, drags and VoiceOver, which costs about 50 ms where the web's whole box takes 26.
