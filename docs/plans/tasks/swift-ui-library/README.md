@@ -198,7 +198,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 44 MediaCompare
 - [x] Part 45 ElementHost
 - [x] Part 46 MarkdownView
-- [ ] Part 47 MarkdownPreview
+- [x] Part 47 MarkdownPreview
 - [ ] Part 48 MarkdownEditor
 - [x] Part 49 RichEditorHost
 - [ ] Part 50 CodeEditor
