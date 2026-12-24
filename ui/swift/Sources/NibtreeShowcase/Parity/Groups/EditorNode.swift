@@ -15,6 +15,7 @@ enum EditorNode: Sendable {
     case findBar(FindBarProps)
     case floatingFindBar(FloatingFindBarProps)
     case peekPanel(PeekPanelProps)
+    case formatToolbar(FormatToolbarProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -109,6 +110,10 @@ enum EditorNode: Sendable {
                     tone: node.string("tone").flatMap(NPeekPanelTone.init(rawValue:)) ?? .neutral,
                     height: node.string("height").flatMap(NPeekPanelHeight.init(rawValue:)) ?? .large,
                     actions: ResolvedNode.list(node.slots?["actions"]), children: ResolvedNode.list(node.children)))
+        case "FormatToolbar":
+            self = .formatToolbar(
+                FormatToolbarProps(
+                    items: FormatToolbarProps.tools(node.list("items")), label: node.string("label") ?? ""))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -192,6 +197,8 @@ extension EditorNode {
         case .floatingFindBar(let props):
             props.view
         case .peekPanel(let props):
+            props.view
+        case .formatToolbar(let props):
             props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
