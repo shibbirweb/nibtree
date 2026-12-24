@@ -25,6 +25,7 @@ enum EditorNode: Sendable {
     case markdownPreview(MarkdownPreviewProps)
     case markdownEditor(MarkdownEditorProps)
     case codeEditor(CodeEditorProps)
+    case mergeConnector(MergeConnectorProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -193,6 +194,14 @@ enum EditorNode: Sendable {
                     wrap: node.flag("wrap"),
                     height: node.string("height").flatMap(NViewHeight.init(rawValue:)) ?? .fill,
                     label: node.string("label") ?? ""))
+        case "MergeConnector":
+            self = .mergeConnector(
+                MergeConnectorProps(
+                    ribbons: MergeConnectorProps.ribbons(node.list("ribbons")),
+                    side: node.string("side").flatMap(NConnectorSide.init(rawValue:)) ?? .left,
+                    applyTitle: node.string("applyTitle"), revertTitle: node.string("revertTitle"),
+                    colors: node.string("colors").flatMap(NConnectorColors.init(rawValue:)) ?? .kinds,
+                    apply: node.flag("apply"), ignore: node.flag("ignore"), revert: node.flag("revert")))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -272,6 +281,8 @@ extension EditorNode {
         case .markdownEditor(let props):
             props.view
         case .codeEditor(let props):
+            props.view
+        case .mergeConnector(let props):
             props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
