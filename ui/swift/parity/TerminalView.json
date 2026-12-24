@@ -1,0 +1,151 @@
+[
+  {
+    "id": "terminal-view-status",
+    "width": 560,
+    "height": 200,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "output": [
+          "\u001b[32mstorefront\u001b[0m \u001b[34mmain\u001b[0m $ git status",
+          "On branch main",
+          "Changes to be committed:",
+          "        \u001b[32mnew file:   src/shipping.ts\u001b[0m",
+          "",
+          "Changes not staged for commit:",
+          "        \u001b[31mmodified:   src/cart.ts\u001b[0m",
+          "",
+          "\u001b[32mstorefront\u001b[0m \u001b[34mmain\u001b[0m $ "
+        ],
+        "bell": 2
+      }
+    }
+  },
+  {
+    "id": "terminal-view-empty",
+    "width": 320,
+    "height": 100,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal"
+      }
+    }
+  },
+  {
+    "id": "terminal-view-small-text",
+    "width": 480,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "height": "small",
+        "textSize": "codeSmall",
+        "output": [
+          "\u001b[32mstorefront\u001b[0m \u001b[34mmain\u001b[0m $ git status",
+          "On branch main",
+          "Changes to be committed:",
+          "        \u001b[32mnew file:   src/shipping.ts\u001b[0m",
+          "",
+          "Changes not staged for commit:",
+          "        \u001b[31mmodified:   src/cart.ts\u001b[0m",
+          "",
+          "\u001b[32mstorefront\u001b[0m \u001b[34mmain\u001b[0m $ "
+        ]
+      }
+    }
+  },
+  {
+    "id": "terminal-view-code",
+    "width": 480,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "height": "small",
+        "textSize": "code",
+        "output": ["$ ls", "README.md  package.json  src", "$ "]
+      }
+    }
+  },
+  {
+    "id": "terminal-view-medium",
+    "width": 480,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "height": "medium",
+        "output": ["$ bun run check", "0 errors and 0 warnings", "$ "]
+      }
+    }
+  },
+  {
+    "id": "terminal-view-large",
+    "width": 480,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "height": "large",
+        "output": ["$ bun run test", "412 passed", "$ "]
+      }
+    }
+  },
+  {
+    "id": "terminal-view-colors",
+    "width": 640,
+    "height": 220,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "output": [
+          "\u001b[30m color0  \u001b[31m color1  \u001b[32m color2  \u001b[33m color3  \u001b[0m",
+          "\u001b[34m color4  \u001b[35m color5  \u001b[36m color6  \u001b[37m color7  \u001b[0m",
+          "\u001b[90m color0  \u001b[91m color1  \u001b[92m color2  \u001b[93m color3  \u001b[0m",
+          "\u001b[94m color4  \u001b[95m color5  \u001b[96m color6  \u001b[97m color7  \u001b[0m",
+          "\u001b[40m   0  \u001b[41m   1  \u001b[42m   2  \u001b[43m   3  \u001b[0m",
+          "\u001b[44m   4  \u001b[45m   5  \u001b[46m   6  \u001b[47m   7  \u001b[0m",
+          "\u001b[100m   0  \u001b[101m   1  \u001b[102m   2  \u001b[103m   3  \u001b[0m",
+          "\u001b[104m   4  \u001b[105m   5  \u001b[106m   6  \u001b[107m   7  \u001b[0m",
+          "\u001b[38;5;208morange\u001b[0m \u001b[48;5;24m blue \u001b[0m \u001b[38;5;244mgray\u001b[0m",
+          "\u001b[38;2;255;105;180mpink\u001b[0m \u001b[48;2;60;120;60m green \u001b[0m",
+          ""
+        ]
+      }
+    }
+  },
+  {
+    "id": "terminal-view-styles",
+    "width": 560,
+    "height": 180,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "output": [
+          "\u001b[1mbold\u001b[0m \u001b[2mdim\u001b[0m \u001b[3mitalic\u001b[0m",
+          "\u001b[1;3mbold italic\u001b[0m \u001b[1;31mbold red\u001b[0m",
+          "\u001b[4munderlined\u001b[0m \u001b[9mstruck\u001b[0m",
+          "\u001b[7m inverse \u001b[0m \u001b[7;32m inverse green \u001b[0m",
+          "\u001b[8mhidden\u001b[0m seen",
+          ""
+        ]
+      }
+    }
+  },
+  {
+    "id": "terminal-view-cursor",
+    "width": 400,
+    "height": 100,
+    "node": {
+      "component": "TerminalView",
+      "props": {
+        "label": "Terminal",
+        "output": ["$ git commit\u001b[?25h"]
+      }
+    }
+  }
+]

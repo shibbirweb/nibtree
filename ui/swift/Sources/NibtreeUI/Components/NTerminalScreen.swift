@@ -35,6 +35,8 @@ public struct NTerminalScreen<Content: View>: View {
     private let oncontextmenu: ((NSEvent) -> Void)?
     private let onfocusin: (() -> Void)?
     private let content: Content
+    /// A terminal that only shows its text, in place of a view of the app.
+    private var still: NTerminalStill?
 
     @State private var flashing = false
     /// The detail is drawn until the pointer comes over it (or VoiceOver is on), when it becomes selectable text.
@@ -106,9 +108,21 @@ public struct NTerminalScreen<Content: View>: View {
             if look.status != .ready {
                 words(fills: look.status == .failed)
             }
+        } else if let still, look.status != .failed {
+            NTerminalScreenFace(look: look, words: false)
+            still.layoutValue(key: NTerminalScreenPart.self, value: .element)
+            if look.status == .starting {
+                words(fills: false)
+            }
         } else {
             words(fills: true)
         }
+    }
+
+    func showing(_ still: NTerminalStill?) -> Self {
+        var screen = self
+        screen.still = still
+        return screen
     }
 
     private func words(fills: Bool) -> some View {

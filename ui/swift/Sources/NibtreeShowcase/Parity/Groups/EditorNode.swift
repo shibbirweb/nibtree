@@ -31,6 +31,7 @@ enum EditorNode: Sendable {
     case mergeFrame(MergeFrameProps)
     case mergeView(MergeViewProps)
     case terminalScreen(TerminalScreenProps)
+    case terminalView(TerminalViewProps)
 
     init?(_ node: ScenarioNode) {
         switch node.component {
@@ -255,6 +256,17 @@ enum EditorNode: Sendable {
                     hidden: node.flag("hidden"),
                     status: node.string("status").flatMap(NTerminalScreenStatus.init(rawValue:)) ?? .ready,
                     message: node.string("message") ?? "", detail: node.string("detail") ?? "",
+                    ligatures: node.flag("ligatures"), dropTarget: node.flag("dropTarget"),
+                    bell: Int(node.number("bell") ?? 0), retry: node.flag("retry"),
+                    children: ResolvedNode.list(node.children)))
+        case "TerminalView":
+            self = .terminalView(
+                TerminalViewProps(
+                    output: Self.text(node, "output"), label: node.string("label") ?? "",
+                    height: node.string("height").flatMap(NViewHeight.init(rawValue:)) ?? .fill,
+                    status: node.string("status").flatMap(NTerminalScreenStatus.init(rawValue:)) ?? .ready,
+                    message: node.string("message") ?? "", detail: node.string("detail") ?? "",
+                    textSize: node.string("textSize").flatMap(NTerminalTextSize.init(rawValue:)) ?? .code,
                     ligatures: node.flag("ligatures"), dropTarget: node.flag("dropTarget"),
                     bell: Int(node.number("bell") ?? 0), retry: node.flag("retry"),
                     children: ResolvedNode.list(node.children)))
