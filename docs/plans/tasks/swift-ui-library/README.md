@@ -201,7 +201,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 47 MarkdownPreview
 - [x] Part 48 MarkdownEditor
 - [x] Part 49 RichEditorHost
-- [ ] Part 50 CodeEditor
+- [x] Part 50 CodeEditor
 - [ ] Part 51 DiffFrame
 - [ ] Part 52 DiffView
 - [ ] Part 53 MergeConnector
