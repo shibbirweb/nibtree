@@ -21,6 +21,7 @@ extension Stories {
         Story("ResizeHandle", group: "Layout") { SplitPaneStory(direction: .column) },
         Story("SplitPane", group: "Layout") { SplitPaneStory(direction: .row) },
         Story("PaneRow", group: "Layout") { PaneRowStory() },
+        Story("SplitGrid", group: "Layout") { SplitGridStory() },
         Story("ListBox", group: "Layout") { ListBoxStory() },
         Story("MergeStackFrame", group: "Editor") { MergeStackStory() },
         Story("ZoomBar", group: "Editor") {

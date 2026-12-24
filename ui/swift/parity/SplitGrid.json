@@ -1,0 +1,167 @@
+[
+  {
+    "id": "split-grid-two",
+    "width": 400,
+    "height": 120,
+    "node": {
+      "component": "SplitGrid",
+      "props": {
+        "groups": [
+          { "id": "left", "rect": { "x": 0, "y": 0, "width": 0.5, "height": 1 } },
+          { "id": "right", "rect": { "x": 0.5, "y": 0, "width": 0.5, "height": 1 } }
+        ],
+        "splitters": [
+          { "id": "split", "direction": "right", "rect": { "x": 0, "y": 0, "width": 1, "height": 1 }, "ratio": 0.5 }
+        ],
+        "look": "flat",
+        "focused": "left"
+      },
+      "slots": {
+        "left": [
+          {
+            "component": "Stack",
+            "props": { "padding": "sm" },
+            "children": [{ "component": "Text", "text": "cart.ts" }]
+          }
+        ],
+        "right": [
+          {
+            "component": "Stack",
+            "props": { "padding": "sm" },
+            "children": [{ "component": "Text", "props": { "tone": "dim" }, "text": "tax.ts" }]
+          }
+        ],
+        "split": [
+          {
+            "component": "ResizeHandle",
+            "props": {
+              "size": 200,
+              "side": "left",
+              "preset": "pane",
+              "max": 340,
+              "label": "Resize the groups",
+              "inPanel": true
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "split-grid-nested",
+    "width": 400,
+    "height": 160,
+    "node": {
+      "component": "SplitGrid",
+      "props": {
+        "groups": [
+          { "id": "cart", "rect": { "x": 0, "y": 0, "width": 0.6, "height": 1 } },
+          { "id": "tax", "rect": { "x": 0.6, "y": 0, "width": 0.4, "height": 0.5 } },
+          { "id": "readme", "rect": { "x": 0.6, "y": 0.5, "width": 0.4, "height": 0.5 } }
+        ],
+        "splitters": [
+          { "id": "across", "direction": "right", "rect": { "x": 0, "y": 0, "width": 1, "height": 1 }, "ratio": 0.6 },
+          { "id": "down", "direction": "down", "rect": { "x": 0.6, "y": 0, "width": 0.4, "height": 1 }, "ratio": 0.5 }
+        ],
+        "focused": "tax"
+      },
+      "slots": {
+        "cart": [
+          {
+            "component": "Stack",
+            "props": { "padding": "sm" },
+            "children": [{ "component": "Text", "text": "cart.ts" }]
+          }
+        ],
+        "tax": [
+          {
+            "component": "Stack",
+            "props": { "padding": "sm" },
+            "children": [{ "component": "Text", "text": "tax.ts" }]
+          }
+        ],
+        "readme": [
+          {
+            "component": "Stack",
+            "props": { "padding": "sm" },
+            "children": [{ "component": "Text", "text": "README.md" }]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "split-grid-one",
+    "width": 320,
+    "height": 100,
+    "node": {
+      "component": "SplitGrid",
+      "props": { "groups": [{ "id": "editor", "rect": { "x": 0, "y": 0, "width": 1, "height": 1 } }] },
+      "slots": { "editor": [{ "component": "EmptyState", "props": { "title": "cart.ts", "hint": "An editor group" } }] }
+    }
+  },
+  {
+    "id": "split-grid-long-text",
+    "width": 320,
+    "height": 120,
+    "node": {
+      "component": "SplitGrid",
+      "props": {
+        "groups": [
+          { "id": "left", "rect": { "x": 0, "y": 0, "width": 0.35, "height": 1 } },
+          { "id": "right", "rect": { "x": 0.35, "y": 0, "width": 0.65, "height": 1 } }
+        ]
+      },
+      "slots": {
+        "left": [
+          {
+            "component": "Stack",
+            "props": { "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "truncate": true },
+                "text": "src/lib/components/checkout/CartItemsSummary.svelte"
+              }
+            ]
+          }
+        ],
+        "right": [
+          {
+            "component": "Stack",
+            "props": { "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "text": "A group's words wrap inside its own part of the area, after the line at its left edge."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "split-grid-empty-group",
+    "width": 320,
+    "height": 80,
+    "node": {
+      "component": "SplitGrid",
+      "props": {
+        "groups": [
+          { "id": "left", "rect": { "x": 0, "y": 0, "width": 0.5, "height": 1 } },
+          { "id": "right", "rect": { "x": 0.5, "y": 0, "width": 0.5, "height": 1 } }
+        ]
+      },
+      "slots": {
+        "left": [
+          {
+            "component": "Stack",
+            "props": { "padding": "sm" },
+            "children": [{ "component": "Text", "props": { "tone": "dim" }, "text": "Only the left group has content" }]
+          }
+        ]
+      }
+    }
+  }
+]
