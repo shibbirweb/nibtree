@@ -31,9 +31,10 @@ A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <r
 ## Jobs of `.github/workflows/native.yml` (made in part 1)
 
 - **C**, Changes: which folders the PR touches. Runner: Linux. Runs: Always.
-- **K**, Native kit: builds the core, builds and tests `native/Kit`. Runner: Linux. Runs: Always, on drafts too.
-- **A**, Native app: builds the core and the app (warnings are errors), tests, pictures, the app as an artifact.
-  Runner: macOS. Runs: Every part, once ready.
+- **K**, Native kit: builds the core, makes the messy demo, builds and tests `native/Kit`. Runner: Linux. Runs:
+  Always, on drafts too.
+- **A**, Native app: builds the core, the kit and the app (warnings are errors), tests the kit on the messy demo and
+  the app, pictures, the app as an artifact. Runner: macOS. Runs: Every part, once ready.
 - **L**, Swift UI library: build, tests, stories, and the match of the components touched. Runner: macOS. Runs: Ready,
   and `ui/swift` changed.
 - **R**, Rust: tests and clippy. Runner: Linux, Windows. Runs: `src-tauri` changed, on drafts too.
@@ -53,6 +54,9 @@ A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <r
 | W | Windows frontend | Windows | Always |
 
 So a normal part costs **one** macOS job per ready push, two when it also changes `ui/swift`.
+
+The messy demo is `native/scripts/make-messy-demo.sh <empty folder>`. Its head lists what is in it. Jobs K and A pass
+its folder to the tests in `NIBTREE_MESSY_DEMO`; without it those tests are skipped, and in CI a test fails then.
 
 ## Milestones
 
