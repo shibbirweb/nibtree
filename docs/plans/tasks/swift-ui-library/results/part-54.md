@@ -38,3 +38,4 @@
   - By hand in the story: drag both edges to their limits, double-click them, press a chunk's button, turn Buttons off,
     and rest on the left title.
 - CI: see the pull request; only the two frontend jobs run.
+- PR: #267 (draft, into `feat/GM-146-swift-ui-library`).
