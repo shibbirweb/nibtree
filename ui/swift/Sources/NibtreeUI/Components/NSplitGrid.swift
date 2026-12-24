@@ -51,18 +51,19 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
             watch.listen { pressed() }
         }
         return NSplitGridLayout(plan: plan, measure: measure) {
-            // The panels are behind the groups' content, the lines over it.
-            if look == .rounded {
-                face
+            // The panels are behind the groups' content, the lines over it, and the handles over all.
+            if look == .rounded || groups.count > 1 {
+                face.zIndex(look == .rounded ? 0 : 1)
             }
             ForEach(Array(groups.enumerated()), id: \.element.id) { entry in
                 section(entry.element, index: entry.offset)
             }
-            if look == .flat && groups.count > 1 {
-                face
-            }
-            ForEach(Array(plan.splitters.enumerated()), id: \.element.id) { entry in
-                splitter(entry.element).layoutValue(key: NSplitGridRoleKey.self, value: .splitter(entry.offset))
+            if !plan.splitters.isEmpty {
+                ForEach(Array(plan.splitters.enumerated()), id: \.element.id) { entry in
+                    splitter(entry.element)
+                        .zIndex(2)
+                        .layoutValue(key: NSplitGridRoleKey.self, value: .splitter(entry.offset))
+                }
             }
         }
         .modifier(NSplitGridPointer(listens: onFocus != nil, watch: watch, press: pressed))

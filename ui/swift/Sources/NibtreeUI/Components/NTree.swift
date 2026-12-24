@@ -140,27 +140,39 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
         return NTreeFrame(
             look: look, placed: dragger.placed, overflow: whole ? NOptionListOverflow(scrolls: $kept.scrolls) : nil
         ) {
-            if dropRoot || drag?.target == .top {
-                NTreeDropRoot().layoutValue(key: NTreePart.self, value: .cover)
-            }
             if rows.isEmpty, !empty.isEmpty {
                 NEmptyState(title: empty, variant: .panel, titleTone: .dim)
                     .layoutValue(key: NTreePart.self, value: .message)
             }
             content(rows, current: current, whole: whole)
-            if controller != nil || oncontextmenu != nil || onbackgroundmenu != nil {
-                NListHost(core: over, onMenu: { spot, inWindow in rightClick(rows, at: spot, inWindow: inWindow) })
-                    .layoutValue(key: NTreePart.self, value: .cover)
-            }
-            if let drag, !drag.outside {
-                let labels = drag.ids.map { name($0) }
-                NTreeGhost(text: NTreeDrop.text(labels, mode: drag.mode), pointer: dragger.pointer)
-                    .layoutValue(key: NTreePart.self, value: .cover)
+            // One choice for what a tree rarely has.
+            if dropRoot || drag != nil || hearsRightClicks {
+                covers(rows)
             }
         }
         .contentShape(Rectangle())
         .onTapGesture { region.takeFocus?() }
         .gesture(dragging, including: draggable && renaming == nil ? .all : .subviews)
+    }
+
+    private var hearsRightClicks: Bool { controller != nil || oncontextmenu != nil || onbackgroundmenu != nil }
+
+    /// What lies on all of the tree: the drop outline behind the rows, and over them what hears right clicks and the
+    /// drag's ghost.
+    @ViewBuilder
+    private func covers(_ rows: Rows) -> some View {
+        if dropRoot || drag?.target == .top {
+            NTreeDropRoot().zIndex(-1).layoutValue(key: NTreePart.self, value: .cover)
+        }
+        if hearsRightClicks {
+            NListHost(core: over, onMenu: { spot, inWindow in rightClick(rows, at: spot, inWindow: inWindow) })
+                .layoutValue(key: NTreePart.self, value: .cover)
+        }
+        if let drag, !drag.outside {
+            let labels = drag.ids.map { name($0) }
+            NTreeGhost(text: NTreeDrop.text(labels, mode: drag.mode), pointer: dragger.pointer)
+                .layoutValue(key: NTreePart.self, value: .cover)
+        }
     }
 
     /// The rows, each in the tree's own layout while they fit (`whole`), or in a list that draws those in view.
