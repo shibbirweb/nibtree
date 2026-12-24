@@ -110,7 +110,7 @@ public struct NMarkdownView: View {
     }
 }
 
-/// The page as VoiceOver reads it: its blocks one after the other, with real checkboxes and links.
+/// The page as VoiceOver reads it: its blocks one after the other, with buttons for its tasks, folds and links.
 private struct NMarkdownSpoken: View {
     let page: NMarkdownPage
     let turned: Set<Int>
@@ -129,8 +129,9 @@ private struct NMarkdownSpoken: View {
     @ViewBuilder
     private func part(_ part: NMarkdownPage.Part) -> some View {
         if let task = part.tasks.first {
-            Toggle(part.text, isOn: Binding(get: { task.isDone }, set: { _ in press(.task(task.line)) }))
-                .toggleStyle(.checkbox)
+            Button(part.text) { press(.task(task.line)) }
+                .accessibilityAddTraits(.isToggle)
+                .accessibilityValue(task.isDone ? "checked" : "not checked")
         } else if let fold = part.fold {
             Button(part.text) { press(.fold(fold)) }
         } else {

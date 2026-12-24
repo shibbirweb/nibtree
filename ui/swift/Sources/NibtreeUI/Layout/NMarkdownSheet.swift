@@ -21,7 +21,7 @@ struct NMarkdownPaint {
 }
 
 /// Rendered Markdown laid out for one width: everything to draw, where it can be clicked and what its text is.
-final class NMarkdownSheet {
+final class NMarkdownSheet: @unchecked Sendable {
     /// Words of one face on one row.
     struct Word {
         let line: CTLine
