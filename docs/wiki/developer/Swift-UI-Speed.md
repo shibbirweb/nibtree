@@ -57,7 +57,8 @@ Measured on GitHub's runner with 200 copies of a plain box (6.7 ms), one thing a
 | A second canvas in the same layout | 1 |
 | A hover, tap, key, `onChange` or accessibility modifier, a clip | 0.5 to 2 each |
 | A layout inside a layout, with its canvas | 4 |
-| `.focused($state)` on a focusable view | 9 |
+| An `if` in a body, one more `@State` | 2, 1 |
+| `.focused($state)`, in any form | 8 |
 | A text, a button | 10, 15 |
 | `ScrollView`, `ViewThatFits` | 25, 46 |
 
@@ -66,8 +67,9 @@ with its slot (`layoutValue`), and the layout hands each slot's views (`subviews
 functions. The command palette, the dialog, the app shell and header, the tree and the rich editor's page work this
 way. An empty command palette went from about 17 views to 4.
 
-Two more rules came out of it:
+More rules came out of it:
 
+- A component keeps everything in one `@State` struct (`Kept`), and asks once for all that few uses have.
 - Rows of only words are one canvas for all of them (`NPickList`, `NDataTable`), and a click finds its row by height.
 - Nothing listens for an app that did not ask: a split grid has a focus watch only with `onFocus`, a page that fits
   has no AppKit view for scrolling.
