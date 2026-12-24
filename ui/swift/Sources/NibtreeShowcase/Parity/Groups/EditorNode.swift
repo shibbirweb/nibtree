@@ -21,6 +21,7 @@ enum EditorNode: Sendable {
     case mediaView(MediaViewProps)
     case mediaCompare(MediaCompareProps)
     case markdownView(MarkdownViewProps)
+    case richEditorHost(RichEditorHostProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -152,6 +153,15 @@ enum EditorNode: Sendable {
                     source: node.string("source") ?? texts.joined(separator: "\n"),
                     label: node.string("label") ?? "",
                     variant: node.string("variant").flatMap(NMarkdownView.Variant.init) ?? .document))
+        case "RichEditorHost":
+            // A list of pieces, when the document is too long for one line of JSON.
+            let pieces = (node.list("html") ?? []).compactMap(\.text)
+            self = .richEditorHost(
+                RichEditorHostProps(
+                    label: node.string("label") ?? "", status: node.string("status") ?? "",
+                    notice: node.string("notice") ?? "",
+                    variant: node.string("variant").flatMap(NRichEditorHostVariant.init(rawValue:)) ?? .editor,
+                    html: node.string("html") ?? pieces.joined()))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -247,6 +257,8 @@ extension EditorNode {
         case .mediaCompare(let props):
             props.view
         case .markdownView(let props):
+            props.view
+        case .richEditorHost(let props):
             props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
