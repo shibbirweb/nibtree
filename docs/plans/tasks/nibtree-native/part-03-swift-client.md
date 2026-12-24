@@ -23,7 +23,38 @@ All read 2026-12-25 at `1cc0235e` unless a line says otherwise.
 
 ## Code
 
-To be written just before this part starts.
+Read 2026-12-25 at part 2's end. Names are fixed; what is inside may change when the compiler says so.
+
+- First, `native/App/Sources/NibtreeNative/main.swift`: `Core.prepare()` before anything else, and end with its code.
+- `native/Kit/Sources/NibtreeKit/Core/`: one file each, no SwiftUI or AppKit, Foundation as Linux has it.
+- `CoreError`: `Error, Decodable, Equatable`; `kind` (`git`, `io`, `command`, `invalid`, or any other text kept as it
+  is) and `message`.
+- `CoreTransport`, a `Sendable` protocol: start, call, release a window, shut down. `RustCore` is the real one over
+  `nibtree.h`, one for the process, since the core starts once; tests of the client's own rules use a fake one.
+- `RustCore`: the context is `Unmanaged.passRetained` of a class that lives to the end of the process. The three
+  `@convention(c)` callbacks copy the bytes to `Data` at once. No Swift lock is held while calling into Rust.
+- `CoreClient` (`final class`, `Sendable`): `call<Reply: Decodable & Sendable>(_ command:, _ arguments:, window:)
+  async throws -> Reply`, one form for `void` commands (the reply is JSON `null`), `callRaw` with an editor's text,
+  `events(for: windowLabel) -> AsyncStream<CoreEvent>`, `stream(...)`. Open calls are kept by `call_id` in a
+  `Mutex`-like box that Linux has too (`NSLock` in one small type); each continuation is resumed exactly once, also
+  after shutdown.
+- Order: events and stream messages go into their `AsyncStream` from the callback itself, never through a new `Task`,
+  which could change their order. A call's stream ends when its reply arrives, unless the command keeps it (terminal).
+- An event for all windows, for one, or for all but one reaches exactly the windows `nibtree.h` says.
+- Cancelling the Swift task does not stop the Rust command; say so in the doc comment and drop the reply.
+- Arguments are `Encodable` structs or a small `CoreArguments` JSON value; keys are camelCase as in `api.ts`. `Data` is
+  decoded with one shared way of making a `JSONDecoder`, off the main actor.
+- `RawBody`: the arguments as one line of JSON, a newline, then the UTF-8 text, as `rawBody.ts`, with its tests.
+- Types in `native/Kit/Sources/NibtreeKit/Types/`, named as in `types.ts`, `Sendable` and `Equatable`. A set of words
+  that may grow is an enum with an `unknown(String)` case, never a decoding failure.
+- Commands as typed functions in extensions by area (`CoreClient+Workspace.swift`, `+Status`, `+Refs`, `+Config`), so
+  screens never write a command name.
+- `ReplyCheck` in the test target: decodes the reply, encodes the Swift value again and compares keys with the raw JSON,
+  so a field Swift lacks fails the test with its path. A field left out on purpose is listed with its reason.
+- `native/scripts/make-messy-demo.sh`: plain `sh`, for macOS and Linux, its own git identity and config, and fast: many
+  files in one loop and one commit. Job K makes it once and passes its folder in `NIBTREE_MESSY_DEMO`; without the
+  variable those tests are skipped with a message, and job K fails if they were skipped.
+- Tests set `HOME` to a temporary folder before the core starts, in job K and in job A.
 
 ## Steps
 
