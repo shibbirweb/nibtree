@@ -25,9 +25,9 @@ final class NCommandPalettePlaced: @unchecked Sendable {
     var places = NCommandPalettePlaces()
 }
 
-/// The whole room on offer as one layout: the backdrop over all of it, and the popup centered at its place. In the popup
-/// the title bar, the scopes, the field, the replace row, the list and the hints, each as wide as it and with no room at
-/// all without views. `overflow` hears when the rows need a scroll view.
+/// The whole room on offer as one layout: the backdrop over all of it, and the popup centered at its place. In the
+/// popup the title bar, the scopes, the field, the replace row, the list and the hints, each as wide as it and with no
+/// room at all without views. `overflow` hears when the rows need a scroll view.
 struct NCommandPalettePopup: Layout {
     let look: NCommandPaletteLook
     /// The caller draws the list, in `results`.

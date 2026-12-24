@@ -68,6 +68,19 @@ public struct NReorderList<Item, Row: View, Heading: View, Detail: View>: View {
     private var currentIndex: Int { current.flatMap { keys.firstIndex(of: $0) } ?? 0 }
 
     public var body: some View {
+        if items.isEmpty {
+            // Nothing to order, to point at or to give the keyboard: only the box.
+            NReorderListRows(look: look, core: core, overflow: NOptionListOverflow(scrolls: $scrolls)) {
+                NListBoxFace()
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(label)
+        } else {
+            filled
+        }
+    }
+
+    private var filled: some View {
         list
             .clipShape(NListBoxInside())
             .background { NListBoxFace() }
