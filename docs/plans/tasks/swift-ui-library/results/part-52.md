@@ -43,4 +43,4 @@
   - By hand in the story: the words must not move when the pointer enters; with "Long file", both sides scroll as one,
     also over the numbers; select and copy; change the layout while scrolled; drag the line.
 - CI: see the pull request; only the two frontend jobs run.
-- PR: PRNUM (draft, into `feat/GM-146-swift-ui-library`).
+- PR: #266 (draft, into `feat/GM-146-swift-ui-library`).
