@@ -2,9 +2,9 @@ import SwiftUI
 
 /// An image on a checkerboard (so transparency shows), centered and scrollable, drawn at `scale` times its real size:
 /// the Swift side of ui/web `ImageCanvas` (docs/components/ImageCanvas.md). It fills the room it is given. A media
-/// view and a compare are built on it: `onMeasure` tells the image's real size (nil when it could not be read) and the box's,
-/// so the caller can work out the fitting zoom with `NZoom.fit`, and `onZoom` asks for a step in (true) or out on Cmd
-/// or Ctrl + wheel, or a pinch.
+/// view and a compare are built on it: `onMeasure` tells the image's real size (nil when it could not be read) and
+/// the box's, so the caller can work out the fitting zoom with `NZoom.fit`, and `onZoom` asks for a step in (true) or
+/// out on Cmd or Ctrl + wheel, or a pinch.
 ///
 /// `src` is a `data:` or a `file:` URL, read at once; anything else counts as an image that could not load. Without a
 /// `scale` the image has its real size. The first frame of an animated image is shown.
