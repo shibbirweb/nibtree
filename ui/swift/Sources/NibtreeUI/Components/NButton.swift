@@ -26,6 +26,7 @@ public struct NButton<Label: View>: View {
     private let disabled: Bool
     private let action: () -> Void
     private let label: Label
+    private var tooltip: String?
     @State private var hovering = false
 }
 
@@ -83,13 +84,29 @@ extension NButton {
             }
         }
         .opacity(disabled ? look.disabledOpacity : 1)
-        .onHover { hovering = $0 }
+        .onHover { inside in
+            hovering = inside
+            if let tooltip {
+                if inside {
+                    NHoverHelpHost.show(tooltip)
+                } else {
+                    NHoverHelpHost.hide(tooltip)
+                }
+            }
+        }
         .onTapGesture(perform: press)
         .accessibilityRepresentation {
             Button(action: press) { Text(look.words.text) }
                 .disabled(disabled)
                 .accessibilityAddTraits(look.pressed ? .isSelected : [])
         }
+    }
+
+    /// The button with a tooltip, shown by its own hover watch: a second one costs as much again.
+    func tooltip(_ text: String?) -> Self {
+        var button = self
+        button.tooltip = text
+        return button
     }
 
     private func press() {
