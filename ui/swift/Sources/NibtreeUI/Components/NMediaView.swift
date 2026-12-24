@@ -24,9 +24,16 @@ public struct NMediaView<Actions: View>: View {
     private let natural: CGSize?
     /// Kept for as long as the view, so its canvas shares it instead of reading the file again.
     private let image: NCanvasImage?
-    @State private var own: Double?
-    /// The bar's height as last laid out: more than one line in a narrow view.
-    @State private var barHeight = GMMediaViewTokens.barMinHeight
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        /// The zoom without a binding.
+        var zoom: Double?
+        /// The bar's height as last laid out: more than one line in a narrow view.
+        var barHeight = GMMediaViewTokens.barMinHeight
+    }
+
+    @State private var kept = Kept()
+    private var barHeight: CGFloat { get { kept.barHeight } nonmutating set { kept.barHeight = newValue } }
 
     public init(
         kind: Kind, src: String = "", name: String, info: String = "", message: String = "",
@@ -43,7 +50,7 @@ public struct NMediaView<Actions: View>: View {
         natural = image?.natural
     }
 
-    private var zoom: Binding<Double?> { bound ?? $own }
+    private var zoom: Binding<Double?> { bound ?? $kept.zoom }
 
     public var body: some View {
         content
@@ -119,11 +126,8 @@ public struct NMediaView<Actions: View>: View {
 
     private var card: some View {
         NMediaViewLook.card {
-            NIcon(.file, size: .giant, tone: .faint)
-            NText(name, weight: .semibold)
-            if !info.isEmpty {
-                NText(info, tone: .dim, size: .small)
-            }
+            NMediaCardWords(look: NMediaCardLook(name: name, info: info))
+                .layoutValue(key: NStackAlignSelf.self, value: .stretch)
             actions
         }
         .accessibilityElement(children: .contain)

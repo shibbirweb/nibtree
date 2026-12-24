@@ -64,6 +64,18 @@ struct MediaViewTests {
         #expect(size(NMediaView(kind: .binary, name: "a.bin", info: "2 KB"), in: box) == box)
     }
 
+    @Test("a card's words stand in the middle while they fit, and wrap from the left edge")
+    func cardWords() {
+        let look = NMediaCardLook(name: "storefront.sqlite", info: "SQLite database, 2.4 MB")
+        let whole = NMediaCardLook.lines(look.name, room: nil).layout.width
+        let fits = NMediaCardLook.lines(look.name, room: whole + 40)
+        #expect(abs(fits.left - 20) < 0.001)
+        let details = look.info.map { NMediaCardLook.lines($0, room: 60) }
+        #expect(details?.left == 0)
+        #expect((details?.layout.lines.count ?? 0) > 1)
+        #expect(NMediaCardLook(name: "a.bin", info: "").info == nil)
+    }
+
     @Test("the bar keeps its least height on one line and grows when it wraps")
     func bar() {
         let bar = { (width: CGFloat) in
