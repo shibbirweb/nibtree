@@ -135,7 +135,19 @@ jobs:
 
       - name: Tests
         working-directory: native/App
+        env:
+          NIBTREE_PICTURES: ${{ runner.temp }}/pictures
         run: swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
+
+      # The main window with the messy demo, light and dark, drawn by the tests.
+      - name: Keep the window pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nibtree-native-window
+          path: ${{ runner.temp }}/pictures
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Build the app
         run: sh native/scripts/build-app.sh
@@ -155,6 +167,22 @@ jobs:
             echo "::error::the app answered \"$answer\" instead of ok"
             exit 1
           fi
+          # The messy demo in the packed app, with a home of its own: as many changes as git status counts, without
+          # the repositories inside a repository, which git shows as untracked folders.
+          HOME="$(mktemp -d)" "$app/Contents/MacOS/NibtreeNative" --check "$NIBTREE_MESSY_DEMO" > "$folder/counts"
+          cat "$folder/counts"
+          if [ "$(tail -n 1 "$folder/counts")" != "ok" ] || [ "$(wc -l < "$folder/counts")" -ne 12 ]; then
+            echo "::error::the app did not list the 11 repositories of the messy demo"
+            exit 1
+          fi
+          sed '$d' "$folder/counts" | while IFS="$(printf '\t')" read -r count repo; do
+            expected="$(git -C "$NIBTREE_MESSY_DEMO/$repo" status --porcelain --untracked-files=all \
+              | grep -vc '^??.*/"\{0,1\}$' || true)"
+            if [ "$count" != "$expected" ]; then
+              echo "::error::$repo has $expected changes, the app says $count"
+              exit 1
+            fi
+          done
           df -h .
 
       - name: Keep the app
