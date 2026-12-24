@@ -43,7 +43,10 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
 
     public var body: some View {
         let (look, placed, hot) = (look, placed, hovering)
-        NTreeRowLayout(look: look, placed: placed) {
+        NTreeRowLayout(
+            look: look, placed: placed, hasIcon: CustomIcon.self != EmptyView.self,
+            hasDetail: Detail.self != EmptyView.self
+        ) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, size in
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette
@@ -197,11 +200,14 @@ private enum NTreeRowPart: LayoutValueKey {
 private struct NTreeRowLayout: Layout {
     let look: NTreeRowLook
     let placed: NTreeRowPlaced
+    /// The tree draws its own icons, or details: such a part has its place in a row where it draws nothing too.
+    let hasIcon, hasDetail: Bool
 
-    /// The width of a part's views, which stand side by side; nil without any.
+    /// The width of a part's views, which stand side by side; nil when the row has no such part.
     private func width(_ part: NTreeRowPart.Part, _ subviews: Subviews) -> CGFloat? {
         let views = subviews.filter { $0[NTreeRowPart.self] == part }
-        return views.isEmpty ? nil : views.reduce(0) { $0 + $1.sizeThatFits(.unspecified).width }
+        let kept = (part == .icon && hasIcon) || (part == .detail && hasDetail)
+        return views.isEmpty && !kept ? nil : views.reduce(0) { $0 + $1.sizeThatFits(.unspecified).width }
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
