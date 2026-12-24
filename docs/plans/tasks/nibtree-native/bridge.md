@@ -88,8 +88,18 @@ As built in part 2 (the header explains each one):
 - After `nibtree_shutdown` no event or stream message starts; commands that still run may reply.
 - `native/scripts/core.sh` builds the library and prints the flags every `swift build` and `swift test` needs.
 
-Rules: callbacks arrive on Rust threads and their bytes are valid only during the call, so `CoreClient` copies them and
-hops to the main actor. Events and streams keep their order. No Rust panic may cross the interface.
+As built in part 3 (`native/Kit/Sources/NibtreeKit/`):
+
+- `Core/CoreClient.swift`: `call`, `callRaw`, `stream`, `events(for:)`, `releaseWindow`, `shutdown`. `RustCore` is the
+  one file that calls the C functions, behind the protocol `CoreTransport`, so tests can play the core.
+- A new command is a typed function in `Commands/CoreClient+<Area>.swift`, named as in `src/lib/api.ts`, and its types
+  go into `Types/`. A set of words that may grow is an enum that conforms to `CoreWord`, with `unknown(String)`.
+- Each new command gets a `ReplyCheck` test on the messy demo: it fails on a field Swift lacks.
+- Cancelling a task drops the reply and throws at once; the command itself goes on in Rust.
+
+Rules: callbacks arrive on Rust threads and their bytes are valid only during the call, so `RustCore` copies them.
+Replies are read off the main actor; a store on the main actor awaits them. Events and streams keep their order. No
+Rust panic may cross the interface.
 
 ## Two Swift packages
 

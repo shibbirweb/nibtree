@@ -78,6 +78,12 @@ jobs:
           flags="$(sh native/scripts/core.sh)"
           echo "CORE_FLAGS=$flags" | tee -a "$GITHUB_ENV"
 
+      # What every part of the plan is tried on. The tests on it fail when CI did not make it.
+      - name: Make the messy demo
+        run: |
+          sh native/scripts/make-messy-demo.sh "$RUNNER_TEMP/messy demo"
+          echo "NIBTREE_MESSY_DEMO=$RUNNER_TEMP/messy demo" | tee -a "$GITHUB_ENV"
+
       - name: Build
         working-directory: native/Kit
         run: swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
@@ -110,6 +116,18 @@ jobs:
         run: |
           flags="$(sh native/scripts/core.sh)"
           echo "CORE_FLAGS=$flags" | tee -a "$GITHUB_ENV"
+
+      - name: Make the messy demo
+        run: |
+          sh native/scripts/make-messy-demo.sh "$RUNNER_TEMP/messy demo"
+          echo "NIBTREE_MESSY_DEMO=$RUNNER_TEMP/messy demo" | tee -a "$GITHUB_ENV"
+
+      # The kit again: on macOS the same code uses another Foundation.
+      - name: Build and test the kit
+        working-directory: native/Kit
+        run: |
+          swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
+          swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
 
       - name: Build
         working-directory: native/App
