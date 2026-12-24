@@ -37,7 +37,7 @@ A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <r
 - **L**, Swift UI library: build, tests, stories, and the match of the components touched. Runner: macOS. Runs: Ready,
   and `ui/swift` changed.
 - **R**, Rust: tests and clippy. Runner: Linux, Windows. Runs: `src-tauri` changed, on drafts too.
-- **RM**, Rust: tests and clippy. Runner: macOS. Runs: Ready, and `src-tauri` changed.
+- **RM**, Rust: tests and clippy. Runner: macOS. Runs: Ready, and `src-tauri` changed (made in part 2).
 - **P**, Screen pictures of the current app, beside the native ones. Runner: macOS. Runs: Label `native-pictures`; the
   pictures are cached.
 - L and R stay out of PRs into `develop`, where `ci.yml` runs the same and the full match. L matches the scenarios of

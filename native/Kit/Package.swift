@@ -16,6 +16,7 @@ let package = Package(
             name: "CNibtree",
             linkerSettings: [
                 .linkedLibrary("nibtree_native"),
+                .linkedLibrary("z"),
                 .linkedLibrary("ssl", .when(platforms: [.linux])),
                 .linkedLibrary("crypto", .when(platforms: [.linux])),
                 .linkedLibrary("gcc_s", .when(platforms: [.linux])),
@@ -27,7 +28,6 @@ let package = Package(
                 .linkedFramework("Security", .when(platforms: [.macOS])),
                 .linkedLibrary("iconv", .when(platforms: [.macOS])),
                 .linkedLibrary("objc", .when(platforms: [.macOS])),
-                .linkedLibrary("z", .when(platforms: [.macOS])),
             ]),
         .target(name: "NibtreeKit", dependencies: ["CNibtree"]),
         .testTarget(name: "NibtreeKitTests", dependencies: ["NibtreeKit"]),
