@@ -6,17 +6,21 @@ enum NActivityBarPaint {
     /// ActivityBar.svelte's `color-mix(in srgb, var(--accent) 12%, transparent)` behind the open button.
     static let activeShare = 0.12
 
+    /// `bare`: on a rounded app shell's frame, with no fill or line of its own.
     @MainActor
     static func draw(
         entries: [NActivityEntry], placed: NActivityBarPlaced, active: String?, hovered: Int?, side: NActivityBarSide,
-        size: CGSize, palette: Palette, scale: CGFloat, in cg: CGContext
+        size: CGSize, bare: Bool, palette: Palette, scale: CGFloat, in cg: CGContext
     ) {
-        cg.setFillColor(palette.cgColor(.panelAlt))
-        cg.fill(CGRect(origin: .zero, size: size))
-        cg.setFillColor(palette.cgColor(.borderStrong))
-        cg.fill(CGRect(x: side == .left ? size.width - 1 : 0, y: 0, width: 1, height: size.height))
+        let line: CGFloat = bare ? 0 : 1
+        if !bare {
+            cg.setFillColor(palette.cgColor(.panelAlt))
+            cg.fill(CGRect(origin: .zero, size: size))
+            cg.setFillColor(palette.cgColor(.borderStrong))
+            cg.fill(CGRect(x: side == .left ? size.width - line : 0, y: 0, width: line, height: size.height))
+        }
         // The buttons are centered in the room the line leaves.
-        let left = (side == .left ? 0 : 1) + (size.width - 1 - GMActivityBarTokens.item) / 2
+        let left = (side == .left ? 0 : line) + (size.width - line - GMActivityBarTokens.item) / 2
         for (index, entry) in entries.enumerated() where placed.tops.indices.contains(index) {
             let top = placed.tops[index]
             switch entry {
@@ -27,7 +31,7 @@ enum NActivityBarPaint {
                 cg.setFillColor(palette.cgColor(.borderStrong))
                 cg.fill(
                     CGRect(
-                        x: (side == .left ? 0 : 1) + (size.width - 1 - width) / 2,
+                        x: (side == .left ? 0 : line) + (size.width - line - width) / 2,
                         y: top + GMActivityBarTokens.separatorSpace, width: width, height: 1))
             case .item(let item):
                 let box = CGRect(

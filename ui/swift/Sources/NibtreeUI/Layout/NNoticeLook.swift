@@ -11,6 +11,8 @@ struct NNoticeLook: Sendable {
     let words: NTextSpec?
     let padding: CGSize
     let gap: CGFloat
+    /// A banner in a rounded app shell: a rounded panel without the line.
+    private(set) var inShellFrame = false
 
     /// Notice.svelte's `1px solid` border under a banner.
     nonisolated static let cssBorder = 1.0
@@ -48,7 +50,18 @@ struct NNoticeLook: Sendable {
         return NAvatarFace.mix(palette.cgColor(tone), palette.cgColor(.panel), share: share)
     }
 
-    var bottom: CGFloat { banner ? Self.cssBorder : 0 }
+    var bottom: CGFloat { banner && !inShellFrame ? Self.cssBorder : 0 }
+
+    var radius: CGFloat {
+        inShellFrame ? GMAppShellTokens.panelRadius : banner ? 0 : GMNoticeTokens.radius
+    }
+
+    /// The same notice as one of a rounded app shell's banners.
+    func framed(_ inShellFrame: Bool) -> NNoticeLook {
+        var look = self
+        look.inShellFrame = inShellFrame
+        return look
+    }
 }
 
 /// Which part of the notice a subview is.
