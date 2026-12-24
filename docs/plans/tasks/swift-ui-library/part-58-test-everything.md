@@ -2,8 +2,9 @@
 
 ## Goal
 
-Every macOS check passes on the common branch `feat/GM-146-swift-ui-library`: build, tests, stories, match (99% or
-better in light and dark) and speed (faster than web, `ci-baseline.md` rows aside).
+Every macOS check passes on the common branch `feat/GM-146-swift-ui-library`: build, tests, stories and match (99% or
+better in light and dark). Speed (faster than web, `ci-baseline.md` rows aside) is paused (D17): what is left of it is
+listed in `results/part-58.md`.
 
 ## Read first
 
@@ -33,7 +34,8 @@ whole and fix every error it shows, and the same mistake in other files, before 
 
 1. Build: "Swift UI library (build, test)" compiles, then its tests pass and every story renders.
 2. Match: fix every scenario under 99% in "Swift UI parity (match)", simplest components first.
-3. Speed: fix every scenario slower than web in "Swift UI parity (speed)" outside the baseline (one re-run, D8).
+3. (Paused, D17.) Speed: fix every scenario slower than web in "Swift UI parity (speed)" outside the baseline (one
+   re-run, D8).
 
 After each stage, write it in `results/part-58.md`. If the session has grown long by then, stop there with
 `Part 58 blocked: stage N passed`: a new session goes on from the results file.
@@ -71,9 +73,10 @@ ms, ms per copy, and what it draws (nothing, a message, or real content).
 
 ## Done when
 
-- The three Swift jobs and the two frontend jobs pass on one commit of the branch, by the README's baseline rule.
-- `results/part-58.md` lists each fix, the run ids, and what only a try by hand can show.
+- The Swift build job, the three match jobs and the two frontend jobs pass on one commit of the branch. Speed is paused
+  (D17), so the stage 3 steps above no longer apply.
+- `results/part-58.md` lists each fix, the run ids, what is left on speed, and what only a try by hand can show.
 
 ## Review before ending
 
-- Compare three match and three speed lines with the run log they came from.
+- Compare three match lines with the run log they came from.

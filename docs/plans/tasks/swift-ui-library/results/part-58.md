@@ -65,7 +65,10 @@ the components rewritten for speed. The last one was `reorder-list-groups`: ever
 but the words under the message box were one pixel low. `NTextCanvas` rounded the baseline before it added the 0.17
 points SwiftUI rounds away; it now passes that shift to the drawing as its `phase`.
 
-## Stage 3: speed
+## Stage 3: speed (paused, D17)
+
+The owner paused the speed check on 2026-12-25. CI times nothing now; `parity.ts --speed` still works, and the comment
+in `ci.yml` says how to bring the three jobs back. `speed-ids.txt` and its code are gone.
 
 First full timing (jobs 159398701654, 159398701670 of run 51573803365, 159366439047 of run 51564100172): 635 of 732
 scenarios are faster than the web, 97 are not. Last timing of the short list (run 51633086542, job 159609553559, commit
@@ -134,8 +137,24 @@ Fixed so far, all built and tested (run 51610676470, job 159521952641: 710 tests
 
 `.focused` costs 7.5 to 8 ms in every form (run 51624004674), only reading the focus 1.6.
 
-Temporary, to take back before the last run: `ui/swift/parity/speed-ids.txt` and its lines in `scripts/parity.ts`, and
-in `ci.yml` the one speed job (three before, `--part=1/3` to `3/3`). Match stays in three jobs. The probe is gone.
+Written after the last timing and **never timed** (2026-12-25), each a commit of its own:
+
+- Row, FileRow, SidebarRow and TreeRow (`NRowTaps`): one choice for a row's clicks in place of one in the other.
+- TreeRow: no `if` for an icon view or a detail the tree does not have, and one state.
+- SplitGrid: only a grid with `onFocus` has a watch and a focus; no choice in each group.
+- TerminalScreen: only a failed screen with a detail hears the pointer.
+- MediaView: a card's icon, name and details are one canvas (`NMediaCard.swift`), and one state.
+- Dialog: one choice for the views of a question or a small form. AppShell: only the bottom panel can be hidden.
+
+### Left on speed, once it goes on
+
+- The 46 scenarios above, minus what the cuts just listed win. Many draw nothing or little (`-empty`, `-one`); whether
+  those count is still the owner's question (see Handoff).
+- A full timing of all 732. The 635 that were faster at first were not timed again after the rewrites. Run 51643705634
+  began it, but no speed job ended: GitHub cancelled speed 2 (no runner), and the last push cancelled 1 and 3. So
+  whether a rewrite made one of the 635 slower is not known.
+- `.focused` costs 7.5 to 8 ms per 200 copies in Tree, List, ReorderList, Dialog and WindowLayer (option 2 in Handoff).
+- The baseline rows: `fieldset-dim`, `toolbar-top-bars`, `toolbar-boxed-bars`, `zoom-bar-actual`.
 
 ## Web bugs, left as they are
 
@@ -147,22 +166,21 @@ in `ci.yml` the one speed job (three before, `--part=1/3` to `3/3`). Match stays
 
 - Done: stage 1 (713 tests and every story, job 159596986890) and stage 2 (732 of 732: jobs 159609553256, 159622995944
   and 159609553626, 244 each). Both frontend jobs pass too, all in run 51633086542 on `f822f420`.
-- Left: stage 3, the 46 scenarios above that lose twice. Then take back the temporary parts and let one full run of
-the three speed
-  jobs decide. That run also has to time the 635 again.
-- Open question for the owner: the scenarios left are nearly empty, or lose by 3 to 25%. A tree with nothing in it must
-  still hear focus, keys, hover, drags and VoiceOver, which costs about 50 ms where the web's whole box takes 26.
-  `.focused` is 7.5 to 8 of that in every form. Three ways on:
+- Left: only speed, which is paused (D17): see "Left on speed".
+- Open question for the owner, for when speed goes on: the scenarios left are nearly empty, or lose by 3 to 25%. A
+  tree with nothing in it must still hear focus, keys, hover, drags and VoiceOver, which costs about 50 ms where the
+  web's whole box takes 26. `.focused` is 7.5 to 8 of that in every form. Three ways on:
   1. Accept them: count a scenario only when it draws something, or by milliseconds per copy (most lose by
      less than 0.2 ms).
   2. Take the focus with a small AppKit view made on the first click. It saves up to 6 ms in Tree, List, ReorderList,
      Dialog and WindowLayer, but changes how the keyboard reaches them, so it needs a try by hand.
   3. Go on cutting: a few more rounds may win the ones that lose by less than 10%, not the empty ones.
 - Changes in how things work, for a try by hand: the clicks behind a dialog and a palette, a palette's first frame and
-  highlight, a tree's drag and right click, a pick list and a data table by pointer, the focus of a read-only page.
+  highlight, a tree's drag and right click, a split grid's `onFocus`, a failed terminal's selectable detail, a pick
+  list and a data table by pointer, the focus of a read-only page.
 - VoiceOver: a dialog's plain title and a palette's status are read from the canvas; a pick list's rows as before.
 - Not seen by any check: everything the "By hand" lines of parts 8 to 57 name. No app ran.
-- Decisions for the advisor: match is three CI jobs, speed one for now (`ci.yml`). `toast-host-one` and
+- Decisions for the advisor: match is three CI jobs, speed none (`ci.yml`, D17). `toast-host-one` and
   `toast-host-long` are 20 points wider and `list-long-names` got its missing names; no limit changed.
 - For the chapters (D10): `Swift-UI-Speed.md` has what a view costs. `Swift-UI-WebKit.md` lacks the rules found here:
   the ellipsis of a cut span, long words, breaks around a slash, wrapped text in a column, bullets, the caret's room,

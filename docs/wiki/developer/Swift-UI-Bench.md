@@ -10,7 +10,8 @@ Each side builds and lays out 200 copies of the scenario, draws the ones in a 10
 after warming up, and keeps its best time.
 The web side does it in a fresh WebKit page per scenario. The Swift side runs `NibtreeShowcase --bench` once per
 scenario, in its own process, for the same reason (see the bugs below). Both sides are timed back to back, and a
-scenario Swift loses is timed twice more, both sides, before it fails.
+scenario Swift loses is timed twice more, both sides, before it fails. CI's timing is paused for now (see
+[Swift UI speed](Swift-UI-Speed.md)); `bun run ui:swift:parity --speed` still does it.
 
 ```mermaid
 flowchart LR

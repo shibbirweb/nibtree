@@ -1,8 +1,9 @@
 # Swift UI speed
 
-Every Swift component must draw faster than its web twin, and the parity gate checks it on every run (see
-[Swift UI parity](Swift-UI-Parity.md)). This page explains where SwiftUI spends its time and what the components do
-about it. How the gate times both sides, and what its own harness costs, is in [Swift UI bench](Swift-UI-Bench.md).
+Every Swift component must draw faster than its web twin ([Swift UI parity](Swift-UI-Parity.md)). **CI does not time
+them for now**: the owner paused it on 2026-12-25, and a comment in `ci.yml` says how to bring it back. This page
+explains where SwiftUI spends its time and what the components do about it. How both sides are timed is in
+[Swift UI bench](Swift-UI-Bench.md).
 
 ## Fewer views
 
@@ -90,10 +91,9 @@ Update it when a finding changes how components are built.
 
 ## CI for one component
 
-GitHub has few macOS runners. So a pull request into the Swift library's common
-branch (`feat/GM-146-swift-ui-library`), which holds one component, runs only the frontend checks on Linux and Windows.
-All the rest runs on the common branch's own pull request into `develop`, so nothing reaches `develop` without it. One
-branch is an exception: `feat/GM-215-swift-test-everything`, where the finished components are tested and fixed, runs
-the Swift jobs on every push.
+GitHub has few macOS runners. So a pull request into the Swift library's common branch
+(`feat/GM-146-swift-ui-library`), which holds one component, runs only the frontend checks. The rest runs on the common
+branch's own pull request into `develop`. One branch is an exception: `feat/GM-215-swift-test-everything`, where the
+finished components are tested and fixed, runs the Swift jobs on every push.
 
 A newer push cancels a pull request's older CI run. The rules are in `ci.yml` and the other workflows.
