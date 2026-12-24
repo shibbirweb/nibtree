@@ -158,7 +158,7 @@ struct TerminalLogicTests {
         let least = NTerminalPlan.grid(in: CGSize(width: 1, height: 1), advance: 7.8, cellHeight: 15)
         #expect(least.columns == 2)
         #expect(least.rows == 1)
-        #expect(NTerminalPlan.cellWidth(advance: 7.8, columns: 59) == 460 / 59)
+        #expect(NTerminalPlan.cellWidth(advance: 7.8, columns: 59) == CGFloat(460) / 59)
     }
 
     @Test("the slider stands for the rows in view")
