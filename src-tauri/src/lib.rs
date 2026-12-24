@@ -60,7 +60,7 @@ use {
     tauri::{Manager, RunEvent},
 };
 
-/// The entry point for a command by name (the browser server and the native macOS app), or None when no command has that name.
+/// Runs a command by name for the browser server and the native macOS app. None when no command has that name.
 pub fn browser_command(command_name: &str, call: host::Call) -> Option<host::Reply> {
     let handler = with_commands!(nibtree_macros::browser_handler);
     handler(command_name, call)
