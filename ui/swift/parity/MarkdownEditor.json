@@ -1,0 +1,296 @@
+[
+  {
+    "id": "markdown-editor-document",
+    "width": 560,
+    "height": 620,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "README.md",
+        "docVersion": 0,
+        "source": [
+          "# Release notes",
+          "",
+          "Type here. **Bold**, *italic*, ~~old~~ and `code` work, and so do [links](https://example.com).",
+          "",
+          "## Next",
+          "",
+          "- [x] Cart",
+          "- [ ] Checkout",
+          "",
+          "> Ship the beta before Friday."
+        ],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-lists",
+    "width": 480,
+    "height": 620,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Plan",
+        "docVersion": 0,
+        "source": [
+          "- Search in Settings",
+          "- Faster scrolling in long files",
+          "  - In the editor",
+          "  - In the diff",
+          "    - And in a merge",
+          "- Smaller app",
+          "",
+          "1. Pick a branch",
+          "2. Commit",
+          "3. Push"
+        ],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-tasks",
+    "width": 480,
+    "height": 580,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Tasks",
+        "docVersion": 0,
+        "source": [
+          "Before the release:",
+          "",
+          "- [x] Write the notes, with a link to [the guide](https://example.com)",
+          "- [ ] Test the app on a Mac with a small screen, in light and in dark, with long words in it",
+          "  - [x] Light",
+          "  - [ ] Dark",
+          "- [ ] Tag it"
+        ],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-table",
+    "width": 560,
+    "height": 580,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Branches",
+        "docVersion": 0,
+        "source": [
+          "| Branch | State | Commits |",
+          "| :--- | :---: | ---: |",
+          "| main | clean | 0 |",
+          "| feat/cart | ahead | 2 |",
+          "| fix/tax | behind | 14 |",
+          "",
+          "The numbers are from this morning."
+        ],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-code",
+    "width": 560,
+    "height": 580,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Setup",
+        "docVersion": 0,
+        "source": [
+          "Run it once:",
+          "",
+          "```sh",
+          "bun install",
+          "bun tauri dev",
+          "```",
+          "",
+          "Then change the total:",
+          "",
+          "```",
+          "const total = 1;",
+          "```"
+        ],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-headings",
+    "width": 480,
+    "height": 620,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Headings",
+        "docVersion": 0,
+        "source": [
+          "# One",
+          "",
+          "## Two",
+          "",
+          "### Three",
+          "",
+          "#### Four",
+          "",
+          "##### Five",
+          "",
+          "###### Six",
+          "",
+          "Words under them."
+        ],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-quote",
+    "width": 480,
+    "height": 580,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Quote",
+        "docVersion": 0,
+        "source": [
+          "> The first paragraph of a quote, long enough to go on in a second line.",
+          ">",
+          "> The second, with **bold** words.",
+          "",
+          "---",
+          "",
+          "After the rule."
+        ],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-html",
+    "width": 560,
+    "height": 580,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "HTML",
+        "docVersion": 0,
+        "source": [
+          "Press <kbd>Cmd</kbd> to go on.",
+          "",
+          "<p align=\"center\">",
+          "  <b>Nibtree</b>",
+          "</p>",
+          "",
+          "The last words."
+        ],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-image",
+    "width": 480,
+    "height": 580,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Images",
+        "docVersion": 0,
+        "source": ["Here ![dot](data:image/gif;base64,R0lGODdhAQABAIAAAP8AAAAAACwAAAAAAQABAAACAkQBADs=) it is."],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-front-matter",
+    "width": 480,
+    "height": 580,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Notes",
+        "docVersion": 0,
+        "source": [
+          "---",
+          "title: Notes",
+          "tags: [a, b]",
+          "---",
+          "",
+          "# Notes",
+          "",
+          "The title above is kept in the file and not shown."
+        ],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-read-only",
+    "width": 560,
+    "height": 620,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Guide",
+        "docVersion": 0,
+        "source": ["# Guide", "", "See [the docs][docs] first.", "", "[docs]: https://example.com"],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-long-words",
+    "width": 320,
+    "height": 600,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Long",
+        "docVersion": 0,
+        "source": [
+          "A paragraph with a long name: AVeryLongTypeNameThatGoesOnAndOnWithoutAnyPlaceToBreak.",
+          "",
+          "- `src/lib/stores/workspacePaths.ts` and more words after it"
+        ],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-empty",
+    "width": 420,
+    "height": 580,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Empty",
+        "docVersion": 0,
+        "source": [""],
+        "initialScroll": 0
+      }
+    }
+  },
+  {
+    "id": "markdown-editor-wide",
+    "width": 1040,
+    "height": 600,
+    "node": {
+      "component": "MarkdownEditor",
+      "props": {
+        "label": "Wide",
+        "docVersion": 0,
+        "source": [
+          "# In the middle",
+          "",
+          "A page wider than its column keeps the words in the middle, so no line is too long."
+        ],
+        "initialScroll": 0
+      }
+    }
+  }
+]

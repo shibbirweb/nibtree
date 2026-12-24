@@ -11,6 +11,8 @@ enum NMarkdownObject {
     case note(String)
     /// The room of an image a preview has not loaded yet: `img:not([src])`.
     case waiting(file: String?, width: CGFloat?, height: CGFloat?)
+    /// An image the rich editor does not show: `img.md-image-blocked`, an empty dashed box.
+    case blocked
 }
 
 /// An image that could be read, and the size its tag gives it.
@@ -74,6 +76,9 @@ struct NMarkdownObjectBox {
             baseline = note.baseline(room: room)
         case .waiting(_, let width, let height):
             size = CGSize(width: max(Self.least, width ?? 0), height: max(Self.least, height ?? 0))
+            isMiddle = true
+        case .blocked:
+            size = NMarkdownEditorLook.blocked
             isMiddle = true
         }
         let height = top + size.height + bottom

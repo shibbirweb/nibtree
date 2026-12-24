@@ -62,7 +62,7 @@ extension NMarkdownBuilder {
         return box
     }
 
-    private func style(heading tag: String, _ box: inout NMarkdownBox, isFirst: Bool) {
+    func style(heading tag: String, _ box: inout NMarkdownBox, isFirst: Bool) {
         let depth = Int(tag.dropFirst()) ?? 1
         let size = box.face.size
         if isDocument {
@@ -87,7 +87,7 @@ extension NMarkdownBuilder {
         }
     }
 
-    private func style(quote box: inout NMarkdownBox) {
+    func style(quote box: inout NMarkdownBox) {
         let size = box.face.size
         if isDocument {
             box.bottom = 16
