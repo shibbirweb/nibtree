@@ -46,4 +46,4 @@
   - By hand in the story: the words must not move when the pointer enters; type, undo, select over lines, Tab, move
     lines, an accent by holding a key, and scroll a 4000-line file with its numbers beside it.
 - CI: see the pull request; only the two frontend jobs run.
-- PR: PRNUM (draft, into `feat/GM-146-swift-ui-library`).
+- PR: #263 (draft, into `feat/GM-146-swift-ui-library`).

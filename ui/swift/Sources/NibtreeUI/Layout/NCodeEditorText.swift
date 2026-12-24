@@ -212,8 +212,9 @@ final class NCodeEditorText: NSTextView {
         if inks.count != storage.length {
             inks = Array(repeating: nil, count: storage.length)
         }
-        var units = [UInt16](repeating: 0, count: storage.length)
-        storage.mutableString.getCharacters(&units, range: NSRange(location: 0, length: units.count))
+        let all = NSRange(location: 0, length: storage.length)
+        var units = [UInt16](repeating: 0, count: all.length)
+        storage.mutableString.getCharacters(&units, range: all)
         starts = [0]
         for (index, unit) in units.enumerated() where unit == .newline {
             starts.append(index + 1)
