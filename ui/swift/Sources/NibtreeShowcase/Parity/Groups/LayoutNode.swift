@@ -11,6 +11,7 @@ enum LayoutNode: Sendable {
     case splitGrid(SplitGridProps)
     case appHeader(AppHeaderProps)
     case appShell(AppShellProps)
+    case elementHost(ElementHostProps)
     case divider(NDividerDirection, strong: Bool)
     case spacer
     case treeLine(NTreeLine.Position)
@@ -49,32 +50,6 @@ enum LayoutNode: Sendable {
     struct CardProps: Sendable {
         let label: String?
         let padded, selected, dim: Bool
-    }
-
-    struct SplitHandleProps: Sendable {
-        let ratio, gutter, resetRatio: Double
-        let label: String
-    }
-
-    struct ResizeHandleProps: Sendable {
-        let size: Double
-        let side: NPanelSide
-        let preset: NPanelPreset
-        let max: Double
-        let min, defaultSize: Double?
-        let label: String
-        let inPanel: Bool
-    }
-
-    struct SplitPaneProps: Sendable {
-        let direction: NSplitDirection
-        let size: Double
-        let sized: NSplitSized
-        let preset: NPanelPreset
-        let max: Double
-        let label: String
-        let extent: Double?
-        let inPanel: Bool
     }
 
     init?(_ node: ScenarioNode) {
@@ -130,6 +105,13 @@ enum LayoutNode: Sendable {
                     rightLabel: node.string("rightLabel"), bottomLabel: node.string("bottomLabel"),
                     bottomHidden: node.flag("bottomHidden"),
                     slots: (node.slots ?? [:]).mapValues { ResolvedNode.list($0) }))
+        case "ElementHost":
+            self = .elementHost(
+                ElementHostProps(
+                    label: node.string("label"), fill: node.string("fill").flatMap(NElementHostFill.init) ?? .none,
+                    surface: node.string("surface").flatMap(NElementHostSurface.init) ?? .none,
+                    hidden: node.flag("hidden"), clip: node.flag("clip"), stretch: node.flag("stretch"),
+                    children: ResolvedNode.list(node.children)))
         case "Divider":
             self = .divider(
                 node.string("direction").flatMap(NDividerDirection.init) ?? .horizontal,
@@ -235,6 +217,8 @@ extension LayoutNode {
         case .appHeader(let props):
             props.view
         case .appShell(let props):
+            props.view
+        case .elementHost(let props):
             props.view
         case .divider(let direction, let strong):
             NDivider(direction: direction, strong: strong)

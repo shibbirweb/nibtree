@@ -1,0 +1,104 @@
+[
+  {
+    "id": "element-host-content",
+    "width": 320,
+    "node": {
+      "component": "ElementHost",
+      "props": { "label": "Panel slot", "fill": "none", "surface": "editor" },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "padding": "md", "gap": "xs" },
+          "children": [
+            { "component": "Text", "text": "zsh" },
+            { "component": "Text", "props": { "tone": "dim" }, "text": "~/code/storefront" }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "paddingX": "md", "paddingY": "xs", "surface": "alt" },
+          "children": [{ "component": "Text", "text": "Second block" }]
+        }
+      ]
+    }
+  },
+  {
+    "id": "element-host-plain",
+    "width": 320,
+    "node": {
+      "component": "ElementHost",
+      "props": { "surface": "none" },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "padding": "sm" },
+          "children": [{ "component": "Text", "text": "On the parent's background" }]
+        }
+      ]
+    }
+  },
+  {
+    "id": "element-host-hidden",
+    "width": 320,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        { "component": "Stack", "props": { "padding": "sm" }, "children": [{ "component": "Text", "text": "Before" }] },
+        {
+          "component": "ElementHost",
+          "props": { "surface": "editor", "hidden": true },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "padding": "md" },
+              "children": [{ "component": "Text", "text": "Parked" }]
+            }
+          ]
+        },
+        {
+          "component": "ElementHost",
+          "props": { "fill": "grow", "hidden": true },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "padding": "md" },
+              "children": [{ "component": "Text", "text": "Parked too" }]
+            }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "padding": "sm", "surface": "alt" },
+          "children": [{ "component": "Text", "text": "After" }]
+        }
+      ]
+    }
+  },
+  {
+    "id": "element-host-empty",
+    "width": 320,
+    "height": 80,
+    "node": {
+      "component": "ElementHost",
+      "props": { "label": "Tab slot", "fill": "grow", "surface": "editor", "clip": true }
+    }
+  },
+  {
+    "id": "element-host-long-text",
+    "width": 240,
+    "node": {
+      "component": "ElementHost",
+      "props": { "surface": "editor" },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "padding": "md" },
+          "children": [
+            { "component": "Text", "text": "A parked terminal keeps its scrollback while it moves to another tab." }
+          ]
+        }
+      ]
+    }
+  }
+]
