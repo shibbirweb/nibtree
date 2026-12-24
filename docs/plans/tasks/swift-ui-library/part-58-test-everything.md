@@ -42,6 +42,18 @@ After each stage, write it in `results/part-58.md`. If the session has grown lon
   row, no warning turned off. A scenario that cannot match gets a line in the results file for the advisor.
 - A bug that is in the web component stays as it is and is listed.
 
+### Stage 3 in rounds (advisor, 2026-12-24)
+
+- First give CI a short list: the speed jobs time only the scenario ids in a file of this branch while it exists. Put
+  the slow ones in it, plus about ten that pass, as a check on the runner. Match, build and tests stay complete.
+- Look for what the slow ones share before fixing any: about 25 are `-empty` or nearly so, and cost 20 to 100 ms more
+  than the web. Measure it in CI (the same component with parts of its body left out), do not guess. One fix in a
+  shared part is worth more than many in single components.
+- A fix keeps what the component does: no focus, hover, key or VoiceOver support left out only while it is timed.
+- Drop a scenario from the list once it is clearly faster. At the end delete the file and its code, and let one full
+  run of all three speed jobs decide.
+- `reorder-list-groups` stays open meanwhile: try the exact `NStack` height once, together with a speed push.
+
 ## Done when
 
 - The three Swift jobs and the two frontend jobs pass on one commit of the branch, by the README's baseline rule.
