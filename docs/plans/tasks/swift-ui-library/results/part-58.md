@@ -37,12 +37,25 @@ First full run (CI run 51531826017, job 159259738248, commit `672eebfd`): 681 of
 - EditorTab: a rounded single tab has the rounded left padding; a hint stands at the end of a cut name's box.
 - Text: a word longer than its line stays whole (`keepsWords`). Stack: a child that wraps in a column takes all of its
   room, which `media-view-binary-long-name` shows when centered.
-- TextArea: its rows are a whole number of points high. New scenario `text-area-mono-rows`.
+- TextArea: SwiftUI rounded its height up, which moved everything under it. It gives its exact one (`NExactHeight`).
+  New scenario `text-area-mono-rows`.
 - BulletList, MarkdownView: the disc has WebKit's fractions, and a line's height the font's exact numbers.
 - CrumbPopup: a filter text longer than its field shows its end.
 - ToastHost: `toast-host-one` and `toast-host-long` are 500 wide, not 480. The web's `max-width` counts the browser's
   window (1000) and the Swift side its own (the frame), and a balloon with its margins needs 484.
 
+Second full run (CI run 51554144719, job 159333113334): 726 of 732 pass. Fixed since:
+
+- MarkdownView, MarkdownPreview, MarkdownEditor: no line breaks after a slash, and baselines keep their fractions.
+- The web picture of a MarkdownEditor left out the first block (`content-visibility: auto`), so
+  `markdown-editor-lists` and `markdown-editor-quote` passed without their words and `markdown-editor-table` failed.
+  `framePicture` draws every block.
+
+The speed check takes two hours on one runner, so CI runs it as three jobs with a third of the scenarios each
+(`--part`), and each result is printed as it is measured.
+
 ## Web bugs, left as they are
 
+- MarkdownEditor (or WebKit): once the editor lost the focus, its first block was not drawn in the pictures. Seen only
+  there; worth a look in the app: open a file in the rich editor, then click outside it.
 - `PatchView.svelte`: an empty line after every patch, before the note.

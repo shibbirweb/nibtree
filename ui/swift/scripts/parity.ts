@@ -2,7 +2,8 @@
 // and by ui/swift with SwiftUI, in light and dark. A component passes when its pictures match at least 99% and its
 // Swift render is faster than the web one; any failure fails the run (and CI). Pictures, diffs and the report go to
 // ui/swift/.parity/ (not committed). `--match` or `--speed` runs one of the two checks, which CI runs side by side.
-//   bun run ui:swift:parity [--match | --speed] [scenario ids...]
+// `--part=1/3` takes the first of three equal shares of the scenarios, so several CI runners can split the timing.
+//   bun run ui:swift:parity [--match | --speed] [--part=1/3] [scenario ids...]
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -54,7 +55,10 @@ function loadScenarios(): Scenario[] {
     process.exit(1);
   }
   const only = process.argv.slice(2).filter((arg) => !arg.startsWith("-"));
-  return only.length ? all.filter((scenario) => only.includes(scenario.id)) : all;
+  const chosen = only.length ? all.filter((scenario) => only.includes(scenario.id)) : all;
+  const share = /^--part=(\d+)\/(\d+)$/.exec(process.argv.find((arg) => arg.startsWith("--part")) ?? "");
+  // Every nth one, so a component with many heavy scenarios does not fall to one share.
+  return share ? chosen.filter((_, index) => index % Number(share[2]) === Number(share[1]) - 1) : chosen;
 }
 
 const scenarios = loadScenarios();
