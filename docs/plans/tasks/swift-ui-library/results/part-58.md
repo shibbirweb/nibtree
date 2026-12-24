@@ -152,8 +152,8 @@ VoiceOver a tree has cost more than 29 ms by themselves. Leaving them out would 
 
 `.focused` costs 7.5 to 8 ms in every form (run 51624004674), only reading the focus 1.6.
 
-Temporary, to take back before the last run: `ui/swift/parity/speed-ids.txt` and its lines in `scripts/parity.ts`, and in
-`ci.yml` the one speed job (three before, `--part=1/3` to `3/3`). Match stays in three jobs. The probe is gone.
+Temporary, to take back before the last run: `ui/swift/parity/speed-ids.txt` and its lines in `scripts/parity.ts`, and
+in `ci.yml` the one speed job (three before, `--part=1/3` to `3/3`). Match stays in three jobs. The probe is gone.
 
 ## Web bugs, left as they are
 
