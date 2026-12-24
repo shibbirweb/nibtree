@@ -38,4 +38,4 @@
 - For part 48: build the text view in `onready`. The web's `.ProseMirror` is at least 60% of the window high, so a click
   under the text lands in it; the text view needs a `minSize` for that.
 - CI: see the pull request; only the two frontend jobs run.
-- PR: PRNUM (draft, into `feat/GM-146-swift-ui-library`).
+- PR: #260 (draft, into `feat/GM-146-swift-ui-library`).
