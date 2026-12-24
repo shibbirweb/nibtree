@@ -13,7 +13,7 @@ enum SpeedProbe {
             return false
         }
         pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0)
-        let cases = Self.cases + Self.partCases
+        let cases = Self.cases + Self.partCases + Self.passCases
         var best = Array(repeating: Double.infinity, count: cases.count)
         // Round after round, so a slow moment of the machine does not fall on one case.
         for round in 0..<8 {
@@ -126,6 +126,43 @@ enum SpeedProbe {
         Case("NEmptyState") { ProbeStack { NEmptyState(title: "cart.ts", hint: "An editor group") } },
         Case("NInput") { ProbeStack { NInput(value: .constant(""), placeholder: "Search", label: "Search") } },
     ]
+}
+
+extension SpeedProbe {
+    /// What draws a second time, and small components as they are used.
+    fileprivate static let passCases: [Case] = [
+        Case("onChange initial") { ProbeBox().onChange(of: 1, initial: true) {} },
+        Case("onChange initial, same state") { ProbeWrites(changes: false) },
+        Case("onChange initial, new state") { ProbeWrites(changes: true) },
+        Case("onAppear, new state") { ProbeAppears() },
+        Case("zIndex, onAppear, onDisappear") { ProbeBox().zIndex(1).onAppear {}.onDisappear {} },
+        Case("NIcon") { ProbeStack { NIcon(.search, size: .normal) } },
+        Case("NSpinner") { ProbeStack { NSpinner(label: "Loading", size: .small) } },
+        Case("NButton") { ProbeStack { NButton("Retry", size: .small) {} } },
+        Case("NMarkdownView empty") { ProbeStack { NMarkdownView(source: "", label: "Page") } },
+        Case("NRichEditorHost empty") {
+            NRichEditorHost(label: "Page") { EmptyView() }.frame(width: 300, height: 40)
+        },
+        Case("NElementHost empty") { NElementHost(label: "Slot", fill: .grow).frame(width: 300, height: 40) },
+        Case("NWindowLayer empty") { NWindowLayer(label: "Merge") { EmptyView() }.frame(width: 300, height: 40) },
+    ]
+}
+
+private struct ProbeWrites: View {
+    let changes: Bool
+    @State private var value = 0
+
+    var body: some View {
+        ProbeBox().opacity(value == 0 ? 1 : 0.5).onChange(of: 1, initial: true) { value = changes ? 1 : 0 }
+    }
+}
+
+private struct ProbeAppears: View {
+    @State private var on = false
+
+    var body: some View {
+        ProbeBox().opacity(on ? 0.5 : 1).onAppear { on = true }
+    }
 }
 
 private struct ProbeKey: LayoutValueKey {
