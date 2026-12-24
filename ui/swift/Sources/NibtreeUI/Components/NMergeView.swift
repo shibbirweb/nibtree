@@ -188,12 +188,11 @@ public struct NMergeView: View {
 
     private func props(_ pane: NMergePane) -> NMergePaneProps {
         let binding = $result
+        let onedit: (@MainActor (String) -> Void)? =
+            pane == .result ? { text in binding.wrappedValue = text } : nil
         return NMergePaneProps(
             pane: pane, value: value(pane), language: language, chunks: chunks, actions: actions(pane),
-            label: name(pane), extensions: extensions,
-            onedit: pane == .result ? { text in binding.wrappedValue = text } : nil
-        ) { action, index in
-            press(action, index, in: pane)
-        }
+            label: name(pane), extensions: extensions, onedit: onedit,
+            onpress: { action, index in press(action, index, in: pane) })
     }
 }

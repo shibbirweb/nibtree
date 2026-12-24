@@ -67,7 +67,7 @@ extension NNotice {
 
     public var body: some View {
         let look = look.framed(inShellFrame)
-        NNoticeFrame(look: look) {
+        return NNoticeFrame(look: look) {
             NNoticeFace(look: look)
                 .accessibilityLabel(look.words?.text ?? "")
                 .accessibilityHidden(look.words == nil)

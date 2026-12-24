@@ -21,7 +21,7 @@ final class NListCore: @unchecked Sendable {
     var press: (@MainActor (CGPoint) -> Void)?
     var fieldKey: (@MainActor (KeyPress) -> KeyPress.Result)?
     var takeFocus: (@MainActor () -> Void)?
-    var onNearEnd: (@MainActor () -> Void)?
+    var onNearEnd: (() -> Void)?
     /// The view over the rows, once there is one.
     weak var host: NListHostView?
 
