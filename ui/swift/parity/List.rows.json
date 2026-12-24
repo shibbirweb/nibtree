@@ -110,6 +110,7 @@
             "id": "one",
             "name": "a-component-with-a-very-long-file-name.svelte",
             "row": {
+              "name": "a-component-with-a-very-long-file-name.svelte",
               "kind": "modified",
               "directory": "src/lib/components"
             }
@@ -118,6 +119,7 @@
             "id": "two",
             "name": "index.ts",
             "row": {
+              "name": "index.ts",
               "kind": "added",
               "directory": "src/lib/components/settings/appearance/themes"
             }
@@ -126,6 +128,7 @@
             "id": "three",
             "name": "old.ts",
             "row": {
+              "name": "old.ts",
               "kind": "deleted",
               "directory": "src"
             }

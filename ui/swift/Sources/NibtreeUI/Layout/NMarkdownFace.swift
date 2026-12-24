@@ -104,10 +104,11 @@ struct NMarkdownMetrics {
         let height = snapped(CGFloat(face.lineHeight) * face.size)
         let ascent = font.ascender.rounded()
         let descent = (-font.descender).rounded()
-        let above = (height - ascent - descent) / 2 + ascent
+        // The line's box counts with the font's exact numbers, so smaller code in a line does not make it taller.
+        let above = (height - font.ascender + font.descender) / 2 + font.ascender
         let metrics = NMarkdownMetrics(
-            height: height, baseline: snapped((height - font.ascender + font.descender) / 2 + font.ascender),
-            above: above, below: height - above, ascent: ascent, descent: descent, xHeight: font.xHeight)
+            height: height, baseline: above, above: above, below: height - above, ascent: ascent, descent: descent,
+            xHeight: font.xHeight)
         known[key] = metrics
         return metrics
     }

@@ -39,12 +39,20 @@ public struct NAppShell<
     private let rightBar: RightBar
     private let statusBar: Status
 
-    /// The sizes without a binding.
-    @State private var own = NAppShellSizes()
-    @State private var measure = NAppShellMeasure()
-    /// The handles draw nothing until pointed at, so they are made the first time the pointer enters the shell, or
-    /// always for VoiceOver.
-    @State private var interactive = false
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let measure: NAppShellMeasure
+        /// The sizes without a binding.
+        var own: NAppShellSizes = NAppShellSizes()
+        /// The handles draw nothing until pointed at, so they are made the first time the pointer enters the shell, or
+        /// always for VoiceOver.
+        var interactive: Bool = false
+    }
+
+    @State private var kept = Kept(measure: NAppShellMeasure())
+    private var measure: NAppShellMeasure { kept.measure }
+    private var own: NAppShellSizes { get { kept.own } nonmutating set { kept.own = newValue } }
+    private var interactive: Bool { get { kept.interactive } nonmutating set { kept.interactive = newValue } }
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     /// `sidebarWidth`, `rightWidth` and `bottomHeight` are points (data: the panels' dragged sizes).
@@ -85,9 +93,9 @@ public struct NAppShell<
         self.statusBar = statusBar()
     }
 
-    private var sidebarSize: Binding<Double> { sidebarWidth ?? $own.sidebar }
-    private var rightSize: Binding<Double> { rightWidth ?? $own.right }
-    private var bottomSize: Binding<Double> { bottomHeight ?? $own.bottom }
+    private var sidebarSize: Binding<Double> { sidebarWidth ?? $kept.own.sidebar }
+    private var rightSize: Binding<Double> { rightWidth ?? $kept.own.right }
+    private var bottomSize: Binding<Double> { bottomHeight ?? $kept.own.bottom }
 
     private var plan: NShellPlan {
         NShellPlan(
@@ -100,13 +108,13 @@ public struct NAppShell<
     public var body: some View {
         let plan = plan
         NAppShellLayout(
-            plan: plan, bottomHeight: CGFloat(bottomSize.wrappedValue), height: height.points, measure: measure
+            plan: plan, bottomHeight: CGFloat(bottomSize.wrappedValue), height: height.points, measure: measure,
+            banners: NAppShellBanners(gap: look.rounded ? GMAppShellTokens.panelGap : 0)
         ) {
             window
             panels
-            rows
-            if !NSlot.isLeftOut(leftBar) {
-                bar(leftBar, part: .leftBar)
+            if hasEdges {
+                edges
             }
             if plan.sidebar != nil {
                 panel(sidebar, .sidebar, label: "Left panel")
@@ -114,13 +122,13 @@ public struct NAppShell<
             filled(editor, spills: !look.rounded).layoutValue(key: NAppShellPartKey.self, value: .editor)
             if !NSlot.isLeftOut(bottom) {
                 // Kept while hidden, so what runs in it (parked terminals) keeps running.
-                panel(bottom, .bottom, label: "Bottom panel", hidden: bottomHidden)
+                panel(bottom, .bottom, label: "Bottom panel")
+                    .opacity(bottomHidden ? 0 : 1)
+                    .allowsHitTesting(!bottomHidden)
+                    .accessibilityHidden(bottomHidden)
             }
             if plan.right != nil {
                 panel(right, .right, label: "Right panel")
-            }
-            if !NSlot.isLeftOut(rightBar) {
-                bar(rightBar, part: .rightBar)
             }
             if interactive || voiceOver {
                 handles(plan)
@@ -136,6 +144,28 @@ public struct NAppShell<
         .layoutValue(key: NStackAlignSelf.self, value: .stretch)
     }
 
+    /// Whether there is anything around the panels: one choice for all five slots.
+    private var hasEdges: Bool {
+        !(NSlot.isLeftOut(header) && NSlot.isLeftOut(banners) && NSlot.isLeftOut(statusBar)
+            && NSlot.isLeftOut(leftBar) && NSlot.isLeftOut(rightBar))
+    }
+
+    /// The parts as wide as the window and the bars, whose views stand in the shell's own layout.
+    @ViewBuilder
+    private var edges: some View {
+        header.layoutValue(key: NAppShellPartKey.self, value: .header)
+        banners
+            .environment(\.nibtreeInShellFrame, look.rounded)
+            .layoutValue(key: NAppShellPartKey.self, value: .banners)
+        statusBar.layoutValue(key: NAppShellPartKey.self, value: .statusBar)
+        leftBar
+            .environment(\.nibtreeInShellFrame, look.rounded)
+            .layoutValue(key: NAppShellPartKey.self, value: .leftBar)
+        rightBar
+            .environment(\.nibtreeInShellFrame, look.rounded)
+            .layoutValue(key: NAppShellPartKey.self, value: .rightBar)
+    }
+
     private var window: some View {
         let look = look
         return Canvas(opaque: false, rendersAsynchronously: false) { context, size in
@@ -146,7 +176,6 @@ public struct NAppShell<
                 }
             }
         }
-        .allowsHitTesting(false)
         .layoutValue(key: NAppShellPartKey.self, value: .window)
     }
 
@@ -162,53 +191,21 @@ public struct NAppShell<
                 }
             }
         }
-        .allowsHitTesting(false)
         .layoutValue(key: NAppShellPartKey.self, value: .panels)
     }
 
-    /// The parts as wide as the window.
-    @ViewBuilder
-    private var rows: some View {
-        if !NSlot.isLeftOut(header) {
-            row(header, part: .header)
-        }
-        if !NSlot.isLeftOut(banners) {
-            NAppShellBanners(gap: look.rounded ? GMAppShellTokens.panelGap : 0) { banners }
-                .environment(\.nibtreeInShellFrame, look.rounded)
-                .layoutValue(key: NAppShellPartKey.self, value: .banners)
-        }
-        if !NSlot.isLeftOut(statusBar) {
-            row(statusBar, part: .statusBar)
-        }
-    }
-
-    private func row(_ content: some View, part: NAppShellPart) -> some View {
-        NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start) { content }
-            .layoutValue(key: NAppShellPartKey.self, value: part)
-    }
-
-    private func bar(_ content: some View, part: NAppShellPart) -> some View {
-        NStackLayout(axis: .horizontal, spacing: 0, align: .stretch, justify: .start) { content }
-            .environment(\.nibtreeInShellFrame, look.rounded)
-            .layoutValue(key: NAppShellPartKey.self, value: part)
-    }
-
-    private func panel(
-        _ content: some View, _ panel: NShellPanel, label: String, hidden: Bool = false
-    ) -> some View {
+    private func panel(_ content: some View, _ panel: NShellPanel, label: String) -> some View {
         filled(content)
-            .opacity(hidden ? 0 : 1)
-            .allowsHitTesting(!hidden)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
-            .accessibilityHidden(hidden)
             .layoutValue(key: NAppShellPartKey.self, value: .panel(panel))
     }
 
     /// Content in a column that fills its box and is cut at it, like the web's flex panels.
     private func filled(_ content: some View, spills: Bool = false) -> some View {
-        NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start, fills: true) { content }
-            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
+        let column = NStackLayout(
+            axis: .vertical, spacing: 0, align: .stretch, justify: .start, fills: true, boxed: true)
+        return column { content }
             .clipShape(NAppShellClip(radius: look.rounded ? GMAppShellTokens.panelRadius : 0, spills: spills))
     }
 

@@ -25,10 +25,19 @@ public struct NTabStrip<Trailing: View>: View {
     private let onNew: ((CGPoint) -> Void)?
     private let onReorder: ((Int, Int) -> Void)?
     private let trailing: Trailing
-    @State private var core = NTabStripCore()
-    @State private var pointer = NTabStripPointer()
-    @State private var drag: NTabDrag?
-    @State private var scrolls = 0
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let core: NTabStripCore
+        let pointer: NTabStripPointer
+        var drag: NTabDrag?
+        var scrolls: Int = 0
+    }
+
+    @State private var kept = Kept(core: NTabStripCore(), pointer: NTabStripPointer())
+    private var core: NTabStripCore { kept.core }
+    private var pointer: NTabStripPointer { kept.pointer }
+    private var drag: NTabDrag? { get { kept.drag } nonmutating set { kept.drag = newValue } }
+    private var scrolls: Int { get { kept.scrolls } nonmutating set { kept.scrolls = newValue } }
 
     public init(
         tabs: [NEditorTabData], active: Binding<String?> = .constant(nil), label: String, focused: Bool = true,
@@ -64,7 +73,6 @@ public struct NTabStrip<Trailing: View>: View {
             core.listen { event in passes(event) }
         }
         return strip
-            .overlay(alignment: .topLeading) { lifted }
             .clipShape(NTabStripInside())
             .background { face }
             .contentShape(Rectangle())
@@ -92,6 +100,7 @@ public struct NTabStrip<Trailing: View>: View {
                     .layoutValue(key: NTabStripPart.self, value: .newTab)
             }
             trailing
+            lifted
         }
     }
 
@@ -107,6 +116,7 @@ public struct NTabStrip<Trailing: View>: View {
     private var lifted: some View {
         if let drag, let tab = tabs.first(where: { $0.id == drag.id }) {
             NTabStripLifted(pointer: pointer, size: drag.box.size, tab: view(of: tab, lifted: true))
+                .layoutValue(key: NTabStripPart.self, value: .lifted)
         }
     }
 

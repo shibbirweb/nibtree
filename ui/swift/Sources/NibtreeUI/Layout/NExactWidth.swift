@@ -31,3 +31,9 @@ struct NStackMargin: LayoutValueKey, Equatable {
     let first: CGFloat
     let other: CGFloat
 }
+
+/// A child's exact height, for a column: SwiftUI rounds the height of a view that can take the focus up to a whole
+/// device pixel, which moves everything under a text area of 17.4 point lines.
+struct NExactHeight: LayoutValueKey {
+    static let defaultValue: CGFloat? = nil
+}

@@ -30,8 +30,18 @@ public struct NRichEditorHost<Content: View>: View {
     private let content: Content
     private var onready: NElementView.Ready?
     private var controller: NRichEditorHostControl?
-    @State private var core = NRichEditorHostCore()
-    @State private var overflows = false
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let core: NRichEditorHostCore
+        var overflows: Bool = false
+        /// The app asked for the keyboard in a page that had no AppKit view for it.
+        var probed: Bool = false
+    }
+
+    @State private var kept = Kept(core: NRichEditorHostCore())
+    private var core: NRichEditorHostCore { kept.core }
+    private var overflows: Bool { get { kept.overflows } nonmutating set { kept.overflows = newValue } }
+    private var probed: Bool { get { kept.probed } nonmutating set { kept.probed = newValue } }
 
     public init(
         label: String, status: String = "", notice: String = "", variant: Variant = .editor,
@@ -60,13 +70,16 @@ public struct NRichEditorHost<Content: View>: View {
         let scrolls = overflows || onready != nil
         core.handlers = handlers
         core.control = controller
+        controller?.mount = { [probed = $kept.probed] in probed.wrappedValue = true }
         return NRichEditorHostFrame(
-            look: look, overflow: scrolls ? nil : NOptionListOverflow(scrolls: $overflows)
+            look: look, overflow: scrolls ? nil : NOptionListOverflow(scrolls: $kept.overflows)
         ) {
             NRichEditorHostFace(look: look, words: !scrolls)
             if scrolls {
-                ScrollView(.vertical) { page(scrolls: true) }
-                    .scrollBounceBehavior(.basedOnSize)
+                ScrollView(.vertical) {
+                    NRichEditorHostPage(look: look) { page(scrolls: true) }
+                }
+                .scrollBounceBehavior(.basedOnSize)
             } else {
                 page(scrolls: false)
             }
@@ -79,24 +92,31 @@ public struct NRichEditorHost<Content: View>: View {
         .accessibilityLabel(label)
     }
 
+    /// The page's views: in the host's own layout while they fit, or in the scroll view's page.
+    @ViewBuilder
     private func page(scrolls: Bool) -> some View {
-        NRichEditorHostPage(look: look) {
-            if scrolls {
-                NRichEditorHostWords(look: look)
-                    .layoutValue(key: NRichEditorHostPart.self, value: .words)
-            }
-            content
-            if let onready {
-                NElementMount(
-                    box: NElementHostBox(fill: .none, stretch: false, hidden: false), clip: false, onready: onready
-                )
-                .layoutValue(key: NRichEditorHostPart.self, value: .element)
-            }
-            if handlers.isHeard || controller != nil || (scrolls && variant == .preview) {
-                NRichEditorHostProbe(core: core, isTabStop: variant == .preview, scrolls: scrolls)
-                    .layoutValue(key: NRichEditorHostPart.self, value: .probe)
-            }
+        if scrolls {
+            NRichEditorHostWords(look: look)
+                .layoutValue(key: NRichEditorHostPart.self, value: .words)
         }
+        content
+        if let onready {
+            NElementMount(
+                box: NElementHostBox(fill: .none, stretch: false, hidden: false), clip: false, onready: onready
+            )
+            .layoutValue(key: NRichEditorHostPart.self, value: .element)
+        }
+        if hasProbe(scrolls: scrolls) {
+            NLiveOnly { NRichEditorHostProbe(core: core, isTabStop: variant == .preview, scrolls: scrolls) }
+                .layoutValue(key: NRichEditorHostPart.self, value: .probe)
+        }
+    }
+
+    /// The AppKit view costs more than a short page, so it is there only for what needs it: the app hears clicks or
+    /// keys, or asked for the keyboard, or the page scrolls and someone follows or moves it.
+    private func hasProbe(scrolls: Bool) -> Bool {
+        let follows = handlers.onscroll != nil || controller != nil || variant == .preview
+        return handlers.isHeard || probed || (scrolls && follows)
     }
 }
 
@@ -126,6 +146,8 @@ extension NRichEditorHost where Content == EmptyView {
 public final class NRichEditorHostControl {
     /// The view under the page, once there is one.
     weak var view: NRichEditorHostView?
+    /// Makes that view, in a page that has none.
+    var mount: (() -> Void)?
     private var wanted: CGFloat?
     private var glides = false
     private var wantsFocus = false
@@ -151,6 +173,9 @@ public final class NRichEditorHostControl {
     /// Gives the page itself the keyboard, such as while its file is read-only.
     public func focus() {
         wantsFocus = true
+        if view == nil {
+            mount?()
+        }
         settle()
     }
 

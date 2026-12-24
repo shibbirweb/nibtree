@@ -147,3 +147,64 @@ final class NSplitGridWatch {
         press = nil
     }
 }
+
+/// Tells the app when the keyboard enters a group. A focus watch costs more than all the rest of a group, so a grid
+/// whose app does not listen has none.
+struct NSplitGridFocus: ViewModifier {
+    let groupId: String
+    let onFocus: (String) -> Void
+    /// The group the keyboard is in.
+    let keyboard: FocusState<String?>.Binding
+
+    func body(content: Content) -> some View {
+        content
+            .focused(keyboard, equals: groupId)
+            .onChange(of: keyboard.wrappedValue) { _, now in
+                if now == groupId {
+                    onFocus(groupId)
+                }
+            }
+    }
+}
+
+/// A grid whose app wants to know of a press in a group and of the keyboard entering it: it hears where the pointer is
+/// and hands `area` the focus its groups share.
+struct NSplitGridHearing<Area: View>: View {
+    let plan: NSplitGridPlan
+    let measure: NSplitMeasure
+    let groupIds: [String]
+    /// The splits have handles, whose presses are no group's.
+    let handles: Bool
+    let onFocus: (String) -> Void
+    @ViewBuilder let area: (FocusState<String?>.Binding) -> Area
+
+    @State private var watch = NSplitGridWatch()
+    /// The group the keyboard is in.
+    @FocusState private var keyboard: String?
+
+    var body: some View {
+        if watch.isListening {
+            // With this update's props.
+            watch.listen { pressed() }
+        }
+        return area($keyboard)
+            .contentShape(Rectangle())
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let spot):
+                    watch.spot = spot
+                    watch.listen { pressed() }
+                case .ended:
+                    watch.stop()
+                }
+            }
+            .onDisappear { watch.stop() }
+    }
+
+    private func pressed() {
+        let size = CGSize(width: measure.width, height: measure.height)
+        if let index = plan.group(at: watch.spot, in: size, handles: handles) {
+            onFocus(groupIds[index])
+        }
+    }
+}

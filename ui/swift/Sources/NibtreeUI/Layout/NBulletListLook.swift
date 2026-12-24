@@ -11,10 +11,12 @@ enum NBulletMarker {
         ascent: Int, baseline: CGFloat, left indent: CGFloat = GMBulletListTokens.indent
     ) -> CGRect {
         let offset = ascent * 2 / 3
-        let size = CGFloat((offset + 1) / 2)
+        // The disc and its top keep their fractions; only its left edge is on a whole point.
+        let part = CGFloat(ascent) * 2 / 3
+        let size = (part + 1) / 2
         // The marker's box starts a point further left than its disc.
         let left = indent - CGFloat(offset + padding + 1) + 1
-        let top = baseline - CGFloat(ascent) + CGFloat(3 * (ascent - offset) / 2)
+        let top = baseline - CGFloat(ascent) + 3 * (CGFloat(ascent) - part) / 2
         return CGRect(x: left, y: top, width: size, height: size)
     }
 }

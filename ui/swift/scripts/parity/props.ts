@@ -88,13 +88,16 @@ export function triedValues(scenarios: Scenario[], component: string): Map<strin
   return tried;
 }
 
-/** The harness's `case "<component>":` that turns a scenario node into the Swift twin's values, or "". */
+/**
+ * The harness's `case "<component>":` that turns a scenario node into the Swift twin's values, or "". It ends at the
+ * next label at the start of a line: an argument such as `default: true` is not one.
+ */
 function harnessCase(component: string, harness: string): string {
   const caseStart = harness.indexOf(`case "${component}":`);
   if (caseStart < 0) {
     return "";
   }
-  const nextCase = harness.slice(caseStart + 1).search(/case "|default:/);
+  const nextCase = harness.slice(caseStart + 1).search(/^\s*(?:case "|default:)/m);
   return harness.slice(caseStart, nextCase < 0 ? undefined : caseStart + 1 + nextCase);
 }
 

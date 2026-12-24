@@ -194,7 +194,8 @@
       "props": {
         "label": "Notes",
         "title": "Notes",
-        "detail": ""
+        "detail": "",
+        "height": "large"
       },
       "children": []
     }

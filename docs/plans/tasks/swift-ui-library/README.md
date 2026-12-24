@@ -252,6 +252,9 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - D16 (2026-12-24): part 58 works on `feat/GM-215-swift-test-everything`, a PR into the common branch on which the
   Swift jobs do run (`ci.yml`). #44 runs everything once, after its merge. Reason: each push to #44 would also queue
   the Rust, app package and browser jobs, and macOS runners are the bottleneck.
+- D17 (2026-12-25): the speed check is paused. CI does not time the scenarios (the speed jobs are out of `ci.yml`, whose
+  comment says how to bring them back), and part 58 ends with build, tests, stories and match green. The faster-than-web
+  rule and `ci-baseline.md` stay as they are. Reason: the owner's decision, to go on with development.
 
 ## Handoff
 

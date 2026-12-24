@@ -224,7 +224,7 @@ struct MarkdownEditorPageTests {
         let sheet = geometry("- [ ] a ![b](https://a.dev/b.png)").sheet
         let box = try #require(sheet.presses.first)
         #expect(abs(box.rect.minX - 32) < 0.01)
-        #expect(box.rect.width == NCheckboxBox.side)
+        #expect(box.rect.width == CGFloat(NCheckboxBox.side))
         #expect(sheet.pending.isEmpty)
     }
 

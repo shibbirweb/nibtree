@@ -29,8 +29,15 @@ public struct NCodeBlock: View {
     private let look: NCodeBlockLook
     private let text: String
     private let label: String?
-    @State private var scrolls = false
-    @State private var live = false
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        var scrolls: Bool = false
+        var live: Bool = false
+    }
+
+    @State private var kept = Kept()
+    private var scrolls: Bool { get { kept.scrolls } nonmutating set { kept.scrolls = newValue } }
+    private var live: Bool { get { kept.live } nonmutating set { kept.live = newValue } }
 
     public init(text: String, variant: Variant = .output, maxHeight: NCodeHeight = .none, label: String? = nil) {
         look = NCodeBlockLook(text: text, variant: variant, maxHeight: maxHeight)
@@ -40,16 +47,10 @@ public struct NCodeBlock: View {
 
     public var body: some View {
         let look = look
-        NCodeBlockFrame(look: look, overflow: scrolls ? nil : NOptionListOverflow(scrolls: $scrolls)) {
+        NCodeBlockFrame(look: look, overflow: scrolls ? nil : NOptionListOverflow(scrolls: $kept.scrolls)) {
             NCodeBlockFace(look: look, words: !scrolls && !live)
-            if scrolls {
-                ScrollView(look.axes) {
-                    NCodeBlockPage(look: look, live: live)
-                }
-                .scrollBounceBehavior(.basedOnSize, axes: [.horizontal, .vertical])
-                .defaultScrollAnchor(.topLeading)
-            } else if live {
-                NCodeBlockPage(look: look, live: true)
+            if scrolls || live {
+                NCodeBlockContent(look: look, scrolls: scrolls, live: live)
             }
         }
         .onHover { inside in

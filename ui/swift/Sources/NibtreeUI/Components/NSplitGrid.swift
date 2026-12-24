@@ -28,9 +28,6 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
 
     /// The area at the last layout; a reference, so measuring never redraws.
     @State private var measure = NSplitMeasure()
-    @State private var watch = NSplitGridWatch()
-    /// The group the keyboard is in.
-    @FocusState private var keyboard: String?
 
     public init(
         groups: [Entry], splitters: [NGridSplitter] = [], look: NSplitGridStyle = .flat, focused: String? = nil,
@@ -46,45 +43,50 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
         plan = NSplitGridPlan(groups: groups.map(\.rect), splitters: splitters, gapHalf: look.gapHalf)
     }
 
-    public var body: some View {
-        if watch.isListening {
-            watch.listen { pressed() }
+    @ViewBuilder public var body: some View {
+        // One choice for the whole grid: only a grid whose app listens hears the pointer and the keyboard.
+        if let onFocus {
+            NSplitGridHearing(
+                plan: plan, measure: measure, groupIds: groups.map(\.id), handles: Splitter.self != EmptyView.self,
+                onFocus: onFocus
+            ) { keyboard in
+                area { NSplitGridFocus(groupId: $0, onFocus: onFocus, keyboard: keyboard) }
+            }
+            .layoutValue(key: NStackGrows.self, value: true)
+        } else {
+            area { _ in EmptyModifier() }
+                .layoutValue(key: NStackGrows.self, value: true)
         }
-        return NSplitGridLayout(plan: plan, measure: measure) {
-            // The panels are behind the groups' content, the lines over it.
-            if look == .rounded {
-                face
+    }
+
+    /// The groups, their lines and handles; `focus` is what a group's content gets to hear the keyboard, by its id.
+    private func area<Focus: ViewModifier>(_ focus: @escaping (String) -> Focus) -> some View {
+        NSplitGridLayout(plan: plan, measure: measure) {
+            // The panels are behind the groups' content, the lines over it, and the handles over all.
+            if look == .rounded || groups.count > 1 {
+                face.zIndex(look == .rounded ? 0 : 1)
             }
             ForEach(Array(groups.enumerated()), id: \.element.id) { entry in
-                section(entry.element, index: entry.offset)
+                section(entry.element, index: entry.offset, focus: focus(entry.element.id))
             }
-            if look == .flat && groups.count > 1 {
-                face
-            }
-            ForEach(Array(plan.splitters.enumerated()), id: \.element.id) { entry in
-                splitter(entry.element).layoutValue(key: NSplitGridRoleKey.self, value: .splitter(entry.offset))
-            }
-        }
-        .contentShape(Rectangle())
-        .onContinuousHover { phase in hovered(phase) }
-        .onChange(of: keyboard) { _, groupId in
-            if let groupId {
-                onFocus?(groupId)
+            if !plan.splitters.isEmpty {
+                ForEach(Array(plan.splitters.enumerated()), id: \.element.id) { entry in
+                    splitter(entry.element)
+                        .zIndex(2)
+                        .layoutValue(key: NSplitGridRoleKey.self, value: .splitter(entry.offset))
+                }
             }
         }
-        .onDisappear { watch.stop() }
-        .layoutValue(key: NStackGrows.self, value: true)
     }
 
     /// A group's content in a column, like the web's flex section.
-    private func section(_ entry: Entry, index: Int) -> some View {
+    private func section(_ entry: Entry, index: Int, focus: some ViewModifier) -> some View {
         let column = NStackLayout(
             axis: .vertical, spacing: 0, align: .stretch, justify: .start, insets: look.insets(of: entry.rect),
-            fills: true)
+            fills: true, boxed: true)
         return column { group(entry, index) }
-            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
             .clipShape(NSplitGridClip(style: look))
-            .focused($keyboard, equals: entry.id)
+            .modifier(focus)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(groups.count > 1 ? "Editor group \(index + 1)" : "Editor")
             .accessibilityAddTraits(focused == entry.id ? .isSelected : [])
@@ -104,27 +106,6 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
         }
         .allowsHitTesting(false)
         .layoutValue(key: NSplitGridRoleKey.self, value: .face)
-    }
-
-    private func hovered(_ phase: HoverPhase) {
-        switch phase {
-        case .active(let spot):
-            guard onFocus != nil else {
-                return
-            }
-            watch.spot = spot
-            watch.listen { pressed() }
-        case .ended:
-            watch.stop()
-        }
-    }
-
-    private func pressed() {
-        let size = CGSize(width: measure.width, height: measure.height)
-        let index = plan.group(at: watch.spot, in: size, handles: Splitter.self != EmptyView.self)
-        if let index {
-            onFocus?(groups[index].id)
-        }
     }
 }
 

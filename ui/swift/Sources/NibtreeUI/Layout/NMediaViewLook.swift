@@ -156,15 +156,16 @@ struct NMediaBarFace: View {
     }
 }
 
-/// The words in the file's place, at the top.
+/// The words in the file's place, at the top; `fills` when they are all of the view.
 struct NMediaMessage: View {
     let text: String
+    var fills = false
 
     var body: some View {
         let padding = NMediaViewLook.padding
         let box = NStackLayout(
             axis: .vertical, spacing: 0, align: .stretch, justify: .start,
-            insets: EdgeInsets(top: padding, leading: padding, bottom: padding, trailing: padding))
+            insets: EdgeInsets(top: padding, leading: padding, bottom: padding, trailing: padding), fills: fills)
         box {
             NText(text, tone: .dim, size: .small, selectable: true)
         }

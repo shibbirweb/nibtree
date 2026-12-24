@@ -22,10 +22,10 @@ public struct NWindowLayer<Content: View>: View {
 
     public var body: some View {
         let keyboard = keyboard
-        let column = NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start, fills: true)
+        // Exactly the room on offer: content too tall for it goes off the bottom, not off both ends.
+        let column = NStackLayout(
+            axis: .vertical, spacing: 0, align: .stretch, justify: .start, fills: true, boxed: true)
         column { content }
-            // Exactly the room on offer: content too tall for it goes off the bottom, not off both ends.
-            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
             .background {
                 Canvas(opaque: false, rendersAsynchronously: false) { context, size in
                     MainActor.assumeIsolated {

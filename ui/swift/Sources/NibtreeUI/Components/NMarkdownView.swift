@@ -25,10 +25,19 @@ public struct NMarkdownView: View {
     /// A page a preview made, and its number.
     private var given: (page: NMarkdownPage, version: Int)?
     @State private var place: NMarkdownPlace
-    @State private var needs = NMarkdownNeeds()
-    @State private var marks = NMarkdownMarks()
-    @State private var turned: Set<Int> = []
-    @State private var live = false
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        var needs: NMarkdownNeeds = NMarkdownNeeds()
+        var marks: NMarkdownMarks = NMarkdownMarks()
+        var turned: Set<Int> = []
+        var live: Bool = false
+    }
+
+    @State private var kept = Kept()
+    private var needs: NMarkdownNeeds { get { kept.needs } nonmutating set { kept.needs = newValue } }
+    private var marks: NMarkdownMarks { get { kept.marks } nonmutating set { kept.marks = newValue } }
+    private var turned: Set<Int> { get { kept.turned } nonmutating set { kept.turned = newValue } }
+    private var live: Bool { get { kept.live } nonmutating set { kept.live = newValue } }
 
     public init(
         source: String, label: String, render: ((String) -> String)? = nil, variant: Variant = .document,
@@ -58,15 +67,11 @@ public struct NMarkdownView: View {
         let page = page
         let actions = NMarkdownActions(press: press) { follow(page.links[$0]) }
         NMarkdownFrame(
-            page: page, place: place, turned: turned, report: NMarkdownReport(needs: $needs, known: needs)
+            page: page, place: place, turned: turned, report: NMarkdownReport(needs: $kept.needs, known: needs)
         ) {
             NMarkdownCanvas(page: page, place: place, turned: turned, marks: marks, needs: needs)
-            if live {
-                NMarkdownTouch(sheet: { [place] in place.sheet }, marks: $marks, actions: actions)
-                    .layoutValue(key: NMarkdownPart.self, value: .touch)
-            }
-            if !needs.wides.isEmpty {
-                wides(page, actions)
+            if live || !needs.wides.isEmpty {
+                covers(page, actions)
             }
         }
         .onHover { inside in
@@ -74,13 +79,15 @@ public struct NMarkdownView: View {
                 live = true
             }
         }
-        .onChange(of: source) {
+        .onChange(of: NMarkdownWatched(source: source, version: given?.version, folds: page.folds)) { before, now in
             // The selection and the folds were of the text before.
-            marks = NMarkdownMarks()
-            turned = []
+            if now.source != before.source || now.version != before.version {
+                marks = NMarkdownMarks()
+            }
+            if now.source != before.source || now.folds != before.folds {
+                turned = []
+            }
         }
-        .onChange(of: given?.version) { marks = NMarkdownMarks() }
-        .onChange(of: page.folds) { turned = [] }
         .accessibilityRepresentation {
             NMarkdownSpoken(page: page, turned: turned, press: press, follow: follow)
                 .accessibilityElement(children: .contain)
@@ -96,6 +103,16 @@ public struct NMarkdownView: View {
             return NMarkdownPage.shared(html: render(source), variant: variant)
         }
         return NMarkdownPage.shared(source: source, variant: variant)
+    }
+
+    /// What few pages have: the clicks and the selection once the pointer came, and blocks that scroll sideways.
+    @ViewBuilder
+    private func covers(_ page: NMarkdownPage, _ actions: NMarkdownActions) -> some View {
+        if live {
+            NMarkdownTouch(sheet: { [place] in place.sheet }, marks: $kept.marks, actions: actions)
+                .layoutValue(key: NMarkdownPart.self, value: .touch)
+        }
+        wides(page, actions)
     }
 
     private func wides(_ page: NMarkdownPage, _ actions: NMarkdownActions) -> some View {
@@ -127,6 +144,13 @@ public struct NMarkdownView: View {
             NSWorkspace.shared.open(url)
         }
     }
+}
+
+/// What a page's selection and folds belong to.
+private struct NMarkdownWatched: Equatable {
+    let source: String
+    let version: Int?
+    let folds: Int
 }
 
 /// The page as VoiceOver reads it: its blocks one after the other, with buttons for its tasks, folds and links.

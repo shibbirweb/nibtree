@@ -126,17 +126,23 @@ jobs:
         working-directory: ui/swift
         run: swift run NibtreeShowcase --render "$RUNNER_TEMP/stories"
 
-  # Every component matches its ui/web twin to at least 99% in light and dark, and renders faster. Match and speed
-  # run as two jobs beside the build, so the gate takes the time of the slower one; the speed job also times on a
-  # runner that is not taking pictures at the same time.
+  # Every component matches its ui/web twin to at least 99% in light and dark, and should render faster. Match
+  # and speed run as jobs of their own beside the build, so the gate takes the time of the slowest; the speed jobs
+  # (paused, see below) also time on a runner that is not taking pictures at the same time.
   swift-parity:
-    name: Swift UI parity (${{ matrix.check }})
+    name: Swift UI parity (${{ matrix.label }})
     if: github.base_ref != 'feat/GM-146-swift-ui-library' || github.head_ref == 'feat/GM-215-swift-test-everything'
     runs-on: macos-latest
     strategy:
       fail-fast: false
       matrix:
-        check: [match, speed]
+        # Comparing every picture takes most of an hour on one runner, so three share the scenarios.
+        # The owner paused the timing on 2026-12-25 (faster than web stays the rule). To bring it back, add
+        # `{ check: speed, label: speed 1, part: --part=1/3 }` and the same for 2/3 and 3/3: it takes an hour each.
+        include:
+          - { check: match, label: match 1, part: --part=1/3 }
+          - { check: match, label: match 2, part: --part=2/3 }
+          - { check: match, label: match 3, part: --part=3/3 }
     steps:
       - uses: actions/checkout@v4
 
@@ -151,17 +157,17 @@ jobs:
         continue-on-error: true
         run: sudo mdutil -a -i off
 
-      - name: Parity with ui/web (${{ matrix.check }})
+      - name: Parity with ui/web (${{ matrix.label }})
         run: |
           bun install --frozen-lockfile
           bunx --bun playwright install webkit
-          bun run ui:swift:parity --${{ matrix.check }}
+          bun run ui:swift:parity --${{ matrix.check }} ${{ matrix.part }}
 
       - name: Keep the parity pictures when it fails
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: swift-parity-${{ matrix.check }}
+          name: swift-parity-${{ matrix.label }}
           path: ui/swift/.parity
           # .parity starts with a dot, and upload-artifact skips hidden folders unless told.
           include-hidden-files: true

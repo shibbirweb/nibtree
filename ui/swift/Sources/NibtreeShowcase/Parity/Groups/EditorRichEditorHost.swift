@@ -12,7 +12,9 @@ extension EditorNode {
         @MainActor
         var view: some View {
             NRichEditorHost(label: label, status: status, notice: notice, variant: variant) {
-                NMarkdownView(source: html, label: label, render: { $0 })
+                if !html.isEmpty {
+                    NMarkdownView(source: html, label: label, render: { $0 })
+                }
             }
         }
     }

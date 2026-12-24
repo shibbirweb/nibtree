@@ -132,7 +132,7 @@ public struct NText: View {
             NTextCanvas(
                 spec: NTextSpec(
                     text: shown, font: font, kerning: kerning, tabular: tabular, truncate: truncate, line: line,
-                    tone: resolvedTone.token, strike: strike))
+                    tone: resolvedTone.token, strike: strike, keepsWords: true))
                 // Read as its text: the canvas itself has no accessibility of its own.
                 .accessibilityLabel(content)
         }
@@ -162,7 +162,7 @@ private struct NSelectableText: View {
             NTextCanvas(
                 spec: NTextSpec(
                     text: text, font: font, kerning: kerning, tabular: tabular, truncate: truncate, line: line,
-                    tone: tone, strike: strike))
+                    tone: tone, strike: strike, keepsWords: true))
                 .accessibilityLabel(text)
                 .onHover { inside in
                     if inside {

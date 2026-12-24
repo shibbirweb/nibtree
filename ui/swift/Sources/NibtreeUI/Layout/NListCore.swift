@@ -21,7 +21,7 @@ final class NListCore: @unchecked Sendable {
     var press: (@MainActor (CGPoint) -> Void)?
     var fieldKey: (@MainActor (KeyPress) -> KeyPress.Result)?
     var takeFocus: (@MainActor () -> Void)?
-    var onNearEnd: (@MainActor () -> Void)?
+    var onNearEnd: (() -> Void)?
     /// The view over the rows, once there is one.
     weak var host: NListHostView?
 
@@ -153,25 +153,21 @@ struct NRowTaps: ViewModifier {
     @Environment(\.nibtreeRegion) private var region
 
     func body(content: Content) -> some View {
-        if let list {
-            content.onTapGesture(coordinateSpace: .named(NListCore.space)) { spot in
+        // One choice, not one in the other: every row pays for each.
+        if list != nil || region != nil {
+            let space: CoordinateSpace = list == nil ? .local : .named(NListCore.space)
+            content.onTapGesture(coordinateSpace: space) { spot in
                 guard single(spot) else {
                     return
                 }
                 if NListCore.clicks == 2 {
                     double()
                 }
-                list.press?(spot)
-            }
-        } else if let region {
-            content.onTapGesture(coordinateSpace: .local) { spot in
-                guard single(spot) else {
-                    return
+                if let list {
+                    list.press?(spot)
+                } else {
+                    region?.takeFocus?()
                 }
-                if NListCore.clicks == 2 {
-                    double()
-                }
-                region.takeFocus?()
             }
         } else {
             content

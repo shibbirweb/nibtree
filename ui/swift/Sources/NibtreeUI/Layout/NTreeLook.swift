@@ -8,37 +8,79 @@ final class NTreePlaced: @unchecked Sendable {
     var list = CGRect.zero
 }
 
-/// Tree.svelte's `.tree`: the empty message, when there is one, above the list, with the token padding over and under
-/// them. It takes the height on offer, else its content's; a list with a set height keeps it.
+/// What a view in a tree's layout is.
+enum NTreePart: LayoutValueKey {
+    /// A row, which has its `NListIndex`.
+    case row
+    /// Behind the rows or over them, on all of the tree.
+    case cover
+    case message
+    /// The list that scrolls the rows, once they do not fit.
+    case list
+
+    static let defaultValue = NTreePart.row
+}
+
+/// Tree.svelte's `.tree`: the empty message, when there is one, above the rows, with the token padding over and under
+/// them. It takes the height on offer, else its content's; a list with a set height keeps it. The rows are in this
+/// layout while they fit, and `overflow` hears when they do not.
 struct NTreeFrame: Layout {
-    /// The list's set height; nil gives it the room that is left.
-    let listHeight: CGFloat?
+    let look: NVirtualListLook
     let placed: NTreePlaced
+    let overflow: NOptionListOverflow?
+
+    /// Where a row past the end of the list waits for the scroll view.
+    private static let away: CGFloat = -100_000
+
+    private func views(_ part: NTreePart, _ subviews: Subviews) -> [LayoutSubview] {
+        subviews.filter { $0[NTreePart.self] == part }
+    }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let offered = proposal.width.flatMap { $0.isFinite ? $0 : nil }
-        let width = offered ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let width = offered ?? subviews.filter { $0[NTreePart.self] != .cover }
+            .map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
         if let height = proposal.height, height.isFinite {
             return CGSize(width: width, height: height)
         }
         let offer = ProposedViewSize(width: width, height: nil)
-        let content = subviews.reduce(0) { $0 + $1.sizeThatFits(offer).height }
-        return CGSize(width: width, height: content + 2 * GMTreeTokens.paddingY)
+        let messages = views(.message, subviews).reduce(0) { $0 + $1.sizeThatFits(offer).height }
+        return CGSize(
+            width: width, height: messages + look.whole(offered: nil) + 2 * GMTreeTokens.paddingY)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY + GMTreeTokens.paddingY
-        for message in subviews.dropLast() {
-            let offer = ProposedViewSize(width: bounds.width, height: nil)
+        let offer = ProposedViewSize(width: bounds.width, height: nil)
+        for message in views(.message, subviews) {
             message.place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading, proposal: offer)
             y += message.sizeThatFits(offer).height
         }
-        let height = listHeight ?? max(0, bounds.maxY - GMTreeTokens.paddingY - y)
+        let height = look.whole(offered: max(0, bounds.maxY - GMTreeTokens.paddingY - y))
         placed.size = bounds.size
         placed.list = CGRect(x: 0, y: y - bounds.minY, width: bounds.width, height: height)
-        subviews.last?.place(
-            at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading,
-            proposal: ProposedViewSize(width: bounds.width, height: height))
+        let spans = look.spans
+        if let overflow, spans.total > height + 0.5 {
+            overflow.report()
+        }
+        for subview in subviews {
+            switch subview[NTreePart.self] {
+            case .cover:
+                subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+            case .list:
+                subview.place(
+                    at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading,
+                    proposal: ProposedViewSize(width: bounds.width, height: height))
+            case .row:
+                let index = max(0, subview[NListIndex.self])
+                let hidden = spans.top(index) >= height
+                subview.place(
+                    at: CGPoint(x: hidden ? Self.away : bounds.minX, y: y + spans.top(index)), anchor: .topLeading,
+                    proposal: offer)
+            case .message:
+                break
+            }
+        }
     }
 }
 

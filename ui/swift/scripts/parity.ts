@@ -2,14 +2,15 @@
 // and by ui/swift with SwiftUI, in light and dark. A component passes when its pictures match at least 99% and its
 // Swift render is faster than the web one; any failure fails the run (and CI). Pictures, diffs and the report go to
 // ui/swift/.parity/ (not committed). `--match` or `--speed` runs one of the two checks, which CI runs side by side.
-//   bun run ui:swift:parity [--match | --speed] [scenario ids...]
+// `--part=1/3` takes the first of three equal shares of the scenarios, so several CI runners can split the timing.
+//   bun run ui:swift:parity [--match | --speed] [--part=1/3] [scenario ids...]
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webkit } from "playwright";
 import { createServer } from "vite";
-import { sideBySidePng } from "./parity/browser";
+import { framePicture, PAGE_SIZE, sideBySidePng } from "./parity/browser";
 import { compare, best, verdict, type Match, type Verdict } from "./parity/compare";
 import { decodePng } from "./parity/png";
 import { componentDocs } from "../../web/src/lib/docs";
@@ -54,7 +55,10 @@ function loadScenarios(): Scenario[] {
     process.exit(1);
   }
   const only = process.argv.slice(2).filter((arg) => !arg.startsWith("-"));
-  return only.length ? all.filter((scenario) => only.includes(scenario.id)) : all;
+  const chosen = only.length ? all.filter((scenario) => only.includes(scenario.id)) : all;
+  const share = /^--part=(\d+)\/(\d+)$/.exec(process.argv.find((arg) => arg.startsWith("--part")) ?? "");
+  // Every nth one, so a component with many heavy scenarios does not fall to one share.
+  return share ? chosen.filter((_, index) => index % Number(share[2]) === Number(share[1]) - 1) : chosen;
 }
 
 const scenarios = loadScenarios();
@@ -80,8 +84,21 @@ const server = await createServer({
 await server.listen();
 const base = server.resolvedUrls?.local[0] ?? "http://localhost:1432/";
 const browser = await webkit.launch();
-const page = await browser.newPage({ viewport: { width: 1000, height: 800 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: PAGE_SIZE, deviceScaleFactor: 2 });
 const verdicts: Verdict[] = [];
+
+/** Keeps a scenario's verdict and prints it at once, so a run that is stopped halfway still shows what it measured. */
+function report(one: Verdict): void {
+  verdicts.push(one);
+  const mark = one.problems.length ? "FAIL" : "ok  ";
+  const speed = checkSpeed ? `  ${one.swiftMs.toFixed(1)} ms vs web ${one.webMs.toFixed(1)} ms` : "";
+  const strict = `(same spot ${(one.strict * 100).toFixed(2)}%)`;
+  const match = checkMatch ? ` ${(one.match * 100).toFixed(2).padStart(6)}% ${strict}` : "";
+  console.log(`${mark} ${one.id.padEnd(28)}${match}${speed}`);
+  for (const problem of one.problems) {
+    console.log(`       ${problem}`);
+  }
+}
 
 /** Warmed up, then the best of BENCH_RUNS in the same page: the component's own cost, not the machine's noise. */
 async function webBench(id: string): Promise<number> {
@@ -105,17 +122,16 @@ for (const scenario of scenarios) {
   for (const theme of checkMatch ? THEMES : []) {
     await page.goto(`${base}native.html?scenario=${scenario.id}&theme=${theme}`);
     await page.waitForSelector("#frame[data-ready]");
-    const webFile = join(outDir, "web", `${scenario.id}-${theme}.png`);
-    // Animations at rest, like the Swift side's `nibtreeStill`: endless ones at their start, others at their end.
-    await page.locator("#frame").screenshot({ path: webFile, animations: "disabled" });
+    // Animations at rest, like the Swift side's `nibtreeStill`.
+    const webBytes = await framePicture(page, join(outDir, "web", `${scenario.id}-${theme}.png`));
     const swiftFile = join(outDir, "swift", `${scenario.id}-${theme}.png`);
-    const [webBytes, swiftBytes] = [readFileSync(webFile), readFileSync(swiftFile)];
+    const swiftBytes = readFileSync(swiftFile);
     matches.push(compare(decodePng(webBytes), decodePng(swiftBytes)));
     const diff = await sideBySidePng(page, webBytes.toString("base64"), swiftBytes.toString("base64"));
     writeFileSync(join(outDir, "diff", `${scenario.id}-${theme}.png`), Buffer.from(diff, "base64"));
   }
   if (!checkSpeed) {
-    verdicts.push(verdict(scenario.id, matches));
+    report(verdict(scenario.id, matches));
     continue;
   }
   // Both sides back to back, so a shared machine's speed (a CI runner's drifts by a third) is the same for both;
@@ -125,22 +141,12 @@ for (const scenario of scenarios) {
     swiftMs = Math.min(swiftMs, swiftBench(scenario.id));
     webMs = Math.min(webMs, await webBench(scenario.id));
   }
-  verdicts.push(verdict(scenario.id, matches, webMs, swiftMs));
+  report(verdict(scenario.id, matches, webMs, swiftMs));
 }
 await browser.close();
 await server.close();
 
 writeFileSync(join(outDir, "report.json"), JSON.stringify(verdicts, null, 2));
-for (const one of verdicts) {
-  const mark = one.problems.length ? "FAIL" : "ok  ";
-  const speed = checkSpeed ? `  ${one.swiftMs.toFixed(1)} ms vs web ${one.webMs.toFixed(1)} ms` : "";
-  const strict = `(same spot ${(one.strict * 100).toFixed(2)}%)`;
-  const match = checkMatch ? ` ${(one.match * 100).toFixed(2).padStart(6)}% ${strict}` : "";
-  console.log(`${mark} ${one.id.padEnd(28)}${match}${speed}`);
-  for (const problem of one.problems) {
-    console.log(`       ${problem}`);
-  }
-}
 const failed = verdicts.filter((one) => one.problems.length > 0);
 if (process.env.GITHUB_ACTIONS && failed.length > 0) {
   // An annotation, unlike the log, can be read without signing in to GitHub (the check run's annotations API).

@@ -33,7 +33,7 @@
   },
   {
     "id": "toast-host-one",
-    "width": 480,
+    "width": 500,
     "height": 120,
     "node": {
       "component": "ToastHost",
@@ -50,7 +50,7 @@
   },
   {
     "id": "toast-host-long",
-    "width": 480,
+    "width": 500,
     "height": 300,
     "node": {
       "component": "ToastHost",

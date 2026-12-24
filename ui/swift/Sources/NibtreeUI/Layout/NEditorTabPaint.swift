@@ -66,7 +66,7 @@ extension NEditorTabLook {
             }
             x += points + gap
         }
-        let hintWidth = hint.map { NTextMetrics.width(of: $0.text, font: $0.font, kerning: 0) } ?? 0
+        let hintWidth = hint.map { NTextMetrics.boxWidth(of: $0.text, font: $0.font) } ?? 0
         let end = box.maxX - outerRight - (closable ? GMTabStripTokens.closeSize : 0) - mainRight
         let room = max(0, end - x - (hint == nil ? 0 : gap + hintWidth))
         let words = { (spec: NTextSpec, left: CGFloat, width: CGFloat?, color: CGColor) -> CGFloat in
@@ -83,7 +83,8 @@ extension NEditorTabLook {
         let cut = nameWidth > room + Self.fitSlack ? room : nil
         let drawn = words(name, x, cut, palette.cgColor(tone))
         if let hint {
-            _ = words(hint, x + (cut == nil ? drawn : min(drawn, room)) + gap, nil, palette.cgColor(.textFaint))
+            // A cut name's box takes all the room, past its ellipsis.
+            _ = words(hint, x + (cut == nil ? drawn : room) + gap, nil, palette.cgColor(.textFaint))
         }
     }
 

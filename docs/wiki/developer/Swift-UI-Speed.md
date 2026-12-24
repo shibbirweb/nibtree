@@ -1,8 +1,9 @@
 # Swift UI speed
 
-Every Swift component must draw faster than its web twin, and the parity gate checks it on every run (see
-[Swift UI parity](Swift-UI-Parity.md)). This page explains where SwiftUI spends its time and what the components do
-about it. How the gate times both sides, and what its own harness costs, is in [Swift UI bench](Swift-UI-Bench.md).
+Every Swift component must draw faster than its web twin ([Swift UI parity](Swift-UI-Parity.md)). **CI does not time
+them for now**: the owner paused it on 2026-12-25, and a comment in `ci.yml` says how to bring it back. This page
+explains where SwiftUI spends its time and what the components do about it. How both sides are timed is in
+[Swift UI bench](Swift-UI-Bench.md).
 
 ## Fewer views
 
@@ -48,6 +49,34 @@ web's time). Handles draw nothing until pointed at, so a frame or split makes th
 it and keeps them, or at once when VoiceOver is on. On macOS a split view's divider is not in the Tab order, so the
 handles are adjusted with VoiceOver's increment and decrement instead of the web's arrow keys.
 
+## What each thing costs
+
+Measured on GitHub's runner with 200 copies of a plain box (6.7 ms), one thing added at a time:
+
+| Added | Cost in ms |
+| --- | --- |
+| A second canvas in the same layout | 1 |
+| A hover, tap, key, `onChange` or accessibility modifier, a clip | 0.5 to 2 each |
+| A layout inside a layout, with its canvas | 4 |
+| An `if` in a body, one more `@State` | 2, 1 |
+| `.focused($state)`, in any form | 8 |
+| A text, a button | 10, 15 |
+| `ScrollView`, `ViewThatFits` | 25, 46 |
+
+So a container is one layout and one canvas, and puts its caller's views straight into that layout: a view is marked
+with its slot (`layoutValue`), and the layout hands each slot's views (`subviews[range]`) to `NStackLayout`'s own
+functions. The command palette, the dialog, the app shell and header, the tree and the rich editor's page work this
+way. An empty command palette went from about 17 views to 4.
+
+More rules came out of it:
+
+- A component keeps everything in one `@State` struct (`Kept`), and asks once for all that few uses have.
+- A slot left out needs no `if`: an `EmptyView` with modifiers on it is no view in a layout (`NTreeRow`'s icon).
+- One `if` for the common case instead of one in the other, as each level costs a row or a group again.
+- Rows of only words are one canvas for all of them (`NPickList`, `NDataTable`), and a click finds its row by height.
+- Nothing listens for an app that did not ask: a split grid has a focus watch only with `onFocus`, a page that fits
+  has no AppKit view for scrolling.
+
 ## Where the code lives
 
 | File | What it does |
@@ -62,6 +91,9 @@ Update it when a finding changes how components are built.
 
 ## CI for one component
 
-GitHub has few macOS runners, and a job can wait hours for one. So a pull request into the Swift library's common branch (`feat/GM-146-swift-ui-library`), which holds one component, runs only the frontend checks on Linux and Windows. The Swift build, tests, match and speed, the Rust jobs, the app packages and the browser version are skipped there. They all run on the common branch's own pull request into `develop`, once the components are written, so nothing reaches `develop` without them. One branch is an exception: `feat/GM-215-swift-test-everything`, where the finished components are tested and fixed, runs the Swift jobs on every push.
+GitHub has few macOS runners. So a pull request into the Swift library's common branch
+(`feat/GM-146-swift-ui-library`), which holds one component, runs only the frontend checks. The rest runs on the common
+branch's own pull request into `develop`. One branch is an exception: `feat/GM-215-swift-test-everything`, where the
+finished components are tested and fixed, runs the Swift jobs on every push.
 
-A newer push to a pull request also cancels its older CI run. The rules are in `ci.yml` (`github.base_ref`) and in the other workflows (`branches-ignore`).
+A newer push cancels a pull request's older CI run. The rules are in `ci.yml` and the other workflows.

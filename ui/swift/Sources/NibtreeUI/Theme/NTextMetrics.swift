@@ -66,6 +66,12 @@ public enum NTextMetrics {
         return probe.fittingSize.height
     }
 
+    /// The width of a CSS box around `text` on one line: WebKit rounds it up to its 1/64 steps, which adds up along a
+    /// row of boxes.
+    static func boxWidth(of text: String, font: NTypography.FontKey) -> CGFloat {
+        (width(of: text, font: font, kerning: 0) * 64).rounded(.up) / 64
+    }
+
     /// The exact width of `text` on one line, letter spacing included after every character as in CSS.
     public static func width(of text: String, font: NTypography.FontKey, kerning: CGFloat) -> CGFloat {
         let cacheKey = "\(font.size)|\(font.weight)|\(font.mono)|\(font.italic)|\(font.family ?? "")|\(kerning)|\(text)"

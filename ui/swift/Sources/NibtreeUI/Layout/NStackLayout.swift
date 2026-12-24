@@ -16,6 +16,8 @@ struct NStackLayout: Layout {
     var height: CGFloat?
     var minHeight: CGFloat?
     var width: CGFloat?
+    /// Exactly the room on offer: content too long for it goes off the end.
+    var boxed = false
 
     private func main(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.width : size.height }
     private func cross(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.height : size.width }
@@ -41,10 +43,14 @@ struct NStackLayout: Layout {
             : ProposedViewSize(width: inner.width, height: nil)
     }
 
-    /// A child's size: SwiftUI's, with the exact width (`NExactWidth`) in place of a rounded-up one on a row.
+    /// A child's size: SwiftUI's, with the exact width (`NExactWidth`) in place of a rounded-up one on a row, and the
+    /// exact height (`NExactHeight`) in a column.
     private func measure(_ subview: LayoutSubview, _ offer: ProposedViewSize) -> CGSize {
         let size = subview.sizeThatFits(offer)
-        guard axis == .horizontal, let exact = subview[NExactWidth.self], exact <= size.width else {
+        if axis == .vertical {
+            return CGSize(width: size.width, height: min(size.height, subview[NExactHeight.self] ?? size.height))
+        }
+        guard let exact = subview[NExactWidth.self], exact <= size.width else {
             return size
         }
         return CGSize(width: exact, height: size.height)
@@ -76,7 +82,8 @@ struct NStackLayout: Layout {
 
     /// A child that is not stretched is as wide as its content, up to the room on offer (CSS fit-content): measured
     /// with no cross size first, and again within the room only when the content is wider. A stretched child gets the
-    /// room, which a stack fills like a CSS block.
+    /// room, which a stack fills like a CSS block. A text that wraps takes all of a column's room, however short its
+    /// lines are.
     private func fitted(_ subview: LayoutSubview, _ offer: ProposedViewSize, align: NStackAlign) -> CGSize {
         let room = axis == .horizontal ? offer.height : offer.width
         guard align != .stretch, let room else {
@@ -86,7 +93,11 @@ struct NStackLayout: Layout {
             ? ProposedViewSize(width: offer.width, height: nil)
             : ProposedViewSize(width: nil, height: offer.height)
         let natural = measure(subview, free)
-        return cross(natural) <= room ? natural : measure(subview, offer)
+        if cross(natural) <= room {
+            return natural
+        }
+        let fitted = measure(subview, offer)
+        return axis == .vertical ? CGSize(width: max(fitted.width, room), height: fitted.height) : fitted
     }
 
     /// The room each child keeps before itself (`NStackMargin`), the first child's from its own rule.
@@ -97,6 +108,9 @@ struct NStackLayout: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        if boxed, let width = proposal.width, let height = proposal.height, width.isFinite, height.isFinite {
+            return CGSize(width: width, height: height)
+        }
         let size = flexSize(proposal: set(proposal), subviews: subviews, cache: &cache)
         return CGSize(
             width: width ?? size.width, height: height ?? max(size.height, minHeight ?? size.height))

@@ -57,11 +57,12 @@ struct NEditorTabLook: Sendable {
     var outerRight: CGFloat {
         GMSpace.s2 + (rounded ? Self.border : layout == .single ? 0 : Self.border)
     }
-    /// The button's padding around the icon, name and hint.
+    /// The button's padding around the icon, name and hint. A rounded tab's comes later in the CSS, so it wins over
+    /// a single one's.
     var mainLeft: CGFloat {
-        layout == .single
-            ? GMTabStripTokens.tabPaddingRight : rounded ? GMEditorTabTokens.roundedPaddingLeft
-            : GMTabStripTokens.tabPaddingLeft
+        rounded
+            ? GMEditorTabTokens.roundedPaddingLeft
+            : layout == .single ? GMTabStripTokens.tabPaddingRight : GMTabStripTokens.tabPaddingLeft
     }
     var mainRight: CGFloat { GMTabStripTokens.tabPaddingRight }
 
@@ -72,14 +73,14 @@ struct NEditorTabLook: Sendable {
     var tone: GMColorToken { active && focused ? .text : .textDim }
 
     @MainActor
-    var nameWidth: CGFloat { NTextMetrics.width(of: name.text, font: name.font, kerning: 0) }
+    var nameWidth: CGFloat { NTextMetrics.boxWidth(of: name.text, font: name.font) }
 
     /// The tab's width with nothing in its way: its parts side by side, at most the strip's tab width.
     @MainActor
     func width(offer: CGFloat?) -> CGFloat {
         let gap = GMTabStripTokens.gap
         let icon = tab.icon == nil ? 0 : NIconSize.medium.points + gap
-        let hintWidth = hint.map { gap + NTextMetrics.width(of: $0.text, font: $0.font, kerning: 0) } ?? 0
+        let hintWidth = hint.map { gap + NTextMetrics.boxWidth(of: $0.text, font: $0.font) } ?? 0
         let natural = outerLeft + mainLeft + icon + nameWidth + hintWidth + mainRight
             + (closable ? GMTabStripTokens.closeSize : 0) + outerRight
         let most: CGFloat =

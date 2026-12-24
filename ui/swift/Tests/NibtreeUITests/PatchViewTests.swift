@@ -65,26 +65,27 @@ struct PatchViewTests {
         #expect(NPatchLines.split(patch).map(\.kind) == kinds)
     }
 
-    @Test("rows hold the texts as drawn, the note last as a hunk line")
+    @Test("rows hold the texts as drawn, then the web's empty line and the note as a hunk line")
     func drawnRows() {
         let look = look("+\ta\r\n", note: "cut short")
-        #expect(look.rows.map(\.text) == ["+       a", "cut short"])
-        #expect(look.rows.map(\.kind) == [.added, .hunk])
-        #expect(self.look("").rows.isEmpty)
+        #expect(look.rows.map(\.text) == ["+       a", "", "cut short"])
+        #expect(look.rows.map(\.kind) == [.added, .context, .hunk])
+        #expect(self.look("").rows.map(\.text) == [""])
+        #expect(self.look("+a").spoken == "+a")
     }
 
     @Test("an empty line keeps its row, and a text with newlines makes one row for each")
     func rowsPerLine() {
         let look = NPatchViewLook(lines: [NPatchLine(.context, ""), NPatchLine(.added, "+a\n long")], note: "")
-        #expect(look.rows.map(\.text) == ["", "+a", " long"])
+        #expect(look.rows.map(\.text) == ["", "+a", " long", ""])
         #expect(look.rows[1].width == look.rows[2].width)
     }
 
     @Test("the box is its rows and its padding, or the room on offer")
     func size() {
         let line = GMFontSize.code * GMPatchViewTokens.lineHeight
-        #expect(look("").boxSize(width: 300, height: nil) == CGSize(width: 300, height: 12))
-        #expect(near(look(rows(2)).boxSize(width: 300, height: nil).height, 2 * line + 12))
+        #expect(near(look("").boxSize(width: 300, height: nil).height, line + 12))
+        #expect(near(look(rows(2)).boxSize(width: 300, height: nil).height, 3 * line + 12))
         #expect(look(rows(2)).boxSize(width: 300, height: 500) == CGSize(width: 300, height: 500))
         #expect(near(look("+row").boxSize(width: nil, height: nil).width, 4 * NCodePage.advance + 24))
     }
@@ -98,8 +99,8 @@ struct PatchViewTests {
 
     @Test("chunks hold every row once")
     func chunks() {
-        #expect(look(rows(450)).chunks == [0..<200, 200..<400, 400..<450])
-        #expect(look("").chunks.isEmpty)
+        #expect(look(rows(450)).chunks == [0..<200, 200..<400, 400..<451])
+        #expect(look("").chunks == [0..<1])
     }
 
     @Test("a stack keeps to its room around a patch longer than it, and to the patch when none is set")
@@ -109,6 +110,6 @@ struct PatchViewTests {
         let room = CGSize(width: 300, height: 100)
         #expect(near(NSHostingController(rootView: stack).sizeThatFits(in: room).height, 100))
         let free = NSHostingController(rootView: stack.fixedSize(horizontal: false, vertical: true))
-        #expect(near(free.sizeThatFits(in: room).height, 40 * line + 12))
+        #expect(near(free.sizeThatFits(in: room).height, 41 * line + 12))
     }
 }

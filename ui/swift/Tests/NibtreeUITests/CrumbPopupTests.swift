@@ -36,7 +36,7 @@ struct CrumbPopupTests {
     @Test("it stays inside a narrow room, and keeps its least height in a short one")
     func inside() {
         let right = NCrumbPlace(crumb: CGRect(x: 1150, y: 40, width: 40, height: 20), room: room)
-        #expect(right.left == 1200 - 340 - 8)
+        #expect(right.left == 852)
         let small = NCrumbPlace(
             crumb: CGRect(x: 0, y: 10, width: 40, height: 20), room: CGSize(width: 300, height: 100))
         #expect(small.left == 8)

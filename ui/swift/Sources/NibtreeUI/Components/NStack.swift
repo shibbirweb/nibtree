@@ -67,9 +67,15 @@ public struct NStack<Content: View>: View {
         let layout = NStackLayout(
             axis: direction == .row ? .horizontal : .vertical, spacing: gap.points, align: align, justify: justify,
             insets: insets, fills: grow)
-        scrolled(layout { content })
-            .modifier(
-                NStackChrome(fill: surfaceToken, line: line, grow: grow))
+        // One choice between a plain stack, as most are, and all the rest: SwiftUI pays for every nested one.
+        if scroll == .none, surface == .none, line == .none {
+            layout { content }.layoutValue(key: NStackGrows.self, value: grow)
+        } else {
+            NStackChrome(
+                inner: layout { content }, scroll: scroll, fill: surfaceToken, line: line
+            )
+            .layoutValue(key: NStackGrows.self, value: grow)
+        }
     }
 
     /// Padding, plus the line's 1 point at its edge (it adds to the height, like a CSS border).
@@ -80,42 +86,21 @@ public struct NStack<Content: View>: View {
             top: vertical + (line == .top ? 1 : 0), leading: horizontal,
             bottom: vertical + (line == .bottom ? 1 : 0), trailing: horizontal)
     }
-
-    /// A scroll view only when the content does not fit, like `overflow: auto`: a region that fits draws as a plain
-    /// stack, and a scroll view (an AppKit view) costs many times a stack.
-    @ViewBuilder
-    private func scrolled(_ inner: some View) -> some View {
-        switch scroll {
-        case .none: inner
-        case .y: ViewThatFits(in: .vertical) { inner; ScrollView(.vertical) { inner } }
-        case .x: ViewThatFits(in: .horizontal) { inner; ScrollView(.horizontal) { inner } }
-        case .both: ViewThatFits(in: [.horizontal, .vertical]) { inner; ScrollView([.horizontal, .vertical]) { inner } }
-        }
-    }
 }
 
-/// The surface and the line, drawn by one canvas behind the children, and the mark that makes a growing stack share
-/// its parent's free length: added only when set, since most stacks are plain. The canvas reads the theme itself, so a
-/// stack does not depend on it.
-private struct NStackChrome: ViewModifier {
+/// A stack that scrolls, or has a surface or a line: one canvas behind the children draws both, and reads the theme
+/// itself, so a stack does not depend on it.
+private struct NStackChrome<Inner: View>: View {
+    let inner: Inner
+    let scroll: NStackScroll
     let fill: GMColorToken?
     let line: NStackLine
-    let grow: Bool
 
-    func body(content: Content) -> some View {
-        if grow {
-            decorated(content).layoutValue(key: NStackGrows.self, value: true)
-        } else {
-            decorated(content)
-        }
-    }
-
-    @ViewBuilder
-    private func decorated(_ content: Content) -> some View {
+    var body: some View {
         if fill == nil && line == .none {
-            content
+            scrolled
         } else {
-            content
+            scrolled
                 .background {
                     Canvas(opaque: false, rendersAsynchronously: false) { context, size in
                         MainActor.assumeIsolated {
@@ -135,6 +120,18 @@ private struct NStackChrome: ViewModifier {
                     }
                 }
                 .layoutValue(key: NEndLine.self, value: line == .bottom ? .added : .none)
+        }
+    }
+
+    /// A scroll view only when the content does not fit, like `overflow: auto`: a region that fits draws as a plain
+    /// stack, and a scroll view (an AppKit view) costs many times a stack.
+    @ViewBuilder
+    private var scrolled: some View {
+        switch scroll {
+        case .none: inner
+        case .y: ViewThatFits(in: .vertical) { inner; ScrollView(.vertical) { inner } }
+        case .x: ViewThatFits(in: .horizontal) { inner; ScrollView(.horizontal) { inner } }
+        case .both: ViewThatFits(in: [.horizontal, .vertical]) { inner; ScrollView([.horizontal, .vertical]) { inner } }
         }
     }
 }

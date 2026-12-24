@@ -38,11 +38,20 @@ public struct NList<Item, Row: View, Empty: View>: View {
     private let row: (Item, NListRowState) -> Row
     private let empty: Empty
     private var controller: NListControl?
-    @State private var core = NListCore()
-    /// The rows did not fit once: they are in a scroll view from then on.
-    @State private var scrolls = false
-    /// The list was used with the keyboard, so rows may have to scroll into view.
-    @State private var used = false
+    private var run: ((Range<Int>, @escaping (Int) -> Bool) -> AnyView)?
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let core: NListCore
+        /// The rows did not fit once: they are in a scroll view from then on.
+        var scrolls: Bool = false
+        /// The list was used with the keyboard, so rows may have to scroll into view.
+        var used: Bool = false
+    }
+
+    @State private var kept = Kept(core: NListCore())
+    private var core: NListCore { kept.core }
+    private var scrolls: Bool { get { kept.scrolls } nonmutating set { kept.scrolls = newValue } }
+    private var used: Bool { get { kept.used } nonmutating set { kept.used = newValue } }
     @FocusState private var focused: Bool
 
     public init(
@@ -76,6 +85,14 @@ public struct NList<Item, Row: View, Empty: View>: View {
             onContextMenu: onContextMenu, onKeyDown: onKeyDown)
     }
 
+    /// The list with one view for all the rows drawn at a time, in place of one each: for a virtual list whose rows
+    /// are only words. It gets their places and which are selected, and fills their box.
+    func drawing(_ run: @escaping (Range<Int>, @escaping (Int) -> Bool) -> AnyView) -> Self {
+        var list = self
+        list.run = run
+        return list
+    }
+
     /// The list with its `focus()` and `reveal()` in `control`.
     public func control(_ control: NListControl) -> Self {
         var list = self
@@ -106,7 +123,7 @@ public struct NList<Item, Row: View, Empty: View>: View {
         if let spans = plan.spans(core) {
             core.spans = spans
         }
-        let (focus, wake) = ($focused, $used)
+        let (focus, wake) = ($focused, $kept.used)
         core.takeFocus = { focus.wrappedValue = true }
         core.press = { [actions] spot in
             actions.press(at: spot.y, clicks: NListCore.clicks, modifiers: NSEvent.modifierFlags)
@@ -136,15 +153,13 @@ public struct NList<Item, Row: View, Empty: View>: View {
                 .focused($focused)
                 .onKeyPress(phases: [.down, .repeat]) { press in actions.key(press, fromField: false) }
                 .onCommand(#selector(NSText.selectAll(_:)), perform: actions.multiple ? { actions.selectAll() } : nil)
-                .onChange(of: focused) { _, now in
-                    if now {
+                .onChange(of: NListWatched(focused: focused, current: actions.currentKey), initial: true) { _, now in
+                    if now.focused {
                         used = true
                     }
-                }
-                .onChange(of: actions.currentKey, initial: true) { _, now in
                     // A driving field always has a row highlighted, like a combobox.
-                    if actions.drives, actions.selected.wrappedValue != now {
-                        actions.selected.wrappedValue = now
+                    if actions.drives, actions.selected.wrappedValue != now.current {
+                        actions.selected.wrappedValue = now.current
                     }
                 }
         } else {
@@ -161,7 +176,7 @@ public struct NList<Item, Row: View, Empty: View>: View {
                 rows(shown, actions, overflow: nil)
             }
         } else {
-            rows(0..<items.count, actions, overflow: NOptionListOverflow(scrolls: $scrolls))
+            rows(0..<items.count, actions, overflow: NOptionListOverflow(scrolls: $kept.scrolls))
                 .overlay {
                     if used || actions.onContextMenu != nil {
                         NListHost(core: core, onMenu: menu(actions))
@@ -184,11 +199,20 @@ public struct NList<Item, Row: View, Empty: View>: View {
         let laid = NListRows(core: core, plan: plan, first: shown.lowerBound, overflow: overflow) {
             let current = actions.currentKey
             let picked = actions.multiple ? Set(actions.selection.wrappedValue) : []
-            ForEach(shown.map { NListSlot(index: $0, id: plan.keys[$0]) }) { slot in
-                let isCurrent = current == slot.id
-                let selected = interactive && (actions.multiple ? picked.contains(slot.id) : isCurrent)
-                row(items[slot.index], NListRowState(index: slot.index, selected: selected, current: isCurrent))
-                    .layoutValue(key: NListIndex.self, value: slot.index)
+            let isSelected = { (key: String) in
+                interactive && (actions.multiple ? picked.contains(key) : current == key)
+            }
+            if let run {
+                run(shown, { isSelected(plan.keys[$0]) })
+                    .layoutValue(key: NListIndex.self, value: shown.lowerBound)
+                    .layoutValue(key: NListRun.self, value: shown.count)
+            } else {
+                ForEach(shown.map { NListSlot(index: $0, id: plan.keys[$0]) }) { slot in
+                    let state = NListRowState(
+                        index: slot.index, selected: isSelected(slot.id), current: current == slot.id)
+                    row(items[slot.index], state)
+                        .layoutValue(key: NListIndex.self, value: slot.index)
+                }
             }
         }
         if interactive {

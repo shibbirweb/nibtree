@@ -8,7 +8,8 @@ struct NRichEditorHostHandlers {
     var onkeydown: ((NSEvent) -> Bool)?
     var onscroll: ((CGFloat) -> Void)?
 
-    var isHeard: Bool { onclick != nil || onauxclick != nil || onkeydown != nil || onscroll != nil }
+    /// Whether the app hears the mouse or the keyboard, which any page has; only one that scrolls has the rest.
+    var isHeard: Bool { onclick != nil || onauxclick != nil || onkeydown != nil }
 }
 
 /// The page's handlers of its last body, for the views that hear for it.

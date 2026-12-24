@@ -87,7 +87,18 @@ public struct NDataTable<Row, Lead: View, Cell: View, Empty: View>: View {
         } empty: {
             empty
         }
-        return controller.map { shown.control($0) } ?? shown
+        let table = controller.map { shown.control($0) } ?? shown
+        guard cell == nil, lead == nil else {
+            return table
+        }
+        // Rows of only words are one canvas.
+        let (look, rows) = (look, rows)
+        return table.drawing { range, isSelected in
+            AnyView(
+                NDataTableRun(
+                    look: look, texts: range.map { NDataTableColumns.texts(of: rows[$0], columns: look.columns) },
+                    selected: Set(range.indices.filter { isSelected($0) }.map { $0 - range.lowerBound })))
+        }
     }
 
     private func drawn(_ row: Row, selected: Bool) -> some View {
@@ -96,8 +107,10 @@ public struct NDataTable<Row, Lead: View, Cell: View, Empty: View>: View {
             strong: strong(row), selected: selected
         ) {
             if let lead {
-                NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start) { lead(row) }
-                    .frame(width: look.leadWidth, height: look.rowHeight, alignment: .topLeading)
+                // As big as the row's layout offers: the lead's width and the row's height.
+                let box = NStackLayout(
+                    axis: .vertical, spacing: 0, align: .stretch, justify: .start, fills: true, boxed: true)
+                box { lead(row) }
                     .clipped()
                     .layoutValue(key: NDataPart.self, value: .lead)
             }

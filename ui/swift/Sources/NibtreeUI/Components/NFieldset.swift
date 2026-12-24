@@ -29,17 +29,50 @@ public struct NFieldset<Content: View>: View {
     }
 
     public var body: some View {
-        // The legend is not one of the group's flex items: only its own margin parts it from the first child.
-        NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start) {
+        NFieldsetLayout {
             NText(legend, tone: legendTone == .dim ? .dim : .faint, size: .small)
-            NStackLayout(
-                axis: .vertical, spacing: GMFieldsetTokens.gap, align: .stretch, justify: .start,
-                insets: EdgeInsets(top: GMFieldsetTokens.legendGap, leading: 0, bottom: 0, trailing: 0)
-            ) { content }
+            content
         }
         .disabled(disabled)
         .opacity(disabled ? Self.disabledOpacity : 1)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(legend)
+    }
+}
+
+/// The legend over the group's column. It is not one of the group's flex items: only its own margin parts it from the
+/// first child.
+private struct NFieldsetLayout: Layout {
+    private var column: NStackLayout {
+        NStackLayout(axis: .vertical, spacing: GMFieldsetTokens.gap, align: .stretch, justify: .start)
+    }
+
+    private func legend(_ subviews: Subviews, width: CGFloat?) -> CGSize {
+        subviews.first?.sizeThatFits(ProposedViewSize(width: width, height: nil)) ?? .zero
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let legend = legend(subviews, width: proposal.width)
+        let views = subviews[min(1, subviews.count)..<subviews.count]
+        var sizes = column.makeCache(subviews: views)
+        let group = column.sizeThatFits(
+            proposal: ProposedViewSize(width: proposal.width, height: nil), subviews: views, cache: &sizes)
+        return CGSize(
+            width: max(legend.width, group.width, proposal.width ?? 0),
+            height: legend.height + GMFieldsetTokens.legendGap + group.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let legend = legend(subviews, width: bounds.width)
+        subviews.first?.place(
+            at: bounds.origin, anchor: .topLeading,
+            proposal: ProposedViewSize(width: bounds.width, height: legend.height))
+        let top = legend.height + GMFieldsetTokens.legendGap
+        let box = CGRect(
+            x: bounds.minX, y: bounds.minY + top, width: bounds.width, height: max(0, bounds.height - top))
+        let views = subviews[min(1, subviews.count)..<subviews.count]
+        var sizes = column.makeCache(subviews: views)
+        column.placeSubviews(
+            in: box, proposal: ProposedViewSize(width: box.width, height: nil), subviews: views, cache: &sizes)
     }
 }

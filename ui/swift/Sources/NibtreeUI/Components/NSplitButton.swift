@@ -65,16 +65,12 @@ public struct NSplitButton: View {
         .accessibilityLabel(text)
     }
 
-    @ViewBuilder
     private var main: some View {
-        let button = NButton(
+        NButton(
             with: look.main, spinning: false, badge: nil, disabled: disabled || actionDisabled, action: action,
-            label: EmptyView())
-        if let title {
-            button.modifier(NHoverHelp(text: title))
-        } else {
-            button
-        }
+            label: EmptyView()
+        )
+        .tooltip(title)
     }
 
     private func toggle() {

@@ -43,9 +43,24 @@ public struct NCommandPalette<
     private let replace: () -> Replace
     private let footer: () -> Footer
     private var controller: NCommandPaletteControl?
-    @State private var ownQuery = ""
-    @State private var highlight = NPaletteHighlight()
-    @State private var watch = NCommandPaletteWatch()
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let watch: NCommandPaletteWatch
+        var ownQuery: String = ""
+        /// Counts what moved the highlight, which `watch` holds: remembering it for the items on show draws nothing.
+        var moves: Int = 0
+        /// The field is a text field, once the palette is on screen.
+        var editing: Bool = false
+        /// The rows did not fit once.
+        var overflows: Bool = false
+    }
+
+    @State private var kept = Kept(watch: NCommandPaletteWatch())
+    private var watch: NCommandPaletteWatch { kept.watch }
+    private var ownQuery: String { get { kept.ownQuery } nonmutating set { kept.ownQuery = newValue } }
+    private var moves: Int { get { kept.moves } nonmutating set { kept.moves = newValue } }
+    private var editing: Bool { get { kept.editing } nonmutating set { kept.editing = newValue } }
+    private var overflows: Bool { get { kept.overflows } nonmutating set { kept.overflows = newValue } }
 
     public init(
         open: Binding<Bool> = .constant(true), items: [NPaletteItem] = [], query: Binding<String>? = nil,
@@ -99,7 +114,7 @@ public struct NCommandPalette<
     private var ownList: Bool { Results.self != EmptyView.self }
     private var text: String { query?.wrappedValue ?? ownQuery }
     private var current: NPaletteHighlight {
-        highlight.updated(items: items, query: text, preferred: preferred)
+        watch.highlight.updated(items: items, query: text, preferred: preferred)
     }
 
     public var body: some View {
@@ -116,37 +131,31 @@ public struct NCommandPalette<
             // The items and callbacks of this update, not of the one the palette opened with.
             listen()
         }
+        // Read, so a key or the pointer that moves the highlight draws the palette again.
+        _ = moves
         let now = current
-        return GeometryReader { room in
-            NCommandPaletteRoom(look: look) {
-                Color.clear
-                    .contentShape(Rectangle())
-                    // A press, not a whole click, closes, as on the web.
-                    .gesture(DragGesture(minimumDistance: 0).onChanged { _ in close() })
-                    .accessibilityHidden(true)
-                popup(look, now: now, room: room.size)
-                    .background { NPopupBox(radius: look.radius) }
-                    // Clicks on the popup's own background stay on it.
-                    .contentShape(Rectangle())
-                    .onTapGesture {}
-                    .environment(\.nibtreeCurrentColor, .text)
-                    .accessibilityElement(children: .contain)
-                    .accessibilityLabel(label)
+        watch.highlight = now
+        return popup(look, highlighted: now.index)
+            .environment(\.nibtreeCurrentColor, .text)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(label)
+            .zIndex(NCommandPaletteLook.layer)
+            .onAppear {
+                watch.dismissed = false
+                watch.start(in: NPopoverWatch.currentWindow)
+                listen()
+                // After the first frame: a picture drawn at once (ImageRenderer cannot draw an AppKit field) keeps the
+                // canvas's text.
+                DispatchQueue.main.async { editing = true }
             }
-        }
-        .zIndex(NCommandPaletteLook.layer)
-        .onChange(of: now, initial: true) { _, next in highlight = next }
-        .onAppear {
-            watch.dismissed = false
-            watch.start(in: NPopoverWatch.currentWindow)
-            listen()
-        }
-        .onDisappear {
-            watch.stop()
-            if watch.dismissed {
-                watch.keyboard.giveBackSoon()
+            .onDisappear {
+                watch.stop()
+                editing = false
+                overflows = false
+                if watch.dismissed {
+                    watch.keyboard.giveBackSoon()
+                }
             }
-        }
     }
 
     private func close() {
@@ -165,25 +174,29 @@ public struct NCommandPalette<
         }
         // Not `self`, which holds the control.
         let (items, query, preferred) = (items, text, preferred)
-        let (highlight, keys) = ($highlight, watch)
+        let (moves, watch) = ($kept.moves, watch)
         controller.move = { step in
-            Self.move(highlight, by: step, items: items, query: query, preferred: preferred, watch: keys)
+            Self.move(moves, by: step, items: items, query: query, preferred: preferred, watch: watch)
         }
-        controller.read = {
-            let index = highlight.wrappedValue.updated(items: items, query: query, preferred: preferred).index
+        controller.read = { [weak watch] in
+            guard let watch else {
+                return nil
+            }
+            let index = watch.highlight.updated(items: items, query: query, preferred: preferred).index
             return items.indices.contains(index) ? items[index] : nil
         }
     }
 
     private static func move(
-        _ highlight: Binding<NPaletteHighlight>, by step: Int, items: [NPaletteItem], query: String,
+        _ moves: Binding<Int>, by step: Int, items: [NPaletteItem], query: String,
         preferred: String?, watch: NCommandPaletteWatch
     ) {
         watch.pointed = nil
         watch.resting = NSEvent.mouseLocation
-        highlight.wrappedValue = highlight.wrappedValue
+        watch.highlight = watch.highlight
             .updated(items: items, query: query, preferred: preferred)
             .stepped(by: step, items: items)
+        moves.wrappedValue += 1
     }
 
     private func press(_ event: NSEvent) -> Bool {
@@ -196,7 +209,7 @@ public struct NCommandPalette<
         }
         switch action {
         case .step(let step):
-            Self.move($highlight, by: step, items: items, query: text, preferred: preferred, watch: watch)
+            Self.move($kept.moves, by: step, items: items, query: text, preferred: preferred, watch: watch)
         case .pick:
             onpick?(items[index])
         case .close:
@@ -214,41 +227,64 @@ public struct NCommandPalette<
         let now = current
         if index != now.index {
             watch.pointed = index
-            highlight = now.moved(to: index, items: items)
+            watch.highlight = now.moved(to: index, items: items)
+            moves += 1
         }
     }
 
-    private func popup(_ look: NCommandPaletteLook, now: NPaletteHighlight, room: CGSize) -> some View {
-        let border = NCommandPaletteLook.border
-        let column = NStackLayout(
-            axis: .vertical, spacing: 0, align: .stretch, justify: .start,
-            insets: EdgeInsets(top: border, leading: border, bottom: border, trailing: border))
-        return column {
-            NCommandPaletteBar(row: NCommandPaletteLook.headRow) { head() }
-                .background { NCommandPaletteLine() }
-            NCommandPaletteBar(row: NCommandPaletteLook.scopesRow) { scopes() }
-                .background { NCommandPaletteLine() }
-                .environment(\.nibtreeCurrentColor, .textDim)
-            NCommandPaletteFieldRow(
-                look: look, icon: fieldIcon, label: label, query: query ?? $ownQuery, list: field, watch: watch,
-                start: fieldStart, end: fieldEnd
+    /// Everything in one layout and one canvas over the backdrop, with the caller's views and the rows on them.
+    private func popup(_ look: NCommandPaletteLook, highlighted: Int) -> some View {
+        let scrolls = !ownList && (overflows || look.alwaysScrolls)
+        return NCommandPalettePopup(
+            look: look, ownList: ownList, placed: watch.placed,
+            overflow: scrolls || ownList ? nil : NOptionListOverflow(scrolls: $kept.overflows)
+        ) {
+            Color.clear
+                .contentShape(Rectangle())
+                // A press, not a whole click, closes, as on the web.
+                .gesture(DragGesture(minimumDistance: 0).onChanged { _ in close() })
+                .accessibilityHidden(true)
+                .layoutValue(key: NCommandPalettePart.self, value: .backdrop)
+            NCommandPaletteFace(
+                look: look, icon: fieldIcon, query: editing ? nil : text, placed: watch.placed,
+                hasMessage: !ownList && look.lines.isEmpty
             )
-            .background { NCommandPaletteLine() }
-            .environment(\.nibtreeCurrentColor, .textDim)
-            NCommandPaletteBar(row: look.replaceRow) { replace() }
-                .background { NCommandPaletteLine() }
+            // Clicks on the popup's own background stay on it.
+            .contentShape(Rectangle().inset(by: NPopupBox.reach))
+            .onTapGesture {}
+            head()
+                .layoutValue(key: NCommandPalettePart.self, value: .head)
+            scopes()
                 .environment(\.nibtreeCurrentColor, .textDim)
+                .layoutValue(key: NCommandPalettePart.self, value: .scopes)
+            fieldStart()
+                .environment(\.nibtreeCurrentColor, .textDim)
+                .layoutValue(key: NCommandPalettePart.self, value: .start)
+            if editing {
+                NCommandPaletteInput(
+                    look: look, label: label, query: query ?? $kept.ownQuery, list: field, watch: watch
+                )
+                .layoutValue(key: NCommandPalettePart.self, value: .query)
+            }
+            fieldEnd()
+                .environment(\.nibtreeCurrentColor, .textDim)
+                .layoutValue(key: NCommandPalettePart.self, value: .end)
+            replace()
+                .environment(\.nibtreeCurrentColor, .textDim)
+                .layoutValue(key: NCommandPalettePart.self, value: .replace)
             if ownList {
-                NCommandPaletteLook.listColumn { results() }
+                results()
+                    .layoutValue(key: NCommandPalettePart.self, value: .results)
             } else {
                 NCommandPaletteList(
-                    look: look, items: items, highlighted: now.index, room: room, watch: watch,
+                    look: look, items: items, highlighted: highlighted, scrolls: scrolls, watch: watch,
                     rounded: Footer.self == EmptyView.self, onPick: { onpick?($0) }, onPoint: { point(at: $0) },
-                    end: rowEnd)
+                    end: rowEnd
+                ).parts
             }
-            NCommandPaletteHints { footer() }
-                .background { NCommandPaletteLine(atTop: true) }
+            footer()
                 .environment(\.nibtreeCurrentColor, .textFaint)
+                .layoutValue(key: NCommandPalettePart.self, value: .footer)
         }
     }
 }

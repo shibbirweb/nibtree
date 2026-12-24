@@ -38,20 +38,15 @@ public struct NAppHeader<Menus: View, Start: View, End: View>: View {
         let gap = GMAppHeaderTokens.sideGap
         NAppHeaderFrame(look: look) {
             face
-            if Menus.self != EmptyView.self {
-                NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start) { menuBar }
-                    .layoutValue(key: NAppHeaderPart.self, value: .menu)
-            }
+            menuBar.layoutValue(key: NAppHeaderPart.self, value: .menu)
             NShrinkRow(spacing: gap, wraps: true, keepsRoom: true) { start }
                 .clipped()
                 .layoutValue(key: NAppHeaderPart.self, value: .start)
-            NShrinkRow(spacing: gap, wraps: true) {
-                if !busy.isEmpty {
-                    NAppHeaderBusy(words: busy, title: busyTitle ?? busy)
-                }
-                end
+            if !busy.isEmpty {
+                NAppHeaderBusy(words: busy, title: busyTitle ?? busy)
+                    .layoutValue(key: NAppHeaderPart.self, value: .end)
             }
-            .layoutValue(key: NAppHeaderPart.self, value: .end)
+            end.layoutValue(key: NAppHeaderPart.self, value: .end)
         }
         .environment(\.nibtreeDividerMetrics, NDividerMetrics(length: GMAppHeaderTokens.dividerLength, space: gap))
         .layoutValue(key: NStackAlignSelf.self, value: .stretch)

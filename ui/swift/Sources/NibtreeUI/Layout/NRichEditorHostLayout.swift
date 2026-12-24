@@ -47,7 +47,8 @@ struct NRichEditorHostWords: View {
 }
 
 /// The host's room: what is on offer (`flex: 1`), or its page's height with none. The face is over all of it, and the
-/// page or its scroll view too. `overflow` hears when the page does not fit; nil once it scrolls.
+/// page's scroll view too. While the page fits, this layout is the page's as well (`overflow` set, which hears when it
+/// no longer does).
 struct NRichEditorHostFrame: Layout {
     let look: NRichEditorHostLook
     let overflow: NOptionListOverflow?
@@ -58,20 +59,36 @@ struct NRichEditorHostFrame: Layout {
         if let width, let height {
             return CGSize(width: width, height: height)
         }
-        let page = subviews.last?.sizeThatFits(ProposedViewSize(width: width, height: nil)) ?? .zero
+        let page = pageSize(subviews, width: width)
         return CGSize(width: width ?? page.width, height: height ?? page.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        if let overflow, let page = subviews.last {
-            let height = page.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil)).height
-            if height > bounds.height + 0.5 {
-                overflow.report()
+        guard let overflow else {
+            for subview in subviews {
+                subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
             }
+            return
         }
-        for subview in subviews {
-            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+        let height = pageSize(subviews, width: bounds.width).height
+        if height > bounds.height + 0.5 {
+            overflow.report()
         }
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+        let page = CGRect(
+            origin: bounds.origin, size: CGSize(width: bounds.width, height: max(height, bounds.height)))
+        NRichEditorHostPage(look: look).placeSubviews(
+            in: page, proposal: ProposedViewSize(page.size), subviews: subviews[1..<subviews.count], cache: &cache)
+    }
+
+    private func pageSize(_ subviews: Subviews, width: CGFloat?) -> CGSize {
+        let offer = ProposedViewSize(width: width, height: nil)
+        guard overflow != nil else {
+            return subviews.last?.sizeThatFits(offer) ?? .zero
+        }
+        var none: () = ()
+        return NRichEditorHostPage(look: look).sizeThatFits(
+            proposal: offer, subviews: subviews[1..<subviews.count], cache: &none)
     }
 }
 

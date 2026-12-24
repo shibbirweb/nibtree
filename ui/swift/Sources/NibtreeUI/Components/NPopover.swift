@@ -64,10 +64,13 @@ public struct NPopover<Trigger: View, Content: View>: View {
             if open {
                 if layer == .anchor {
                     panel.layoutValue(key: NPopoverPart.self, value: .panel)
+                } else {
+                    mark.layoutValue(key: NPopoverPart.self, value: .mark)
                 }
-                mark.layoutValue(key: NPopoverPart.self, value: .mark)
             }
         }
+        // Where the trigger is, which this layout is as big as.
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [watch] in watch.trigger = $0 }
         // Over the views after it in its stack, like the web's `z-index`.
         .zIndex(open && layer == .anchor ? NPopoverLook.order : 0)
     }
@@ -77,23 +80,17 @@ public struct NPopover<Trigger: View, Content: View>: View {
             label: label, look: look, autofocus: autofocus, watch: watch, close: { show(false) }, content: content())
     }
 
-    /// Nothing to see: it lies over the trigger while the popover is open, to tell where that is.
-    @ViewBuilder
+    /// Nothing to see: it lies over the trigger of a window popover while that is open, and hands its panel to the view
+    /// that shows it.
     private var mark: some View {
-        let watch = watch
-        let spot = Color.clear
+        let id = ObjectIdentifier(watch)
+        let look = look
+        let shown = AnyView(panel)
+        return Color.clear
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { watch.trigger = $0 }
-        if layer == .window {
-            let id = ObjectIdentifier(watch)
-            let look = look
-            let shown = AnyView(panel)
-            spot.anchorPreference(key: NPopoverFloats.self, value: .bounds) { anchor in
+            .anchorPreference(key: NPopoverFloats.self, value: .bounds) { anchor in
                 [NPopoverFloat(id: id, anchor: anchor, look: look, panel: { _ in shown })]
             }
-        } else {
-            spot
-        }
     }
 }

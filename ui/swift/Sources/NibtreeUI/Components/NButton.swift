@@ -26,6 +26,7 @@ public struct NButton<Label: View>: View {
     private let disabled: Bool
     private let action: () -> Void
     private let label: Label
+    private var tooltip: String?
     @State private var hovering = false
 }
 
@@ -78,21 +79,34 @@ extension NButton {
     public var body: some View {
         NButtonFrame(look: look) {
             NButtonFace(look: look, hovering: hovering && !disabled)
-            label
-                .environment(\.nibtreeCurrentColor, look.colors.text)
-                .layoutValue(key: NButtonPart.self, value: .label)
-            if spinning || badge != nil {
-                NButtonExtras(look: look, spinning: spinning, badge: badge)
+            if Label.self != EmptyView.self || spinning || badge != nil {
+                NButtonExtras(look: look, spinning: spinning, badge: badge, label: label)
             }
         }
         .opacity(disabled ? look.disabledOpacity : 1)
-        .onHover { hovering = $0 }
+        .onHover { inside in
+            hovering = inside
+            if let tooltip {
+                if inside {
+                    NHoverHelpHost.show(tooltip)
+                } else {
+                    NHoverHelpHost.hide(tooltip)
+                }
+            }
+        }
         .onTapGesture(perform: press)
         .accessibilityRepresentation {
             Button(action: press) { Text(look.words.text) }
                 .disabled(disabled)
                 .accessibilityAddTraits(look.pressed ? .isSelected : [])
         }
+    }
+
+    /// The button with a tooltip, shown by its own hover watch: a second one costs as much again.
+    func tooltip(_ text: String?) -> Self {
+        var button = self
+        button.tooltip = text
+        return button
     }
 
     private func press() {
@@ -113,13 +127,18 @@ public struct NButtonWords<Content: View>: View {
     }
 }
 
-/// A spinning icon over the drawn one's spot, and a count pinned to the top right corner.
-struct NButtonExtras: View {
+/// What few buttons have: a label of views, a spinning icon over the drawn one's spot, and a count pinned to the top
+/// right corner.
+struct NButtonExtras<Label: View>: View {
     let look: NButtonLook
     let spinning: Bool
     let badge: Int?
+    let label: Label
 
     var body: some View {
+        label
+            .environment(\.nibtreeCurrentColor, look.colors.text)
+            .layoutValue(key: NButtonPart.self, value: .label)
         if spinning, let icon = look.icon {
             NButtonSpin(name: icon, size: look.iconSize, tone: look.colors.text)
                 .layoutValue(key: NButtonPart.self, value: .spin)

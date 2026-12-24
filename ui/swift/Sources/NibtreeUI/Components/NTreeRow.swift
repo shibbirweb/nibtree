@@ -20,9 +20,8 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
     private let detail: Detail
     private let customIcon: CustomIcon
     private let placed = NTreeRowPlaced()
-    @State private var hovering = false
-    /// The tooltip on show; the body never reads it, so a change draws nothing.
-    @State private var help: String?
+    /// One state, as SwiftUI pays for each one in every row.
+    @State private var pointer = NTreeRowPointer()
 
     public init(
         row: NTreeRowData<Node>, icon: GMIconName?, selected: Bool = false, focused: Bool = false,
@@ -42,8 +41,11 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
     }
 
     public var body: some View {
-        let (look, placed, hot) = (look, placed, hovering)
-        NTreeRowLayout(look: look, placed: placed) {
+        let (look, placed, hot) = (look, placed, pointer.inside)
+        NTreeRowLayout(
+            look: look, placed: placed, hasIcon: CustomIcon.self != EmptyView.self,
+            hasDetail: Detail.self != EmptyView.self
+        ) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, size in
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette
@@ -56,13 +58,12 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
                     }
                 }
             }
-            if CustomIcon.self != EmptyView.self {
-                HStack(spacing: 0) { customIcon }
-                    .environment(\.nibtreeCurrentColor, look.iconTone)
-                    .environment(\.nibtreePictureShare, look.ignored ? NTreeRowLook.fadedShare : 1)
-                    .opacity(look.cut ? NTreeRowLook.fadedShare : 1)
-                    .layoutValue(key: NTreeRowPart.self, value: .icon)
-            }
+            // Without an `if`: an `EmptyView` is no view here, and every row would pay for the choice.
+            customIcon
+                .environment(\.nibtreeCurrentColor, look.iconTone)
+                .environment(\.nibtreePictureShare, look.ignored ? NTreeRowLook.fadedShare : 1)
+                .opacity(look.cut ? NTreeRowLook.fadedShare : 1)
+                .layoutValue(key: NTreeRowPart.self, value: .icon)
             if look.renaming {
                 NRenameField(
                     treeName: label, selected: NTreeModel.renameSelection(label, isFolder: look.isFolder),
@@ -70,11 +71,9 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
                 )
                 .layoutValue(key: NTreeRowPart.self, value: .field)
             }
-            if Detail.self != EmptyView.self {
-                HStack(spacing: 0) { detail }
-                    .environment(\.nibtreeCurrentColor, .textFaint)
-                    .layoutValue(key: NTreeRowPart.self, value: .detail)
-            }
+            detail
+                .environment(\.nibtreeCurrentColor, .textFaint)
+                .layoutValue(key: NTreeRowPart.self, value: .detail)
         }
         .contentShape(Rectangle())
         .onContinuousHover { phase in hover(phase) }
@@ -100,23 +99,24 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
         var next: String?
         switch phase {
         case .active(let spot):
-            if !hovering {
-                hovering = true
+            if !pointer.inside {
+                pointer.inside = true
             }
             next = look.help(at: spot.x, parts: parts)
         case .ended:
-            hovering = false
+            pointer.inside = false
         }
-        guard next != help else {
+        let help = pointer.help
+        guard next != help.shown else {
             return
         }
-        if let help {
+        if let help = help.shown {
             NHoverHelpHost.hide(help)
         }
         if let next {
             NHoverHelpHost.show(next)
         }
-        help = next
+        help.shown = next
     }
 
     /// A click in the rename field is the field's, as the web's stops there.
@@ -183,6 +183,17 @@ extension NTreeRow where Detail == EmptyView {
     }
 }
 
+/// What the pointer does on a row.
+private struct NTreeRowPointer {
+    /// The tooltip on show, in a reference: a change draws nothing.
+    final class Help {
+        var shown: String?
+    }
+
+    var inside = false
+    let help = Help()
+}
+
 /// Which of a row's views is which; the canvas is the `face`.
 private enum NTreeRowPart: LayoutValueKey {
     static let defaultValue = Part.face
@@ -197,9 +208,14 @@ private enum NTreeRowPart: LayoutValueKey {
 private struct NTreeRowLayout: Layout {
     let look: NTreeRowLook
     let placed: NTreeRowPlaced
+    /// The tree draws its own icons, or details: such a part has its place in a row where it draws nothing too.
+    let hasIcon, hasDetail: Bool
 
+    /// The width of a part's views, which stand side by side; nil when the row has no such part.
     private func width(_ part: NTreeRowPart.Part, _ subviews: Subviews) -> CGFloat? {
-        subviews.first { $0[NTreeRowPart.self] == part }?.sizeThatFits(.unspecified).width
+        let views = subviews.filter { $0[NTreeRowPart.self] == part }
+        let kept = (part == .icon && hasIcon) || (part == .detail && hasDetail)
+        return views.isEmpty && !kept ? nil : views.reduce(0) { $0 + $1.sizeThatFits(.unspecified).width }
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -222,22 +238,25 @@ private struct NTreeRowLayout: Layout {
             return
         }
         let parts = MainActor.assumeIsolated { look.parts(width: bounds.width, icon: icon, detail: detail) }
+        var (iconLeft, detailLeft) = (parts.icon ?? 0, parts.detail ?? 0)
         for subview in subviews {
-            let left: CGFloat?
+            let left: CGFloat
             var offer = ProposedViewSize.unspecified
             switch subview[NTreeRowPart.self] {
             case .face:
                 subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
                 continue
             case .icon:
-                left = parts.icon
+                left = iconLeft
+                iconLeft += subview.sizeThatFits(offer).width
             case .field:
                 left = parts.name
                 offer = ProposedViewSize(width: parts.nameWidth, height: nil)
             case .detail:
-                left = parts.detail
+                left = detailLeft
+                detailLeft += subview.sizeThatFits(offer).width
             }
-            subview.place(at: CGPoint(x: bounds.minX + (left ?? 0), y: bounds.midY), anchor: .leading, proposal: offer)
+            subview.place(at: CGPoint(x: bounds.minX + left, y: bounds.midY), anchor: .leading, proposal: offer)
         }
     }
 }

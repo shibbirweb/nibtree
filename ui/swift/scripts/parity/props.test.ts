@@ -102,6 +102,17 @@ describe("harnessProps", () => {
     expect(harnessProps("Spacer", harness)).toEqual(["gap"]);
     expect(harnessProps("Divider", harness)).toEqual([]);
   });
+
+  it("reads on after an argument labelled default", () => {
+    const harness = `
+        case "Icon":
+            self = .icon(
+                strong: node.flag("strong", default: true),
+                size: node.string("size"))
+        default:
+            self = .other(node.string("name"))`;
+    expect(harnessProps("Icon", harness)).toEqual(["strong", "size"]);
+  });
 });
 
 describe("stateProblems", () => {

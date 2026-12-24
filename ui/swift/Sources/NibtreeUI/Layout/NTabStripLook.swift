@@ -54,6 +54,8 @@ struct NTabStripInside: Shape {
 /// What a child of the strip's layout is; anything else follows the tabs.
 enum NTabStripPart: LayoutValueKey, Sendable {
     case tab, newTab, trailing
+    /// The dragged tab, over all the others and not one of them.
+    case lifted
 
     static let defaultValue = NTabStripPart.trailing
 }
@@ -68,7 +70,7 @@ struct NTabStripLayout: Layout {
     /// Counts the scrolls, so that each one places the tabs again.
     let scrolls: Int
 
-    private func plan(_ subviews: Subviews, width: CGFloat?) -> NTabStripPlan {
+    private func plan(_ subviews: [LayoutSubview], width: CGFloat?) -> NTabStripPlan {
         let space = look.space
         let wraps = look.layout == .wrap
         let offer = ProposedViewSize(
@@ -81,7 +83,7 @@ struct NTabStripLayout: Layout {
             case .newTab:
                 return NTabStripPlan.Item(
                     size: subview.sizeThatFits(.unspecified), margin: GMNewTabTokens.margin, centers: true)
-            case .trailing:
+            case .trailing, .lifted:
                 let align = subview[NStackAlignSelf.self]
                 let centers = align.map { $0 == .center } ?? look.rounded
                 var size = subview.sizeThatFits(ProposedViewSize(width: nil, height: centers ? nil : offer.height))
@@ -94,23 +96,31 @@ struct NTabStripLayout: Layout {
         return NTabStripPlan(items, in: space, width: width)
     }
 
+    private func inStrip(_ subviews: Subviews) -> [LayoutSubview] {
+        subviews.filter { $0[NTabStripPart.self] != .lifted }
+    }
+
     /// As wide as offered, like a CSS block; its content's width when nothing is.
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
         if let width, look.layout != .wrap {
             return CGSize(width: width, height: GMTabStripTokens.height)
         }
-        let plan = plan(subviews, width: width)
+        let plan = plan(inStrip(subviews), width: width)
         return CGSize(width: width ?? plan.width, height: plan.height + NTabStripLook.line)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let plan = plan(subviews, width: bounds.width)
-        let boxes = zip(subviews, plan.frames).filter { $0.0[NTabStripPart.self] == .tab }.map { $0.1 }
+        for subview in subviews where subview[NTabStripPart.self] == .lifted {
+            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+        }
+        let strip = inStrip(subviews)
+        let plan = plan(strip, width: bounds.width)
+        let boxes = zip(strip, plan.frames).filter { $0.0[NTabStripPart.self] == .tab }.map { $0.1 }
         core.placed(
             ids: ids, boxes: boxes, width: bounds.width, content: plan.width, active: active,
             scrolls: look.layout == .scroll)
-        for (subview, frame) in zip(subviews, plan.frames) {
+        for (subview, frame) in zip(strip, plan.frames) {
             subview.place(
                 at: CGPoint(x: bounds.minX + frame.minX - core.offset, y: bounds.minY + frame.minY),
                 anchor: .topLeading, proposal: ProposedViewSize(frame.size))

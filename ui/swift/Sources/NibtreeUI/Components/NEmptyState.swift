@@ -75,26 +75,34 @@ extension NEmptyState {
         self.action = action
     }
 
-    public var body: some View {
-        shown.layoutValue(key: NStackGrows.self, value: grows)
+    // In an extension Swift does not make it a view builder by itself.
+    @ViewBuilder public var body: some View {
+        // Only words, as most are, or with a button or a fade: one choice, as each costs a view of its own.
+        if delayed || Action.self != EmptyView.self {
+            full.layoutValue(key: NStackGrows.self, value: grows)
+        } else {
+            NEmptyStateFrame(look: look) { face }
+                .layoutValue(key: NStackGrows.self, value: grows)
+        }
     }
 
-    @ViewBuilder private var shown: some View {
+    private var face: some View {
+        NEmptyStateFace(look: look)
+            .accessibilityLabel(
+                [look.title.text, look.hint?.text ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
+    }
+
+    @ViewBuilder private var full: some View {
+        let frame = NEmptyStateFrame(look: look) {
+            face
+            action
+        }
+        .accessibilityElement(children: .contain)
         if delayed {
             frame.modifier(NDelayedAppear())
         } else {
             frame
         }
-    }
-
-    private var frame: some View {
-        NEmptyStateFrame(look: look) {
-            NEmptyStateFace(look: look)
-                .accessibilityLabel(
-                    [look.title.text, look.hint?.text ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
-            action
-        }
-        .accessibilityElement(children: .contain)
     }
 }
 

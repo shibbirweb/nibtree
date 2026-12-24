@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 import { webkit, type Browser, type Page } from "playwright";
 import { format, resolveConfig } from "prettier";
 import { swiftComponents } from "../coverage";
-import { sideBySidePng } from "./browser";
+import { framePicture, PAGE_SIZE, sideBySidePng } from "./browser";
 import { best, compare } from "./compare";
 import { decodePng } from "./png";
 import { scenarioProblems, type Scenario } from "./scenario";
@@ -59,7 +59,7 @@ export class CompareSession {
   async start(): Promise<void> {
     this.binary = swiftBinary(this.swiftRoot);
     this.browser = await webkit.launch();
-    this.page = await this.browser.newPage({ viewport: { width: 1000, height: 800 }, deviceScaleFactor: 2 });
+    this.page = await this.browser.newPage({ viewport: PAGE_SIZE, deviceScaleFactor: 2 });
   }
 
   async stop(): Promise<void> {
@@ -146,7 +146,7 @@ export class CompareSession {
         for (const theme of THEMES) {
           try {
             await this.openWeb(scenario, theme);
-            const web = await this.webPage.locator("#frame").screenshot({ animations: "disabled" });
+            const web = await framePicture(this.webPage);
             const swift = readFileSync(join(out, `${scenario.id}-${theme}.png`));
             const match = compare(decodePng(web), decodePng(swift));
             const sideBySide = await sideBySidePng(this.webPage, web.toString("base64"), swift.toString("base64"));

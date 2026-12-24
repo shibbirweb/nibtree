@@ -24,9 +24,16 @@ public struct NMediaView<Actions: View>: View {
     private let natural: CGSize?
     /// Kept for as long as the view, so its canvas shares it instead of reading the file again.
     private let image: NCanvasImage?
-    @State private var own: Double?
-    /// The bar's height as last laid out: more than one line in a narrow view.
-    @State private var barHeight = GMMediaViewTokens.barMinHeight
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        /// The zoom without a binding.
+        var zoom: Double?
+        /// The bar's height as last laid out: more than one line in a narrow view.
+        var barHeight = GMMediaViewTokens.barMinHeight
+    }
+
+    @State private var kept = Kept()
+    private var barHeight: CGFloat { get { kept.barHeight } nonmutating set { kept.barHeight = newValue } }
 
     public init(
         kind: Kind, src: String = "", name: String, info: String = "", message: String = "",
@@ -43,7 +50,7 @@ public struct NMediaView<Actions: View>: View {
         natural = image?.natural
     }
 
-    private var zoom: Binding<Double?> { bound ?? $own }
+    private var zoom: Binding<Double?> { bound ?? $kept.zoom }
 
     public var body: some View {
         content
@@ -61,21 +68,21 @@ public struct NMediaView<Actions: View>: View {
                     picture(natural, room: room.size)
                 }
             }
+        } else if kind == .binary {
+            if message.isEmpty {
+                card
+            } else {
+                NMediaMessage(text: message, fills: true)
+            }
         } else {
             NMediaViewLook.column {
-                if kind != .binary {
-                    bar(fitted: 1)
-                }
-                if !message.isEmpty {
-                    NMediaMessage(text: message)
-                } else if kind == .image {
-                    NMediaMessage(text: "This image could not be shown.")
-                } else if kind == .pdf {
+                bar(fitted: 1)
+                if kind == .pdf, message.isEmpty {
                     NMediaPdf(src: src, name: name)
                         .layoutValue(key: NStackGrows.self, value: true)
                         .layoutValue(key: NStackShrinks.self, value: true)
                 } else {
-                    card
+                    NMediaMessage(text: message.isEmpty ? "This image could not be shown." : message)
                 }
             }
         }
@@ -104,8 +111,13 @@ public struct NMediaView<Actions: View>: View {
             if kind == .image {
                 NZoomBar(zoom: zoom, fitted: fitted, disabled: natural == nil)
             }
-            NText(NZoom.mediaInfo(natural, info), tone: .dim, size: .small)
-                .layoutValue(key: NMediaBarEnd.self, value: true)
+            // What follows the info stands at the end too, so it keeps its place without words.
+            let words = NZoom.mediaInfo(natural, info)
+            if words.isEmpty {
+                Color.clear.frame(width: 0, height: 0).layoutValue(key: NMediaBarEnd.self, value: true)
+            } else {
+                NText(words, tone: .dim, size: .small).layoutValue(key: NMediaBarEnd.self, value: true)
+            }
             actions
         }
         .accessibilityElement(children: .contain)
@@ -114,15 +126,10 @@ public struct NMediaView<Actions: View>: View {
 
     private var card: some View {
         NMediaViewLook.card {
-            NIcon(.file, size: .giant, tone: .faint)
-            NText(name, weight: .semibold)
-            if !info.isEmpty {
-                NText(info, tone: .dim, size: .small)
-            }
+            NMediaCardWords(look: NMediaCardLook(name: name, info: info))
+                .layoutValue(key: NStackAlignSelf.self, value: .stretch)
             actions
         }
-        .layoutValue(key: NStackGrows.self, value: true)
-        .layoutValue(key: NStackShrinks.self, value: true)
         .accessibilityElement(children: .contain)
     }
 }

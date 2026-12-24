@@ -163,9 +163,11 @@ extension NCodeEditorText {
         return CGSize(width: used.width + padding.width, height: height + padding.height)
     }
 
-    /// Never smaller than the room it scrolls in, so a click under the code lands in it.
+    /// Never smaller than the room it scrolls in, so a click under the code lands in it. The layout manager only
+    /// lays out the lines it was asked for, so the height of a long text comes from its lines, which are all as tall.
     func fill(_ room: CGSize) {
-        minSize = CGSize(width: wraps ? 0 : room.width, height: room.height)
+        let lines = wraps ? 0 : CGFloat(lineCount) * NCodeEditorLook.line.height + 2 * NCodeEditorLook.paddingY
+        minSize = CGSize(width: wraps ? 0 : room.width, height: max(room.height, lines))
         if wraps, frame.width != room.width {
             setFrameSize(CGSize(width: room.width, height: max(frame.height, room.height)))
         }

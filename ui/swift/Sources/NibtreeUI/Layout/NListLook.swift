@@ -6,6 +6,17 @@ struct NListIndex: LayoutValueKey {
     static let defaultValue = -1
 }
 
+/// How many rows a view draws, from its `NListIndex` on (`NList.drawing`).
+struct NListRun: LayoutValueKey {
+    static let defaultValue = 1
+}
+
+/// What a list acts on when it changes: the keyboard's focus and the current row.
+struct NListWatched: Equatable {
+    let focused: Bool
+    let current: String?
+}
+
 /// One drawn row: its item's place and id.
 struct NListSlot: Identifiable {
     let index: Int
@@ -119,7 +130,8 @@ struct NListRows: Layout {
                 last = index
                 y = spans.top(index)
             }
-            let offer = ProposedViewSize(width: bounds.width, height: height)
+            let offer = ProposedViewSize(
+                width: bounds.width, height: height.map { $0 * CGFloat(subview[NListRun.self]) })
             subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + y), anchor: .topLeading, proposal: offer)
             if height == nil {
                 y += subview.sizeThatFits(offer).height

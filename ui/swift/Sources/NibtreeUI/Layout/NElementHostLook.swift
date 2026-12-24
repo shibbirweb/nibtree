@@ -33,6 +33,17 @@ struct NElementHostBox: Equatable, Sendable {
         }
     }
 
+    /// Whether it takes a share of its stack. A hidden one keeps the same view, with other values.
+    var grows: Bool { fill == .grow && !hidden }
+
+    /// What it is to a host around it.
+    var part: NElementHostPart {
+        if hidden {
+            return .gone
+        }
+        return fill == .cover ? .cover : .content
+    }
+
     /// Each child's height in the box: an even share when they stretch, its own otherwise.
     func heights(natural: [CGFloat], in height: CGFloat) -> [CGFloat] {
         stretch ? natural.map { _ in height / CGFloat(natural.count) } : natural
@@ -150,29 +161,6 @@ struct NElementHostChrome: ViewModifier {
             content.clipped().contentShape(Rectangle())
         } else {
             content
-        }
-    }
-}
-
-/// What the host tells the stack or the host it sits in. A hidden one keeps the same view, with other values.
-struct NElementHostPlace: ViewModifier {
-    let box: NElementHostBox
-
-    private var part: NElementHostPart {
-        if box.hidden {
-            return .gone
-        }
-        return box.fill == .cover ? .cover : .content
-    }
-
-    func body(content: Content) -> some View {
-        if box.fill == .grow {
-            content
-                .layoutValue(key: NStackGrows.self, value: !box.hidden)
-                .layoutValue(key: NStackShrinks.self, value: !box.hidden)
-                .layoutValue(key: NElementHostPartKey.self, value: part)
-        } else {
-            content.layoutValue(key: NElementHostPartKey.self, value: part)
         }
     }
 }

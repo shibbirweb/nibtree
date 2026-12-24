@@ -86,7 +86,8 @@ extension NFileRowLook {
         }
     }
 
-    /// The name, then the folder and the note on its baseline, cut with an ellipsis where the room ends.
+    /// The name, then the folder and the note on its baseline, cut with an ellipsis where the room ends. A cut folder's
+    /// ellipsis has the row's font and color, as WebKit draws it.
     @MainActor
     private func paintText(
         parts: Parts, words: (NTextSpec, CGFloat, CGFloat?, CGColor, CGColor?, CGFloat?) -> CGFloat,
@@ -106,10 +107,23 @@ extension NFileRowLook {
                 break
             }
             let x = parts.text + used + directoryMargin
-            let drawn = words(
-                spec, x, room, palette.cgColor(spec.tone), nil, top + name.line.baseline - spec.line.baseline)
-            used += directoryMargin + drawn
+            let (color, line) = (palette.cgColor(spec.tone), top + name.line.baseline - spec.line.baseline)
+            guard width(spec) > room + 0.01 else {
+                used += directoryMargin + words(spec, x, nil, color, nil, line)
+                continue
+            }
+            let dots = Self.words("\u{2026}", like: name)
+            let start = NTextEngine.start(of: spec.text, font: spec.font, width: room - width(dots))
+            let drawn = start.isEmpty ? 0 : words(Self.words(start, like: spec), x, nil, color, nil, line)
+            _ = words(dots, x + drawn, nil, palette.cgColor(.text), nil, top)
+            break
         }
         cg.restoreGState()
+    }
+
+    private static func words(_ text: String, like spec: NTextSpec) -> NTextSpec {
+        NTextSpec(
+            text: text, font: spec.font, kerning: 0, tabular: false, truncate: false, line: spec.line, tone: spec.tone,
+            strike: false)
     }
 }

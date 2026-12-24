@@ -171,6 +171,50 @@ extension Windowed {
             #expect(size(button).height == 28 + GMDialogTokens.actionsTop)
         }
 
+        /// Measures a dialog's column, as the room's layout does.
+        private struct Column: Layout {
+            let flow: NDialogFlow
+            let most: CGFloat?
+            let heard: Measures
+
+            final class Measures: @unchecked Sendable {
+                var last: NDialogFlow.Measured?
+            }
+
+            func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+                let measured = flow.measure(subviews, width: 400, height: most)
+                heard.last = measured
+                return CGSize(width: 400, height: measured.height)
+            }
+
+            func placeSubviews(
+                in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+            ) {}
+        }
+
+        @Test("the body gives way when the column has less room, and says so")
+        func column() throws {
+            let look = NDialogLook(title: "Title", variant: .form, width: nil, urgent: false)
+            let flow = NDialogFlow(look: look, drawsTitle: true, scrolls: false)
+            func measured(_ most: CGFloat?) throws -> NDialogFlow.Measured {
+                let heard = Column.Measures()
+                let column = Column(flow: flow, most: most, heard: heard) {
+                    Color.clear.frame(height: 200).layoutValue(key: NDialogPart.self, value: .body)
+                    Color.clear.frame(width: 60, height: 28).layoutValue(key: NDialogPart.self, value: .actions)
+                }
+                _ = size(column)
+                return try #require(heard.last)
+            }
+            let free = try measured(nil)
+            let tight = try measured(free.height - 50)
+            #expect(free.body.box.height == 200)
+            #expect(!free.overflows)
+            #expect(free.places.title != nil)
+            #expect(free.foot.box.minY == free.body.box.maxY)
+            #expect(abs(tight.body.box.height - 150) < 0.001)
+            #expect(tight.overflows)
+        }
+
         @Test("its keys stop there; the others go on, but not to the app's shortcuts when it is urgent")
         func keys() throws {
             let (window, _) = makeWindow()

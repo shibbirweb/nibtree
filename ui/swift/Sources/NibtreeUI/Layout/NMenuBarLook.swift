@@ -102,6 +102,8 @@ final class NMenuBarPlaced: @unchecked Sendable {
 /// reaches past a bar too narrow for its names.
 struct NMenuBarFrame: Layout {
     let look: NMenuBarLook
+    /// The box of the name whose menu is open.
+    let opened: CGRect?
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let offer = proposal.width.flatMap { $0.isFinite ? $0 : nil }
@@ -114,5 +116,11 @@ struct NMenuBarFrame: Layout {
         subviews.first?.place(
             at: bounds.origin, anchor: .topLeading,
             proposal: ProposedViewSize(width: max(bounds.width, look.naturalWidth), height: bounds.height))
+        // The open menu's mark, over its name.
+        for mark in subviews.dropFirst() {
+            mark.place(
+                at: CGPoint(x: bounds.minX + (opened?.minX ?? 0), y: bounds.minY + (opened?.minY ?? 0)),
+                anchor: .topLeading, proposal: ProposedViewSize(opened?.size ?? .zero))
+        }
     }
 }

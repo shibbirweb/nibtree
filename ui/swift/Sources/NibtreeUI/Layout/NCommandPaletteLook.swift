@@ -23,6 +23,7 @@ struct NCommandPaletteLook: Sendable {
     nonisolated static let border: CGFloat = NPopupBox.border
     /// WebKit's own `padding: 1px` on a text field, which CommandPalette.svelte leaves.
     nonisolated static let inputPadding: CGFloat = 1.0
+    nonisolated static let iconSize = NIconSize.normal
     /// The most of the field the status takes (`max-width: 45%`).
     nonisolated static let statusShare: CGFloat = 0.45
     /// The web's `z-index`: over the window layers, under the message dialogs.
@@ -170,4 +171,7 @@ struct NCommandPaletteLook: Sendable {
     }
 
     func scrolls(in room: CGSize) -> Bool { listHeight > listCap(in: room) }
+
+    /// Whether the list scrolls in every room, however high.
+    var alwaysScrolls: Bool { listHeight > GMCommandPaletteTokens.maxHeight }
 }

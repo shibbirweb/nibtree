@@ -83,7 +83,7 @@ private struct NRichPage: View {
         ) {
             NMarkdownCanvas(page: page, place: model.place, turned: [], marks: marks, needs: drawn)
                 .accessibilityHidden(true)
-            NRichSurfaceMount(model: model, label: label, palette: palette)
+            NLiveOnly { NRichSurfaceMount(model: model, label: label, palette: palette) }
                 .layoutValue(key: NMarkdownPart.self, value: .touch)
         }
     }

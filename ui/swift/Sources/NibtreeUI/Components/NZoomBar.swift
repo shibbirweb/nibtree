@@ -25,17 +25,17 @@ public struct NZoomBar: View {
     public var body: some View {
         let shown = zoom ?? fitted
         NButton(size: .tiny, icon: .minus, disabled: disabled) { zoom = NZoom.next(shown, up: false) }
-            .modifier(NHoverHelp(text: "Zoom out"))
+            .tooltip("Zoom out")
             .accessibilityLabel("Zoom out")
         NText(disabled ? "" : NZoom.label(shown), size: .small, tabular: true)
             .frame(minWidth: GMMediaViewTokens.zoomWidth)
             .accessibilityAddTraits(.updatesFrequently)
         NButton(size: .tiny, icon: .plus, disabled: disabled) { zoom = NZoom.next(shown, up: true) }
-            .modifier(NHoverHelp(text: "Zoom in"))
+            .tooltip("Zoom in")
             .accessibilityLabel("Zoom in")
         NButton("Fit", size: .tiny, pressed: zoom == nil, disabled: disabled) { zoom = nil }
-            .modifier(NHoverHelp(text: fitTitle))
+            .tooltip(fitTitle)
         NButton("100%", size: .tiny, pressed: zoom == 1, disabled: disabled) { zoom = 1 }
-            .modifier(NHoverHelp(text: actualTitle))
+            .tooltip(actualTitle)
     }
 }

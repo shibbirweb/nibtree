@@ -69,40 +69,71 @@ struct NAppShellLayout: Layout {
     let bottomHeight: CGFloat
     let height: CGFloat?
     let measure: NAppShellMeasure
+    let banners: NAppShellBanners
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         CGSize(width: proposal.width ?? 0, height: height ?? proposal.height ?? 0)
     }
 
-    private func part(_ part: NAppShellPart, _ subviews: Subviews) -> LayoutSubview? {
-        subviews.first { $0[NAppShellPartKey.self] == part }
+    /// The views of a slot, which stand next to each other.
+    private func part(_ part: NAppShellPart, _ subviews: Subviews) -> Subviews {
+        let all = subviews.indices.filter { subviews[$0][NAppShellPartKey.self] == part }
+        return subviews[(all.first ?? 0)..<(all.last.map { $0 + 1 } ?? 0)]
+    }
+
+    /// How the views of a slot stand in it: one under the other as wide as the window, or side by side in a bar.
+    private func stack(_ axis: Axis) -> NStackLayout {
+        NStackLayout(axis: axis, spacing: 0, align: .stretch, justify: .start)
+    }
+
+    private func size(_ part: NAppShellPart, _ subviews: Subviews, _ axis: Axis, _ offer: ProposedViewSize) -> CGSize? {
+        let views = self.part(part, subviews)
+        guard !views.isEmpty else {
+            return nil
+        }
+        var sizes = stack(axis).makeCache(subviews: views)
+        return stack(axis).sizeThatFits(proposal: offer, subviews: views, cache: &sizes)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let width = bounds.width
-        func rowHeight(_ row: NAppShellPart) -> CGFloat {
-            part(row, subviews)?.sizeThatFits(ProposedViewSize(width: width, height: nil)).height ?? 0
-        }
-        let (header, banners, status) = (rowHeight(.header), rowHeight(.banners), rowHeight(.statusBar))
+        let across = ProposedViewSize(width: width, height: nil)
+        let bannerViews = part(.banners, subviews)
+        var none: () = ()
+        let header = size(.header, subviews, .vertical, across)?.height ?? 0
+        let banners = banners.sizeThatFits(proposal: across, subviews: bannerViews, cache: &none).height
+        let status = size(.statusBar, subviews, .vertical, across)?.height ?? 0
         let body = CGRect(
             x: 0, y: header + banners, width: width, height: max(0, bounds.height - header - banners - status))
         func barWidth(_ bar: NAppShellPart) -> CGFloat? {
-            part(bar, subviews)?.sizeThatFits(ProposedViewSize(width: nil, height: body.height)).width
+            size(bar, subviews, .horizontal, ProposedViewSize(width: nil, height: body.height))?.width
         }
         let (leftBar, rightBar) = (barWidth(.leftBar), barWidth(.rightBar))
         let places = plan.places(in: body.size, leftBar: leftBar, rightBar: rightBar)
         measure.places = places
 
+        func place(_ slot: NAppShellPart, _ axis: Axis, in box: CGRect?) {
+            guard let box = box?.offsetBy(dx: bounds.minX, dy: bounds.minY) else {
+                return
+            }
+            let views = part(slot, subviews)
+            var sizes = stack(axis).makeCache(subviews: views)
+            stack(axis).placeSubviews(in: box, proposal: ProposedViewSize(box.size), subviews: views, cache: &sizes)
+        }
+        place(.header, .vertical, in: CGRect(x: 0, y: 0, width: width, height: header))
+        place(.statusBar, .vertical, in: CGRect(x: 0, y: body.maxY, width: width, height: status))
+        place(.leftBar, .horizontal, in: places.leftBar?.offsetBy(dx: 0, dy: body.minY))
+        place(.rightBar, .horizontal, in: places.rightBar?.offsetBy(dx: 0, dy: body.minY))
+        self.banners.placeSubviews(
+            in: CGRect(x: bounds.minX, y: bounds.minY + header, width: width, height: banners), proposal: across,
+            subviews: bannerViews, cache: &none)
+
         for subview in subviews {
             let box: CGRect? =
                 switch subview[NAppShellPartKey.self] {
                 case .window: CGRect(origin: .zero, size: bounds.size)
-                case .header: CGRect(x: 0, y: 0, width: width, height: header)
-                case .banners: CGRect(x: 0, y: header, width: width, height: banners)
-                case .statusBar: CGRect(x: 0, y: body.maxY, width: width, height: status)
+                case .header, .banners, .statusBar, .leftBar, .rightBar: nil
                 case .panels: body
-                case .leftBar: places.leftBar?.offsetBy(dx: 0, dy: body.minY)
-                case .rightBar: places.rightBar?.offsetBy(dx: 0, dy: body.minY)
                 case .editor: places.editor.offsetBy(dx: 0, dy: body.minY)
                 case .handle(let panel): places.handle(of: panel)?.offsetBy(dx: 0, dy: body.minY)
                 case .panel(let panel):

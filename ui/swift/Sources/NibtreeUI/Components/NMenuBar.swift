@@ -37,10 +37,18 @@ public struct NMenuBar: View {
     private let menus: [NMenuBarMenu]
     private let label: String
     private let look: NMenuBarLook
-    @State private var open: Open?
-    @State private var hovered: Int?
-    /// The name the keyboard is on.
-    @State private var current = 0
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        var open: Open?
+        var hovered: Int?
+        /// The name the keyboard is on.
+        var current: Int = 0
+    }
+
+    @State private var kept = Kept()
+    private var open: Open? { get { kept.open } nonmutating set { kept.open = newValue } }
+    private var hovered: Int? { get { kept.hovered } nonmutating set { kept.hovered = newValue } }
+    private var current: Int { get { kept.current } nonmutating set { kept.current = newValue } }
 
     public init(menus: [NMenuBarMenu], label: String = "Menu bar", surface: NMenuBarSurface = .panel) {
         self.menus = menus
@@ -50,7 +58,7 @@ public struct NMenuBar: View {
 
     public var body: some View {
         let (look, hot, focus, opened) = (look, hovered, current, shown?.index)
-        NMenuBarFrame(look: look) {
+        NMenuBarFrame(look: look, opened: opened.map { look.frames[$0] }) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, _ in
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette
@@ -61,6 +69,7 @@ public struct NMenuBar: View {
                     }
                 }
             }
+            mark
         }
         .onContinuousHover { phase in
             switch phase {
@@ -91,7 +100,6 @@ public struct NMenuBar: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
         }
-        .overlay(alignment: .topLeading) { mark }
     }
 
     /// The open menu, unless the menus changed and it is gone.
@@ -112,7 +120,6 @@ public struct NMenuBar: View {
             }
             .id(shown.index)
             .frame(width: frame.width, height: frame.height)
-            .offset(x: frame.minX, y: frame.minY)
         }
     }
 
