@@ -65,9 +65,7 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
                 splitter(entry.element).layoutValue(key: NSplitGridRoleKey.self, value: .splitter(entry.offset))
             }
         }
-        .contentShape(Rectangle())
-        .onContinuousHover { phase in hovered(phase) }
-        .onDisappear { watch.stop() }
+        .modifier(NSplitGridPointer(listens: onFocus != nil, watch: watch, press: pressed))
         .layoutValue(key: NStackGrows.self, value: true)
     }
 
@@ -98,19 +96,6 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
         }
         .allowsHitTesting(false)
         .layoutValue(key: NSplitGridRoleKey.self, value: .face)
-    }
-
-    private func hovered(_ phase: HoverPhase) {
-        switch phase {
-        case .active(let spot):
-            guard onFocus != nil else {
-                return
-            }
-            watch.spot = spot
-            watch.listen { pressed() }
-        case .ended:
-            watch.stop()
-        }
     }
 
     private func pressed() {

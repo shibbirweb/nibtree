@@ -170,3 +170,29 @@ struct NSplitGridFocus: ViewModifier {
         }
     }
 }
+
+/// Hears where the pointer is in a grid whose app wants to know of a press in a group.
+struct NSplitGridPointer: ViewModifier {
+    let listens: Bool
+    let watch: NSplitGridWatch
+    let press: () -> Void
+
+    func body(content: Content) -> some View {
+        if listens {
+            content
+                .contentShape(Rectangle())
+                .onContinuousHover { phase in
+                    switch phase {
+                    case .active(let spot):
+                        watch.spot = spot
+                        watch.listen(press)
+                    case .ended:
+                        watch.stop()
+                    }
+                }
+                .onDisappear { watch.stop() }
+        } else {
+            content
+        }
+    }
+}
