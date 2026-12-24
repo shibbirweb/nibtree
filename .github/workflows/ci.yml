@@ -139,7 +139,7 @@ jobs:
         # Timing every scenario on both sides takes two hours on one runner, so three share the scenarios.
         include:
           - { check: match, label: match }
-          - { check: speed, label: speed 1, part: --part=1/3 --probe }
+          - { check: speed, label: speed 1, part: --part=1/3 }
           - { check: speed, label: speed 2, part: --part=2/3 }
           - { check: speed, label: speed 3, part: --part=3/3 }
     steps:
@@ -155,6 +155,20 @@ jobs:
         if: matrix.check == 'speed'
         continue-on-error: true
         run: sudo mdutil -a -i off
+
+      # Temporary, for part 58 of the Swift UI plan: what each modifier costs, readable while the job goes on.
+      - name: Measure the parts of a component
+        if: matrix.label == 'speed 1'
+        working-directory: ui/swift
+        run: |
+          swift build -c release --product NibtreeShowcase
+          "$(swift build -c release --show-bin-path)/NibtreeShowcase" --probe | tee "$RUNNER_TEMP/probe.txt"
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.label == 'speed 1'
+        with:
+          name: probe
+          path: ${{ runner.temp }}/probe.txt
 
       - name: Parity with ui/web (${{ matrix.label }})
         run: |

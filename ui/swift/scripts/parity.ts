@@ -70,9 +70,6 @@ const scenarios = loadScenarios();
 mkdirSync(join(outDir, "web"), { recursive: true });
 mkdirSync(join(outDir, "diff"), { recursive: true });
 const binary = swiftBinary(swiftRoot);
-if (flags.includes("--probe")) {
-  execFileSync(binary, ["--probe"], { stdio: "inherit" });
-}
 if (checkMatch) {
   execFileSync(binary, ["--parity", scenarioDir, join(outDir, "swift")], { stdio: "inherit" });
 }
