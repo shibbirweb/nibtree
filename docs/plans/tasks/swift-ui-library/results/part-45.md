@@ -19,7 +19,8 @@
   - In `ui/swift/Sources/NibtreeShowcase`: `StoriesElementHost.swift`, `Parity/Groups/LayoutElementHost.swift` and
     `Parity/Groups/LayoutSplitProps.swift` (new; the last holds structs moved out of `LayoutNode.swift`, which was
     near 300 lines); `StoriesLayout.swift` and `Parity/Groups/LayoutNode.swift` (changed).
-  - `ui/swift/parity/ElementHost.json` and `ui/swift/Tests/NibtreeUITests/ElementHostTests.swift` (new).
+  - `ui/swift/parity/ElementHost.json`, `ui/swift/parity/ElementHost.fills.json` and
+    `ui/swift/Tests/NibtreeUITests/ElementHostTests.swift` (new).
 - Open questions and differences from the web that no scenario shows:
   - A stack with a gap still keeps one for a hidden host; the web's `display: none` keeps none. A fix belongs in
     `NStackLayout`, which every stack uses, so it is left out here.

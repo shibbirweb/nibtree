@@ -4,45 +4,20 @@
     "width": 320,
     "node": {
       "component": "ElementHost",
-      "props": {
-        "label": "Panel slot",
-        "fill": "none",
-        "surface": "editor"
-      },
+      "props": { "label": "Panel slot", "fill": "none", "surface": "editor" },
       "children": [
         {
           "component": "Stack",
-          "props": {
-            "padding": "md",
-            "gap": "xs"
-          },
+          "props": { "padding": "md", "gap": "xs" },
           "children": [
-            {
-              "component": "Text",
-              "text": "zsh"
-            },
-            {
-              "component": "Text",
-              "props": {
-                "tone": "dim"
-              },
-              "text": "~/code/storefront"
-            }
+            { "component": "Text", "text": "zsh" },
+            { "component": "Text", "props": { "tone": "dim" }, "text": "~/code/storefront" }
           ]
         },
         {
           "component": "Stack",
-          "props": {
-            "paddingX": "md",
-            "paddingY": "xs",
-            "surface": "alt"
-          },
-          "children": [
-            {
-              "component": "Text",
-              "text": "Second block"
-            }
-          ]
+          "props": { "paddingX": "md", "paddingY": "xs", "surface": "alt" },
+          "children": [{ "component": "Text", "text": "Second block" }]
         }
       ]
     }
@@ -52,331 +27,12 @@
     "width": 320,
     "node": {
       "component": "ElementHost",
-      "props": {
-        "surface": "none"
-      },
+      "props": { "surface": "none" },
       "children": [
         {
           "component": "Stack",
-          "props": {
-            "padding": "sm"
-          },
-          "children": [
-            {
-              "component": "Text",
-              "text": "On the parent's background"
-            }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "element-host-grow",
-    "width": 360,
-    "height": 160,
-    "node": {
-      "component": "Stack",
-      "props": {
-        "gap": "none",
-        "grow": true
-      },
-      "children": [
-        {
-          "component": "Stack",
-          "props": {
-            "paddingX": "md",
-            "paddingY": "xs",
-            "line": "bottom"
-          },
-          "children": [
-            {
-              "component": "Text",
-              "text": "Terminal"
-            }
-          ]
-        },
-        {
-          "component": "ElementHost",
-          "props": {
-            "fill": "grow",
-            "surface": "editor"
-          },
-          "children": [
-            {
-              "component": "Stack",
-              "props": {
-                "padding": "md"
-              },
-              "children": [
-                {
-                  "component": "Text",
-                  "props": {
-                    "mono": true
-                  },
-                  "text": "$ bun run check"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "component": "Stack",
-          "props": {
-            "paddingX": "md",
-            "paddingY": "xs",
-            "line": "top"
-          },
-          "children": [
-            {
-              "component": "Text",
-              "props": {
-                "tone": "dim"
-              },
-              "text": "2 sessions"
-            }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "element-host-grow-row",
-    "width": 420,
-    "height": 100,
-    "node": {
-      "component": "Stack",
-      "props": {
-        "direction": "row",
-        "gap": "md",
-        "grow": true
-      },
-      "children": [
-        {
-          "component": "ElementHost",
-          "props": {
-            "fill": "grow",
-            "surface": "editor"
-          },
-          "children": [
-            {
-              "component": "Stack",
-              "props": {
-                "padding": "md"
-              },
-              "children": [
-                {
-                  "component": "Text",
-                  "text": "Left"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "component": "ElementHost",
-          "props": {
-            "fill": "grow",
-            "surface": "editor"
-          },
-          "children": [
-            {
-              "component": "Stack",
-              "props": {
-                "padding": "md"
-              },
-              "children": [
-                {
-                  "component": "Text",
-                  "text": "Right"
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "element-host-cover",
-    "width": 320,
-    "height": 120,
-    "node": {
-      "component": "ElementHost",
-      "props": {
-        "fill": "grow"
-      },
-      "children": [
-        {
-          "component": "Stack",
-          "props": {
-            "padding": "md"
-          },
-          "children": [
-            {
-              "component": "Text",
-              "text": "Under the cover"
-            }
-          ]
-        },
-        {
-          "component": "ElementHost",
-          "props": {
-            "fill": "cover",
-            "surface": "editor"
-          },
-          "children": [
-            {
-              "component": "Stack",
-              "props": {
-                "padding": "md"
-              },
-              "children": [
-                {
-                  "component": "Text",
-                  "text": "Covers the host it sits in"
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "element-host-clip",
-    "width": 320,
-    "height": 110,
-    "node": {
-      "component": "Stack",
-      "props": {
-        "gap": "none",
-        "grow": true
-      },
-      "children": [
-        {
-          "component": "ElementHost",
-          "props": {
-            "fill": "grow",
-            "surface": "editor",
-            "clip": true
-          },
-          "children": [
-            {
-              "component": "Stack",
-              "props": {
-                "padding": "sm",
-                "gap": "xs"
-              },
-              "children": [
-                {
-                  "component": "Text",
-                  "props": {
-                    "mono": true
-                  },
-                  "text": "Line 1 of the output"
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "mono": true
-                  },
-                  "text": "Line 2 of the output"
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "mono": true
-                  },
-                  "text": "Line 3 of the output"
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "mono": true
-                  },
-                  "text": "Line 4 of the output"
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "mono": true
-                  },
-                  "text": "Line 5 of the output"
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "mono": true
-                  },
-                  "text": "Line 6 of the output"
-                },
-                {
-                  "component": "Text",
-                  "props": {
-                    "mono": true
-                  },
-                  "text": "Line 7 of the output"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "component": "Stack",
-          "props": {
-            "paddingX": "md",
-            "paddingY": "xs",
-            "surface": "alt"
-          },
-          "children": [
-            {
-              "component": "Text",
-              "text": "Below the clipped box"
-            }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    "id": "element-host-stretch",
-    "width": 320,
-    "height": 160,
-    "node": {
-      "component": "ElementHost",
-      "props": {
-        "fill": "grow",
-        "surface": "editor",
-        "stretch": true
-      },
-      "children": [
-        {
-          "component": "Stack",
-          "props": {
-            "padding": "md",
-            "grow": true,
-            "surface": "alt"
-          },
-          "children": [
-            {
-              "component": "Text",
-              "text": "First half"
-            }
-          ]
-        },
-        {
-          "component": "Stack",
-          "props": {
-            "padding": "md",
-            "grow": true
-          },
-          "children": [
-            {
-              "component": "Text",
-              "text": "Second half"
-            }
-          ]
+          "props": { "padding": "sm" },
+          "children": [{ "component": "Text", "text": "On the parent's background" }]
         }
       ]
     }
@@ -386,76 +42,35 @@
     "width": 320,
     "node": {
       "component": "Stack",
-      "props": {
-        "gap": "none"
-      },
+      "props": { "gap": "none" },
       "children": [
+        { "component": "Stack", "props": { "padding": "sm" }, "children": [{ "component": "Text", "text": "Before" }] },
         {
-          "component": "Stack",
-          "props": {
-            "padding": "sm"
-          },
+          "component": "ElementHost",
+          "props": { "surface": "editor", "hidden": true },
           "children": [
             {
-              "component": "Text",
-              "text": "Before"
+              "component": "Stack",
+              "props": { "padding": "md" },
+              "children": [{ "component": "Text", "text": "Parked" }]
             }
           ]
         },
         {
           "component": "ElementHost",
-          "props": {
-            "surface": "editor",
-            "hidden": true
-          },
+          "props": { "fill": "grow", "hidden": true },
           "children": [
             {
               "component": "Stack",
-              "props": {
-                "padding": "md"
-              },
-              "children": [
-                {
-                  "component": "Text",
-                  "text": "Parked"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "component": "ElementHost",
-          "props": {
-            "fill": "grow",
-            "hidden": true
-          },
-          "children": [
-            {
-              "component": "Stack",
-              "props": {
-                "padding": "md"
-              },
-              "children": [
-                {
-                  "component": "Text",
-                  "text": "Parked too"
-                }
-              ]
+              "props": { "padding": "md" },
+              "children": [{ "component": "Text", "text": "Parked too" }]
             }
           ]
         },
         {
           "component": "Stack",
-          "props": {
-            "padding": "sm",
-            "surface": "alt"
-          },
-          "children": [
-            {
-              "component": "Text",
-              "text": "After"
-            }
-          ]
+          "props": { "padding": "sm", "surface": "alt" },
+          "children": [{ "component": "Text", "text": "After" }]
         }
       ]
     }
@@ -466,12 +81,7 @@
     "height": 80,
     "node": {
       "component": "ElementHost",
-      "props": {
-        "label": "Tab slot",
-        "fill": "grow",
-        "surface": "editor",
-        "clip": true
-      }
+      "props": { "label": "Tab slot", "fill": "grow", "surface": "editor", "clip": true }
     }
   },
   {
@@ -479,20 +89,13 @@
     "width": 240,
     "node": {
       "component": "ElementHost",
-      "props": {
-        "surface": "editor"
-      },
+      "props": { "surface": "editor" },
       "children": [
         {
           "component": "Stack",
-          "props": {
-            "padding": "md"
-          },
+          "props": { "padding": "md" },
           "children": [
-            {
-              "component": "Text",
-              "text": "A terminal that was opened in the panel, moved to an editor tab and parked there while the project's other folders were open keeps its scrollback."
-            }
+            { "component": "Text", "text": "A parked terminal keeps its scrollback while it moves to another tab." }
           ]
         }
       ]
