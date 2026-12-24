@@ -26,6 +26,7 @@ enum EditorNode: Sendable {
     case markdownEditor(MarkdownEditorProps)
     case codeEditor(CodeEditorProps)
     case mergeConnector(MergeConnectorProps)
+    case diffFrame(DiffFrameProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -202,6 +203,21 @@ enum EditorNode: Sendable {
                     applyTitle: node.string("applyTitle"), revertTitle: node.string("revertTitle"),
                     colors: node.string("colors").flatMap(NConnectorColors.init(rawValue:)) ?? .kinds,
                     apply: node.flag("apply"), ignore: node.flag("ignore"), revert: node.flag("revert")))
+        case "DiffFrame":
+            let names = node.object("sideLabels")
+            self = .diffFrame(
+                DiffFrameProps(
+                    layout: node.string("layout").flatMap(NDiffFrameLayout.init(rawValue:)) ?? .split,
+                    label: node.string("label") ?? "",
+                    sideLabels: names.map {
+                        NDiffSideLabels(original: $0["original"] ?? "", modified: $0["modified"] ?? "")
+                    },
+                    ribbons: node.list("ribbons").map { MergeConnectorProps.ribbons($0) },
+                    applySide: node.string("applySide").flatMap(NConnectorSide.init(rawValue:)) ?? .left,
+                    applyTitle: node.string("applyTitle"), revertTitle: node.string("revertTitle"),
+                    colors: node.string("colors").flatMap(NConnectorColors.init(rawValue:)) ?? .kinds,
+                    ruler: node.flag("ruler"), ratio: node.number("ratio") ?? 0.5, apply: node.flag("apply"),
+                    revert: node.flag("revert"), slots: DiffFrameProps.Slots(node)))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -217,75 +233,6 @@ enum EditorNode: Sendable {
                 variant: node.string("variant").flatMap(NHighlightTextVariant.init) ?? .strong)
         default:
             return nil
-        }
-    }
-}
-
-extension EditorNode {
-    /// The component, drawn straight into `ScenarioView`'s switch: a view of its own would cost every child a node.
-    @MainActor @Erased
-    var view: AnyView {
-        switch self {
-        case .mergeStackFrame(let props, let resultEnd):
-            NMergeStackFrame(
-                label: props.label, labels: props.labels, fileName: props.fileName,
-                topHeight: .constant(props.topHeight), ratio: .constant(props.ratio)
-            ) {
-                EmptyView()
-            } result: {
-                EmptyView()
-            } right: {
-                EmptyView()
-            } resultEnd: {
-                ScenarioChildren(nodes: resultEnd)
-            }
-        case .zoomBar(let zoom, let fitted, let disabled, let fitTitle, let actualTitle):
-            NZoomBar(
-                zoom: .constant(zoom), fitted: fitted, disabled: disabled,
-                fitTitle: fitTitle ?? "Fit the image in the view",
-                actualTitle: actualTitle ?? "Show the image at its real size")
-        case .fontSample(let props):
-            NFontSample(
-                lines: props.lines, label: props.label, variant: props.variant, fontFamily: props.fontFamily,
-                fontSize: props.fontSize, fontWeight: props.fontWeight, boldWeight: props.boldWeight,
-                letterSpacing: props.letterSpacing, lineHeight: props.lineHeight, ligatures: props.ligatures)
-        case .codeBlock(let text, let variant, let maxHeight, let label):
-            NCodeBlock(text: text, variant: variant, maxHeight: maxHeight, label: label)
-        case .codeView(let source, let language, let lineNumbers, let copy, let maxHeight):
-            NCodeView(
-                source: source, language: language, lineNumbers: lineNumbers, copy: copy, maxHeight: maxHeight)
-        case .patchView(let patch, let lines, let note, let label):
-            NPatchView(patch: patch, lines: lines, note: note, label: label)
-        case .findBar(let props):
-            props.view
-        case .floatingFindBar(let props):
-            props.view
-        case .peekPanel(let props):
-            props.view
-        case .formatToolbar(let props):
-            props.view
-        case .commitGraph(let props):
-            props.view
-        case .imageCanvas(let props):
-            props.view
-        case .mediaView(let props):
-            props.view
-        case .mediaCompare(let props):
-            props.view
-        case .markdownView(let props):
-            props.view
-        case .richEditorHost(let props):
-            props.view
-        case .markdownPreview(let props):
-            props.view
-        case .markdownEditor(let props):
-            props.view
-        case .codeEditor(let props):
-            props.view
-        case .mergeConnector(let props):
-            props.view
-        case .highlightText(let text, let ranges, let variant):
-            NHighlightText(text: text, ranges: ranges, variant: variant)
         }
     }
 }
