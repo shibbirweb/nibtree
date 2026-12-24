@@ -83,6 +83,19 @@ const browser = await webkit.launch();
 const page = await browser.newPage({ viewport: PAGE_SIZE, deviceScaleFactor: 2 });
 const verdicts: Verdict[] = [];
 
+/** Keeps a scenario's verdict and prints it at once, so a run that is stopped halfway still shows what it measured. */
+function report(one: Verdict): void {
+  verdicts.push(one);
+  const mark = one.problems.length ? "FAIL" : "ok  ";
+  const speed = checkSpeed ? `  ${one.swiftMs.toFixed(1)} ms vs web ${one.webMs.toFixed(1)} ms` : "";
+  const strict = `(same spot ${(one.strict * 100).toFixed(2)}%)`;
+  const match = checkMatch ? ` ${(one.match * 100).toFixed(2).padStart(6)}% ${strict}` : "";
+  console.log(`${mark} ${one.id.padEnd(28)}${match}${speed}`);
+  for (const problem of one.problems) {
+    console.log(`       ${problem}`);
+  }
+}
+
 /** Warmed up, then the best of BENCH_RUNS in the same page: the component's own cost, not the machine's noise. */
 async function webBench(id: string): Promise<number> {
   await page.goto(`${base}native.html?scenario=${id}&theme=light`);
@@ -114,7 +127,7 @@ for (const scenario of scenarios) {
     writeFileSync(join(outDir, "diff", `${scenario.id}-${theme}.png`), Buffer.from(diff, "base64"));
   }
   if (!checkSpeed) {
-    verdicts.push(verdict(scenario.id, matches));
+    report(verdict(scenario.id, matches));
     continue;
   }
   // Both sides back to back, so a shared machine's speed (a CI runner's drifts by a third) is the same for both;
@@ -124,22 +137,12 @@ for (const scenario of scenarios) {
     swiftMs = Math.min(swiftMs, swiftBench(scenario.id));
     webMs = Math.min(webMs, await webBench(scenario.id));
   }
-  verdicts.push(verdict(scenario.id, matches, webMs, swiftMs));
+  report(verdict(scenario.id, matches, webMs, swiftMs));
 }
 await browser.close();
 await server.close();
 
 writeFileSync(join(outDir, "report.json"), JSON.stringify(verdicts, null, 2));
-for (const one of verdicts) {
-  const mark = one.problems.length ? "FAIL" : "ok  ";
-  const speed = checkSpeed ? `  ${one.swiftMs.toFixed(1)} ms vs web ${one.webMs.toFixed(1)} ms` : "";
-  const strict = `(same spot ${(one.strict * 100).toFixed(2)}%)`;
-  const match = checkMatch ? ` ${(one.match * 100).toFixed(2).padStart(6)}% ${strict}` : "";
-  console.log(`${mark} ${one.id.padEnd(28)}${match}${speed}`);
-  for (const problem of one.problems) {
-    console.log(`       ${problem}`);
-  }
-}
 const failed = verdicts.filter((one) => one.problems.length > 0);
 if (process.env.GITHUB_ACTIONS && failed.length > 0) {
   // An annotation, unlike the log, can be read without signing in to GitHub (the check run's annotations API).
