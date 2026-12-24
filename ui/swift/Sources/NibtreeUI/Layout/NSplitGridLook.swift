@@ -175,7 +175,7 @@ struct NSplitGridFocus: ViewModifier {
 struct NSplitGridPointer: ViewModifier {
     let listens: Bool
     let watch: NSplitGridWatch
-    let press: () -> Void
+    let press: @MainActor () -> Void
 
     func body(content: Content) -> some View {
         if listens {
@@ -185,7 +185,7 @@ struct NSplitGridPointer: ViewModifier {
                     switch phase {
                     case .active(let spot):
                         watch.spot = spot
-                        watch.listen(press)
+                        watch.listen { press() }
                     case .ended:
                         watch.stop()
                     }
