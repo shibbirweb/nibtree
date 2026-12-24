@@ -14,6 +14,18 @@
     if (document.images.length > 0) {
       await Promise.all(Array.from(document.images, (image) => image.decode().catch(() => undefined)));
       await new Promise((done) => requestAnimationFrame(done));
+      Array.from(document.images, dropOldScrollBars);
+    }
+  }
+
+  /** An image has its full size until it has loaded and is scaled, so the box that scrolls it shows scroll bars for a
+   *  moment, and WebKit keeps them when the scaled image fits exactly. Laying the box out anew drops them. */
+  function dropOldScrollBars(image: HTMLImageElement): void {
+    const box = image.parentElement;
+    if (box && getComputedStyle(box).overflowX === "auto") {
+      box.style.display = "none";
+      box.getBoundingClientRect();
+      box.style.display = "";
     }
   }
 

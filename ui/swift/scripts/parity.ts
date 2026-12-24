@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webkit } from "playwright";
 import { createServer } from "vite";
-import { sideBySidePng } from "./parity/browser";
+import { framePicture, PAGE_SIZE, sideBySidePng } from "./parity/browser";
 import { compare, best, verdict, type Match, type Verdict } from "./parity/compare";
 import { decodePng } from "./parity/png";
 import { componentDocs } from "../../web/src/lib/docs";
@@ -80,7 +80,7 @@ const server = await createServer({
 await server.listen();
 const base = server.resolvedUrls?.local[0] ?? "http://localhost:1432/";
 const browser = await webkit.launch();
-const page = await browser.newPage({ viewport: { width: 1000, height: 800 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: PAGE_SIZE, deviceScaleFactor: 2 });
 const verdicts: Verdict[] = [];
 
 /** Warmed up, then the best of BENCH_RUNS in the same page: the component's own cost, not the machine's noise. */
@@ -105,11 +105,10 @@ for (const scenario of scenarios) {
   for (const theme of checkMatch ? THEMES : []) {
     await page.goto(`${base}native.html?scenario=${scenario.id}&theme=${theme}`);
     await page.waitForSelector("#frame[data-ready]");
-    const webFile = join(outDir, "web", `${scenario.id}-${theme}.png`);
-    // Animations at rest, like the Swift side's `nibtreeStill`: endless ones at their start, others at their end.
-    await page.locator("#frame").screenshot({ path: webFile, animations: "disabled" });
+    // Animations at rest, like the Swift side's `nibtreeStill`.
+    const webBytes = await framePicture(page, join(outDir, "web", `${scenario.id}-${theme}.png`));
     const swiftFile = join(outDir, "swift", `${scenario.id}-${theme}.png`);
-    const [webBytes, swiftBytes] = [readFileSync(webFile), readFileSync(swiftFile)];
+    const swiftBytes = readFileSync(swiftFile);
     matches.push(compare(decodePng(webBytes), decodePng(swiftBytes)));
     const diff = await sideBySidePng(page, webBytes.toString("base64"), swiftBytes.toString("base64"));
     writeFileSync(join(outDir, "diff", `${scenario.id}-${theme}.png`), Buffer.from(diff, "base64"));
