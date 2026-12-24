@@ -70,6 +70,8 @@ way. An empty command palette went from about 17 views to 4.
 More rules came out of it:
 
 - A component keeps everything in one `@State` struct (`Kept`), and asks once for all that few uses have.
+- A slot left out needs no `if`: an `EmptyView` with modifiers on it is no view in a layout (`NTreeRow`'s icon).
+- One `if` for the common case instead of one in the other, as each level costs a row or a group again.
 - Rows of only words are one canvas for all of them (`NPickList`, `NDataTable`), and a click finds its row by height.
 - Nothing listens for an app that did not ask: a split grid has a focus watch only with `onFocus`, a page that fits
   has no AppKit view for scrolling.
@@ -88,6 +90,10 @@ Update it when a finding changes how components are built.
 
 ## CI for one component
 
-GitHub has few macOS runners, and a job can wait hours for one. So a pull request into the Swift library's common branch (`feat/GM-146-swift-ui-library`), which holds one component, runs only the frontend checks on Linux and Windows. The Swift build, tests, match and speed, the Rust jobs, the app packages and the browser version are skipped there. They all run on the common branch's own pull request into `develop`, once the components are written, so nothing reaches `develop` without them. One branch is an exception: `feat/GM-215-swift-test-everything`, where the finished components are tested and fixed, runs the Swift jobs on every push.
+GitHub has few macOS runners. So a pull request into the Swift library's common
+branch (`feat/GM-146-swift-ui-library`), which holds one component, runs only the frontend checks on Linux and Windows.
+All the rest runs on the common branch's own pull request into `develop`, so nothing reaches `develop` without it. One
+branch is an exception: `feat/GM-215-swift-test-everything`, where the finished components are tested and fixed, runs
+the Swift jobs on every push.
 
-A newer push to a pull request also cancels its older CI run. The rules are in `ci.yml` (`github.base_ref`) and in the other workflows (`branches-ignore`).
+A newer push cancels a pull request's older CI run. The rules are in `ci.yml` and the other workflows.
