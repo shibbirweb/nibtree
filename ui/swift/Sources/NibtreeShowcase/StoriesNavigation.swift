@@ -89,6 +89,7 @@ extension Stories {
         Story("CommitGraph", group: "Editor") { CommitGraphStory() },
         Story("ImageCanvas", group: "Editor") { ImageCanvasStory() },
         Story("MediaView", group: "Editor") { MediaViewStory() },
+        Story("MediaCompare", group: "Editor") { MediaCompareStory() },
     ]
 }
 
