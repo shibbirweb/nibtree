@@ -119,22 +119,25 @@ struct WorkspaceStoreTests {
         let folder = try await RealCore.newFolder(store.client)
         await store.open(folderPath: folder)
         #expect(store.repositories.isEmpty)
-        var number = 0
-        var made = ""
+        // The core's scan may take longer than the next try, so any of them counts.
+        var made: [String] = []
         let appeared = try await follows {
-            number += 1
-            made = "\(folder)/repo é \(number)"
-            try FileManager.default.createDirectory(
-                atPath: "\(made)/.git/objects", withIntermediateDirectories: true)
-            try FileManager.default.createDirectory(atPath: "\(made)/.git/refs", withIntermediateDirectories: true)
-            try RealCore.write("ref: refs/heads/main\n", to: "\(made)/.git/HEAD")
+            let repoPath = "\(folder)/repo é \(made.count)"
+            made.append(repoPath)
+            for part in ["objects", "refs"] {
+                try FileManager.default.createDirectory(
+                    atPath: "\(repoPath)/.git/\(part)", withIntermediateDirectories: true)
+            }
+            try RealCore.write("ref: refs/heads/main\n", to: "\(repoPath)/.git/HEAD")
         } until: {
-            store.repositories.contains { $0.root == made }
+            !store.repositories.isEmpty
         }
         #expect(appeared)
-        #expect(await eventually { store.statuses.count == store.repositories.count })
-        for repo in store.repositories {
-            try FileManager.default.removeItem(atPath: repo.root)
+        #expect(await eventually { store.repositories.count == made.count })
+        #expect(await eventually { store.statuses.count == made.count })
+        #expect(store.repositories.allSatisfy { made.contains($0.root) })
+        for repoPath in made {
+            try FileManager.default.removeItem(atPath: repoPath)
         }
         #expect(await eventually { store.repositories.isEmpty })
     }
