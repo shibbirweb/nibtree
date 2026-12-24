@@ -30,7 +30,38 @@ All read 2026-12-25 at `1cc0235e` unless a line says otherwise.
 
 ## Code
 
-To be written just before this part starts.
+Read 2026-12-25 at part 3's end. Names are fixed; what is inside may change when the compiler says so.
+
+- Only the shape of what later parts grow: settings, menus, tabs, pickers and actions stay out. Part 8 does workspaces in
+  full, part 9 menus, part 10 the bars and panel sizes, part 28 the Changes list.
+- `native/Kit/Sources/NibtreeKit/Stores/WorkspaceStore.swift`: `@MainActor @Observable public final class`, made with a
+  `CoreClient` and a window label. Holds the folders, repositories, `statuses` by repository root, refs of the active
+  one, the active repository, and an error to show. Split by area into files under 300 lines.
+- Methods: `open(folderPath:)`, `setActiveRepository(root:)`, `refresh()`, `close()`. The error of a folder that is gone
+  or cannot be read is kept for the screen, never dropped.
+- Statuses: `get_status` with the known hash; at most a few repositories at once. An answer for a folder or repository no
+  longer open is dropped, and an older answer never replaces a newer one.
+- Events: one task over `client.events(for:)`, begun **before** the first read, so no change between is missed.
+  `repo-changed` reads what it names, `workspace-changed` with `reposChanged` looks for repositories again. The rules are
+  pure: port `src/lib/stores/refreshPlan.ts` with its tests; read `repo.svelte.ts` from line 420 for how it is used.
+- Changes list: port `src/lib/views/changes/sections.ts`, `fileStatus.ts` with their tests as pure kit code
+  (`Rules/`): the sections, groups, counts and order. Leave out what only commits need.
+- `Observable` comes from `Observation`, which Linux has.
+- `MainScreen(store:)`: `NAppShell` with `NAppHeader` (folder, repository and branch as text or plain buttons; the words
+  as in `Header.svelte`: "HEAD detached at ...", "No branch"), one side panel with the Changes list (`NListRegion`,
+  `NSectionTitle`, `NFileRow`), `NStatusBar`, and `NEmptyState` while nothing is open. A long list is lazy.
+- `MainWindow` owns its store; closing it calls `releaseWindow`. `AppDelegate` starts the core, and calls `shutdown()`
+  off the main thread when the app ends (`applicationShouldTerminate`, `.terminateLater`).
+- File > Open Folder... with Cmd+O: `NSOpenPanel` as a sheet, folders only. A folder on the command line opens at start;
+  arguments that begin with `-` are not folders.
+- G10: the header moves the window and answers a double click as macOS is set to (`AppleActionOnDoubleClick`); the
+  window buttons stand where the current app has them, also after a resize and full screen. What needs a hand goes to
+  the owner's list.
+- `--check <folder>`: opens it, waits for every status, prints the counts by repository and exits, so job A tries the
+  packed app on the messy demo with a `HOME` of its own.
+- Pictures: job A also draws the main window for the messy demo, light and dark, from a real window's content view
+  (`cacheDisplay`), since `ImageRenderer` cannot draw a scroll view, and keeps them as an artifact. Look at each one if
+  the run is there before the part ends; if not, the advisor does.
 
 ## Steps
 
