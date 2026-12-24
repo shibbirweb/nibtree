@@ -88,6 +88,7 @@ extension Stories {
         Story("FormatToolbar", group: "Editor") { FormatToolbarStory() },
         Story("CommitGraph", group: "Editor") { CommitGraphStory() },
         Story("ImageCanvas", group: "Editor") { ImageCanvasStory() },
+        Story("MediaView", group: "Editor") { MediaViewStory() },
     ]
 }
 

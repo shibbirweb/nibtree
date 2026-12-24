@@ -12,7 +12,7 @@ struct ImageCanvasStory: View {
         <path d="M24 152 L104 88 L148 124 L184 96 L216 152 Z" fill="#2f9e58"/>
         </svg>
         """
-    private static let src = "data:image/svg+xml;base64," + Data(palm.utf8).base64EncodedString()
+    static let src = "data:image/svg+xml;base64," + Data(palm.utf8).base64EncodedString()
 
     @State private var zoom: Double?
     @State private var natural: CGSize?
