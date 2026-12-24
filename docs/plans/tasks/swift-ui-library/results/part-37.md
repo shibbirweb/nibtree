@@ -30,3 +30,4 @@
   - `split-grid-long-text`: the words wrap after the line's point.
   - By hand in the story: drag both lines, click each group, change the look, and Tab between groups.
 - CI: see the pull request; only the two frontend jobs run.
+- PR: #250 (draft, into `feat/GM-146-swift-ui-library`).
