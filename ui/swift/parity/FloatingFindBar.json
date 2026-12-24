@@ -1,0 +1,114 @@
+[
+  {
+    "id": "floating-find-bar-matches",
+    "width": 640,
+    "height": 80,
+    "node": {
+      "component": "FloatingFindBar",
+      "props": {
+        "query": "error",
+        "options": {
+          "matchCase": true,
+          "wholeWords": false,
+          "regex": false
+        },
+        "counter": "2 of 5",
+        "label": "Find in terminal",
+        "titles": {
+          "previous": "Previous result",
+          "next": "Next result",
+          "close": "Close the bar"
+        },
+        "toggleTitles": {
+          "matchCase": "Match Case, on"
+        }
+      }
+    }
+  },
+  {
+    "id": "floating-find-bar-empty",
+    "width": 640,
+    "height": 80,
+    "node": {
+      "component": "FloatingFindBar",
+      "props": {}
+    }
+  },
+  {
+    "id": "floating-find-bar-problem",
+    "width": 640,
+    "height": 80,
+    "node": {
+      "component": "FloatingFindBar",
+      "props": {
+        "query": "(",
+        "options": {
+          "matchCase": false,
+          "wholeWords": false,
+          "regex": true
+        },
+        "counter": "Bad regex",
+        "problem": true
+      }
+    }
+  },
+  {
+    "id": "floating-find-bar-no-results",
+    "width": 520,
+    "height": 80,
+    "node": {
+      "component": "FloatingFindBar",
+      "props": {
+        "query": "nothing",
+        "options": {
+          "matchCase": false,
+          "wholeWords": true,
+          "regex": false
+        },
+        "counter": "No results",
+        "problem": true
+      }
+    }
+  },
+  {
+    "id": "floating-find-bar-long",
+    "width": 640,
+    "height": 80,
+    "node": {
+      "component": "FloatingFindBar",
+      "props": {
+        "query": "a long query that does not fit in the field of a floating find bar",
+        "counter": "1284 of 10482"
+      }
+    }
+  },
+  {
+    "id": "floating-find-bar-narrow",
+    "width": 320,
+    "height": 80,
+    "node": {
+      "component": "FloatingFindBar",
+      "props": {
+        "query": "error",
+        "counter": "2 of 5"
+      }
+    }
+  },
+  {
+    "id": "floating-find-bar-narrow-long",
+    "width": 340,
+    "height": 80,
+    "node": {
+      "component": "FloatingFindBar",
+      "props": {
+        "query": "a long query that does not fit",
+        "options": {
+          "matchCase": true,
+          "wholeWords": true,
+          "regex": true
+        },
+        "counter": "1284 of 10482"
+      }
+    }
+  }
+]
