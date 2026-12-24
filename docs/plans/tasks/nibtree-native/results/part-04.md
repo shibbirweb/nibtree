@@ -85,7 +85,7 @@ folder opens.
 | 51688945468 | `869db161`, draft | K | passed, 78 Swift tests, none skipped | 2 min 42 s |
 | 51688945520 | `869db161`, draft | F, W | passed | |
 
-Earlier macOS runs, read once: part 2's passed (51683345793), so the core links on a Mac. Part 3's (51686790404) had
-passed the kit on the messy demo, the app and its tests, and was still building the release app.
+Earlier macOS runs, both read before the last push: part 2's (51683345793) and part 3's (51686790404) passed. So the
+core links on a Mac, and the kit and the messy demo work there.
 
-The last commit changes only documents. Its runs, and jobs A and L, are on the pull request (#275).
+The last commit changes no kit code. Its runs, and jobs A and L, are on the pull request (#275).

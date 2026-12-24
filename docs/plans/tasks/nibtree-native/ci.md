@@ -34,7 +34,8 @@ A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <r
 - **K**, Native kit: builds the core, makes the messy demo, builds and tests `native/Kit`. Runner: Linux. Runs:
   Always, on drafts too.
 - **A**, Native app: builds the core, the kit and the app (warnings are errors), tests the kit on the messy demo and
-  the app, pictures of the window (artifact `nibtree-native-window`), the app as an artifact. Runner: macOS. Runs: Every part, once ready.
+  the app, pictures of the window (`nibtree-native-window`), the app as an artifact. Runner: macOS. Runs: Every part,
+  once ready.
 - **L**, Swift UI library: build, tests, stories, and the match of the components touched. Runner: macOS. Runs: Ready,
   and `ui/swift` changed.
 - **R**, Rust: tests and clippy. Runner: Linux, Windows. Runs: `src-tauri` changed, on drafts too.

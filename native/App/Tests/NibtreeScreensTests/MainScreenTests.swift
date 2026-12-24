@@ -31,6 +31,7 @@ struct MainScreenTests {
     }
 
     private func expectButtonsInPlace(of window: NSWindow) throws {
+        window.layoutIfNeeded()
         let close = try #require(window.standardWindowButton(.closeButton))
         let minimize = try #require(window.standardWindowButton(.miniaturizeButton))
         let zoom = try #require(window.standardWindowButton(.zoomButton))
