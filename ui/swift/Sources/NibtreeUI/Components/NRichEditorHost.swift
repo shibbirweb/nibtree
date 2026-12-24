@@ -127,6 +127,7 @@ public final class NRichEditorHostControl {
     /// The view under the page, once there is one.
     weak var view: NRichEditorHostView?
     private var wanted: CGFloat?
+    private var glides = false
     private var wantsFocus = false
 
     /// How far the page is scrolled down. It stays as it was once the page is gone, to keep for the next time.
@@ -134,9 +135,14 @@ public final class NRichEditorHostControl {
 
     public init() {}
 
+    /// How tall the page and the part of it in view are; nil while it does not scroll.
+    var room: (page: CGFloat, seen: CGFloat)? { view?.room }
+
     /// Scrolls the page to `top`, or as near as it goes, once what the app changed in this turn is laid out.
-    public func scroll(to top: CGFloat) {
+    /// `smooth` glides there, unless the reader asked macOS for less motion.
+    public func scroll(to top: CGFloat, smooth: Bool = false) {
         wanted = top
+        glides = smooth
         DispatchQueue.main.asyncAfter(deadline: .now() + 1 / 60) { [weak self] in
             MainActor.assumeIsolated { self?.settle() }
         }
@@ -159,7 +165,7 @@ public final class NRichEditorHostControl {
         }
         if let wanted, view.scrolls {
             self.wanted = nil
-            view.scroll(to: wanted)
+            view.scroll(to: wanted, smooth: glides)
         }
     }
 }

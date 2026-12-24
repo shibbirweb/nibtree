@@ -2,6 +2,10 @@
 /// `logic/markdownTasks.ts`. The HTML is not cleaned: `NHTMLReader` drops what must not be shown.
 enum NMarkdownDocument {
     static func html(_ source: String) -> String {
+        NMarkdownWriter.html(tokens(source))
+    }
+
+    static func tokens(_ source: String) -> [NMarkdownToken] {
         let blocks = NMarkdownBlocks(source)
         blocks.parse()
         var tokens = blocks.tokens
@@ -10,7 +14,7 @@ enum NMarkdownDocument {
             tokens[index].children = linked(words)
         }
         addTasks(&tokens)
-        return NMarkdownWriter.html(tokens)
+        return tokens
     }
 
     /// Turns the mail addresses in plain words into links.

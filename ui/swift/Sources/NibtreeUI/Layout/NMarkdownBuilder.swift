@@ -20,14 +20,21 @@ struct NMarkdownBuilder {
     ]
 
     let variant: NMarkdownView.Variant
+    /// A preview's images and diagrams; nil in a MarkdownView.
+    let media: NMarkdownMedia?
     private(set) var links: [String] = []
     /// How many blocks may scroll sideways, chips and folds there are so far.
     var wides = 0
     private var chips = 0
     var folds = 0
+    /// The local images and the diagrams a preview's page has, and the ids waiting for a box.
+    var files: Set<String> = []
+    var diagrams: Set<String> = []
+    var names: [String] = []
 
-    init(variant: NMarkdownView.Variant) {
+    init(variant: NMarkdownView.Variant, media: NMarkdownMedia? = nil) {
         self.variant = variant
+        self.media = media
     }
 
     var isDocument: Bool { variant == .document }
@@ -57,8 +64,12 @@ struct NMarkdownBuilder {
                 continue
             }
             close(&words, into: &boxes, face: face, place: place)
+            collect(element)
             if Self.blocks.contains(element.tag), !element.has("md-block") {
-                boxes.append(block(element, face: face, place: place, isFirst: elements == 0))
+                let names = takeNames()
+                var box = block(element, face: face, place: place, isFirst: elements == 0)
+                (box.names, box.line) = (names, Self.line(element))
+                boxes.append(box)
             } else {
                 var inner = flow(
                     element.children, face: inline(element, in: face, place: place), place: place)
@@ -73,11 +84,11 @@ struct NMarkdownBuilder {
         return boxes
     }
 
-    private func close(
+    private mutating func close(
         _ words: inout NMarkdownWords, into boxes: inout [NMarkdownBox], face: NMarkdownFace, place: Place
     ) {
         if let lines = words.lines() {
-            boxes.append(NMarkdownBox(face: face, content: .lines(lines)))
+            boxes.append(NMarkdownBox(names: takeNames(), face: face, content: .lines(lines)))
         }
         words = NMarkdownWords(strut: face, isPre: place.isPre)
     }
@@ -119,11 +130,16 @@ struct NMarkdownBuilder {
             }
             return
         }
+        collect(element)
         switch element.tag {
         case "br":
             words.lineBreak(face: face)
         case "img":
-            addPicture(element, to: &words, face: face)
+            if let media {
+                previewPicture(element, media: media, to: &words, face: face)
+            } else {
+                addPicture(element, to: &words, face: face)
+            }
         case "input":
             if element.attributes["type"] == "checkbox" {
                 let line = element.attributes["data-task-line"].flatMap { Int($0) } ?? -1
@@ -159,7 +175,7 @@ struct NMarkdownBuilder {
         }
     }
 
-    private static func points(_ text: String?) -> CGFloat? {
+    static func points(_ text: String?) -> CGFloat? {
         text.flatMap { Double($0.replacingOccurrences(of: "px", with: "")) }.map { CGFloat($0) }
     }
 }

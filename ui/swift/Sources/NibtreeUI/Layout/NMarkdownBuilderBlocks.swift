@@ -22,6 +22,9 @@ extension NMarkdownBuilder {
         var face = outer
         face.align = Self.align(element, outer.align)
         var box = NMarkdownBox(face: face)
+        if let media, element.has("md-mermaid") {
+            return diagram(element, box, media: media, place: place)
+        }
         switch element.tag {
         case "h1", "h2", "h3", "h4", "h5", "h6":
             style(heading: element.tag, &box, isFirst: isFirst)

@@ -16,6 +16,7 @@ extension NMarkdownFlow {
         var flow = NMarkdownFlow(sheet: page, variant: variant, turned: turned)
         let height = flow.grid(table, widths, at: .zero)
         page.size = CGSize(width: whole, height: height)
+        sheet.adopt(page, at: origin)
         sheet.wides[table.id] = (CGRect(origin: origin, size: CGSize(width: width, height: height)), page)
         return height
     }
@@ -83,6 +84,8 @@ extension NMarkdownFlow {
             case .table(let table):
                 let widths = widths(of: table, room: .greatestFiniteMagnitude)
                 own.most = Self.edges(widths, table).last ?? 0
+            case .diagram(let picture):
+                own.most = picture.size(room: nil).width
             case .none:
                 break
             }
@@ -97,7 +100,10 @@ extension NMarkdownFlow {
         let line = table.isRuled ? table.gap : 0
         var top = origin.y + table.gap
         var rows = [origin.y]
-        for row in table.rows {
+        for (index, row) in table.rows.enumerated() {
+            if let source = table.lines[index] {
+                sheet.anchors.append(NMarkdownAnchor(line: source, top: top))
+            }
             let heights = row.enumerated().map { column, cell in
                 measure(cell.boxes, width: widths[column] - 2 * table.paddingX)
             }

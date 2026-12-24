@@ -3,9 +3,11 @@
   import { onMount } from "svelte";
   import type { Scenario } from "../../../swift/scripts/parity/scenario";
   import ScenarioNode from "./ScenarioNode.svelte";
+  import { nothingWaiting } from "./waiting";
 
   let { scenario }: { scenario: Scenario | null } = $props();
   let ready = $state(false);
+  let frame = $state<HTMLDivElement | null>(null);
 
   /** Every image decoded (or failed), and a frame for a component that sizes itself once its image has loaded. */
   async function picturesLoaded(): Promise<void> {
@@ -16,13 +18,17 @@
   }
 
   onMount(() => {
-    void document.fonts.ready.then(picturesLoaded).then(() => (ready = true));
+    void document.fonts.ready
+      .then(() => (frame ? nothingWaiting(frame) : undefined))
+      .then(picturesLoaded)
+      .then(() => (ready = true));
   });
 </script>
 
 {#if scenario}
   <div
     id="frame"
+    bind:this={frame}
     class="frame"
     style:width="{scenario.width}px"
     style:height={scenario.height ? `${scenario.height}px` : null}

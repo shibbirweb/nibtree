@@ -52,6 +52,12 @@ struct NMarkdownFlow {
         if let marker = box.marker {
             marks.append(Mark(marker: marker, face: box.face, left: left))
         }
+        if let line = box.line {
+            sheet.anchors.append(NMarkdownAnchor(line: line, top: origin.y))
+        }
+        for name in box.names where sheet.names[name] == nil {
+            sheet.names[name] = origin.y
+        }
         var height = box.rule
         switch box.content {
         case .boxes, .fold:
@@ -64,6 +70,11 @@ struct NMarkdownFlow {
             height = place(code: lines, id: id, box: box, at: origin, width: width)
         case .table(let table):
             height = place(table, at: start, width: inside)
+        case .diagram(let picture):
+            let size = picture.size(room: inside)
+            let rect = CGRect(origin: CGPoint(x: left + (inside - size.width) / 2, y: start.y), size: size)
+            paint(rect, .picture(picture.image))
+            height = size.height
         case .none:
             break
         }
@@ -74,6 +85,13 @@ struct NMarkdownFlow {
             height = max(height, metrics.height)
         }
         height += padding.top + padding.bottom
+        let room = CGRect(x: origin.x, y: origin.y, width: width, height: height)
+        if let fill = box.fill {
+            paint(room, .fill(fill, alpha: 0.08, radius: GMRadius.control))
+        }
+        if let source = box.diagram {
+            sheet.pending.append(NMarkdownPending(rect: room, media: .diagram(source)))
+        }
         if box.rule > 0 {
             paint(CGRect(x: origin.x, y: origin.y, width: width, height: box.rule), .fill(.borderStrong))
         }
@@ -215,7 +233,17 @@ struct NMarkdownFlow {
     ) -> CGFloat {
         let box = NMarkdownObjectBox(object, face: face, room: room)
         let rect = CGRect(origin: CGPoint(x: x + box.left, y: baseline - box.above + box.top), size: box.size)
+        if let link = face.link {
+            sheet.linked.append((rect, link))
+        }
         switch object {
+        case .note(let text):
+            paint(rect, .note(NMarkdownNote(text, face: face)))
+        case .waiting(let file, _, _):
+            paint(rect, .fill(.panelAlt, radius: GMRadius.small))
+            if let file {
+                sheet.pending.append(NMarkdownPending(rect: rect, media: .file(file)))
+            }
         case .picture(let picture):
             paint(rect, .picture(picture.image))
         case .task(let line, let isDone, let isDocument):

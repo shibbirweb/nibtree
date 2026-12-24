@@ -120,7 +120,9 @@ private struct NEmptyStateFace: View {
         _ look: NEmptyStateLook, size: CGSize, palette: Palette, scale: CGFloat, in cg: CGContext
     ) {
         if look.dashed {
-            dashedBox(size: size, color: palette.cgColor(.borderStrong), in: cg)
+            NDashedBorder.draw(
+                CGRect(origin: .zero, size: size), radius: GMEmptyStateTokens.noticeRadius,
+                width: NEmptyStateLook.cssBorder, color: palette.cgColor(.borderStrong), in: cg)
         }
         let origin = look.title.state.origin
         let phase = CGPoint(
@@ -142,37 +144,6 @@ private struct NEmptyStateFace: View {
                 centeredIn: room)
             cg.restoreGState()
         }
-    }
-
-    /// WebKit's dashed rounded border: the box's outline (a Core Graphics rounded rect, which starts halfway down the
-    /// right side) stroked 2.2 border widths wide with dashes three widths long from phase three, clipped to the
-    /// border's ring. A gap grows a little when the dashes would not fit the outline evenly.
-    private static func dashedBox(size: CGSize, color: CGColor, in cg: CGContext) {
-        let width = NEmptyStateLook.cssBorder
-        let radius = min(GMEmptyStateTokens.noticeRadius, size.height / 2, size.width / 2)
-        let box = CGRect(origin: .zero, size: size)
-        let outline = CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil)
-        let inner = max(0, radius - width)
-        let ring = CGMutablePath()
-        ring.addPath(outline)
-        ring.addPath(
-            CGPath(roundedRect: box.insetBy(dx: width, dy: width), cornerWidth: inner, cornerHeight: inner,
-                transform: nil))
-        let dash = 3 * width
-        let count = (2 * (size.width + size.height) - 8 * radius + 2 * .pi * radius) / dash
-        var gap = dash
-        if count >= 4, Int(count) % 2 != 0, count != count.rounded(.down) {
-            gap += dash / (count / 2)
-        }
-        cg.saveGState()
-        cg.addPath(ring)
-        cg.clip(using: .evenOdd)
-        cg.addPath(outline)
-        cg.setStrokeColor(color)
-        cg.setLineWidth(width * 2 * 1.1)
-        cg.setLineDash(phase: dash, lengths: [dash, gap])
-        cg.strokePath()
-        cg.restoreGState()
     }
 
     private static func drawGlyph(

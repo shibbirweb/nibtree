@@ -29,6 +29,9 @@ extension NMarkdownBuilder {
                 continue
             }
             var item = NMarkdownBox(face: box.face)
+            collect(child)
+            item.names = takeNames()
+            item.line = Self.line(child)
             item.top = isDocument ? (boxes.isEmpty ? 0 : 0.25 * size) : GMSpace.s1 + 1
             item.bottom = isDocument ? 0 : GMSpace.s1 + 1
             if !(isDocument && child.has("task-list-item")) {
@@ -100,6 +103,7 @@ extension NMarkdownBuilder {
         var box = box
         box.bottom = isDocument ? 16 : 0
         var rows: [[NMarkdownTable.Cell]] = []
+        var lines: [Int?] = []
         for (row, isEven) in Self.rows(element) {
             var cells: [NMarkdownTable.Cell] = []
             for case .element(let cell) in row.children where cell.tag == "td" || cell.tag == "th" {
@@ -115,11 +119,13 @@ extension NMarkdownBuilder {
                         isFaint: cell.tag == "td"))
             }
             rows.append(cells)
+            lines.append(Self.line(row))
         }
         box.content = .table(
             NMarkdownTable(
-                id: wides, rows: rows, columns: rows.map(\.count).max() ?? 0, gap: isDocument ? 1 : 2,
-                isRuled: isDocument, paddingX: isDocument ? 13 : 1, paddingY: isDocument ? 6 : 1))
+                id: wides, rows: rows, lines: lines, columns: rows.map(\.count).max() ?? 0,
+                gap: isDocument ? 1 : 2, isRuled: isDocument, paddingX: isDocument ? 13 : 1,
+                paddingY: isDocument ? 6 : 1))
         wides += 1
         return box
     }

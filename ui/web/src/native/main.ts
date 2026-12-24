@@ -8,6 +8,7 @@ import "$ui/styles/code.css";
 import NativePage from "./NativePage.svelte";
 import BenchList from "./BenchList.svelte";
 import { scenarioById, scenarioFromData } from "./scenarios";
+import { nothingWaiting } from "./waiting";
 
 const params = new URLSearchParams(location.search);
 document.documentElement.setAttribute("data-theme", params.get("theme") === "dark" ? "dark" : "light");
@@ -28,6 +29,7 @@ async function bench(count: number): Promise<number> {
     props: { node: scenario.node, width: scenario.width, height: scenario.height, count },
   });
   await tick();
+  await nothingWaiting(target);
   target.getBoundingClientRect();
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   const elapsed = performance.now() - start;

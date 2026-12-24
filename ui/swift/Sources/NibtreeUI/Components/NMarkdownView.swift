@@ -22,7 +22,9 @@ public struct NMarkdownView: View {
     private let variant: Variant
     private let onToggle: ((Int) -> Void)?
     private let onLink: ((String) -> Void)?
-    @State private var place = NMarkdownPlace()
+    /// A page a preview made, and its number.
+    private var given: (page: NMarkdownPage, version: Int)?
+    @State private var place: NMarkdownPlace
     @State private var needs = NMarkdownNeeds()
     @State private var marks = NMarkdownMarks()
     @State private var turned: Set<Int> = []
@@ -38,6 +40,18 @@ public struct NMarkdownView: View {
         self.variant = variant
         self.onToggle = onToggle
         self.onLink = onLink
+        _place = State(initialValue: NMarkdownPlace())
+    }
+
+    /// A page made by `NMarkdownPreview`, which finds in `place` where it was laid out. The selection goes with each
+    /// new `version`; the folds stay while there are as many.
+    init(
+        page: NMarkdownPage, version: Int, label: String, place: NMarkdownPlace, onToggle: @escaping (Int) -> Void,
+        onLink: @escaping (String) -> Void
+    ) {
+        self.init(source: "", label: label, onToggle: onToggle, onLink: onLink)
+        given = (page, version)
+        _place = State(initialValue: place)
     }
 
     public var body: some View {
@@ -65,6 +79,8 @@ public struct NMarkdownView: View {
             marks = NMarkdownMarks()
             turned = []
         }
+        .onChange(of: given?.version) { marks = NMarkdownMarks() }
+        .onChange(of: page.folds) { turned = [] }
         .accessibilityRepresentation {
             NMarkdownSpoken(page: page, turned: turned, press: press, follow: follow)
                 .accessibilityElement(children: .contain)
@@ -73,6 +89,9 @@ public struct NMarkdownView: View {
     }
 
     private var page: NMarkdownPage {
+        if let given {
+            return given.page
+        }
         if let render {
             return NMarkdownPage.shared(html: render(source), variant: variant)
         }

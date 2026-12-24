@@ -29,6 +29,11 @@ final class NMarkdownPage: @unchecked Sendable {
     let boxes: [NMarkdownBox]
     let links: [String]
     let variant: NMarkdownView.Variant
+    /// How many `<details>` it has.
+    let folds: Int
+    /// In a preview, its local images' paths and its diagrams' sources.
+    let files: Set<String>
+    let diagrams: Set<String>
     @MainActor private var sheets: [Fit: NMarkdownSheet] = [:]
 
     @MainActor
@@ -61,10 +66,18 @@ final class NMarkdownPage: @unchecked Sendable {
     }
 
     @MainActor
-    init(html: String, variant: NMarkdownView.Variant) {
-        var builder = NMarkdownBuilder(variant: variant)
-        boxes = builder.page(NHTMLReader.read(html))
+    convenience init(html: String, variant: NMarkdownView.Variant) {
+        self.init(nodes: NHTMLReader.read(html), variant: variant)
+    }
+
+    @MainActor
+    init(nodes: [NHTMLNode], variant: NMarkdownView.Variant = .document, media: NMarkdownMedia? = nil) {
+        var builder = NMarkdownBuilder(variant: variant, media: media)
+        boxes = builder.page(nodes)
         links = builder.links
+        folds = builder.folds
+        files = builder.files
+        diagrams = builder.diagrams
         self.variant = variant
     }
 
@@ -104,7 +117,7 @@ final class NMarkdownPage: @unchecked Sendable {
 
     /// One block's words, with the links and the tasks in them.
     struct Part {
-        let text: String
+        var text: String
         let isTitle: Bool
         var links: [(address: String, words: String)] = []
         var tasks: [(line: Int, isDone: Bool)] = []
@@ -121,7 +134,7 @@ final class NMarkdownPage: @unchecked Sendable {
         case .lines(let lines), .code(let lines, _): [part(lines)]
         case .table(let table):
             table.rows.flatMap { $0 }.flatMap(\.boxes).flatMap { parts($0, turned) }
-        case .none: []
+        case .diagram, .none: []
         }
     }
 
@@ -134,7 +147,8 @@ final class NMarkdownPage: @unchecked Sendable {
             switch span.object {
             case .task(let line, let isDone, _): part.tasks.append((line, isDone))
             case .fold(let id, _): part.fold = id
-            case .picture, nil: break
+            case .note(let text): part.text += (part.text.isEmpty ? "" : " ") + text
+            case .picture, .waiting, nil: break
             }
             guard let link = span.face.link else {
                 continue

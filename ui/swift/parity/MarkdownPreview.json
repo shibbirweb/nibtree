@@ -1,0 +1,262 @@
+[
+  {
+    "id": "markdown-preview-document",
+    "width": 560,
+    "height": 620,
+    "node": {
+      "component": "MarkdownPreview",
+      "props": {
+        "label": "README.md",
+        "docVersion": 0,
+        "source": [
+          "# Storefront",
+          "",
+          "A small shop on **Svelte** and `Rust`. See the [guide](https://example.com) or [Tasks](#tasks).",
+          "",
+          "## Tasks",
+          "",
+          "- [x] Cart",
+          "- [ ] Checkout",
+          "",
+          "| Branch | State |",
+          "| --- | --- |",
+          "| main | clean |",
+          "| feat/cart | 2 ahead |",
+          "",
+          "> Ship the beta before Friday."
+        ],
+        "visible": true,
+        "syncScroll": false,
+        "initialLine": 0,
+        "highlighting": true
+      }
+    }
+  },
+  {
+    "id": "markdown-preview-code",
+    "width": 560,
+    "height": 420,
+    "node": {
+      "component": "MarkdownPreview",
+      "props": {
+        "label": "README.md",
+        "docVersion": 0,
+        "source": [
+          "Highlighted code, and code in a language without colors:",
+          "",
+          "```ts",
+          "// The sum of the cart.",
+          "export const total = (items: number[]) => {",
+          "  const label = \"Total\";",
+          "  return items.reduce((sum, item) => sum + item, 0);",
+          "};",
+          "```",
+          "",
+          "```",
+          "$ bun install",
+          "```",
+          "",
+          "    indented code"
+        ],
+        "visible": true,
+        "syncScroll": false,
+        "initialLine": 0,
+        "highlighting": true
+      }
+    }
+  },
+  {
+    "id": "markdown-preview-plain-code",
+    "width": 560,
+    "height": 260,
+    "node": {
+      "component": "MarkdownPreview",
+      "props": {
+        "label": "README.md",
+        "docVersion": 3,
+        "source": [
+          "```ts",
+          "// The sum of the cart.",
+          "export const total = (items: number[]) => {",
+          "  const label = \"Total\";",
+          "  return items.reduce((sum, item) => sum + item, 0);",
+          "};",
+          "```"
+        ],
+        "visible": true,
+        "syncScroll": false,
+        "initialLine": 0,
+        "highlighting": false
+      }
+    }
+  },
+  {
+    "id": "markdown-preview-images",
+    "width": 520,
+    "height": 320,
+    "node": {
+      "component": "MarkdownPreview",
+      "props": {
+        "label": "README.md",
+        "docVersion": 0,
+        "source": [
+          "An image that may be read: <img alt=\"Dot\" width=\"48\" height=\"32\"",
+          "src=\"data:image/gif;base64,R0lGODlhAQABAPAAADN6t////ywAAAAAAQABAAACAkQBADs=\">",
+          "",
+          "A badge: ![Build](https://example.com/build.svg)",
+          "",
+          "![](../outside.png)",
+          "",
+          "![Notes](notes.pdf) and words after it."
+        ],
+        "visible": true,
+        "syncScroll": false,
+        "initialLine": 0,
+        "highlighting": true
+      }
+    }
+  },
+  {
+    "id": "markdown-preview-long-note",
+    "width": 320,
+    "height": 260,
+    "node": {
+      "component": "MarkdownPreview",
+      "props": {
+        "label": "README.md",
+        "docVersion": 0,
+        "source": ["![A chart of every visit in the last year](https://example.com/chart.png)", "", "Words under it."],
+        "visible": true,
+        "syncScroll": false,
+        "initialLine": 0,
+        "highlighting": true
+      }
+    }
+  },
+  {
+    "id": "markdown-preview-raw-html",
+    "width": 520,
+    "height": 360,
+    "node": {
+      "component": "MarkdownPreview",
+      "props": {
+        "label": "README.md",
+        "docVersion": 0,
+        "source": [
+          "<div align=\"center\">",
+          "",
+          "# Shop",
+          "",
+          "Everything in the middle.",
+          "",
+          "</div>",
+          "",
+          "<p style=\"text-align: right\">Styles are dropped.</p>",
+          "",
+          "<details open><summary>More</summary>",
+          "",
+          "Shown at once.",
+          "",
+          "</details>"
+        ],
+        "visible": true,
+        "syncScroll": false,
+        "initialLine": 0,
+        "highlighting": true
+      }
+    }
+  },
+  {
+    "id": "markdown-preview-aligned-table",
+    "width": 460,
+    "height": 220,
+    "node": {
+      "component": "MarkdownPreview",
+      "props": {
+        "label": "README.md",
+        "docVersion": 0,
+        "source": [
+          "| Left | Middle | Right |",
+          "| :--- | :---: | ---: |",
+          "| one | two | three |",
+          "| a longer cell | b | c |"
+        ],
+        "visible": true,
+        "syncScroll": false,
+        "initialLine": 0,
+        "highlighting": true
+      }
+    }
+  },
+  {
+    "id": "markdown-preview-synced",
+    "width": 480,
+    "height": 240,
+    "node": {
+      "component": "MarkdownPreview",
+      "props": {
+        "label": "README.md",
+        "docVersion": 0,
+        "source": ["## Setup", "", "Install it, then open the folder."],
+        "visible": true,
+        "syncScroll": true,
+        "initialLine": 2,
+        "highlighting": true
+      }
+    }
+  },
+  {
+    "id": "markdown-preview-long-words",
+    "width": 300,
+    "height": 260,
+    "node": {
+      "component": "MarkdownPreview",
+      "props": {
+        "label": "README.md",
+        "docVersion": 0,
+        "source": [
+          "A path such as `/Users/shop/storefront/packages/checkout/src/components` wraps, and so does",
+          "AnExtremelyLongWordWithoutASingleSpaceInItThatIsWiderThanThePage."
+        ],
+        "visible": true,
+        "syncScroll": false,
+        "initialLine": 0,
+        "highlighting": true
+      }
+    }
+  },
+  {
+    "id": "markdown-preview-empty",
+    "width": 360,
+    "height": 140,
+    "node": {
+      "component": "MarkdownPreview",
+      "props": {
+        "label": "README.md",
+        "docVersion": 0,
+        "source": [""],
+        "visible": true,
+        "syncScroll": false,
+        "initialLine": 0,
+        "highlighting": true
+      }
+    }
+  },
+  {
+    "id": "markdown-preview-hidden",
+    "width": 360,
+    "height": 140,
+    "node": {
+      "component": "MarkdownPreview",
+      "props": {
+        "label": "README.md",
+        "docVersion": 0,
+        "source": ["# Not on screen"],
+        "visible": false,
+        "syncScroll": false,
+        "initialLine": 0,
+        "highlighting": true
+      }
+    }
+  }
+]

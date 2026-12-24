@@ -6,6 +6,8 @@ final class NMarkdownPlace: @unchecked Sendable {
     var origin = CGPoint.zero
     var width: CGFloat?
     var sheet: NMarkdownSheet?
+    /// The folds the reader turned in it.
+    var turned: Set<Int> = []
 }
 
 /// What of a page needs views of its own at its width.
@@ -67,6 +69,7 @@ struct NMarkdownFrame: Layout {
             place.sheet = sheet
             report.report(NMarkdownNeeds(sheet))
         }
+        place.turned = turned
         place.origin = bounds.origin
         place.width = bounds.width
         for view in subviews {
