@@ -122,7 +122,10 @@ public struct NAppShell<
             filled(editor, spills: !look.rounded).layoutValue(key: NAppShellPartKey.self, value: .editor)
             if !NSlot.isLeftOut(bottom) {
                 // Kept while hidden, so what runs in it (parked terminals) keeps running.
-                panel(bottom, .bottom, label: "Bottom panel", hidden: bottomHidden)
+                panel(bottom, .bottom, label: "Bottom panel")
+                    .opacity(bottomHidden ? 0 : 1)
+                    .allowsHitTesting(!bottomHidden)
+                    .accessibilityHidden(bottomHidden)
             }
             if plan.right != nil {
                 panel(right, .right, label: "Right panel")
@@ -191,15 +194,10 @@ public struct NAppShell<
         .layoutValue(key: NAppShellPartKey.self, value: .panels)
     }
 
-    private func panel(
-        _ content: some View, _ panel: NShellPanel, label: String, hidden: Bool = false
-    ) -> some View {
+    private func panel(_ content: some View, _ panel: NShellPanel, label: String) -> some View {
         filled(content)
-            .opacity(hidden ? 0 : 1)
-            .allowsHitTesting(!hidden)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
-            .accessibilityHidden(hidden)
             .layoutValue(key: NAppShellPartKey.self, value: .panel(panel))
     }
 
