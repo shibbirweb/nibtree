@@ -145,15 +145,13 @@ public struct NList<Item, Row: View, Empty: View>: View {
                 .focused($focused)
                 .onKeyPress(phases: [.down, .repeat]) { press in actions.key(press, fromField: false) }
                 .onCommand(#selector(NSText.selectAll(_:)), perform: actions.multiple ? { actions.selectAll() } : nil)
-                .onChange(of: focused) { _, now in
-                    if now {
+                .onChange(of: NListWatched(focused: focused, current: actions.currentKey), initial: true) { _, now in
+                    if now.focused {
                         used = true
                     }
-                }
-                .onChange(of: actions.currentKey, initial: true) { _, now in
                     // A driving field always has a row highlighted, like a combobox.
-                    if actions.drives, actions.selected.wrappedValue != now {
-                        actions.selected.wrappedValue = now
+                    if actions.drives, actions.selected.wrappedValue != now.current {
+                        actions.selected.wrappedValue = now.current
                     }
                 }
         } else {

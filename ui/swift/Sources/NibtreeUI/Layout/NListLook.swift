@@ -11,6 +11,12 @@ struct NListRun: LayoutValueKey {
     static let defaultValue = 1
 }
 
+/// What a list acts on when it changes: the keyboard's focus and the current row.
+struct NListWatched: Equatable {
+    let focused: Bool
+    let current: String?
+}
+
 /// One drawn row: its item's place and id.
 struct NListSlot: Identifiable {
     let index: Int

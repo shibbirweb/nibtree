@@ -1,3 +1,4 @@
+import AppKit
 import NibtreeUI
 import SwiftUI
 
@@ -7,6 +8,8 @@ extension SpeedProbe {
         Case("if, one side") { ProbeIf(on: true, deep: false) },
         Case("if in if") { ProbeIf(on: true, deep: true) },
         Case("modifier") { ProbeBox().modifier(ProbePlain()) },
+        Case("onCommand") { ProbeBox().onCommand(#selector(NSText.selectAll(_:)), perform: nil) },
+        Case("coordinateSpace") { ProbeBox().coordinateSpace(.named("probe")) },
         Case("focused only") { ProbeFocusKinds(kind: .only) },
         Case("focusable, focused") { ProbeFocusKinds(kind: .both) },
         Case("focusable, focused equals") { ProbeFocusKinds(kind: .equals) },
