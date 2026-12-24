@@ -21,7 +21,7 @@ pub fn prepare(args: &[String]) -> Option<i32> {
     // Before the command line tool, which looks for the running app in this folder.
     nibtree_cli::home::use_dir_name(nibtree_cli::home::NATIVE_DIR_NAME);
     if args.first().map(String::as_str) == Some("cli") {
-        return Some(crate::mcp::cli::run(&args[1..]));
+        return Some(nibtree_cli::run(&args[1..]));
     }
     crate::git::repo::configure_libgit2();
     None

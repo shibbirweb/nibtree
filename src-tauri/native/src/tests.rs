@@ -105,11 +105,12 @@ fn a_reply_of_several_megabytes_arrives_whole() {
 #[test]
 fn raw_bytes_reach_the_command() {
     let client = Client::start();
+    let tab_path = if cfg!(windows) { "C:/a b/ü.txt" } else { "/a b/ü.txt" };
     let text = "línea one\n\"two\" 日本\n";
-    let raw = format!("{}\n{text}", json!({ "tabPath": "/a b/ü.txt", "workspaceId": "w" })).into_bytes();
+    let raw = format!("{}\n{text}", json!({ "tabPath": tab_path, "workspaceId": "w" })).into_bytes();
     let call_id = client.send(BridgeCall { command: b"unsaved_write".to_vec(), raw, ..BridgeCall::default() });
     client.recorder.answer(call_id).unwrap();
-    let kept = client.call("unsaved_read", json!({ "tabPath": "/a b/ü.txt" })).unwrap();
+    let kept = client.call("unsaved_read", json!({ "tabPath": tab_path })).unwrap();
     assert!(kept.to_string().contains("日本"), "{kept}");
 }
 
