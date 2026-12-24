@@ -1,5 +1,5 @@
-<!-- TerminalView in a parity scenario: `output` is what a shell wrote, by lines, `retry: true` stands for `onretry`, and
-     its children are the overlays. The page is marked as waiting until xterm has loaded and drawn the output. -->
+<!-- TerminalView in a parity scenario: `output` is what a shell wrote, by lines, `retry: true` stands for `onretry`,
+     and its children are the overlays. The page is marked as waiting until xterm has loaded and drawn the output. -->
 <script lang="ts">
   import type { Terminal } from "@xterm/xterm";
   import type { ScenarioNode as NodeData } from "../../../../swift/scripts/parity/scenario";

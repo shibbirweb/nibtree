@@ -16,11 +16,11 @@
   - Cells are sized as in xterm's DOM renderer: 15 points high with Menlo 13, from the rounded ascent and descent. The
     app's own screenshot has 36 pixel rows at line height 1.2, which fits only that.
 - Files (under `ui/swift`):
-  - New in `Sources/NibtreeUI`: `Components/NTerminalView.swift` and `NTerminal.swift`; `Logic/NTerminalCell.swift`,
+  - New in `Sources/NibtreeUI`: `Components/NTerminalView.swift`; `Logic/NTerminalCell.swift`,
     `NTerminalParser.swift`, `NTerminalGrid.swift`, `NTerminalReflow.swift`, `NTerminalCore.swift`,
     `NTerminalCommands.swift`, `NTerminalModes.swift`, `NTerminalKey.swift` and `NTerminalSelection.swift`;
-    `Layout/NTerminalInk.swift`, `NTerminalViewLook.swift`, `NTerminalStill.swift`, `NTerminalSurfaceView.swift`,
-    `NTerminalSurfacePointer.swift` and `NTerminalSurfaceInput.swift`.
+    `Layout/NTerminal.swift`, `NTerminalInk.swift`, `NTerminalViewLook.swift`, `NTerminalStill.swift`,
+    `NTerminalSurfaceView.swift`, `NTerminalSurfacePointer.swift` and `NTerminalSurfaceInput.swift`.
   - Changed there: `Components/NTerminalScreen.swift` (it can show a terminal's canvas under its words).
   - `Sources/NibtreeShowcase`: `StoriesTerminalView.swift` and `Parity/Groups/EditorTerminalView.swift` (new);
     `StoriesNavigation.swift`, `Parity/Groups/EditorNode.swift` and `EditorNodeView.swift` (changed).
