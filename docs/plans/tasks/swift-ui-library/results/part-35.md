@@ -33,3 +33,4 @@
   - By hand in the story: drag in one row, near its edges and across wrapped rows, Escape during a drag, the wheel,
     middle and right click, a double click on the preview tab.
 - CI: see the pull request; only the two frontend jobs run.
+- PR: #248 (draft, into `feat/GM-146-swift-ui-library`).
