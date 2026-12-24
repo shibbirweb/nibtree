@@ -68,13 +68,35 @@ public struct NMarkdownPreview: View {
             model.listen()
         }
         .onDisappear { model.leave() }
-        .onChange(of: props.docVersion) { model.edited() }
-        .onChange(of: props.visible) { model.edited() }
-        .onChange(of: props.syncScroll) { model.listen() }
-        .onChange(of: props.view.map { ObjectIdentifier($0) }) { model.listen() }
-        .onChange(of: palette.isDark) { model.redrawDiagrams() }
+        // One watch on all of them: each costs as much as the page's canvas.
+        .onChange(of: NMarkdownPreviewWatched(props, isDark: palette.isDark)) { before, now in
+            if now.docVersion != before.docVersion || now.visible != before.visible {
+                model.edited()
+            }
+            if now.syncScroll != before.syncScroll || now.view != before.view {
+                model.listen()
+            }
+            if now.isDark != before.isDark {
+                model.redrawDiagrams()
+            }
+        }
         .layoutValue(key: NStackGrows.self, value: true)
         .layoutValue(key: NStackShrinks.self, value: true)
+    }
+}
+
+/// What a preview acts on when it changes.
+private struct NMarkdownPreviewWatched: Equatable {
+    let docVersion: Int
+    let visible, syncScroll, isDark: Bool
+    let view: ObjectIdentifier?
+
+    init(_ props: NMarkdownPreviewProps, isDark: Bool) {
+        docVersion = props.docVersion
+        visible = props.visible
+        syncScroll = props.syncScroll
+        view = props.view.map { ObjectIdentifier($0) }
+        self.isDark = isDark
     }
 }
 
