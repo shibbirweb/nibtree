@@ -53,6 +53,25 @@ struct NCodeBlockFrame: Layout {
     }
 }
 
+/// The words as a view of their own: once they scroll, or can be selected.
+struct NCodeBlockContent: View {
+    let look: NCodeBlockLook
+    let scrolls: Bool
+    let live: Bool
+
+    var body: some View {
+        if scrolls {
+            ScrollView(look.axes) {
+                NCodeBlockPage(look: look, live: live)
+            }
+            .scrollBounceBehavior(.basedOnSize, axes: [.horizontal, .vertical])
+            .defaultScrollAnchor(.topLeading)
+        } else {
+            NCodeBlockPage(look: look, live: true)
+        }
+    }
+}
+
 /// The text inside its padding, which scrolls with it as on the web: drawn, or selectable once `live`.
 struct NCodeBlockPage: View {
     let look: NCodeBlockLook

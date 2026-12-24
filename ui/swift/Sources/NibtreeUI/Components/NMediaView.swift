@@ -61,21 +61,21 @@ public struct NMediaView<Actions: View>: View {
                     picture(natural, room: room.size)
                 }
             }
+        } else if kind == .binary {
+            if message.isEmpty {
+                card
+            } else {
+                NMediaMessage(text: message, fills: true)
+            }
         } else {
             NMediaViewLook.column {
-                if kind != .binary {
-                    bar(fitted: 1)
-                }
-                if !message.isEmpty {
-                    NMediaMessage(text: message)
-                } else if kind == .image {
-                    NMediaMessage(text: "This image could not be shown.")
-                } else if kind == .pdf {
+                bar(fitted: 1)
+                if kind == .pdf, message.isEmpty {
                     NMediaPdf(src: src, name: name)
                         .layoutValue(key: NStackGrows.self, value: true)
                         .layoutValue(key: NStackShrinks.self, value: true)
                 } else {
-                    card
+                    NMediaMessage(text: message.isEmpty ? "This image could not be shown." : message)
                 }
             }
         }
@@ -121,8 +121,6 @@ public struct NMediaView<Actions: View>: View {
             }
             actions
         }
-        .layoutValue(key: NStackGrows.self, value: true)
-        .layoutValue(key: NStackShrinks.self, value: true)
         .accessibilityElement(children: .contain)
     }
 }

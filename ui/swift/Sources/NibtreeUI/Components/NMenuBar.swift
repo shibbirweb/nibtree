@@ -50,7 +50,7 @@ public struct NMenuBar: View {
 
     public var body: some View {
         let (look, hot, focus, opened) = (look, hovered, current, shown?.index)
-        NMenuBarFrame(look: look) {
+        NMenuBarFrame(look: look, opened: opened.map { look.frames[$0] }) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, _ in
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette
@@ -61,6 +61,7 @@ public struct NMenuBar: View {
                     }
                 }
             }
+            mark
         }
         .onContinuousHover { phase in
             switch phase {
@@ -91,7 +92,6 @@ public struct NMenuBar: View {
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
         }
-        .overlay(alignment: .topLeading) { mark }
     }
 
     /// The open menu, unless the menus changed and it is gone.
@@ -112,7 +112,6 @@ public struct NMenuBar: View {
             }
             .id(shown.index)
             .frame(width: frame.width, height: frame.height)
-            .offset(x: frame.minX, y: frame.minY)
         }
     }
 

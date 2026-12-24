@@ -42,14 +42,8 @@ public struct NCodeBlock: View {
         let look = look
         NCodeBlockFrame(look: look, overflow: scrolls ? nil : NOptionListOverflow(scrolls: $scrolls)) {
             NCodeBlockFace(look: look, words: !scrolls && !live)
-            if scrolls {
-                ScrollView(look.axes) {
-                    NCodeBlockPage(look: look, live: live)
-                }
-                .scrollBounceBehavior(.basedOnSize, axes: [.horizontal, .vertical])
-                .defaultScrollAnchor(.topLeading)
-            } else if live {
-                NCodeBlockPage(look: look, live: true)
+            if scrolls || live {
+                NCodeBlockContent(look: look, scrolls: scrolls, live: live)
             }
         }
         .onHover { inside in
