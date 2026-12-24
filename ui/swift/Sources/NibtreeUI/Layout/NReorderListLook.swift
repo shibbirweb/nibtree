@@ -165,16 +165,6 @@ struct NReorderListRows: Layout {
         return sizes
     }
 
-    /// A height SwiftUI rounded up to a device pixel, with the fraction of the text area in it: all else in such a
-    /// block is a whole number of points high.
-    static func exact(_ height: CGFloat, bottom: CGFloat?) -> CGFloat {
-        guard let bottom else {
-            return height
-        }
-        let exact = height.rounded(.down) + bottom - bottom.rounded(.down)
-        return exact > height ? exact - 1 : exact
-    }
-
     /// Places everything for this width, once.
     private func measure(_ subviews: Subviews, width: CGFloat?, cache: inout Cache) {
         guard cache.width != .some(width) else {
@@ -185,10 +175,9 @@ struct NReorderListRows: Layout {
         var (y, widest): (CGFloat, CGFloat) = (0, 0)
         /// A heading or a detail: a block as wide as the list.
         func block(_ index: Int) {
-            let size = subviews[index].dimensions(in: ProposedViewSize(width: width, height: nil))
-            let height = Self.exact(size.height, bottom: size[explicit: .nibtreeExactBottom])
-            frames[index] = CGRect(x: 0, y: y, width: width ?? size.width, height: height)
-            y += height
+            let size = subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil))
+            frames[index] = CGRect(x: 0, y: y, width: width ?? size.width, height: size.height)
+            y += size.height
             widest = max(widest, size.width)
         }
         for item in items(subviews) {

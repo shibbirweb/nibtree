@@ -37,13 +37,3 @@ struct NStackMargin: LayoutValueKey, Equatable {
 struct NExactHeight: LayoutValueKey {
     static let defaultValue: CGFloat? = nil
 }
-
-/// The bottom of a view whose height SwiftUI rounded up, for a layout that does not hold the view itself: the guide goes
-/// up through the stacks around it. `NReorderList` takes the height of a message box under a row from it.
-extension VerticalAlignment {
-    private enum ExactBottom: AlignmentID {
-        static func defaultValue(in context: ViewDimensions) -> CGFloat { context.height }
-    }
-
-    static let nibtreeExactBottom = VerticalAlignment(ExactBottom.self)
-}
