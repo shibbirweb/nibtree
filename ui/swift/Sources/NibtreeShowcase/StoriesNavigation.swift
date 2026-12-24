@@ -95,6 +95,7 @@ extension Stories {
         Story("MarkdownPreview", group: "Editor") { MarkdownPreviewStory() },
         Story("MarkdownEditor", group: "Editor") { MarkdownEditorStory() },
         Story("CodeEditor", group: "Editor") { CodeEditorStory() },
+        Story("MergeConnector", group: "Editor") { MergeConnectorStory() },
     ]
 }
 

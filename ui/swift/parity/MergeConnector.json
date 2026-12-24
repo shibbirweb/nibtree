@@ -1,0 +1,290 @@
+[
+  {
+    "id": "merge-connector-sides",
+    "width": 130,
+    "height": 160,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "gap": "md", "grow": true },
+      "children": [
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "modified", "aTop": 4, "aBottom": 22, "bTop": 4, "bBottom": 22 },
+              { "index": 1, "kind": "conflict", "aTop": 40, "aBottom": 76, "bTop": 30, "bBottom": 48 },
+              { "index": 2, "kind": "added", "aTop": 100, "aBottom": 136, "bTop": 70, "bBottom": 70 },
+              { "index": 3, "kind": "deleted", "aTop": 150, "aBottom": 150, "bTop": 100, "bBottom": 136 }
+            ],
+            "side": "left",
+            "apply": true,
+            "ignore": true
+          }
+        },
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "modified", "aTop": 4, "aBottom": 22, "bTop": 4, "bBottom": 22 },
+              { "index": 1, "kind": "conflict", "aTop": 40, "aBottom": 76, "bTop": 30, "bBottom": 48 },
+              { "index": 2, "kind": "added", "aTop": 100, "aBottom": 136, "bTop": 70, "bBottom": 70 },
+              { "index": 3, "kind": "deleted", "aTop": 150, "aBottom": 150, "bTop": 100, "bBottom": 136 }
+            ],
+            "side": "right",
+            "apply": true,
+            "ignore": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "merge-connector-titles",
+    "width": 130,
+    "height": 160,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "gap": "md", "grow": true },
+      "children": [
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "added", "aTop": 10, "aBottom": 46, "bTop": 20, "bBottom": 20, "append": true },
+              { "index": 1, "kind": "modified", "aTop": 70, "aBottom": 88, "bTop": 60, "bBottom": 114 }
+            ],
+            "side": "left",
+            "apply": true,
+            "revert": true,
+            "applyTitle": "Stage this change",
+            "revertTitle": "Revert this change"
+          }
+        },
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "modified", "aTop": 4, "aBottom": 22, "bTop": 4, "bBottom": 22 },
+              { "index": 1, "kind": "conflict", "aTop": 40, "aBottom": 76, "bTop": 30, "bBottom": 48 },
+              { "index": 2, "kind": "added", "aTop": 100, "aBottom": 136, "bTop": 70, "bBottom": 70 }
+            ],
+            "side": "right",
+            "revert": true,
+            "revertTitle": "Take back this change, and leave every other one in the file as it is"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "merge-connector-three",
+    "width": 130,
+    "height": 160,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "gap": "md", "grow": true },
+      "children": [
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "modified", "aTop": 4, "aBottom": 22, "bTop": 4, "bBottom": 22 },
+              { "index": 1, "kind": "conflict", "aTop": 40, "aBottom": 76, "bTop": 30, "bBottom": 48 },
+              { "index": 2, "kind": "added", "aTop": 100, "aBottom": 136, "bTop": 70, "bBottom": 70 }
+            ],
+            "side": "left",
+            "apply": true,
+            "ignore": true,
+            "revert": true
+          }
+        },
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "modified", "aTop": 4, "aBottom": 22, "bTop": 4, "bBottom": 22 },
+              { "index": 1, "kind": "conflict", "aTop": 40, "aBottom": 76, "bTop": 30, "bBottom": 48 },
+              { "index": 2, "kind": "added", "aTop": 100, "aBottom": 136, "bTop": 70, "bBottom": 70 }
+            ],
+            "side": "right",
+            "apply": true,
+            "ignore": true,
+            "revert": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "merge-connector-colors",
+    "width": 130,
+    "height": 160,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "gap": "md", "grow": true },
+      "children": [
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "modified", "aTop": 4, "aBottom": 22, "bTop": 4, "bBottom": 22 },
+              { "index": 1, "kind": "conflict", "aTop": 40, "aBottom": 76, "bTop": 30, "bBottom": 48 },
+              { "index": 2, "kind": "added", "aTop": 100, "aBottom": 136, "bTop": 70, "bBottom": 70 },
+              { "index": 3, "kind": "deleted", "aTop": 150, "aBottom": 150, "bTop": 100, "bBottom": 136 }
+            ],
+            "side": "left",
+            "colors": "kinds"
+          }
+        },
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "modified", "aTop": 4, "aBottom": 22, "bTop": 4, "bBottom": 22 },
+              { "index": 1, "kind": "conflict", "aTop": 40, "aBottom": 76, "bTop": 30, "bBottom": 48 },
+              { "index": 2, "kind": "added", "aTop": 100, "aBottom": 136, "bTop": 70, "bBottom": 70 },
+              { "index": 3, "kind": "deleted", "aTop": 150, "aBottom": 150, "bTop": 100, "bBottom": 136 }
+            ],
+            "side": "left",
+            "colors": "oldToNew"
+          }
+        },
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "modified", "aTop": 4, "aBottom": 22, "bTop": 4, "bBottom": 22 },
+              { "index": 1, "kind": "conflict", "aTop": 40, "aBottom": 76, "bTop": 30, "bBottom": 48 },
+              { "index": 2, "kind": "added", "aTop": 100, "aBottom": 136, "bTop": 70, "bBottom": 70 },
+              { "index": 3, "kind": "deleted", "aTop": 150, "aBottom": 150, "bTop": 100, "bBottom": 136 }
+            ],
+            "side": "left",
+            "colors": "newToOld"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "merge-connector-edges",
+    "width": 170,
+    "height": 120,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "gap": "md", "grow": true },
+      "children": [
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "modified", "aTop": -60, "aBottom": -20, "bTop": -40, "bBottom": 10 },
+              { "index": 1, "kind": "conflict", "aTop": 30.25, "aBottom": 48.75, "bTop": 52.4, "bBottom": 71.6 },
+              { "index": 2, "kind": "added", "aTop": 110, "aBottom": 190, "bTop": 130, "bBottom": 175 }
+            ],
+            "side": "left",
+            "apply": true
+          }
+        },
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "modified", "aTop": -60, "aBottom": -20, "bTop": -40, "bBottom": 10 },
+              { "index": 1, "kind": "conflict", "aTop": 30.25, "aBottom": 48.75, "bTop": 52.4, "bBottom": 71.6 },
+              { "index": 2, "kind": "added", "aTop": 110, "aBottom": 190, "bTop": 130, "bBottom": 175 }
+            ],
+            "side": "right",
+            "apply": true,
+            "ignore": true
+          }
+        },
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [
+              { "index": 0, "kind": "modified", "aTop": -60, "aBottom": -20, "bTop": -40, "bBottom": 10 },
+              { "index": 1, "kind": "conflict", "aTop": 30.25, "aBottom": 48.75, "bTop": 52.4, "bBottom": 71.6 },
+              { "index": 2, "kind": "added", "aTop": 110, "aBottom": 190, "bTop": 130, "bBottom": 175 }
+            ],
+            "side": "left",
+            "colors": "oldToNew"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "merge-connector-flat",
+    "width": 130,
+    "height": 60,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "gap": "md", "grow": true },
+      "children": [
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [{ "index": 0, "kind": "deleted", "aTop": 20, "aBottom": 20, "bTop": 20, "bBottom": 20 }],
+            "side": "left",
+            "colors": "kinds"
+          }
+        },
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [{ "index": 0, "kind": "deleted", "aTop": 20, "aBottom": 20, "bTop": 20, "bBottom": 20 }],
+            "side": "left",
+            "colors": "newToOld"
+          }
+        },
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [{ "index": 0, "kind": "deleted", "aTop": 20, "aBottom": 20, "bTop": 40, "bBottom": 40 }],
+            "side": "left",
+            "colors": "newToOld"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "merge-connector-empty",
+    "width": 130,
+    "height": 60,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "gap": "md", "grow": true },
+      "children": [
+        { "component": "MergeConnector", "props": { "ribbons": [], "side": "left", "apply": true } },
+        { "component": "MergeConnector", "props": { "ribbons": [], "side": "right" } }
+      ]
+    }
+  },
+  {
+    "id": "merge-connector-stretched",
+    "width": 300,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "gap": "none" },
+      "children": [
+        {
+          "component": "MergeConnector",
+          "props": {
+            "ribbons": [{ "index": 0, "kind": "modified", "aTop": 2, "aBottom": 20, "bTop": 2, "bBottom": 38 }],
+            "side": "left",
+            "apply": true
+          }
+        },
+        {
+          "component": "Stack",
+          "props": { "gap": "md", "padding": "md" },
+          "children": [
+            { "component": "Text", "text": "const total = sum(items);" },
+            { "component": "Text", "text": "return total;" }
+          ]
+        }
+      ]
+    }
+  }
+]
