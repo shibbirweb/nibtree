@@ -34,11 +34,20 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
     private let sidebar: () -> Sidebar
     private let footnote: () -> Footnote
     private let actions: () -> Actions
-    @State private var watch = NDialogWatch()
-    @State private var scrolls = false
-    /// How far it was moved from its centered place; kept while it is closed, as on the web.
-    @State private var offset = CGSize.zero
-    @State private var move: NDialogMove?
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let watch: NDialogWatch
+        var scrolls: Bool = false
+        /// How far it was moved from its centered place; kept while it is closed, as on the web.
+        var offset: CGSize = CGSize.zero
+        var move: NDialogMove?
+    }
+
+    @State private var kept = Kept(watch: NDialogWatch())
+    private var watch: NDialogWatch { kept.watch }
+    private var scrolls: Bool { get { kept.scrolls } nonmutating set { kept.scrolls = newValue } }
+    private var offset: CGSize { get { kept.offset } nonmutating set { kept.offset = newValue } }
+    private var move: NDialogMove? { get { kept.move } nonmutating set { kept.move = newValue } }
     @FocusState private var focused: Bool
     @Environment(\.nibtreePalette) private var palette
 
@@ -153,7 +162,7 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
     }
 
     /// Hears when the body does not fit, until it scrolls.
-    private var overflow: NOptionListOverflow? { scrolls ? nil : NOptionListOverflow(scrolls: $scrolls) }
+    private var overflow: NOptionListOverflow? { scrolls ? nil : NOptionListOverflow(scrolls: $kept.scrolls) }
 
     /// Whether a head draws the title, with an icon, a subtitle or a close button.
     private var hasHead: Bool {
@@ -193,6 +202,20 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
 
     @ViewBuilder
     private func column(_ look: NDialogLook, _ flow: NDialogFlow) -> some View {
+        if drawsTitle, !scrolls, variant != .panel {
+            // A question or a small form, as most are: only what it always has.
+            toolbar().layoutValue(key: NDialogPart.self, value: .toolbar)
+            content().layoutValue(key: NDialogPart.self, value: .body)
+        } else {
+            topOf(look, flow)
+        }
+        footnote().layoutValue(key: NDialogPart.self, value: .footnote)
+        actions().layoutValue(key: NDialogPart.self, value: .actions)
+    }
+
+    /// The title or head, the toolbar, and the body, which may scroll.
+    @ViewBuilder
+    private func topOf(_ look: NDialogLook, _ flow: NDialogFlow) -> some View {
         if hasHead {
             NDialogHead(
                 title: title, subtitle: subtitle, icon: icon, iconTone: iconTone,
@@ -209,8 +232,6 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
         } else {
             content().layoutValue(key: NDialogPart.self, value: .body)
         }
-        footnote().layoutValue(key: NDialogPart.self, value: .footnote)
-        actions().layoutValue(key: NDialogPart.self, value: .actions)
     }
 
     /// The title that moves the dialog, as wide as its column, to be grabbed anywhere on its line.

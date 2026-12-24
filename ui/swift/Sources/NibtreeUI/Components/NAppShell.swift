@@ -39,12 +39,20 @@ public struct NAppShell<
     private let rightBar: RightBar
     private let statusBar: Status
 
-    /// The sizes without a binding.
-    @State private var own = NAppShellSizes()
-    @State private var measure = NAppShellMeasure()
-    /// The handles draw nothing until pointed at, so they are made the first time the pointer enters the shell, or
-    /// always for VoiceOver.
-    @State private var interactive = false
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let measure: NAppShellMeasure
+        /// The sizes without a binding.
+        var own: NAppShellSizes = NAppShellSizes()
+        /// The handles draw nothing until pointed at, so they are made the first time the pointer enters the shell, or
+        /// always for VoiceOver.
+        var interactive: Bool = false
+    }
+
+    @State private var kept = Kept(measure: NAppShellMeasure())
+    private var measure: NAppShellMeasure { kept.measure }
+    private var own: NAppShellSizes { get { kept.own } nonmutating set { kept.own = newValue } }
+    private var interactive: Bool { get { kept.interactive } nonmutating set { kept.interactive = newValue } }
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     /// `sidebarWidth`, `rightWidth` and `bottomHeight` are points (data: the panels' dragged sizes).
@@ -85,9 +93,9 @@ public struct NAppShell<
         self.statusBar = statusBar()
     }
 
-    private var sidebarSize: Binding<Double> { sidebarWidth ?? $own.sidebar }
-    private var rightSize: Binding<Double> { rightWidth ?? $own.right }
-    private var bottomSize: Binding<Double> { bottomHeight ?? $own.bottom }
+    private var sidebarSize: Binding<Double> { sidebarWidth ?? $kept.own.sidebar }
+    private var rightSize: Binding<Double> { rightWidth ?? $kept.own.right }
+    private var bottomSize: Binding<Double> { bottomHeight ?? $kept.own.bottom }
 
     private var plan: NShellPlan {
         NShellPlan(
@@ -105,18 +113,9 @@ public struct NAppShell<
         ) {
             window
             panels
-            // The parts as wide as the window and the bars stand in the shell's own layout.
-            header.layoutValue(key: NAppShellPartKey.self, value: .header)
-            banners
-                .environment(\.nibtreeInShellFrame, look.rounded)
-                .layoutValue(key: NAppShellPartKey.self, value: .banners)
-            statusBar.layoutValue(key: NAppShellPartKey.self, value: .statusBar)
-            leftBar
-                .environment(\.nibtreeInShellFrame, look.rounded)
-                .layoutValue(key: NAppShellPartKey.self, value: .leftBar)
-            rightBar
-                .environment(\.nibtreeInShellFrame, look.rounded)
-                .layoutValue(key: NAppShellPartKey.self, value: .rightBar)
+            if hasEdges {
+                edges
+            }
             if plan.sidebar != nil {
                 panel(sidebar, .sidebar, label: "Left panel")
             }
@@ -140,6 +139,28 @@ public struct NAppShell<
         }
         .layoutValue(key: NStackGrows.self, value: height.points == nil)
         .layoutValue(key: NStackAlignSelf.self, value: .stretch)
+    }
+
+    /// Whether there is anything around the panels: one choice for all five slots.
+    private var hasEdges: Bool {
+        !(NSlot.isLeftOut(header) && NSlot.isLeftOut(banners) && NSlot.isLeftOut(statusBar)
+            && NSlot.isLeftOut(leftBar) && NSlot.isLeftOut(rightBar))
+    }
+
+    /// The parts as wide as the window and the bars, whose views stand in the shell's own layout.
+    @ViewBuilder
+    private var edges: some View {
+        header.layoutValue(key: NAppShellPartKey.self, value: .header)
+        banners
+            .environment(\.nibtreeInShellFrame, look.rounded)
+            .layoutValue(key: NAppShellPartKey.self, value: .banners)
+        statusBar.layoutValue(key: NAppShellPartKey.self, value: .statusBar)
+        leftBar
+            .environment(\.nibtreeInShellFrame, look.rounded)
+            .layoutValue(key: NAppShellPartKey.self, value: .leftBar)
+        rightBar
+            .environment(\.nibtreeInShellFrame, look.rounded)
+            .layoutValue(key: NAppShellPartKey.self, value: .rightBar)
     }
 
     private var window: some View {

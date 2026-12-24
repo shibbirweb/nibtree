@@ -30,10 +30,18 @@ public struct NRichEditorHost<Content: View>: View {
     private let content: Content
     private var onready: NElementView.Ready?
     private var controller: NRichEditorHostControl?
-    @State private var core = NRichEditorHostCore()
-    @State private var overflows = false
-    /// The app asked for the keyboard in a page that had no AppKit view for it.
-    @State private var probed = false
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let core: NRichEditorHostCore
+        var overflows: Bool = false
+        /// The app asked for the keyboard in a page that had no AppKit view for it.
+        var probed: Bool = false
+    }
+
+    @State private var kept = Kept(core: NRichEditorHostCore())
+    private var core: NRichEditorHostCore { kept.core }
+    private var overflows: Bool { get { kept.overflows } nonmutating set { kept.overflows = newValue } }
+    private var probed: Bool { get { kept.probed } nonmutating set { kept.probed = newValue } }
 
     public init(
         label: String, status: String = "", notice: String = "", variant: Variant = .editor,
@@ -62,9 +70,9 @@ public struct NRichEditorHost<Content: View>: View {
         let scrolls = overflows || onready != nil
         core.handlers = handlers
         core.control = controller
-        controller?.mount = { [probed = $probed] in probed.wrappedValue = true }
+        controller?.mount = { [probed = $kept.probed] in probed.wrappedValue = true }
         return NRichEditorHostFrame(
-            look: look, overflow: scrolls ? nil : NOptionListOverflow(scrolls: $overflows)
+            look: look, overflow: scrolls ? nil : NOptionListOverflow(scrolls: $kept.overflows)
         ) {
             NRichEditorHostFace(look: look, words: !scrolls)
             if scrolls {

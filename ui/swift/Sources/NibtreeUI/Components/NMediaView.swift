@@ -104,8 +104,13 @@ public struct NMediaView<Actions: View>: View {
             if kind == .image {
                 NZoomBar(zoom: zoom, fitted: fitted, disabled: natural == nil)
             }
-            NText(NZoom.mediaInfo(natural, info), tone: .dim, size: .small)
-                .layoutValue(key: NMediaBarEnd.self, value: true)
+            // What follows the info stands at the end too, so it keeps its place without words.
+            let words = NZoom.mediaInfo(natural, info)
+            if words.isEmpty {
+                Color.clear.frame(width: 0, height: 0).layoutValue(key: NMediaBarEnd.self, value: true)
+            } else {
+                NText(words, tone: .dim, size: .small).layoutValue(key: NMediaBarEnd.self, value: true)
+            }
             actions
         }
         .accessibilityElement(children: .contain)

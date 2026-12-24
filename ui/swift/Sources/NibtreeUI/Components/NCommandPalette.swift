@@ -43,14 +43,24 @@ public struct NCommandPalette<
     private let replace: () -> Replace
     private let footer: () -> Footer
     private var controller: NCommandPaletteControl?
-    @State private var ownQuery = ""
-    @State private var watch = NCommandPaletteWatch()
-    /// Counts what moved the highlight, which `watch` holds: remembering it for the items on show draws nothing.
-    @State private var moves = 0
-    /// The field is a text field, once the palette is on screen.
-    @State private var editing = false
-    /// The rows did not fit once.
-    @State private var overflows = false
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let watch: NCommandPaletteWatch
+        var ownQuery: String = ""
+        /// Counts what moved the highlight, which `watch` holds: remembering it for the items on show draws nothing.
+        var moves: Int = 0
+        /// The field is a text field, once the palette is on screen.
+        var editing: Bool = false
+        /// The rows did not fit once.
+        var overflows: Bool = false
+    }
+
+    @State private var kept = Kept(watch: NCommandPaletteWatch())
+    private var watch: NCommandPaletteWatch { kept.watch }
+    private var ownQuery: String { get { kept.ownQuery } nonmutating set { kept.ownQuery = newValue } }
+    private var moves: Int { get { kept.moves } nonmutating set { kept.moves = newValue } }
+    private var editing: Bool { get { kept.editing } nonmutating set { kept.editing = newValue } }
+    private var overflows: Bool { get { kept.overflows } nonmutating set { kept.overflows = newValue } }
 
     public init(
         open: Binding<Bool> = .constant(true), items: [NPaletteItem] = [], query: Binding<String>? = nil,
@@ -164,7 +174,7 @@ public struct NCommandPalette<
         }
         // Not `self`, which holds the control.
         let (items, query, preferred) = (items, text, preferred)
-        let (moves, watch) = ($moves, watch)
+        let (moves, watch) = ($kept.moves, watch)
         controller.move = { step in
             Self.move(moves, by: step, items: items, query: query, preferred: preferred, watch: watch)
         }
@@ -199,7 +209,7 @@ public struct NCommandPalette<
         }
         switch action {
         case .step(let step):
-            Self.move($moves, by: step, items: items, query: text, preferred: preferred, watch: watch)
+            Self.move($kept.moves, by: step, items: items, query: text, preferred: preferred, watch: watch)
         case .pick:
             onpick?(items[index])
         case .close:
@@ -227,7 +237,7 @@ public struct NCommandPalette<
         let scrolls = !ownList && (overflows || look.alwaysScrolls)
         return NCommandPalettePopup(
             look: look, ownList: ownList, placed: watch.placed,
-            overflow: scrolls || ownList ? nil : NOptionListOverflow(scrolls: $overflows)
+            overflow: scrolls || ownList ? nil : NOptionListOverflow(scrolls: $kept.overflows)
         ) {
             Color.clear
                 .contentShape(Rectangle())
@@ -252,7 +262,7 @@ public struct NCommandPalette<
                 .layoutValue(key: NCommandPalettePart.self, value: .start)
             if editing {
                 NCommandPaletteInput(
-                    look: look, label: label, query: query ?? $ownQuery, list: field, watch: watch
+                    look: look, label: label, query: query ?? $kept.ownQuery, list: field, watch: watch
                 )
                 .layoutValue(key: NCommandPalettePart.self, value: .query)
             }

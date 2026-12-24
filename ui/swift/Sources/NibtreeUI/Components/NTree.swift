@@ -41,15 +41,25 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
     private let detail: (Node) -> Detail
     private let customIcon: (Node, Bool) -> CustomIcon
     private var controller: NTreeControl?
-    @State private var region = NListRegionCore()
-    /// Holds the AppKit view over the tree, once there is one.
-    @State private var over = NListCore()
-    @State var dragger = NTreeDragger()
-    @State private var drag: NTreeDrag?
-    /// The rows did not fit once: they are in a list of their own from then on, which scrolls them.
-    @State private var scrolls = false
-    /// The last row clicked without Shift, where a range starts.
-    @State private var anchor: String?
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let region: NListRegionCore
+        let over: NListCore
+        let dragger: NTreeDragger
+        var drag: NTreeDrag?
+        /// The rows did not fit once: they are in a list of their own from then on, which scrolls them.
+        var scrolls: Bool = false
+        /// The last row clicked without Shift, where a range starts.
+        var anchor: String?
+    }
+
+    @State private var kept = Kept(region: NListRegionCore(), over: NListCore(), dragger: NTreeDragger())
+    private var region: NListRegionCore { kept.region }
+    private var over: NListCore { kept.over }
+    var dragger: NTreeDragger { kept.dragger }
+    private var drag: NTreeDrag? { get { kept.drag } nonmutating set { kept.drag = newValue } }
+    private var scrolls: Bool { get { kept.scrolls } nonmutating set { kept.scrolls = newValue } }
+    private var anchor: String? { get { kept.anchor } nonmutating set { kept.anchor = newValue } }
     @FocusState private var hasKeyboard: Bool
 
     public init(
@@ -128,7 +138,7 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
         let look = NVirtualListLook(count: rows.count, rowHeight: NRowHeight.normal.points, height: height.points)
         let whole = !scrolls && !look.startsScrolling
         return NTreeFrame(
-            look: look, placed: dragger.placed, overflow: whole ? NOptionListOverflow(scrolls: $scrolls) : nil
+            look: look, placed: dragger.placed, overflow: whole ? NOptionListOverflow(scrolls: $kept.scrolls) : nil
         ) {
             if dropRoot || drag?.target == .top {
                 NTreeDropRoot().layoutValue(key: NTreePart.self, value: .cover)
@@ -185,7 +195,7 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
 
     /// Hands this body's rows and actions to what outlives it: the drag, the keyboard focus and the control.
     private func wire(_ rows: Rows) {
-        let (focus, shown) = ($hasKeyboard, $drag)
+        let (focus, shown) = ($hasKeyboard, $kept.drag)
         region.takeFocus = { focus.wrappedValue = true }
         controller?.region = region
         controller?.dragger = dragger

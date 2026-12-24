@@ -39,11 +39,19 @@ public struct NList<Item, Row: View, Empty: View>: View {
     private let empty: Empty
     private var controller: NListControl?
     private var run: ((Range<Int>, @escaping (Int) -> Bool) -> AnyView)?
-    @State private var core = NListCore()
-    /// The rows did not fit once: they are in a scroll view from then on.
-    @State private var scrolls = false
-    /// The list was used with the keyboard, so rows may have to scroll into view.
-    @State private var used = false
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let core: NListCore
+        /// The rows did not fit once: they are in a scroll view from then on.
+        var scrolls: Bool = false
+        /// The list was used with the keyboard, so rows may have to scroll into view.
+        var used: Bool = false
+    }
+
+    @State private var kept = Kept(core: NListCore())
+    private var core: NListCore { kept.core }
+    private var scrolls: Bool { get { kept.scrolls } nonmutating set { kept.scrolls = newValue } }
+    private var used: Bool { get { kept.used } nonmutating set { kept.used = newValue } }
     @FocusState private var focused: Bool
 
     public init(
@@ -115,7 +123,7 @@ public struct NList<Item, Row: View, Empty: View>: View {
         if let spans = plan.spans(core) {
             core.spans = spans
         }
-        let (focus, wake) = ($focused, $used)
+        let (focus, wake) = ($focused, $kept.used)
         core.takeFocus = { focus.wrappedValue = true }
         core.press = { [actions] spot in
             actions.press(at: spot.y, clicks: NListCore.clicks, modifiers: NSEvent.modifierFlags)
@@ -168,7 +176,7 @@ public struct NList<Item, Row: View, Empty: View>: View {
                 rows(shown, actions, overflow: nil)
             }
         } else {
-            rows(0..<items.count, actions, overflow: NOptionListOverflow(scrolls: $scrolls))
+            rows(0..<items.count, actions, overflow: NOptionListOverflow(scrolls: $kept.scrolls))
                 .overlay {
                     if used || actions.onContextMenu != nil {
                         NListHost(core: core, onMenu: menu(actions))

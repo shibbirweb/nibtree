@@ -32,11 +32,20 @@ public struct NReorderList<Item, Row: View, Heading: View, Detail: View>: View {
     private let row: (Item, Int) -> Row
     private let heading: (Item, Int) -> Heading
     private let detail: (Item, Int) -> Detail
-    @State private var core = NReorderCore()
-    @State private var drag: NReorderDrag?
-    /// The key of the row the keyboard is on; the first row until one is picked.
-    @State private var current: String?
-    @State private var scrolls = false
+    /// What it keeps, in one state: SwiftUI pays for each one.
+    private struct Kept {
+        let core: NReorderCore
+        var drag: NReorderDrag?
+        /// The key of the row the keyboard is on; the first row until one is picked.
+        var current: String?
+        var scrolls: Bool = false
+    }
+
+    @State private var kept = Kept(core: NReorderCore())
+    private var core: NReorderCore { kept.core }
+    private var drag: NReorderDrag? { get { kept.drag } nonmutating set { kept.drag = newValue } }
+    private var current: String? { get { kept.current } nonmutating set { kept.current = newValue } }
+    private var scrolls: Bool { get { kept.scrolls } nonmutating set { kept.scrolls = newValue } }
     @FocusState private var focused: Bool
 
     public init(
@@ -70,7 +79,7 @@ public struct NReorderList<Item, Row: View, Heading: View, Detail: View>: View {
     public var body: some View {
         if items.isEmpty {
             // Nothing to order, to point at or to give the keyboard: only the box.
-            NReorderListRows(look: look, core: core, overflow: NOptionListOverflow(scrolls: $scrolls)) {
+            NReorderListRows(look: look, core: core, overflow: NOptionListOverflow(scrolls: $kept.scrolls)) {
                 NListBoxFace()
             }
             .accessibilityElement(children: .contain)
@@ -101,7 +110,7 @@ public struct NReorderList<Item, Row: View, Heading: View, Detail: View>: View {
                 }
             }
         } else {
-            rows(overflow: NOptionListOverflow(scrolls: $scrolls))
+            rows(overflow: NOptionListOverflow(scrolls: $kept.scrolls))
         }
     }
 
@@ -280,20 +289,5 @@ extension NReorderList {
         case .active(let spot): core.point(grabbed(at: spot) == nil ? nil : .openHand)
         case .ended: core.point(nil)
         }
-    }
-}
-
-extension NReorderList where Heading == EmptyView, Detail == EmptyView {
-    /// Rows with nothing above or under them.
-    public init(
-        items: [Item], itemKey: (Item) -> String, label: String, onReorder: @escaping (Int, Int) -> Void,
-        rowLabel: ((Item) -> String)? = nil, canDrop: ((Int, Int) -> Bool)? = nil, dragBy: NReorderDragBy = .grip,
-        maxHeight: NListBoxMaxHeight = .none, onKey: ((KeyPress, Int) -> KeyPress.Result)? = nil,
-        @ViewBuilder row: @escaping (Item, Int) -> Row
-    ) {
-        self.init(
-            items: items, itemKey: itemKey, label: label, onReorder: onReorder, rowLabel: rowLabel, canDrop: canDrop,
-            dragBy: dragBy, maxHeight: maxHeight, onKey: onKey, row: row, heading: { _, _ in EmptyView() },
-            detail: { _, _ in EmptyView() })
     }
 }
