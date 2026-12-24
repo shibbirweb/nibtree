@@ -93,6 +93,7 @@ extension Stories {
         Story("MarkdownView", group: "Editor") { MarkdownViewStory() },
         Story("RichEditorHost", group: "Editor") { RichEditorHostStory() },
         Story("MarkdownPreview", group: "Editor") { MarkdownPreviewStory() },
+        Story("MarkdownEditor", group: "Editor") { MarkdownEditorStory() },
     ]
 }
 

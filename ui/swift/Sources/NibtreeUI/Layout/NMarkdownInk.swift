@@ -9,6 +9,9 @@ struct NMarkdownMarks: Equatable {
     var selected: Range<Int>?
     /// The link under the pointer, which is underlined.
     var link: Int?
+    /// In the rich editor: how far each wide block is scrolled, and what is selected in it.
+    var shifts: [Int: CGFloat] = [:]
+    var inner: [Int: Range<Int>] = [:]
 }
 
 /// Draws a sheet, or the part of it between `top` and the canvas's end, as WebKit paints a page: boxes and baselines
@@ -37,9 +40,11 @@ struct NMarkdownInk {
         for (id, wide) in sheet.wides where !scrolling.contains(id) && page.sees(wide.rect) {
             var inner = context
             inner.clip(to: Path(wide.rect))
-            inner.translateBy(x: wide.rect.minX, y: wide.rect.minY)
-            let spot = CGPoint(x: origin.x + wide.rect.minX, y: origin.y + wide.rect.minY)
-            Page(palette: palette, scale: scale, origin: spot, marks: NMarkdownMarks(), seen: 0...wide.rect.height)
+            let left = wide.rect.minX - (marks.shifts[id] ?? 0)
+            inner.translateBy(x: left, y: wide.rect.minY)
+            let spot = CGPoint(x: origin.x + left, y: origin.y + wide.rect.minY)
+            let own = NMarkdownMarks(selected: marks.inner[id])
+            Page(palette: palette, scale: scale, origin: spot, marks: own, seen: 0...wide.rect.height)
                 .draw(wide.sheet, inner)
         }
     }
@@ -141,6 +146,9 @@ struct NMarkdownInk {
                 cg.addPath(Self.rounded(inside, radius - 1))
                 cg.setFillColor(palette.cgColor(tone))
                 cg.fillPath(using: .evenOdd)
+            case .dashes(let tone, let radius):
+                NDashedBorder.draw(
+                    snapped(paint.rect), radius: radius, width: 1, color: palette.cgColor(tone), in: cg)
             case .disc(let tone):
                 cg.setFillColor(palette.cgColor(tone))
                 cg.fillEllipse(in: paint.rect)

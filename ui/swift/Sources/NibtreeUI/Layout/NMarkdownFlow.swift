@@ -5,7 +5,7 @@ import SwiftUI
 /// Places boxes on a sheet like CSS block layout: each as wide as its parent, one under the other, their margins
 /// joined.
 struct NMarkdownFlow {
-    private struct Mark {
+    struct Mark {
         let marker: NMarkdownBox.Marker
         let face: NMarkdownFace
         /// Where the item's words start.
@@ -17,7 +17,7 @@ struct NMarkdownFlow {
     /// The folds the reader turned.
     let turned: Set<Int>
     /// Items' marks waiting for their first row.
-    private var marks: [Mark] = []
+    var marks: [Mark] = []
 
     init(sheet: NMarkdownSheet, variant: NMarkdownView.Variant, turned: Set<Int>) {
         self.sheet = sheet
@@ -89,6 +89,12 @@ struct NMarkdownFlow {
         if let fill = box.fill {
             paint(room, .fill(fill, alpha: 0.08, radius: GMRadius.control))
         }
+        if let atom = box.atom {
+            sheet.atoms[atom] = room
+        }
+        if let language = box.language {
+            place(language, in: room, of: box)
+        }
         if let source = box.diagram {
             sheet.pending.append(NMarkdownPending(rect: room, media: .diagram(source)))
         }
@@ -128,7 +134,7 @@ struct NMarkdownFlow {
             return place(lines, at: start, width: whole)
         }
         // The rows of a block that scrolls are on a sheet of their own.
-        let page = NMarkdownSheet()
+        let page = NMarkdownSheet(isTraced: sheet.traces != nil)
         var flow = NMarkdownFlow(sheet: page, variant: variant, turned: turned)
         _ = flow.place(lines, at: CGPoint(x: padding.leading, y: padding.top), width: whole)
         page.size = CGSize(width: whole, height: rect.height)
@@ -144,14 +150,10 @@ struct NMarkdownFlow {
         sheet.text.append(lines.text as String)
         sheet.text.append("\n")
         var top = origin.y
-        for row in lines.rows(room: width) {
-            let free = width - row.width
-            let shift: CGFloat =
-                switch lines.strut.align {
-                case .leading: 0
-                case .center: max(0, free / 2)
-                case .trailing: max(0, free)
-                }
+        let rows = lines.rows(room: width)
+        sheet.traces?.append(NMarkdownTrace(lines: lines, rows: rows, origin: origin, room: width, base: base))
+        for row in rows {
+            let shift = lines.shift(row, room: width)
             let baseline = top + row.baseline
             placeMarks(baseline: baseline)
             place(row, of: lines, base: base, left: origin.x + shift, top: top, room: width)
@@ -244,6 +246,9 @@ struct NMarkdownFlow {
             if let file {
                 sheet.pending.append(NMarkdownPending(rect: rect, media: .file(file)))
             }
+        case .blocked:
+            paint(rect, .fill(.panelAlt, radius: GMRadius.small))
+            paint(rect, .dashes(.borderStrong, radius: GMRadius.small))
         case .picture(let picture):
             paint(rect, .picture(picture.image))
         case .task(let line, let isDone, let isDocument):
@@ -257,38 +262,5 @@ struct NMarkdownFlow {
             sheet.presses.append((row, .fold(id)))
         }
         return box.advance
-    }
-
-    // MARK: Marks
-
-    @MainActor
-    private mutating func placeMarks(baseline: CGFloat) {
-        for mark in marks {
-            place(mark, baseline: baseline)
-        }
-        marks = []
-    }
-
-    @MainActor
-    private func place(_ mark: Mark, baseline: CGFloat) {
-        let ascent = Int(NMarkdownMetrics.of(mark.face).ascent)
-        let bullet = NBulletMarker.rect(ascent: ascent, baseline: baseline, left: mark.left)
-        switch mark.marker {
-        case .disc: paint(bullet, .disc(mark.face.tone))
-        case .circle: paint(bullet, .circle(mark.face.tone))
-        case .square: paint(bullet, .square(mark.face.tone))
-        case .number(let number):
-            // The browser's marker is the number, a dot and a space, and ends where the words start.
-            let font = mark.face.key
-            let layout = NTextEngine.layout(
-                "\(number). ", font: font, kerning: 0, tabular: true, truncate: false, width: nil)
-            guard let line = layout.lines.first else {
-                return
-            }
-            sheet.words.append(
-                NMarkdownSheet.Word(
-                    line: line, left: mark.left - layout.width, baseline: baseline, width: 0, tone: mark.face.tone,
-                    top: baseline, height: 0, range: 0..<0, local: 0, link: nil))
-        }
     }
 }

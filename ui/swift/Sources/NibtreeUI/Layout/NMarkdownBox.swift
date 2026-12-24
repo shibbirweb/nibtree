@@ -20,6 +20,8 @@ struct NMarkdownBox {
     enum Marker {
         case disc, circle, square
         case number(Int)
+        /// A task of the rich editor, by its item: its box is in the list's indent, beside the first line.
+        case task(Int, isDone: Bool)
     }
 
     var top: CGFloat = 0
@@ -42,6 +44,9 @@ struct NMarkdownBox {
     var line: Int?
     var names: [String] = []
     var diagram: String?
+    /// In the rich editor: a block without words of its own, and the language at the end of code.
+    var atom: Int?
+    var language: String?
     /// The words of an item with none of its own, which still has a line.
     var face: NMarkdownFace
     var content = Content.none

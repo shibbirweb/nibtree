@@ -30,6 +30,8 @@ final class NMarkdownLines: @unchecked Sendable {
     private var typesetters: [Int: CTTypesetter] = [:]
     private var whole: [Int: CTLine] = [:]
     private var cuts: [Range<Int>]?
+    /// The last rows asked for, which the rich editor asks for again with every key.
+    private var fitted: (room: CGFloat?, rows: [Row])?
 
     init(text: String, spans: [Span], strut: NMarkdownFace, wraps: Bool) {
         self.text = text as NSString
@@ -169,6 +171,16 @@ final class NMarkdownLines: @unchecked Sendable {
     /// The rows in `room` points; nil breaks only where the text says so.
     @MainActor
     func rows(room: CGFloat?) -> [Row] {
+        if let fitted, fitted.room == room {
+            return fitted.rows
+        }
+        let rows = broken(room: room)
+        fitted = (room, rows)
+        return rows
+    }
+
+    @MainActor
+    private func broken(room: CGFloat?) -> [Row] {
         let limit: CGFloat = wraps ? room.map { ($0 * 64).rounded(.up) / 64 + 0.01 } ?? .infinity : .infinity
         var rows: [Row] = []
         var start = 0
@@ -239,10 +251,42 @@ final class NMarkdownLines: @unchecked Sendable {
             baseline: own.baseline + above - own.above)
     }
 
+    /// How far a row is from the left, by the block's alignment.
+    func shift(_ row: Row, room: CGFloat) -> CGFloat {
+        switch strut.align {
+        case .leading: 0
+        case .center: max(0, (room - row.width) / 2)
+        case .trailing: max(0, room - row.width)
+        }
+    }
+
     /// The width the words need at least and like best, for a table's columns.
     @MainActor
     func bounds() -> (least: CGFloat, most: CGFloat) {
         let least = units().map { width(trimmed($0), room: 0) }.max() ?? 0
         return (least, rows(room: nil).map(\.width).max() ?? 0)
+    }
+
+    /// The character of a row nearest to `x`, counted from where the row's words start.
+    @MainActor
+    func offset(at x: CGFloat, in row: Row, room: CGFloat?) -> Int {
+        var left: CGFloat = 0
+        for piece in pieces(row.range) {
+            let span = spans[piece.index]
+            let width = width(piece.range, room: room)
+            if x >= left + width {
+                left += width
+                continue
+            }
+            if span.object != nil {
+                return x < left + width / 2 ? piece.range.lowerBound : piece.range.upperBound
+            }
+            let first = piece.range.lowerBound
+            left += first == span.range.lowerBound ? span.lead : 0
+            let spot = CGPoint(x: x - left + offset(piece.index, first), y: 0)
+            let found = CTLineGetStringIndexForPosition(line(piece.index, 0..<span.range.count), spot)
+            return min(max(first, span.range.lowerBound + found), piece.range.upperBound)
+        }
+        return row.range.upperBound
     }
 }

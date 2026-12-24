@@ -10,6 +10,7 @@ struct NMarkdownPaint {
         case fill(GMColorToken, alpha: CGFloat = 1, radius: CGFloat = 0, left: Bool = true, right: Bool = true)
         /// A key cap's border: a point, and two at the bottom.
         case cap(GMColorToken, radius: CGFloat)
+        case dashes(GMColorToken, radius: CGFloat)
         case disc(GMColorToken), circle(GMColorToken), square(GMColorToken)
         case task(isDone: Bool, isDocument: Bool)
         case fold(isOpen: Bool, GMColorToken)
@@ -19,6 +20,17 @@ struct NMarkdownPaint {
 
     var rect: CGRect
     let ink: Ink
+}
+
+/// Where the words of one block went, for a caret in them.
+struct NMarkdownTrace {
+    let lines: NMarkdownLines
+    let rows: [NMarkdownLines.Row]
+    let origin: CGPoint
+    /// The width its rows were broken at.
+    let room: CGFloat
+    /// Where its words start in the sheet's text.
+    let base: Int
 }
 
 /// Rendered Markdown laid out for one width: everything to draw, where it can be clicked and what its text is.
@@ -65,6 +77,13 @@ final class NMarkdownSheet: @unchecked Sendable {
     var anchors: [NMarkdownAnchor] = []
     var names: [String: CGFloat] = [:]
     var pending: [NMarkdownPending] = []
+    /// In the rich editor: every block's words, nil elsewhere, and the rooms of the blocks without words.
+    var traces: [NMarkdownTrace]?
+    var atoms: [Int: CGRect] = [:]
+
+    init(isTraced: Bool = false) {
+        traces = isTraced ? [] : nil
+    }
 
     /// Takes over the places of a block that is on a sheet of its own.
     func adopt(_ sheet: NMarkdownSheet, at origin: CGPoint) {

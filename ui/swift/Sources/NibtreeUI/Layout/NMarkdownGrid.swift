@@ -12,7 +12,7 @@ extension NMarkdownFlow {
             return grid(table, widths, at: origin)
         }
         // A table too wide for the page scrolls on a sheet of its own.
-        let page = NMarkdownSheet()
+        let page = NMarkdownSheet(isTraced: sheet.traces != nil)
         var flow = NMarkdownFlow(sheet: page, variant: variant, turned: turned)
         let height = flow.grid(table, widths, at: .zero)
         page.size = CGSize(width: whole, height: height)

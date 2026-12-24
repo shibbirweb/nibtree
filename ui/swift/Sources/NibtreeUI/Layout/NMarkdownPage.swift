@@ -34,6 +34,8 @@ final class NMarkdownPage: @unchecked Sendable {
     /// In a preview, its local images' paths and its diagrams' sources.
     let files: Set<String>
     let diagrams: Set<String>
+    /// Whether its sheets say where each block's words are.
+    private let isTraced: Bool
     @MainActor private var sheets: [Fit: NMarkdownSheet] = [:]
 
     @MainActor
@@ -79,6 +81,18 @@ final class NMarkdownPage: @unchecked Sendable {
         files = builder.files
         diagrams = builder.diagrams
         self.variant = variant
+        isTraced = false
+    }
+
+    /// The rich editor's page.
+    init(boxes: [NMarkdownBox], links: [String], files: Set<String>, diagrams: Set<String>) {
+        self.boxes = boxes
+        self.links = links
+        self.files = files
+        self.diagrams = diagrams
+        variant = .document
+        folds = 0
+        isTraced = true
     }
 
     private var padding: EdgeInsets { variant == .document ? Self.padding : EdgeInsets() }
@@ -92,7 +106,7 @@ final class NMarkdownPage: @unchecked Sendable {
         }
         let outer = variant == .document ? min(width, Self.widest) : width
         let padding = padding
-        let sheet = NMarkdownSheet()
+        let sheet = NMarkdownSheet(isTraced: isTraced)
         var flow = NMarkdownFlow(sheet: sheet, variant: variant, turned: turned)
         let height = flow.place(
             boxes, at: CGPoint(x: (width - outer) / 2 + padding.leading, y: padding.top),
@@ -148,7 +162,7 @@ final class NMarkdownPage: @unchecked Sendable {
             case .task(let line, let isDone, _): part.tasks.append((line, isDone))
             case .fold(let id, _): part.fold = id
             case .note(let text): part.text += (part.text.isEmpty ? "" : " ") + text
-            case .picture, .waiting, nil: break
+            case .picture, .waiting, .blocked, nil: break
             }
             guard let link = span.face.link else {
                 continue
