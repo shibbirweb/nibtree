@@ -41,10 +41,14 @@ struct NStackLayout: Layout {
             : ProposedViewSize(width: inner.width, height: nil)
     }
 
-    /// A child's size: SwiftUI's, with the exact width (`NExactWidth`) in place of a rounded-up one on a row.
+    /// A child's size: SwiftUI's, with the exact width (`NExactWidth`) in place of a rounded-up one on a row, and the
+    /// exact height (`NExactHeight`) in a column.
     private func measure(_ subview: LayoutSubview, _ offer: ProposedViewSize) -> CGSize {
         let size = subview.sizeThatFits(offer)
-        guard axis == .horizontal, let exact = subview[NExactWidth.self], exact <= size.width else {
+        if axis == .vertical {
+            return CGSize(width: size.width, height: min(size.height, subview[NExactHeight.self] ?? size.height))
+        }
+        guard let exact = subview[NExactWidth.self], exact <= size.width else {
             return size
         }
         return CGSize(width: exact, height: size.height)

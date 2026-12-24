@@ -15,7 +15,7 @@ struct TextAreaTests {
     @Test("rows set the height as WebKit does: the lines, padding and border")
     func rowsHeight() {
         let small = look(rows: .small)
-        #expect(small.boxHeight == (2 * small.line.height).rounded() + 2 * (GMInputTokens.paddingY + 1))
+        #expect(small.boxHeight == 2 * small.line.height + 2 * (GMInputTokens.paddingY + 1))
         #expect(look(rows: .xlarge).boxHeight > look(rows: .large).boxHeight)
     }
 
