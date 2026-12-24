@@ -123,6 +123,34 @@ Most are empty or very small scenarios: what costs is a component's fixed part (
 - MenuBar: `menu-bar-empty` 51 / 47.
 - Table: `table-empty` 23.8 / 22.
 
+### What a view costs (measured in CI, run 51608106920)
+
+`NibtreeShowcase --probe` (`SpeedProbe.swift`, temporary) times 200 copies of a 300 x 40 box, 6.7 ms, with one thing
+added:
+
+- `.focused($state)` after `.focusable()`: **+9.3 ms**, the dearest by far. `.focusable()` alone costs 0.9.
+- `ViewThatFits` +46, `ScrollView` +25, an `if` with a `@State` in an overlay +3.4, `GeometryReader` +2.8.
+- Each other modifier +0.5 to +2: hover, tap, key press, `onChange`, `onAppear`, accessibility, clip, opacity.
+- A second canvas in the same layout +1.0, a layout in a layout with its canvas +4.1.
+- `NStack` +7.1 around one view, `NText` +9.8, `NButton` +15.5, `NEmptyState` +14 to +17, `NInput` +18.
+
+So the slow scenarios are slow by their number of layouts, modifiers and choices, not by drawing. The fix is one layout
+and one canvas per component, with the caller's views placed straight in it (`subviews[range]` in `NStackLayout`).
+
+Fixed so far, all built and tested (run 51610676470, job 159521952641: 710 tests, every story):
+
+- CommandPalette, Dialog, RichEditorHost, Tree: one layout each; the highlight and a page that fits need no second pass
+  and no AppKit view.
+
+Pushed after it, not yet seen by CI: Stack, Button, SplitGrid, WindowLayer, MenuBar, CodeBlock, MediaView,
+TerminalScreen, ReorderList (empty), AppShell, EmptyState.
+
+`reorder-list-groups`: the heights are exact all the way up (66.171875 in the text area, 74.171875 in the stack around
+it), so SwiftUI does not round the stack. The pixel comes from where the views under it are drawn.
+
+Temporary, to take out before the last run: `ui/swift/parity/speed-ids.txt` and its lines in `scripts/parity.ts`,
+`SpeedProbe.swift`, `SpeedProbeParts.swift`, the call in `ShowcaseApp.swift`, two steps in `ci.yml`.
+
 ## Web bugs, left as they are
 
 - MarkdownEditor (or WebKit): once the editor lost the focus, its first block was not drawn in the pictures. Seen only
