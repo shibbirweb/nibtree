@@ -73,8 +73,10 @@ struct NAppHeaderFrame: Layout {
     let look: NAppHeaderLook
 
     /// The views of the menu row, one under the other, and of the end side.
-    private static let menuRow = NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start)
-    private static let endRow = NShrinkRow(spacing: GMAppHeaderTokens.sideGap, wraps: true)
+    private static var menuRow: NStackLayout {
+        NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start)
+    }
+    private static var endRow: NShrinkRow { NShrinkRow(spacing: GMAppHeaderTokens.sideGap, wraps: true) }
 
     /// The views of a part, which stand next to each other.
     private func views(_ part: NAppHeaderPart.Part, _ subviews: Subviews) -> Subviews {

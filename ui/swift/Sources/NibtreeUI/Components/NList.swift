@@ -38,6 +38,7 @@ public struct NList<Item, Row: View, Empty: View>: View {
     private let row: (Item, NListRowState) -> Row
     private let empty: Empty
     private var controller: NListControl?
+    private var run: ((Range<Int>, @escaping (Int) -> Bool) -> AnyView)?
     @State private var core = NListCore()
     /// The rows did not fit once: they are in a scroll view from then on.
     @State private var scrolls = false
@@ -74,6 +75,14 @@ public struct NList<Item, Row: View, Empty: View>: View {
             clickActivates: clickActivates, selected: selected, selection: selection, skip: skip, level: level,
             expanded: expanded, onSelect: onSelect, onActivate: onActivate, onToggle: onToggle,
             onContextMenu: onContextMenu, onKeyDown: onKeyDown)
+    }
+
+    /// The list with one view for all the rows drawn at a time, in place of one each: for a virtual list whose rows
+    /// are only words. It gets their places and which are selected, and fills their box.
+    func drawing(_ run: @escaping (Range<Int>, @escaping (Int) -> Bool) -> AnyView) -> Self {
+        var list = self
+        list.run = run
+        return list
     }
 
     /// The list with its `focus()` and `reveal()` in `control`.
@@ -184,11 +193,20 @@ public struct NList<Item, Row: View, Empty: View>: View {
         let laid = NListRows(core: core, plan: plan, first: shown.lowerBound, overflow: overflow) {
             let current = actions.currentKey
             let picked = actions.multiple ? Set(actions.selection.wrappedValue) : []
-            ForEach(shown.map { NListSlot(index: $0, id: plan.keys[$0]) }) { slot in
-                let isCurrent = current == slot.id
-                let selected = interactive && (actions.multiple ? picked.contains(slot.id) : isCurrent)
-                row(items[slot.index], NListRowState(index: slot.index, selected: selected, current: isCurrent))
-                    .layoutValue(key: NListIndex.self, value: slot.index)
+            let isSelected = { (key: String) in
+                interactive && (actions.multiple ? picked.contains(key) : current == key)
+            }
+            if let run {
+                run(shown, { isSelected(plan.keys[$0]) })
+                    .layoutValue(key: NListIndex.self, value: shown.lowerBound)
+                    .layoutValue(key: NListRun.self, value: shown.count)
+            } else {
+                ForEach(shown.map { NListSlot(index: $0, id: plan.keys[$0]) }) { slot in
+                    let state = NListRowState(
+                        index: slot.index, selected: isSelected(slot.id), current: current == slot.id)
+                    row(items[slot.index], state)
+                        .layoutValue(key: NListIndex.self, value: slot.index)
+                }
             }
         }
         if interactive {
