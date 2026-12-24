@@ -57,7 +57,7 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
                 }
             }
             if CustomIcon.self != EmptyView.self {
-                HStack(spacing: 0) { customIcon }
+                customIcon
                     .environment(\.nibtreeCurrentColor, look.iconTone)
                     .environment(\.nibtreePictureShare, look.ignored ? NTreeRowLook.fadedShare : 1)
                     .opacity(look.cut ? NTreeRowLook.fadedShare : 1)
@@ -71,7 +71,7 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
                 .layoutValue(key: NTreeRowPart.self, value: .field)
             }
             if Detail.self != EmptyView.self {
-                HStack(spacing: 0) { detail }
+                detail
                     .environment(\.nibtreeCurrentColor, .textFaint)
                     .layoutValue(key: NTreeRowPart.self, value: .detail)
             }
@@ -198,8 +198,10 @@ private struct NTreeRowLayout: Layout {
     let look: NTreeRowLook
     let placed: NTreeRowPlaced
 
+    /// The width of a part's views, which stand side by side; nil without any.
     private func width(_ part: NTreeRowPart.Part, _ subviews: Subviews) -> CGFloat? {
-        subviews.first { $0[NTreeRowPart.self] == part }?.sizeThatFits(.unspecified).width
+        let views = subviews.filter { $0[NTreeRowPart.self] == part }
+        return views.isEmpty ? nil : views.reduce(0) { $0 + $1.sizeThatFits(.unspecified).width }
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -222,22 +224,25 @@ private struct NTreeRowLayout: Layout {
             return
         }
         let parts = MainActor.assumeIsolated { look.parts(width: bounds.width, icon: icon, detail: detail) }
+        var (iconLeft, detailLeft) = (parts.icon ?? 0, parts.detail ?? 0)
         for subview in subviews {
-            let left: CGFloat?
+            let left: CGFloat
             var offer = ProposedViewSize.unspecified
             switch subview[NTreeRowPart.self] {
             case .face:
                 subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
                 continue
             case .icon:
-                left = parts.icon
+                left = iconLeft
+                iconLeft += subview.sizeThatFits(offer).width
             case .field:
                 left = parts.name
                 offer = ProposedViewSize(width: parts.nameWidth, height: nil)
             case .detail:
-                left = parts.detail
+                left = detailLeft
+                detailLeft += subview.sizeThatFits(offer).width
             }
-            subview.place(at: CGPoint(x: bounds.minX + (left ?? 0), y: bounds.midY), anchor: .leading, proposal: offer)
+            subview.place(at: CGPoint(x: bounds.minX + left, y: bounds.midY), anchor: .leading, proposal: offer)
         }
     }
 }
