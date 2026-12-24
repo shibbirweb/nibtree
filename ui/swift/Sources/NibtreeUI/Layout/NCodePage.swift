@@ -18,7 +18,7 @@ final class NCodePage: @unchecked Sendable {
     }
 
     /// CodeMirror's `tab-size`.
-    private static let tabSize = 4
+    static let tabSize = 4
     nonisolated private static let toneKey = NSAttributedString.Key("NibtreeCodeTone")
     nonisolated private static let underlineKey = NSAttributedString.Key("NibtreeCodeUnderline")
 

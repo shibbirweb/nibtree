@@ -1,0 +1,167 @@
+[
+  {
+    "id": "diff-view-split",
+    "width": 760,
+    "height": 220,
+    "node": {
+      "component": "DiffView",
+      "props": {
+        "label": "server.ts",
+        "original": [
+          "import { serve } from \"./server\";",
+          "",
+          "const port = 3000;",
+          "const host = \"localhost\";",
+          "",
+          "start(host, port);",
+          ""
+        ],
+        "modified": [
+          "import { serve } from \"./server\";",
+          "",
+          "const port = Number(env.PORT ?? 3000);",
+          "const host = \"0.0.0.0\";",
+          "",
+          "start(host, port);",
+          "log(\"ready\");",
+          ""
+        ],
+        "layout": "split",
+        "language": "ts",
+        "sideLabels": {
+          "original": "HEAD",
+          "modified": "Working tree"
+        }
+      }
+    }
+  },
+  {
+    "id": "diff-view-aligned",
+    "width": 760,
+    "height": 220,
+    "node": {
+      "component": "DiffView",
+      "props": {
+        "label": "server.ts",
+        "original": [
+          "import { serve } from \"./server\";",
+          "",
+          "const port = 3000;",
+          "const host = \"localhost\";",
+          "",
+          "start(host, port);",
+          ""
+        ],
+        "modified": [
+          "import { serve } from \"./server\";",
+          "",
+          "const port = Number(env.PORT ?? 3000);",
+          "const host = \"0.0.0.0\";",
+          "",
+          "start(host, port);",
+          "log(\"ready\");",
+          ""
+        ],
+        "layout": "aligned",
+        "language": "ts",
+        "sideLabels": {
+          "original": "HEAD",
+          "modified": "Working tree"
+        }
+      }
+    }
+  },
+  {
+    "id": "diff-view-inline",
+    "width": 760,
+    "height": 260,
+    "node": {
+      "component": "DiffView",
+      "props": {
+        "label": "server.ts",
+        "original": [
+          "import { serve } from \"./server\";",
+          "",
+          "const port = 3000;",
+          "const host = \"localhost\";",
+          "",
+          "start(host, port);",
+          ""
+        ],
+        "modified": [
+          "import { serve } from \"./server\";",
+          "",
+          "const port = Number(env.PORT ?? 3000);",
+          "const host = \"0.0.0.0\";",
+          "",
+          "start(host, port);",
+          "log(\"ready\");",
+          ""
+        ],
+        "layout": "inline",
+        "language": "ts",
+        "sideLabels": {
+          "original": "HEAD",
+          "modified": "Working tree"
+        }
+      }
+    }
+  },
+  {
+    "id": "diff-view-ratio",
+    "width": 760,
+    "height": 140,
+    "node": {
+      "component": "DiffView",
+      "props": {
+        "label": "notes.txt",
+        "original": ["one", "two", "three"],
+        "modified": ["one", "2", "three", "four"],
+        "ratio": 0.35
+      }
+    }
+  },
+  {
+    "id": "diff-view-heights",
+    "width": 760,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "a.txt",
+            "original": "one\ntwo",
+            "modified": "one\n2",
+            "height": "small",
+            "layout": "split"
+          }
+        },
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "a.txt",
+            "original": "one\ntwo",
+            "modified": "one\n2",
+            "height": "medium",
+            "layout": "aligned"
+          }
+        },
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "a.txt",
+            "original": "one\ntwo",
+            "modified": "one\n2",
+            "height": "large",
+            "layout": "inline"
+          }
+        }
+      ]
+    }
+  }
+]

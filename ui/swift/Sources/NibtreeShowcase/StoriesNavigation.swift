@@ -97,6 +97,7 @@ extension Stories {
         Story("CodeEditor", group: "Editor") { CodeEditorStory() },
         Story("MergeConnector", group: "Editor") { MergeConnectorStory() },
         Story("DiffFrame", group: "Editor") { DiffFrameStory() },
+        Story("DiffView", group: "Editor") { DiffViewStory() },
     ]
 }
 

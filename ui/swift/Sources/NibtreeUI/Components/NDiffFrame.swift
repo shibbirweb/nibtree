@@ -36,7 +36,7 @@ public struct NDiffFrame<
 >: View {
     private let layout: NDiffFrameLayout
     private let label: String
-    private let look: NDiffFrameLook
+    private var look: NDiffFrameLook
     private let ribbons: [NConnectorRibbon]?
     private let applySide: NConnectorSide
     private let onapply: ((Int) -> Void)?
@@ -120,6 +120,13 @@ public struct NDiffFrame<
         .layoutValue(key: NStackAlignSelf.self, value: .stretch)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
+    }
+
+    /// Ends the line between the sides with text that is `height` tall, as the web does when both sides scroll as one.
+    func divided(to height: CGFloat) -> Self {
+        var frame = self
+        frame.look.divider = height
+        return frame
     }
 
     private var split: Binding<Double> { ratio ?? $ownRatio }

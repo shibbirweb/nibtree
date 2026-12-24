@@ -8,6 +8,8 @@ struct NDiffFrameLook: Sendable {
     let original: NTextSpec?
     let modified: NTextSpec?
     let layout: NDiffFrameLayout
+    /// The most points the line between the sides goes down; nil for all of the panes' height.
+    var divider: CGFloat?
     let placed = NDiffFramePlaced()
 
     @MainActor
@@ -44,8 +46,9 @@ struct NDiffFrameLook: Sendable {
         cg.fill(CGRect(origin: .zero, size: size))
         if plan.layout == .split && plan.connector == nil {
             let left = placed.edge(plan.panes(width: size.width).gap.start, scale: scale)
+            let room = max(0, size.height - top)
             cg.setFillColor(palette.cgColor(.borderStrong))
-            cg.fill(CGRect(x: left, y: top, width: line, height: max(0, size.height - top)))
+            cg.fill(CGRect(x: left, y: top, width: line, height: min(room, divider ?? room)))
         }
         guard let original, let modified else {
             return

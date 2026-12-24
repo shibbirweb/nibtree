@@ -66,6 +66,8 @@ extension EditorNode {
             props.view
         case .diffFrame(let props):
             props.view
+        case .diffView(let props):
+            props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)
         }
