@@ -5,7 +5,7 @@
 // `--part=1/3` takes the first of three equal shares of the scenarios, so several CI runners can split the timing.
 //   bun run ui:swift:parity [--match | --speed] [--part=1/3] [scenario ids...]
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webkit } from "playwright";
@@ -54,7 +54,12 @@ function loadScenarios(): Scenario[] {
     console.error(problems.join("\n"));
     process.exit(1);
   }
-  const only = process.argv.slice(2).filter((arg) => !arg.startsWith("-"));
+  let only = process.argv.slice(2).filter((arg) => !arg.startsWith("-"));
+  // Temporary (part 58 of the Swift UI plan): while this file exists, only its scenarios are timed.
+  const speedIds = join(scenarioDir, "speed-ids.txt");
+  if (!checkMatch && only.length === 0 && existsSync(speedIds)) {
+    only = readFileSync(speedIds, "utf8").split("\n").filter(Boolean);
+  }
   const chosen = only.length ? all.filter((scenario) => only.includes(scenario.id)) : all;
   const share = /^--part=(\d+)\/(\d+)$/.exec(process.argv.find((arg) => arg.startsWith("--part")) ?? "");
   // Every nth one, so a component with many heavy scenarios does not fall to one share.
@@ -65,6 +70,9 @@ const scenarios = loadScenarios();
 mkdirSync(join(outDir, "web"), { recursive: true });
 mkdirSync(join(outDir, "diff"), { recursive: true });
 const binary = swiftBinary(swiftRoot);
+if (flags.includes("--probe")) {
+  execFileSync(binary, ["--probe"], { stdio: "inherit" });
+}
 if (checkMatch) {
   execFileSync(binary, ["--parity", scenarioDir, join(outDir, "swift")], { stdio: "inherit" });
 }

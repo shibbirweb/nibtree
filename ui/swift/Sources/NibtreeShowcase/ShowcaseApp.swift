@@ -10,7 +10,7 @@ struct ShowcaseApp: App {
 
     init() {
         NTypography.matchWebTextRendering()
-        if ParityRunner.runIfRequested() {
+        if SpeedProbe.runIfRequested() || ParityRunner.runIfRequested() {
             exit(0)
         }
         if let folder = StoryRenderer.requestedFolder {
