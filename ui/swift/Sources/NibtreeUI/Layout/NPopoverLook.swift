@@ -66,7 +66,7 @@ struct NPopoverPanel<Content: View>: View {
             .onTapGesture {}
             .environment(\.nibtreeCurrentColor, .text)
             .font(NTypography.font(look.font))
-            .focused($focused)
+            .modifier(NPopoverFocus(autofocus: autofocus, focused: $focused))
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { watch.panel = $0 }
             .onAppear {
                 watch.start(in: NPopoverWatch.currentWindow, remembering: autofocus) { byEscape in
@@ -83,6 +83,21 @@ struct NPopoverPanel<Content: View>: View {
             .onDisappear { watch.stop() }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
+    }
+}
+
+/// The panel's hold on the keyboard, only for one that takes it: a focus watch costs more than the rest of a small
+/// panel.
+private struct NPopoverFocus: ViewModifier {
+    let autofocus: Bool
+    let focused: FocusState<Bool>.Binding
+
+    func body(content: Content) -> some View {
+        if autofocus {
+            content.focused(focused)
+        } else {
+            content
+        }
     }
 }
 
