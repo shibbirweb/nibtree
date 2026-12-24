@@ -53,7 +53,11 @@ struct NTextCanvas: View {
                     context.withCGContext { cg in
                         cg.translateBy(x: shift.width, y: shift.height)
                         let strike = spec.strike ? context.environment.nibtreePalette.cgColor(.textFaint) : nil
-                        NTextEngine.draw(layout, line: spec.line, color: color, strike: strike, scale: scale, in: cg)
+                        // The baseline is rounded where it ends up, as in WebKit: rounded before the shift, a small
+                        // one moves the words a whole pixel down.
+                        NTextEngine.draw(
+                            layout, line: spec.line, color: color, strike: strike, scale: scale, in: cg,
+                            phase: shift.height)
                     }
                 }
             }

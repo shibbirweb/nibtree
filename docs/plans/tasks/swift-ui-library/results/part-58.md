@@ -153,8 +153,11 @@ Fixed so far, all built and tested (run 51610676470, job 159521952641: 710 tests
 Some nearly empty scenarios may never pass: `tree-empty-long` is 63 / 29, and the focus, keys, hover, drag and
 VoiceOver a tree has cost more than 29 ms by themselves. Leaving them out would only be for the timing.
 
-`reorder-list-groups`: the heights are exact all the way up (66.171875 in the text area, 74.171875 in the stack around
-it), so SwiftUI does not round the stack. The pixel comes from where the views under it are drawn.
+`reorder-list-groups`: found in the pictures. Every box and line is at the same pixel on both sides; only the words
+under the message box are one pixel low. `NTextCanvas` rounded the baseline before it added the 0.17 points SwiftUI
+rounds away, and Core Graphics then put the glyphs on the next pixel. It now passes that shift as the `phase`.
+
+`.focused` costs 7.5 to 8 ms in every form (run 51624004674), only reading the focus 1.6.
 
 Temporary, to take out before the last run: `ui/swift/parity/speed-ids.txt` and its lines in `scripts/parity.ts`,
 `SpeedProbe.swift`, `SpeedProbeParts.swift`, the call in `ShowcaseApp.swift`, two steps in `ci.yml`.
