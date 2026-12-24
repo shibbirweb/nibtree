@@ -164,9 +164,9 @@ Written after the last timing and **never timed** (2026-12-25), each a commit of
 
 ## Handoff
 
-- Done: build, tests, every story (274 pictures), match **732 of 732** and both frontend jobs, all in run 51652721134 on
-  `9338bbd2`, the untimed speed cuts included. Jobs: build 159662636816, match 159662637241, 159662637212 and 159662637110
-  (244 each), frontend 159662637169 and 159662637322. No cut had to be reverted.
+- Done: build, 714 tests, every story (274 pictures), match **732 of 732** and both frontend jobs, all in run
+  51652721134 on `9338bbd2`, the untimed speed cuts included. Jobs: build 159662636816, match 159662637241,
+  159662637212 and 159662637110 (244 each), frontend 159662637169 and 159662637322. No cut had to be reverted.
 - Left: only speed, which is paused (D17): see "Left on speed".
 - Open question for the owner, for when speed goes on: the scenarios left are nearly empty, or lose by 3 to 25%. A
   tree with nothing in it must still hear focus, keys, hover, drags and VoiceOver, which costs about 50 ms where the
