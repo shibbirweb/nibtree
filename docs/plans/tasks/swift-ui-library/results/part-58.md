@@ -4,7 +4,8 @@ Branch `feat/GM-215-swift-test-everything`, draft PR #271 into `feat/GM-146-swif
 
 ## Stage 1: build, tests, stories
 
-Passed, last on `d4b1a9ac`: CI run 51597544190, job 159495281886 (build with warnings as errors, tests, every story). Fixed:
+Passed, last on `d4b1a9ac`: CI run 51597544190, job 159495281886 (build with
+warnings as errors, 710 tests, every story). Fixed:
 
 - `NNotice`: its `body` sits in an extension, where Swift does not make it a view builder, so it needs `return`.
 - `NListCore.onNearEnd`: a plain closure, as the list's own is; the main actor type refused it.
