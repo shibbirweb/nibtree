@@ -31,3 +31,4 @@
   - By hand in the story: hover a session and its close button, close one, right click, and the wheel over the narrow
     strip.
 - CI: see the pull request; only the two frontend jobs run.
+- PR: #249 (draft, into `feat/GM-146-swift-ui-library`).
