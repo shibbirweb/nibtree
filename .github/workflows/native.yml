@@ -1,0 +1,232 @@
+# The native macOS app (native/): its kit on Linux, the app itself on macOS, and what a part of it may also change, the
+# Swift UI library and the Rust core. docs/plans/tasks/nibtree-native/ci.md explains the jobs.
+#
+# macOS runners are few: a draft pull request runs only the Linux and Windows jobs, and marking it ready starts macOS.
+name: Native app
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [feat/GM-216-nibtree-native, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request makes its older run useless.
+concurrency:
+  group: native-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      library: ${{ steps.folders.outputs.library }}
+      rust: ${{ steps.folders.outputs.rust }}
+    steps:
+      # A pull request is checked out as its merge commit, whose first parent is the base branch.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Which folders changed
+        id: folders
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          files="$(git diff --name-only HEAD^1 HEAD)"
+          echo "$files"
+          # A run started by hand checks everything.
+          touched() {
+            if [ "$EVENT" != "pull_request" ] || grep -q "^$1/" <<< "$files"; then echo true; else echo false; fi
+          }
+          {
+            echo "library=$(touched ui/swift)"
+            echo "rust=$(touched src-tauri)"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  kit:
+    name: Native kit (build, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version and free space
+        run: |
+          swift --version
+          df -h .
+
+      - name: Build
+        working-directory: native/Kit
+        run: swift build --build-tests -Xswiftc -warnings-as-errors
+
+      - name: Tests
+        working-directory: native/Kit
+        run: swift test -Xswiftc -warnings-as-errors
+
+  app:
+    name: Native app (build, test, artifact)
+    if: github.event.pull_request.draft == false
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version and free space
+        run: |
+          swift --version
+          df -h .
+
+      - name: Build
+        working-directory: native/App
+        run: swift build --build-tests -Xswiftc -warnings-as-errors
+
+      - name: Tests
+        working-directory: native/App
+        run: swift test -Xswiftc -warnings-as-errors
+
+      - name: Build the app
+        run: sh native/scripts/build-app.sh
+
+      # What a person does with the download: unpack it somewhere new and start it.
+      - name: Check the packed app
+        timeout-minutes: 5
+        run: |
+          folder="$(mktemp -d)"
+          ditto -x -k native/build/nibtree-native.zip "$folder"
+          app="$folder/Nibtree Native.app"
+          codesign --verify --strict --verbose=2 "$app"
+          du -sh "$app"
+          answer="$("$app/Contents/MacOS/NibtreeNative" --check)"
+          echo "$answer"
+          if [ "$answer" != "ok" ]; then
+            echo "::error::the app answered \"$answer\" instead of ok"
+            exit 1
+          fi
+          df -h .
+
+      - name: Keep the app
+        uses: actions/upload-artifact@v4
+        with:
+          name: nibtree-native-app
+          path: native/build/nibtree-native.zip
+          retention-days: 14
+          if-no-files-found: error
+
+  # A pull request into develop runs the library and the Rust core in ci.yml, with the full match.
+  library:
+    name: Swift UI library (build, test, match)
+    needs: changes
+    if: >-
+      github.event.pull_request.draft == false && github.base_ref != 'develop'
+      && needs.changes.outputs.library == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Every Swift component has a ui/web twin and a story
+        run: |
+          bun install --frozen-lockfile
+          bun run ui:swift:coverage --check
+
+      - name: Build
+        working-directory: ui/swift
+        run: swift build -Xswiftc -warnings-as-errors
+
+      - name: Tests
+        run: sh ui/swift/scripts/test.sh
+
+      - name: Every story renders
+        working-directory: ui/swift
+        run: swift run NibtreeShowcase --render "$RUNNER_TEMP/stories"
+
+      - name: The touched components match ui/web
+        run: |
+          git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+          scenarios="$(bun scripts/swift-touched.ts < "$RUNNER_TEMP/changed.txt")"
+          if [ -z "$scenarios" ]; then
+            echo "No component's own files changed."
+            exit 0
+          fi
+          bunx --bun playwright install webkit
+          # Unquoted on purpose: one argument for each scenario.
+          bun run ui:swift:parity --match $scenarios
+
+      - name: Keep the parity pictures when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-library-parity
+          path: ui/swift/.parity
+          # .parity starts with a dot, and upload-artifact skips hidden folders unless told.
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  rust:
+    name: Rust (tests + clippy, ${{ matrix.system }})
+    needs: changes
+    if: github.base_ref != 'develop' && needs.changes.outputs.rust == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Linux, runner: ubuntu-22.04 }
+          - { system: Windows, runner: windows-latest }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The Windows runner's git turns LF into CRLF on checkout, which breaks the tests that compare file bytes.
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # WebKitGTK and the rest of Tauri's Linux build dependencies.
+      - name: Linux libraries
+        if: matrix.system == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev pkg-config
+
+      # tauri::generate_context! embeds the frontend build output, so it must exist.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Build frontend
+        id: build
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      # Clippy runs even when a test failed, so one run lists every failure.
+      - name: Tests
+        working-directory: src-tauri
+        run: cargo test --locked --workspace --no-fail-fast
+
+      - name: Clippy
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: src-tauri
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings

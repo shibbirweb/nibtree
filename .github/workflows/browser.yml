@@ -25,8 +25,8 @@ on:
   push:
     branches: [master]
   pull_request:
-    # Swift component pull requests change no app code: this runs on their common branch's pull request instead.
-    branches-ignore: [feat/GM-146-swift-ui-library]
+    # Swift component and native app parts change no code of this app: it runs on their common branch's pull request.
+    branches-ignore: [feat/GM-146-swift-ui-library, feat/GM-216-nibtree-native]
   workflow_dispatch:
   workflow_call:
     inputs:
