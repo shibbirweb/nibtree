@@ -20,9 +20,8 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
     private let detail: Detail
     private let customIcon: CustomIcon
     private let placed = NTreeRowPlaced()
-    @State private var hovering = false
-    /// The tooltip on show; the body never reads it, so a change draws nothing.
-    @State private var help: String?
+    /// One state, as SwiftUI pays for each one in every row.
+    @State private var pointer = NTreeRowPointer()
 
     public init(
         row: NTreeRowData<Node>, icon: GMIconName?, selected: Bool = false, focused: Bool = false,
@@ -42,7 +41,7 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
     }
 
     public var body: some View {
-        let (look, placed, hot) = (look, placed, hovering)
+        let (look, placed, hot) = (look, placed, pointer.inside)
         NTreeRowLayout(
             look: look, placed: placed, hasIcon: CustomIcon.self != EmptyView.self,
             hasDetail: Detail.self != EmptyView.self
@@ -59,13 +58,12 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
                     }
                 }
             }
-            if CustomIcon.self != EmptyView.self {
-                customIcon
-                    .environment(\.nibtreeCurrentColor, look.iconTone)
-                    .environment(\.nibtreePictureShare, look.ignored ? NTreeRowLook.fadedShare : 1)
-                    .opacity(look.cut ? NTreeRowLook.fadedShare : 1)
-                    .layoutValue(key: NTreeRowPart.self, value: .icon)
-            }
+            // Without an `if`: an `EmptyView` is no view here, and every row would pay for the choice.
+            customIcon
+                .environment(\.nibtreeCurrentColor, look.iconTone)
+                .environment(\.nibtreePictureShare, look.ignored ? NTreeRowLook.fadedShare : 1)
+                .opacity(look.cut ? NTreeRowLook.fadedShare : 1)
+                .layoutValue(key: NTreeRowPart.self, value: .icon)
             if look.renaming {
                 NRenameField(
                     treeName: label, selected: NTreeModel.renameSelection(label, isFolder: look.isFolder),
@@ -73,11 +71,9 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
                 )
                 .layoutValue(key: NTreeRowPart.self, value: .field)
             }
-            if Detail.self != EmptyView.self {
-                detail
-                    .environment(\.nibtreeCurrentColor, .textFaint)
-                    .layoutValue(key: NTreeRowPart.self, value: .detail)
-            }
+            detail
+                .environment(\.nibtreeCurrentColor, .textFaint)
+                .layoutValue(key: NTreeRowPart.self, value: .detail)
         }
         .contentShape(Rectangle())
         .onContinuousHover { phase in hover(phase) }
@@ -103,23 +99,24 @@ public struct NTreeRow<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
         var next: String?
         switch phase {
         case .active(let spot):
-            if !hovering {
-                hovering = true
+            if !pointer.inside {
+                pointer.inside = true
             }
             next = look.help(at: spot.x, parts: parts)
         case .ended:
-            hovering = false
+            pointer.inside = false
         }
-        guard next != help else {
+        let help = pointer.help
+        guard next != help.shown else {
             return
         }
-        if let help {
+        if let help = help.shown {
             NHoverHelpHost.hide(help)
         }
         if let next {
             NHoverHelpHost.show(next)
         }
-        help = next
+        help.shown = next
     }
 
     /// A click in the rename field is the field's, as the web's stops there.
@@ -184,6 +181,17 @@ extension NTreeRow where Detail == EmptyView {
             dropTarget: dropTarget, onclick: onclick, ondblclick: ondblclick, onrename: onrename,
             detail: { _ in EmptyView() }, customIcon: customIcon)
     }
+}
+
+/// What the pointer does on a row.
+private struct NTreeRowPointer {
+    /// The tooltip on show, in a reference: a change draws nothing.
+    final class Help {
+        var shown: String?
+    }
+
+    var inside = false
+    let help = Help()
 }
 
 /// Which of a row's views is which; the canvas is the `face`.
