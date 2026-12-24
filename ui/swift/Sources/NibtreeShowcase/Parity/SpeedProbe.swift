@@ -13,7 +13,6 @@ enum SpeedProbe {
             return false
         }
         pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0)
-        measureTextArea()
         let cases = Self.cases + Self.partCases + Self.passCases
         var best = Array(repeating: Double.infinity, count: cases.count)
         // Round after round, so a slow moment of the machine does not fall on one case.

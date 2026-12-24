@@ -4,14 +4,22 @@ import SwiftUI
 extension SpeedProbe {
     /// What draws a second time, and small components as they are used.
     static let passCases: [Case] = [
-        Case("onChange initial") { ProbeBox().onChange(of: 1, initial: true) {} },
-        Case("onChange initial, same state") { ProbeWrites(changes: false) },
-        Case("onChange initial, new state") { ProbeWrites(changes: true) },
-        Case("onAppear, new state") { ProbeAppears() },
-        Case("zIndex, onAppear, onDisappear") { ProbeBox().zIndex(1).onAppear {}.onDisappear {} },
+        Case("if, one side") { ProbeIf(on: true, deep: false) },
+        Case("if in if") { ProbeIf(on: true, deep: true) },
+        Case("modifier") { ProbeBox().modifier(ProbePlain()) },
+        Case("focused only") { ProbeFocusKinds(kind: .only) },
+        Case("focusable, focused") { ProbeFocusKinds(kind: .both) },
+        Case("focusable, focused equals") { ProbeFocusKinds(kind: .equals) },
+        Case("focusable, read isFocused") { ProbeIsFocused().focusable(interactions: .edit) },
+        Case("focused before focusable") { ProbeFocusKinds(kind: .inside) },
+        Case("focused on a leaf of two") { ProbeFocusKinds(kind: .leaf) },
+        Case("two leaves") { ProbeStack { ProbeCanvas() } },
+        Case("two leaves, clear") { ProbeStack { Color.clear } },
         Case("NIcon") { ProbeStack { NIcon(.search, size: .normal) } },
-        Case("NSpinner") { ProbeStack { NSpinner(label: "Loading", size: .small) } },
-        Case("NButton") { ProbeStack { NButton("Retry", size: .small) {} } },
+        Case("NStack of a canvas") { NStack(gap: .none) { ProbeCanvas() }.frame(width: 300, height: 40) },
+        Case("NStack with a surface") {
+            NStack(gap: .none, surface: .panel) { ProbeCanvas() }.frame(width: 300, height: 40)
+        },
         Case("NMarkdownView empty") { ProbeStack { NMarkdownView(source: "", label: "Page") } },
         Case("NRichEditorHost empty") {
             NRichEditorHost(label: "Page") { EmptyView() }.frame(width: 300, height: 40)
@@ -21,71 +29,52 @@ extension SpeedProbe {
     ]
 }
 
-extension SpeedProbe {
-    /// The heights of a text area of 17.4 point lines, as each view around it reports them.
-    static func measureTextArea() {
-        let area = NTextArea(value: .constant("Round tax"), mono: true)
-        let stack = NStack(paddingX: .md, paddingY: .xs) { area }
-        let erased = NStack(paddingX: .md, paddingY: .xs) { AnyView(area) }
-        let list = VStack {
-            ProbeHeight(name: "text area") { area }
-            ProbeHeight(name: "stack") { stack }
-            ProbeHeight(name: "stack, erased inside") { erased }
-            ProbeHeight(name: "erased stack") { AnyView(erased) }
-            ProbeHeight(name: "erased stack, layoutValue") {
-                AnyView(erased).layoutValue(key: ProbeKey.self, value: true)
+private struct ProbePlain: ViewModifier {
+    func body(content: Content) -> some View { content }
+}
+
+private struct ProbeIf: View {
+    let on, deep: Bool
+
+    var body: some View {
+        if on {
+            if deep {
+                ProbeBox()
+            } else {
+                ProbeBox()
             }
-            ProbeHeight(name: "plain layout of 70.17") { ProbeFixed(height: 70.17) { ProbeCanvas() } }
+        } else {
+            EmptyView()
         }
-        .frame(width: 460)
-        .nibtreeTheme()
-        let renderer = ImageRenderer(content: list)
-        renderer.scale = 2
-        _ = renderer.cgImage
     }
 }
 
-/// Prints its child's height each time it is asked for its own.
-private struct ProbeHeight: Layout {
-    let name: String
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let size = subviews.first?.sizeThatFits(ProposedViewSize(width: 400, height: nil)) ?? .zero
-        print("height \(name): \(size.height)")
-        return size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
-    }
-}
-
-private struct ProbeFixed: Layout {
-    let height: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        CGSize(width: proposal.width ?? 100, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
-    }
-}
-
-private struct ProbeWrites: View {
-    let changes: Bool
-    @State private var value = 0
+private struct ProbeIsFocused: View {
+    @Environment(\.isFocused) private var focused
 
     var body: some View {
-        ProbeBox().opacity(value == 0 ? 1 : 0.5).onChange(of: 1, initial: true) { value = changes ? 1 : 0 }
+        ProbeBox().opacity(focused ? 0.5 : 1)
     }
 }
 
-private struct ProbeAppears: View {
-    @State private var on = false
+private struct ProbeFocusKinds: View {
+    enum Kind {
+        case only, both, equals, inside, leaf
+    }
 
-    var body: some View {
-        ProbeBox().opacity(on ? 0.5 : 1).onAppear { on = true }
+    let kind: Kind
+    @FocusState private var focused: Bool
+    @FocusState private var part: Int?
+
+    var body: AnyView {
+        switch kind {
+        case .only: AnyView(ProbeBox().focused($focused))
+        case .both: AnyView(ProbeBox().focusable(interactions: .edit).focused($focused))
+        case .equals: AnyView(ProbeBox().focusable(interactions: .edit).focused($part, equals: 1))
+        case .inside: AnyView(ProbeBox().focused($focused).focusable(interactions: .edit))
+        case .leaf:
+            AnyView(ProbeStack { Color.clear.focusable(interactions: .edit).focused($focused) })
+        }
     }
 }
 

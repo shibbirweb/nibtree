@@ -18,12 +18,12 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
     private let nodes: [Node]
     private let label: String
     @Binding private var expanded: [String]
-    @Binding private var selected: String?
-    private let multiple: Bool
-    @Binding private var selection: [String]
+    @Binding var selected: String?
+    let multiple: Bool
+    @Binding var selection: [String]
     private let focused: Bool
     private let height: NViewHeight
-    @Binding private var renaming: String?
+    @Binding var renaming: String?
     private let reveal: NRevealPlace
     private let draggable: Bool
     private let dropRoot: Bool
@@ -32,9 +32,9 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
     private let decorate: (Node) -> NTreeDecoration?
     private let canDrag: (Node) -> Bool
     private let onclick: ((Node) -> Void)?
-    private let onkeydown: ((KeyPress) -> KeyPress.Result)?
+    let onkeydown: ((KeyPress) -> KeyPress.Result)?
     private let onbackgroundmenu: ((CGPoint) -> Void)?
-    private let onopen: ((Node) -> Void)?
+    let onopen: ((Node) -> Void)?
     private let onrename: ((Node, String) -> Void)?
     private let ondrop: (([String], Node?, NTreeDropMode) -> Void)?
     private let oncontextmenu: ((Node, CGPoint) -> Void)?
@@ -44,8 +44,10 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
     @State private var region = NListRegionCore()
     /// Holds the AppKit view over the tree, once there is one.
     @State private var over = NListCore()
-    @State private var dragger = NTreeDragger()
+    @State var dragger = NTreeDragger()
     @State private var drag: NTreeDrag?
+    /// The rows did not fit once: they are in a list of their own from then on, which scrolls them.
+    @State private var scrolls = false
     /// The last row clicked without Shift, where a range starts.
     @State private var anchor: String?
     @FocusState private var hasKeyboard: Bool
@@ -99,7 +101,7 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
         return tree
     }
 
-    private typealias Rows = [NTreeRowData<Node>]
+    typealias Rows = [NTreeRowData<Node>]
 
     public var body: some View {
         let rows = NTreeModel.rows(nodes, expanded: Set(expanded))
@@ -123,48 +125,61 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
 
     /// The rows with what the pointer does on them: the drop outline, the drag and its ghost, and right clicks.
     private func surface(_ rows: Rows, current: Int?) -> some View {
-        content(rows, current: current)
-            .background {
-                if dropRoot || drag?.target == .top {
-                    NTreeDropRoot()
-                }
+        let look = NVirtualListLook(count: rows.count, rowHeight: NRowHeight.normal.points, height: height.points)
+        let whole = !scrolls && !look.startsScrolling
+        return NTreeFrame(
+            look: look, placed: dragger.placed, overflow: whole ? NOptionListOverflow(scrolls: $scrolls) : nil
+        ) {
+            if dropRoot || drag?.target == .top {
+                NTreeDropRoot().layoutValue(key: NTreePart.self, value: .cover)
             }
-            .contentShape(Rectangle())
-            .onTapGesture { region.takeFocus?() }
-            .gesture(dragging, including: draggable && renaming == nil ? .all : .subviews)
-            .overlay {
-                if controller != nil || oncontextmenu != nil || onbackgroundmenu != nil {
-                    NListHost(core: over, onMenu: { spot, inWindow in rightClick(rows, at: spot, inWindow: inWindow) })
-                }
+            if rows.isEmpty, !empty.isEmpty {
+                NEmptyState(title: empty, variant: .panel, titleTone: .dim)
+                    .layoutValue(key: NTreePart.self, value: .message)
             }
-            .overlay {
-                if let drag, !drag.outside {
-                    let labels = drag.ids.map { name($0) }
-                    NTreeGhost(text: NTreeDrop.text(labels, mode: drag.mode), pointer: dragger.pointer)
-                }
+            content(rows, current: current, whole: whole)
+            if controller != nil || oncontextmenu != nil || onbackgroundmenu != nil {
+                NListHost(core: over, onMenu: { spot, inWindow in rightClick(rows, at: spot, inWindow: inWindow) })
+                    .layoutValue(key: NTreePart.self, value: .cover)
             }
+            if let drag, !drag.outside {
+                let labels = drag.ids.map { name($0) }
+                NTreeGhost(text: NTreeDrop.text(labels, mode: drag.mode), pointer: dragger.pointer)
+                    .layoutValue(key: NTreePart.self, value: .cover)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { region.takeFocus?() }
+        .gesture(dragging, including: draggable && renaming == nil ? .all : .subviews)
     }
 
-    private func content(_ rows: Rows, current: Int?) -> some View {
+    /// The rows, each in the tree's own layout while they fit (`whole`), or in a list that draws those in view.
+    @ViewBuilder
+    private func content(_ rows: Rows, current: Int?, whole: Bool) -> some View {
         let picked: Set<String> = multiple ? Set(selection) : []
         let folder: String? = if case .folder(let id)? = drag?.target { id } else { nil }
         let parents: [String: String] = folder == nil ? [:] : dragger.parents
-        return NTreeFrame(listHeight: height.points, placed: dragger.placed) {
-            if rows.isEmpty, !empty.isEmpty {
-                NEmptyState(title: empty, variant: .panel, titleTone: .dim)
+        let view = { (row: NTreeRowData<Node>) in
+            let id = row.node.id
+            let icon = CustomIcon.self == EmptyView.self ? iconFor(row.node, row.expanded) : nil
+            let chosen = multiple ? picked.contains(id) : id == selected
+            let tinted = folder.map { NTreeDrop.isInside(id, folder: $0, parents: parents) } ?? false
+            return NTreeRow(
+                row: row, icon: icon, selected: chosen, focused: focused && id == selected,
+                decoration: decorate(row.node), renaming: renaming == id, dropTarget: tinted,
+                onclick: { click(row.node, in: rows) }, ondblclick: { activate(row) },
+                onrename: { name in rename(row.node, to: name) }, detail: detail, customIcon: customIcon)
+        }
+        if whole {
+            ForEach(rows.indices, id: \.self) { index in
+                view(rows[index]).layoutValue(key: NListIndex.self, value: index)
             }
+        } else {
             NVirtualList(items: rows, label: label, keepInView: current, reveal: reveal, height: height) { row, _ in
-                let id = row.node.id
-                let icon = CustomIcon.self == EmptyView.self ? iconFor(row.node, row.expanded) : nil
-                let chosen = multiple ? picked.contains(id) : id == selected
-                let tinted = folder.map { NTreeDrop.isInside(id, folder: $0, parents: parents) } ?? false
-                NTreeRow(
-                    row: row, icon: icon, selected: chosen, focused: focused && id == selected,
-                    decoration: decorate(row.node), renaming: renaming == id, dropTarget: tinted,
-                    onclick: { click(row.node, in: rows) }, ondblclick: { activate(row) },
-                    onrename: { name in rename(row.node, to: name) }, detail: detail, customIcon: customIcon)
+                view(row)
             }
             .control(dragger.list)
+            .layoutValue(key: NTreePart.self, value: .list)
         }
     }
 
@@ -194,7 +209,7 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
 extension NTree {
     private func name(_ id: String) -> String { NTreeModel.find(id, in: nodes)?.label ?? id }
 
-    private func setOpen(_ id: String, _ open: Bool) {
+    func setOpen(_ id: String, _ open: Bool) {
         let others = expanded.filter { $0 != id }
         expanded = open ? others + [id] : others
     }
@@ -257,41 +272,5 @@ extension NTree {
         if let name, !name.isEmpty, name != node.label {
             onrename?(node, name)
         }
-    }
-
-    // MARK: Keyboard
-
-    /// Escape ends a drag; then the app sees the key, then the tree. Keys typed in the rename field stay there.
-    private func pressed(_ press: KeyPress, _ rows: Rows, current: Int?) -> KeyPress.Result {
-        if press.key == .escape, dragger.escape() {
-            return .handled
-        }
-        guard renaming == nil else {
-            return .ignored
-        }
-        if onkeydown?(press) == .handled {
-            return .handled
-        }
-        guard let key = NListInput.Key(press.key), let action = NTreeModel.action(for: key, at: current, in: rows)
-        else {
-            return .ignored
-        }
-        switch action {
-        case .select(let index):
-            let id = rows.indices.contains(index) ? rows[index].node.id : selected
-            selected = id
-            if multiple, let id {
-                selection = [id]
-            }
-        case .expand(let id):
-            setOpen(id, true)
-        case .collapse(let id):
-            setOpen(id, false)
-        case .open(let id):
-            if let row = rows.first(where: { $0.node.id == id }) {
-                onopen?(row.node)
-            }
-        }
-        return .handled
     }
 }
