@@ -48,6 +48,8 @@ struct NButtonLook: Sendable {
     var countFollowsText = false
     /// A label view after the count (an icon button's children), not in the words' place.
     var labelLast = false
+    /// A label view gives way when the button is squeezed (a ghost button's `min-width: 0`).
+    var labelShrinks = false
     /// The words underlined under the pointer, as a link's.
     var underlineOnHover = false
     /// The side that touches another button (a split button's), whose corners are square.
@@ -173,6 +175,7 @@ extension NButtonLook {
         border = variant == .ghost ? 0 : NButtonLook.cssBorder
         fixedWidth = size == .tiny && iconOnly ? GMButtonTokens.iconOnlyTinyWidth : nil
         maxWidth = variant == .ghost ? GMButtonTokens.ghostMaxWidth : .infinity
+        labelShrinks = variant == .ghost && labelled
     }
 }
 
@@ -213,11 +216,20 @@ struct NButtonFrame: Layout {
             return CGSize(width: natural, height: look.height)
         }
         // A stack stretches it past its content; a flex row short of room squeezes it, never below its min width.
-        return CGSize(width: offer >= natural ? offer : max(offer, look.minWidth), height: look.height)
+        let least = max(look.minWidth, look.labelShrinks ? 2 * (look.border + look.paddingX) : 0)
+        return CGSize(width: offer >= natural ? offer : max(offer, least), height: look.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let parts = MainActor.assumeIsolated { look.parts(label: labelWidth(subviews)) }
+        let label = labelWidth(subviews)
+        var parts = MainActor.assumeIsolated { look.parts(label: label) }
+        var labelRoom = ProposedViewSize.unspecified
+        let missing = parts.width - (bounds.width - 2 * (look.border + look.paddingX))
+        if look.labelShrinks, let label, missing > 0.01 {
+            let room = max(0, label - missing)
+            labelRoom = ProposedViewSize(width: room, height: nil)
+            parts = MainActor.assumeIsolated { look.parts(label: room) }
+        }
         let left = bounds.minX + look.contentLeft(width: bounds.width, content: parts.width)
         look.words.state.origin = bounds.origin
         look.placed.left = left - bounds.minX
@@ -228,7 +240,7 @@ struct NButtonFrame: Layout {
                 subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
             case .label:
                 let spot = CGPoint(x: left + parts.words, y: bounds.midY)
-                subview.place(at: spot, anchor: .leading, proposal: .unspecified)
+                subview.place(at: spot, anchor: .leading, proposal: labelRoom)
             case .spin:
                 let spot = CGPoint(x: left + parts.lead, y: bounds.midY)
                 subview.place(at: spot, anchor: .leading, proposal: .unspecified)

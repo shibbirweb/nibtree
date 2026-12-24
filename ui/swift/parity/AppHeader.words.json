@@ -1,0 +1,129 @@
+[
+  {
+    "id": "app-header-menu",
+    "width": 800,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "sm" },
+      "children": [
+        {
+          "component": "AppHeader",
+          "props": { "tint": "cyan" },
+          "slots": {
+            "menuBar": [
+              {
+                "component": "MenuBar",
+                "props": {
+                  "surface": "none",
+                  "menus": [
+                    { "label": "Nibtree", "items": [{ "label": "About Nibtree" }], "strong": true },
+                    { "label": "File", "items": [{ "label": "New File" }] },
+                    { "label": "Edit", "items": [{ "label": "Undo" }] },
+                    { "label": "View", "items": [{ "label": "Word Wrap" }] }
+                  ]
+                }
+              }
+            ],
+            "start": [
+              {
+                "component": "Button",
+                "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+                "children": [
+                  { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "browser-demo" }
+                ]
+              },
+              {
+                "component": "Button",
+                "props": { "variant": "ghost", "icon": "branch", "trailingIcon": "chevron-down" },
+                "children": [
+                  { "component": "Text", "props": { "truncate": true }, "text": "main" },
+                  { "component": "Text", "props": { "size": "small", "tone": "dim" }, "text": "2 to push" }
+                ]
+              }
+            ],
+            "end": [
+              { "component": "IconButton", "props": { "icon": "settings", "label": "Settings", "iconSize": "regular" } }
+            ]
+          }
+        },
+        {
+          "component": "AppHeader",
+          "props": { "look": "rounded" },
+          "slots": {
+            "menuBar": [
+              {
+                "component": "MenuBar",
+                "props": {
+                  "surface": "none",
+                  "menus": [
+                    { "label": "Nibtree", "items": [{ "label": "About Nibtree" }], "strong": true },
+                    { "label": "File", "items": [{ "label": "New File" }] },
+                    { "label": "Edit", "items": [{ "label": "Undo" }] },
+                    { "label": "View", "items": [{ "label": "Word Wrap" }] }
+                  ]
+                }
+              }
+            ],
+            "start": [
+              {
+                "component": "Button",
+                "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+                "children": [
+                  { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "browser-demo" }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "app-header-long-busy",
+    "width": 720,
+    "node": {
+      "component": "AppHeader",
+      "props": { "busy": "Receiving objects from the origin remote: 42% (1200/2857), 3.4 MiB" },
+      "slots": {
+        "start": [
+          {
+            "component": "Button",
+            "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+            "children": [
+              { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "storefront" }
+            ]
+          },
+          {
+            "component": "Button",
+            "props": { "variant": "ghost", "icon": "branch", "trailingIcon": "chevron-down" },
+            "children": [
+              { "component": "Text", "props": { "truncate": true }, "text": "main" },
+              { "component": "Text", "props": { "size": "small", "tone": "dim" }, "text": "2 to push" }
+            ]
+          }
+        ],
+        "end": [
+          { "component": "IconButton", "props": { "icon": "settings", "label": "Settings", "iconSize": "regular" } }
+        ]
+      }
+    }
+  },
+  {
+    "id": "app-header-empty",
+    "width": 400,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "sm" },
+      "children": [
+        { "component": "AppHeader", "slots": { "start": [] } },
+        { "component": "AppHeader", "props": { "busy": "Pushing..." }, "slots": { "start": [] } },
+        {
+          "component": "AppHeader",
+          "slots": {
+            "start": [{ "component": "Text", "props": { "size": "small", "tone": "dim" }, "text": "No git repository" }]
+          }
+        }
+      ]
+    }
+  }
+]

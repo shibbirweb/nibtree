@@ -1,0 +1,155 @@
+[
+  {
+    "id": "app-header-window",
+    "width": 900,
+    "node": {
+      "component": "AppHeader",
+      "props": { "busy": "Fetching origin...", "busyTitle": "Receiving objects: 42% (1200/2857)", "look": "flat" },
+      "slots": {
+        "start": [
+          {
+            "component": "Stack",
+            "props": { "direction": "row", "gap": "xxs" },
+            "children": [
+              {
+                "component": "IconButton",
+                "props": { "icon": "arrow-left", "label": "Go back", "iconSize": "regular", "size": "header" }
+              },
+              {
+                "component": "IconButton",
+                "props": {
+                  "icon": "arrow-right",
+                  "label": "Go forward",
+                  "iconSize": "regular",
+                  "size": "header",
+                  "disabled": true
+                }
+              }
+            ]
+          },
+          { "component": "Divider", "props": { "direction": "vertical" } },
+          {
+            "component": "Button",
+            "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+            "children": [
+              { "component": "Text", "props": { "weight": "semibold", "truncate": true }, "text": "storefront" }
+            ]
+          },
+          { "component": "Text", "props": { "tone": "faint" }, "text": "/" },
+          {
+            "component": "Button",
+            "props": { "variant": "ghost", "icon": "folder-git", "trailingIcon": "chevron-down", "count": 3 },
+            "children": [{ "component": "Text", "props": { "truncate": true }, "text": "api" }]
+          },
+          {
+            "component": "Button",
+            "props": { "variant": "ghost", "icon": "branch", "trailingIcon": "chevron-down" },
+            "children": [
+              { "component": "Text", "props": { "truncate": true }, "text": "main" },
+              { "component": "Text", "props": { "size": "small", "tone": "dim" }, "text": "2 to push" }
+            ]
+          }
+        ],
+        "end": [
+          { "component": "Button", "props": { "variant": "ghost", "layout": "sidebar-left", "layoutActive": true } },
+          { "component": "Button", "props": { "variant": "ghost", "layout": "sidebar-right" } },
+          { "component": "Divider", "props": { "direction": "vertical" } },
+          {
+            "component": "IconButton",
+            "props": { "icon": "sun", "label": "Toggle light/dark theme", "iconSize": "regular" }
+          },
+          { "component": "IconButton", "props": { "icon": "settings", "label": "Settings", "iconSize": "regular" } }
+        ]
+      }
+    }
+  },
+  {
+    "id": "app-header-long-names",
+    "width": 460,
+    "node": {
+      "component": "AppHeader",
+      "slots": {
+        "start": [
+          {
+            "component": "Stack",
+            "props": { "direction": "row", "gap": "xxs" },
+            "children": [
+              {
+                "component": "IconButton",
+                "props": { "icon": "arrow-left", "label": "Go back", "iconSize": "regular", "size": "header" }
+              },
+              {
+                "component": "IconButton",
+                "props": {
+                  "icon": "arrow-right",
+                  "label": "Go forward",
+                  "iconSize": "regular",
+                  "size": "header",
+                  "disabled": true
+                }
+              }
+            ]
+          },
+          { "component": "Divider", "props": { "direction": "vertical" } },
+          {
+            "component": "Button",
+            "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "weight": "semibold", "truncate": true },
+                "text": "storefront-customer-portal"
+              }
+            ]
+          },
+          { "component": "Text", "props": { "tone": "faint" }, "text": "/" },
+          {
+            "component": "Button",
+            "props": { "variant": "ghost", "icon": "branch", "trailingIcon": "chevron-down" },
+            "children": [
+              { "component": "Text", "props": { "truncate": true }, "text": "feature/queue-email-notifications" }
+            ]
+          }
+        ],
+        "end": [
+          {
+            "component": "IconButton",
+            "props": { "icon": "sun", "label": "Toggle light/dark theme", "iconSize": "regular" }
+          },
+          { "component": "IconButton", "props": { "icon": "settings", "label": "Settings", "iconSize": "regular" } }
+        ]
+      }
+    }
+  },
+  {
+    "id": "app-header-no-room",
+    "width": 420,
+    "node": {
+      "component": "AppHeader",
+      "props": { "busy": "Fetching origin..." },
+      "slots": {
+        "start": [
+          {
+            "component": "Button",
+            "props": { "variant": "ghost", "icon": "folder", "trailingIcon": "chevron-down" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "weight": "semibold", "truncate": true },
+                "text": "storefront-customer-portal"
+              }
+            ]
+          },
+          {
+            "component": "Button",
+            "props": { "variant": "ghost", "icon": "branch", "trailingIcon": "chevron-down" },
+            "children": [{ "component": "Text", "props": { "truncate": true }, "text": "main" }]
+          }
+        ],
+        "end": [
+          { "component": "IconButton", "props": { "icon": "settings", "label": "Settings", "iconSize": "regular" } }
+        ]
+      }
+    }
+  }
+]
