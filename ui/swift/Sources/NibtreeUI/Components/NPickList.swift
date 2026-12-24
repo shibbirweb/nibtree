@@ -7,9 +7,9 @@ import SwiftUI
 /// Escape cancels, all from the filter. Groups get headings; pinned items always show. Without `query` the list keeps
 /// the filter's text itself.
 ///
-/// The rows are one layout, in a scroll view only once they do not fit (a scroll view is an AppKit view and costs many
-/// times the rows); it stays one after that. The highlight is worked out from the filter until a key or the pointer
-/// moves it (`NPickMove`). A key's move also scrolls the row into view, which the web does not do.
+/// The rows are one canvas, and views in a scroll view only once they do not fit (a scroll view is an AppKit view and
+/// costs many times the rows); it stays one after that. The highlight is worked out from the filter until a key or the
+/// pointer moves it (`NPickMove`). A key's move also scrolls the row into view, which the web does not do.
 public struct NPickList: View {
     private let items: [NPickItem]
     private let label: String
@@ -126,10 +126,36 @@ public struct NPickList: View {
                 }
             }
         } else {
-            NPickListRows(overflow: NOptionListOverflow(scrolls: $scrolls)) {
-                rows(slots, highlighted: highlighted)
-            }
+            NPickListWhole(
+                sheet: sheet(slots, highlighted: highlighted), overflow: NOptionListOverflow(scrolls: $scrolls),
+                onHover: { index in
+                    if index != highlighted, slots.indices.contains(index), slots[index].row.enabled != nil {
+                        hover(index)
+                    }
+                },
+                onPick: { index in
+                    if slots.indices.contains(index) {
+                        pick(slots[index].row)
+                    }
+                })
         }
+    }
+
+    private func sheet(_ slots: [Slot], highlighted: Int) -> NPickListSheet {
+        guard !slots.isEmpty else {
+            return NPickListSheet(lines: [.words(NPickListLook.empty(emptyText), NPickListLook.emptyInsets)])
+        }
+        return NPickListSheet(
+            lines: slots.map { slot in
+                switch slot.row {
+                case .group(let name): .words(NPickListLook.heading(name), NPickListLook.headingInsets)
+                case .item(let item):
+                    .item(
+                        NListRowLook(
+                            label: item.label, description: item.description ?? "", icon: nil,
+                            highlighted: slot.index == highlighted, disabled: item.disabled))
+                }
+            })
     }
 
     @ViewBuilder

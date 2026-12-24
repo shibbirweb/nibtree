@@ -102,6 +102,45 @@ struct NListRowLook: Sendable {
         max(label.line.height - label.line.baseline, note.map { $0.line.height - $0.line.baseline } ?? 0)
     }
 
+    /// The height of a row without trailing views.
+    var height: CGFloat {
+        max(above + below, icon == nil ? 0 : NIconSize.normal.points) + 2 * GMListRowTokens.paddingY
+    }
+
+    /// The widths of the words in a row with this much of trailing views; their own in a row of no set width.
+    @MainActor
+    func widths(in width: CGFloat?, trailing: CGFloat = 0) -> (label: CGFloat, note: CGFloat) {
+        let label = label.layout(width: nil).width
+        let note = note?.layout(width: nil).width ?? 0
+        let items = 1 + (icon == nil ? 0 : 1) + (self.note == nil ? 0 : 1) + (trailing > 0 ? 1 : 0)
+        let fixed = (icon == nil ? 0 : NIconSize.normal.points) + trailing
+            + CGFloat(items - 1) * GMListRowTokens.gap + 2 * GMListRowTokens.paddingX
+        guard let width else {
+            return (label, note)
+        }
+        let shares = NCrumbMath.widths(
+            basis: [label, note], least: [0, 0], shrink: [1, 1], available: width - fixed)
+        return (shares[0], shares[1])
+    }
+
+    /// Lays the words out in a row at `origin`, for the drawing.
+    @MainActor
+    func place(at origin: CGPoint, width: CGFloat, trailing: CGFloat = 0) {
+        let parts = widths(in: width, trailing: trailing)
+        let natural = label.layout(width: nil)
+        let fits = natural.width <= parts.label + 0.01
+        label.state.layout = fits ? natural : label.layout(width: parts.label)
+        if let note {
+            let full = note.layout(width: nil)
+            note.state.layout = full.width <= parts.note + 0.01 ? full : note.layout(width: parts.note)
+        }
+        let left = GMListRowTokens.paddingX + (icon == nil ? 0 : NIconSize.normal.points + GMListRowTokens.gap)
+        placed.labelLeft = left
+        placed.noteLeft = left + parts.label + GMListRowTokens.gap
+        placed.baseline = GMListRowTokens.paddingY + above
+        placed.origin = origin
+    }
+
     @MainActor
     func draw(size: CGSize, palette: Palette, scale: CGFloat, in cg: CGContext) {
         if highlighted {
@@ -161,22 +200,8 @@ final class NListRowPlaced: @unchecked Sendable {
 private struct NListRowLayout: Layout {
     let look: NListRowLook
 
-    @MainActor
-    private func widths(
-        _ subviews: Subviews, width: CGFloat?
-    ) -> (label: CGFloat, note: CGFloat, trailing: CGFloat) {
-        let label = look.label.layout(width: nil).width
-        let note = look.note?.layout(width: nil).width ?? 0
-        let trailing = subviews.dropFirst().reduce(0) { $0 + $1.sizeThatFits(.unspecified).width }
-        let items = 1 + (look.icon == nil ? 0 : 1) + (look.note == nil ? 0 : 1) + (trailing > 0 ? 1 : 0)
-        let fixed = (look.icon == nil ? 0 : NIconSize.normal.points) + trailing
-            + CGFloat(items - 1) * GMListRowTokens.gap + 2 * GMListRowTokens.paddingX
-        guard let width else {
-            return (label, note, trailing)
-        }
-        let shares = NCrumbMath.widths(
-            basis: [label, note], least: [0, 0], shrink: [1, 1], available: width - fixed)
-        return (shares[0], shares[1], trailing)
+    private func trailing(_ subviews: Subviews) -> CGFloat {
+        subviews.dropFirst().reduce(0) { $0 + $1.sizeThatFits(.unspecified).width }
     }
 
     /// The shared baseline's room above and below: the words' and the trailing views' (a shortcut's key cap).
@@ -200,9 +225,10 @@ private struct NListRowLayout: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
         let natural = MainActor.assumeIsolated {
-            let parts = widths(subviews, width: nil)
-            let items = 1 + (look.icon == nil ? 0 : 1) + (look.note == nil ? 0 : 1) + (parts.trailing > 0 ? 1 : 0)
-            return parts.label + parts.note + parts.trailing + (look.icon == nil ? 0 : NIconSize.normal.points)
+            let trailing = trailing(subviews)
+            let parts = look.widths(in: nil, trailing: trailing)
+            let items = 1 + (look.icon == nil ? 0 : 1) + (look.note == nil ? 0 : 1) + (trailing > 0 ? 1 : 0)
+            return parts.label + parts.note + trailing + (look.icon == nil ? 0 : NIconSize.normal.points)
                 + CGFloat(items - 1) * GMListRowTokens.gap + 2 * GMListRowTokens.paddingX
         }
         return CGSize(width: width ?? natural, height: height(subviews))
@@ -210,20 +236,8 @@ private struct NListRowLayout: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         MainActor.assumeIsolated {
-            let parts = widths(subviews, width: bounds.width)
-            let natural = look.label.layout(width: nil)
-            let fits = natural.width <= parts.label + 0.01
-            look.label.state.layout = fits ? natural : look.label.layout(width: parts.label)
-            if let note = look.note {
-                let full = note.layout(width: nil)
-                note.state.layout = full.width <= parts.note + 0.01 ? full : note.layout(width: parts.note)
-            }
-            var x = GMListRowTokens.paddingX + (look.icon == nil ? 0 : NIconSize.normal.points + GMListRowTokens.gap)
-            look.placed.labelLeft = x
-            x += parts.label + GMListRowTokens.gap
-            look.placed.noteLeft = x
+            look.place(at: bounds.origin, width: bounds.width, trailing: trailing(subviews))
         }
-        look.placed.origin = bounds.origin
         subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
         // `margin-left: auto`: the trailing views at the end, on the words' baseline.
         var end = bounds.maxX - GMListRowTokens.paddingX
