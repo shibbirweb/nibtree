@@ -28,9 +28,6 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
 
     /// The area at the last layout; a reference, so measuring never redraws.
     @State private var measure = NSplitMeasure()
-    @State private var watch = NSplitGridWatch()
-    /// The group the keyboard is in.
-    @FocusState private var keyboard: String?
 
     public init(
         groups: [Entry], splitters: [NGridSplitter] = [], look: NSplitGridStyle = .flat, focused: String? = nil,
@@ -46,17 +43,31 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
         plan = NSplitGridPlan(groups: groups.map(\.rect), splitters: splitters, gapHalf: look.gapHalf)
     }
 
-    public var body: some View {
-        if watch.isListening {
-            watch.listen { pressed() }
+    @ViewBuilder public var body: some View {
+        // One choice for the whole grid: only a grid whose app listens hears the pointer and the keyboard.
+        if let onFocus {
+            NSplitGridHearing(
+                plan: plan, measure: measure, groupIds: groups.map(\.id), handles: Splitter.self != EmptyView.self,
+                onFocus: onFocus
+            ) { keyboard in
+                area { NSplitGridFocus(groupId: $0, onFocus: onFocus, keyboard: keyboard) }
+            }
+            .layoutValue(key: NStackGrows.self, value: true)
+        } else {
+            area { _ in EmptyModifier() }
+                .layoutValue(key: NStackGrows.self, value: true)
         }
-        return NSplitGridLayout(plan: plan, measure: measure) {
+    }
+
+    /// The groups, their lines and handles; `focus` is what a group's content gets to hear the keyboard, by its id.
+    private func area<Focus: ViewModifier>(_ focus: @escaping (String) -> Focus) -> some View {
+        NSplitGridLayout(plan: plan, measure: measure) {
             // The panels are behind the groups' content, the lines over it, and the handles over all.
             if look == .rounded || groups.count > 1 {
                 face.zIndex(look == .rounded ? 0 : 1)
             }
             ForEach(Array(groups.enumerated()), id: \.element.id) { entry in
-                section(entry.element, index: entry.offset)
+                section(entry.element, index: entry.offset, focus: focus(entry.element.id))
             }
             if !plan.splitters.isEmpty {
                 ForEach(Array(plan.splitters.enumerated()), id: \.element.id) { entry in
@@ -66,18 +77,16 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
                 }
             }
         }
-        .modifier(NSplitGridPointer(listens: onFocus != nil, watch: watch, press: pressed))
-        .layoutValue(key: NStackGrows.self, value: true)
     }
 
     /// A group's content in a column, like the web's flex section.
-    private func section(_ entry: Entry, index: Int) -> some View {
+    private func section(_ entry: Entry, index: Int, focus: some ViewModifier) -> some View {
         let column = NStackLayout(
             axis: .vertical, spacing: 0, align: .stretch, justify: .start, insets: look.insets(of: entry.rect),
             fills: true, boxed: true)
         return column { group(entry, index) }
             .clipShape(NSplitGridClip(style: look))
-            .modifier(NSplitGridFocus(groupId: entry.id, onFocus: onFocus, keyboard: $keyboard))
+            .modifier(focus)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(groups.count > 1 ? "Editor group \(index + 1)" : "Editor")
             .accessibilityAddTraits(focused == entry.id ? .isSelected : [])
@@ -97,14 +106,6 @@ public struct NSplitGrid<Entry: NGridGroup, Content: View, Splitter: View>: View
         }
         .allowsHitTesting(false)
         .layoutValue(key: NSplitGridRoleKey.self, value: .face)
-    }
-
-    private func pressed() {
-        let size = CGSize(width: measure.width, height: measure.height)
-        let index = plan.group(at: watch.spot, in: size, handles: Splitter.self != EmptyView.self)
-        if let index {
-            onFocus?(groups[index].id)
-        }
     }
 }
 
