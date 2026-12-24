@@ -25,6 +25,7 @@ extension Stories {
         Story("AppHeader", group: "Layout") { AppHeaderStory() },
         Story("AppShell", group: "Layout") { AppShellStory() },
         Story("ListBox", group: "Layout") { ListBoxStory() },
+        Story("ElementHost", group: "Layout") { ElementHostStory() },
         Story("MergeStackFrame", group: "Editor") { MergeStackStory() },
         Story("ZoomBar", group: "Editor") {
             NStack(direction: .row, gap: .xs, align: .center) {
