@@ -80,11 +80,14 @@ public enum NTypography {
     }
 
     private static let appKitWeights: [Font.Weight: NSFont.Weight] = [
-        .regular: .regular, .medium: .medium, .semibold: .semibold, .bold: .bold,
+        .regular: .regular, .medium: .medium, .semibold: .semibold, .bold: .bold, .black: .black,
     ]
 
-    /// The CSS weights of the typography tokens (fontWeight in ui/design-tokens).
-    private static let cssWeights: [Font.Weight: Double] = [.regular: 400, .medium: 500, .semibold: 600, .bold: 700]
+    /// The CSS weights of the typography tokens (fontWeight in ui/design-tokens), and 900 for CSS `bolder` in words
+    /// that are bold already.
+    private static let cssWeights: [Font.Weight: Double] = [
+        .regular: 400, .medium: 500, .semibold: 600, .bold: 700, .black: 900,
+    ]
 
     private static let weightAxis = NSNumber(value: 0x7767_6874)  // 'wght'
 
