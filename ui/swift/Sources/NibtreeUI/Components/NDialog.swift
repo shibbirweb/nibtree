@@ -172,9 +172,23 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
     /// The canvas draws a plain title; one that moves the dialog is a view of its own.
     private var drawsTitle: Bool { !hasHead && !movable }
 
-    /// The dialog's own views, straight in the room's layout, or in one that cuts them off at the round corners.
+    /// The dialog's own views, straight in the room's layout.
     @ViewBuilder
     private func inside(_ look: NDialogLook, flow: NDialogFlow) -> some View {
+        // A question or a small form, as most are, has only what it always has: one choice, not one in the other.
+        if drawsTitle, !scrolls, variant == .message || variant == .form {
+            toolbar().layoutValue(key: NDialogPart.self, value: .toolbar)
+            content().layoutValue(key: NDialogPart.self, value: .body)
+            footnote().layoutValue(key: NDialogPart.self, value: .footnote)
+            actions().layoutValue(key: NDialogPart.self, value: .actions)
+        } else {
+            others(look, flow: flow)
+        }
+    }
+
+    /// Every other dialog's views, some in a layout that cuts them off at the round corners.
+    @ViewBuilder
+    private func others(_ look: NDialogLook, flow: NDialogFlow) -> some View {
         switch variant {
         case .split:
             NDialogSplit(look: look, drawsTitle: drawsTitle, placed: watch.placed) {
@@ -202,13 +216,7 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
 
     @ViewBuilder
     private func column(_ look: NDialogLook, _ flow: NDialogFlow) -> some View {
-        if drawsTitle, !scrolls, variant != .panel {
-            // A question or a small form, as most are: only what it always has.
-            toolbar().layoutValue(key: NDialogPart.self, value: .toolbar)
-            content().layoutValue(key: NDialogPart.self, value: .body)
-        } else {
-            topOf(look, flow)
-        }
+        topOf(look, flow)
         footnote().layoutValue(key: NDialogPart.self, value: .footnote)
         actions().layoutValue(key: NDialogPart.self, value: .actions)
     }
