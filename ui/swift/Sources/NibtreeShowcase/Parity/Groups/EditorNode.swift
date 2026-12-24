@@ -16,6 +16,7 @@ enum EditorNode: Sendable {
     case floatingFindBar(FloatingFindBarProps)
     case peekPanel(PeekPanelProps)
     case formatToolbar(FormatToolbarProps)
+    case commitGraph(CommitGraphProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -114,6 +115,12 @@ enum EditorNode: Sendable {
             self = .formatToolbar(
                 FormatToolbarProps(
                     items: FormatToolbarProps.tools(node.list("items")), label: node.string("label") ?? ""))
+        case "CommitGraph":
+            self = .commitGraph(
+                CommitGraphProps(
+                    row: CommitGraphProps.row(node.record("row")), laneCount: Int(node.number("laneCount") ?? 1),
+                    rowHeight: node.string("rowHeight").flatMap(NRowHeight.init(rawValue:)) ?? .relaxed,
+                    head: node.flag("head"), merge: node.flag("merge"), nodeOnly: node.flag("nodeOnly")))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -199,6 +206,8 @@ extension EditorNode {
         case .peekPanel(let props):
             props.view
         case .formatToolbar(let props):
+            props.view
+        case .commitGraph(let props):
             props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)

@@ -1,0 +1,252 @@
+[
+  {
+    "id": "commit-graph-log",
+    "width": 120,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "CommitGraph",
+          "props": { "row": { "lane": 0, "color": 0, "edges": [2, 0, 0, 0, 2, 0, 1, 1] }, "laneCount": 2, "head": true }
+        },
+        {
+          "component": "CommitGraph",
+          "props": { "row": { "lane": 1, "color": 1, "edges": [0, 0, 0, 0, 1, 1, 1, 1, 2, 1, 1, 1] }, "laneCount": 2 }
+        },
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": { "lane": 0, "color": 0, "edges": [1, 0, 0, 0, 1, 1, 0, 1, 2, 0, 0, 0] },
+            "laneCount": 2,
+            "merge": true
+          }
+        },
+        {
+          "component": "CommitGraph",
+          "props": { "row": { "lane": 0, "color": 0, "edges": [1, 0, 0, 0] }, "laneCount": 2 }
+        }
+      ]
+    }
+  },
+  {
+    "id": "commit-graph-nodes",
+    "width": 160,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none", "direction": "row", "padding": "md" },
+      "children": [
+        { "component": "CommitGraph", "props": { "row": { "lane": 0, "color": 2, "edges": [] }, "laneCount": 1 } },
+        {
+          "component": "CommitGraph",
+          "props": { "row": { "lane": 0, "color": 3, "edges": [] }, "laneCount": 1, "head": true }
+        },
+        {
+          "component": "CommitGraph",
+          "props": { "row": { "lane": 0, "color": 4, "edges": [] }, "laneCount": 1, "merge": true }
+        },
+        {
+          "component": "CommitGraph",
+          "props": { "row": { "lane": 0, "color": 5, "edges": [] }, "laneCount": 1, "head": true, "merge": true }
+        },
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": { "lane": 0, "color": 6, "edges": [1, 0, 0, 6, 2, 0, 0, 6] },
+            "laneCount": 1,
+            "head": true,
+            "merge": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "commit-graph-row-heights",
+    "width": 200,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "md", "direction": "row" },
+      "children": [
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": { "lane": 1, "color": 1, "edges": [0, 0, 0, 0, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 2, 2] },
+            "laneCount": 3,
+            "rowHeight": "compact"
+          }
+        },
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": { "lane": 1, "color": 1, "edges": [0, 0, 0, 0, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 2, 2] },
+            "laneCount": 3,
+            "rowHeight": "normal"
+          }
+        },
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": { "lane": 1, "color": 1, "edges": [0, 0, 0, 0, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 2, 2] },
+            "laneCount": 3,
+            "rowHeight": "relaxed"
+          }
+        },
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": { "lane": 1, "color": 1, "edges": [0, 0, 0, 0, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 2, 2] },
+            "laneCount": 3,
+            "rowHeight": "comfortable"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "commit-graph-node-only",
+    "width": 160,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": { "lane": 3, "color": 3, "edges": [0, 0, 0, 0, 1, 3, 3, 3] },
+            "laneCount": 5,
+            "nodeOnly": true
+          }
+        },
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": { "lane": 1, "color": 1, "edges": [1, 1, 1, 1] },
+            "laneCount": 5,
+            "nodeOnly": true,
+            "head": true
+          }
+        },
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": { "lane": 2, "color": 2, "edges": [1, 2, 2, 2, 2, 2, 0, 0] },
+            "laneCount": 5,
+            "nodeOnly": true,
+            "merge": true
+          }
+        },
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": { "lane": 1, "color": 9, "edges": [0, 0, 0, 0, 2, 1, 1, 9] },
+            "laneCount": 2,
+            "nodeOnly": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "commit-graph-many-lanes",
+    "width": 400,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": {
+              "lane": 0,
+              "color": 0,
+              "edges": [
+                1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1, 1, 2, 0, 2, 2, 2, 0, 3, 3, 2, 0, 4, 4, 2, 0, 5, 5, 2, 0, 6, 6, 2, 0, 7,
+                7, 2, 0, 8, 8, 2, 0, 9, 9, 2, 0, 10, 10, 2, 0, 11, 11, 2, 0, 12, 12, 2, 0, 13, 13, 2, 0, 14, 14, 2, 0,
+                15, 15, 2, 0, 16, 16, 2, 0, 17, 17, 2, 0, 18, 18, 2, 0, 19, 19, 2, 0, 20, 20, 2, 0, 21, 21, 2, 0, 22,
+                22, 2, 0, 23, 23
+              ]
+            },
+            "laneCount": 30,
+            "merge": true
+          }
+        },
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": {
+              "lane": 26,
+              "color": 2,
+              "edges": [
+                0, 0, 0, 0, 0, 1, 1, 1, 0, 2, 2, 2, 0, 3, 3, 3, 0, 4, 4, 4, 0, 5, 5, 5, 0, 6, 6, 6, 0, 7, 7, 7, 0, 8, 8,
+                8, 0, 9, 9, 9, 0, 10, 10, 10, 0, 11, 11, 11, 0, 12, 12, 12, 0, 13, 13, 13, 0, 14, 14, 14, 0, 15, 15, 15,
+                0, 16, 16, 16, 0, 17, 17, 17, 0, 18, 18, 18, 0, 19, 19, 19, 0, 20, 20, 20, 0, 21, 21, 21, 0, 22, 22, 22,
+                0, 23, 23, 23, 0, 24, 24, 24, 0, 25, 25, 25, 0, 26, 26, 26, 0, 27, 27, 27, 0, 28, 28, 28, 0, 29, 29, 29
+              ]
+            },
+            "laneCount": 30
+          }
+        },
+        {
+          "component": "CommitGraph",
+          "props": {
+            "row": {
+              "lane": 12,
+              "color": -4,
+              "edges": [
+                1, 0, 12, 0, 1, 1, 12, 1, 1, 2, 12, 2, 1, 3, 12, 3, 1, 4, 12, 4, 1, 5, 12, 5, 1, 6, 12, 6, 1, 7, 12, 7,
+                1, 8, 12, 8, 1, 9, 12, 9, 1, 10, 12, 10, 1, 11, 12, 11, 1, 12, 12, 12, 1, 13, 12, 13, 1, 14, 12, 14, 1,
+                15, 12, 15, 1, 16, 12, 16, 1, 17, 12, 17, 1, 18, 12, 18, 1, 19, 12, 19, 1, 20, 12, 20, 1, 21, 12, 21, 1,
+                22, 12, 22, 1, 23, 12, 23
+              ]
+            },
+            "laneCount": 30,
+            "head": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "commit-graph-empty",
+    "width": 80,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        { "component": "CommitGraph", "props": { "row": { "lane": 0, "color": 0, "edges": [] }, "laneCount": 0 } },
+        { "component": "CommitGraph", "props": { "row": { "lane": 0, "color": -1, "edges": [] }, "laneCount": 1 } }
+      ]
+    }
+  },
+  {
+    "id": "commit-graph-in-table",
+    "width": 420,
+    "height": 120,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Commits",
+        "columns": [{ "id": "subject", "label": "Subject", "width": "fill" }],
+        "rows": [
+          { "id": "f0a1c2d", "subject": "Merge branch 'feature/cart'" },
+          { "id": "9e3779b", "subject": "Merge branch 'fix/tax'" }
+        ],
+        "selected": "f0a1c2d",
+        "leadWidth": 32
+      },
+      "slots": {
+        "lead": [
+          {
+            "component": "CommitGraph",
+            "props": {
+              "row": { "lane": 0, "color": 0, "edges": [1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1, 1] },
+              "laneCount": 2,
+              "merge": true
+            }
+          }
+        ]
+      }
+    }
+  }
+]
