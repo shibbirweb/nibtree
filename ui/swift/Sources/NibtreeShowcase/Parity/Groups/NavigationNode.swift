@@ -8,6 +8,7 @@ enum NavigationNode: Sendable {
     case editorTab(
         NEditorTabData, active: Bool, focused: Bool, layout: NEditorTabLayout, look: NEditorTabLookStyle, lifted: Bool,
         closable: Bool)
+    case tabStrip(TabStripProps)
     case activityBar(entries: [NActivityEntry], active: String?, label: String, side: NActivityBarSide)
     case breadcrumbs(crumbs: [NCrumb], label: String, open: Int?, variant: NBreadcrumbs.Variant, at: ScenarioFixed?)
 
@@ -28,19 +29,22 @@ enum NavigationNode: Sendable {
             let actions = node.slots?["actions"].map(ResolvedNode.list)
             self = .collapsible(props, children: ResolvedNode.list(node.children), actions: actions)
         case "EditorTab":
-            let tab = node.record("tab") ?? [:]
-            let flag = { (name: String) -> Bool in if case .bool(true)? = tab[name] { true } else { false } }
-            let data = NEditorTabData(
-                id: tab["id"]?.text ?? "", label: tab["label"]?.text ?? "",
-                icon: tab["icon"]?.text.flatMap(GMIconName.init),
-                iconTone: tab["iconTone"]?.text.flatMap(NEditorTabIconTone.init), hint: tab["hint"]?.text,
-                title: tab["title"]?.text, preview: flag("preview"), dirty: flag("dirty"), pinned: flag("pinned"),
-                mono: flag("mono"), fixed: flag("fixed"))
             self = .editorTab(
-                data, active: node.flag("active"), focused: node.props?["focused"] == nil ? true : node.flag("focused"),
+                Self.tab(node.record("tab") ?? [:]), active: node.flag("active"),
+                focused: node.flag("focused", default: true),
                 layout: node.string("layout").flatMap(NEditorTabLayout.init) ?? .scroll,
                 look: node.string("look").flatMap(NEditorTabLookStyle.init) ?? .flat, lifted: node.flag("lifted"),
                 closable: node.props?["closable"] == nil ? true : node.flag("closable"))
+        case "TabStrip":
+            self = .tabStrip(
+                TabStripProps(
+                    tabs: (node.list("tabs") ?? []).compactMap { $0.record.map(Self.tab) },
+                    active: node.string("active"), label: node.string("label") ?? "",
+                    focused: node.flag("focused", default: true),
+                    layout: node.string("layout").flatMap(NEditorTabLayout.init) ?? .scroll,
+                    look: node.string("look").flatMap(NEditorTabLookStyle.init) ?? .flat,
+                    newLabel: node.string("newLabel") ?? "New tab", closable: node.flag("closable"),
+                    addable: node.flag("addable"), trailing: ResolvedNode.list(node.slots?["trailing"])))
         case "ActivityBar":
             let entries = (node.list("items") ?? []).map { entry -> NActivityEntry in
                 guard let item = entry.record else {
@@ -104,6 +108,8 @@ extension NavigationNode {
             NEditorTab(
                 tab: tab, active: active, focused: focused, layout: layout, look: look, lifted: lifted,
                 closable: closable)
+        case .tabStrip(let props):
+            props.view
         case .activityBar(let entries, let active, let label, let side):
             NActivityBar(entries: entries, active: .constant(active), label: label, side: side)
         case .breadcrumbs(let crumbs, let label, let open, let variant, let at):

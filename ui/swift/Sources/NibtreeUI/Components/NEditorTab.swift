@@ -62,8 +62,8 @@ public struct NEditorTabData: Sendable {
 /// One editor tab of a TabStrip: icon, name, hint and the close button (a dot while unsaved, a pin that unpins with
 /// `onUnpin`): the Swift side of ui/web `EditorTab` (docs/components/EditorTab.md). The strip passes the layout, look
 /// and focus; the tab draws active, preview, pinned, dirty and `lifted` (being dragged). One canvas draws the tab;
-/// the close button is the only other view. The web's `oncontextmenu` is the caller's `.contextMenu`, and dragging
-/// (`onpointerdown`) follows with the TabStrip.
+/// the close button is the only other view. The web's `oncontextmenu` is the caller's `.contextMenu`; `NTabStrip` does
+/// the dragging (`onpointerdown`), the middle click and its own right click.
 public struct NEditorTab: View {
     private let look: NEditorTabLook
     private let onSelect: (() -> Void)?
@@ -127,8 +127,13 @@ public struct NEditorTab: View {
                 NHoverHelpHost.hide(title)
             }
         }
-        .onTapGesture(count: 2) { doubleAction?() }
-        .onTapGesture { onSelect?() }
+        // The second click of two is a double click: a gesture of its own would hold back every single click.
+        .onTapGesture {
+            onSelect?()
+            if NListCore.clicks == 2 {
+                doubleAction?()
+            }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(look.tab.label)
         .accessibilityAddTraits(look.active ? [.isSelected, .isButton] : .isButton)

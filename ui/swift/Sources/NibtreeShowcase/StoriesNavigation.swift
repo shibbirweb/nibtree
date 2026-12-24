@@ -11,6 +11,7 @@ extension Stories {
                 NEditorTab(tab: NEditorTabData(id: "c", label: "lib.rs", dirty: true))
             }
         },
+        Story("TabStrip", group: "Navigation") { TabStripStory() },
         Story("ActivityBar", group: "Navigation") {
             NActivityBar(
                 entries: [
