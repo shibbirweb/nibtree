@@ -71,7 +71,9 @@ public struct NElementHost<Content: View>: View {
         // Not a branch: hiding must not make the element or the content's state anew.
         .opacity(box.hidden ? 0 : 1)
         .modifier(NElementHostChrome(clip: clip, label: label))
-        .modifier(NElementHostPlace(box: box))
+        .layoutValue(key: NStackGrows.self, value: box.grows)
+        .layoutValue(key: NStackShrinks.self, value: box.grows)
+        .layoutValue(key: NElementHostPartKey.self, value: box.part)
     }
 }
 
