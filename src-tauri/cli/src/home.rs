@@ -1,5 +1,6 @@
-//! Where Nibtree keeps its files (`~/.nibtree`, `~/.nibtree-browser` for the browser server), shared
-//! by the app and this tool so both always look in the same folder.
+//! Where Nibtree keeps its files (`~/.nibtree`, `~/.nibtree-browser` for the browser server,
+//! `~/.nibtree-native` for the native macOS app), shared by the app and this tool so both always look in
+//! the same folder.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
@@ -9,6 +10,9 @@ pub const DIR_NAME: &str = ".nibtree";
 
 /// The browser server (`nibtree-browser`) keeps its own settings apart from the desktop app's.
 pub const BROWSER_DIR_NAME: &str = ".nibtree-browser";
+
+/// The native macOS app (`native/`) runs beside the desktop app and keeps its own settings too.
+pub const NATIVE_DIR_NAME: &str = ".nibtree-native";
 
 static CHOSEN_DIR_NAME: OnceLock<&'static str> = OnceLock::new();
 

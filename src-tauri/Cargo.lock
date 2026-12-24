@@ -2722,6 +2722,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "nibtree-native"
+version = "0.0.0"
+dependencies = [
+ "nibtree",
+ "nibtree-cli",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "nix"
 version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

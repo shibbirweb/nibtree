@@ -19,9 +19,13 @@ pub type Events = Arc<dyn Fn(Target<'_>, &str, Value) + Send + Sync>;
 /// Sends one Channel message to the tab that made a call: (channel id, message).
 pub type Channels = Arc<dyn Fn(u32, ChannelBody) -> AppResult<()> + Send + Sync>;
 
+/// Ends the program with a code (the merge tool after Save or Cancel).
+pub(crate) type Exit = Box<dyn Fn(i32) + Send + Sync>;
+
 struct BrowserBus {
     state: AppState,
     events: Events,
+    exit: Exit,
 }
 
 impl Bus for BrowserBus {
@@ -35,7 +39,7 @@ impl Bus for BrowserBus {
     }
 
     fn exit(&self, code: i32) {
-        std::process::exit(code)
+        (self.exit)(code)
     }
 }
 
@@ -56,10 +60,21 @@ pub struct Runtime {
 
 impl Runtime {
     pub fn start(repo_path: Option<String>, events: Events) -> Runtime {
-        let state = AppState::new(LaunchMode::App { repo_path });
-        let app = HostApp::new(Arc::new(BrowserBus { state, events }));
+        Runtime::launch(LaunchMode::App { repo_path }, events, Box::new(|code| {
+            std::process::exit(code);
+        }))
+    }
+
+    /// `start` for a program that picks its launch mode and ends itself (native.rs).
+    pub(crate) fn launch(launch: LaunchMode, events: Events, exit: Exit) -> Runtime {
+        let state = AppState::new(launch);
+        let app = HostApp::new(Arc::new(BrowserBus { state, events, exit }));
         crate::askpass::install(Box::new(crate::commands::askpass::WindowHooks::new(app.clone())));
         Runtime { app }
+    }
+
+    pub(crate) fn state(&self) -> &AppState {
+        self.app.state()
     }
 
     /// A tab is gone (closed, or not back after a reload): frees what it owned, as a closed desktop window.

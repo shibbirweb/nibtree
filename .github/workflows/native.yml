@@ -60,13 +60,31 @@ jobs:
           swift --version
           df -h .
 
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # HTTPS in the core (the GitHub features and the AI usage readers).
+      - name: Linux libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev pkg-config
+
+      # Also prints the system libraries the core needs, which native/Kit/Package.swift lists.
+      - name: Build the Rust core
+        run: |
+          flags="$(sh native/scripts/core.sh)"
+          echo "CORE_FLAGS=$flags" | tee -a "$GITHUB_ENV"
+
       - name: Build
         working-directory: native/Kit
-        run: swift build --build-tests -Xswiftc -warnings-as-errors
+        run: swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
 
       - name: Tests
         working-directory: native/Kit
-        run: swift test -Xswiftc -warnings-as-errors
+        run: swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
 
   app:
     name: Native app (build, test, artifact)
@@ -81,13 +99,25 @@ jobs:
           swift --version
           df -h .
 
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # Also prints the system libraries the core needs, which native/Kit/Package.swift lists.
+      - name: Build the Rust core
+        run: |
+          flags="$(sh native/scripts/core.sh)"
+          echo "CORE_FLAGS=$flags" | tee -a "$GITHUB_ENV"
+
       - name: Build
         working-directory: native/App
-        run: swift build --build-tests -Xswiftc -warnings-as-errors
+        run: swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
 
       - name: Tests
         working-directory: native/App
-        run: swift test -Xswiftc -warnings-as-errors
+        run: swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
 
       - name: Build the app
         run: sh native/scripts/build-app.sh
@@ -222,6 +252,46 @@ jobs:
           bun run build
 
       # Clippy runs even when a test failed, so one run lists every failure.
+      - name: Tests
+        working-directory: src-tauri
+        run: cargo test --locked --workspace --no-fail-fast
+
+      - name: Clippy
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: src-tauri
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+  # The same on macOS, once the pull request is ready: runners are few, so nobody waits for it.
+  rust-macos:
+    name: Rust (tests + clippy, macOS)
+    needs: changes
+    if: >-
+      github.event.pull_request.draft == false && github.base_ref != 'develop'
+      && needs.changes.outputs.rust == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # tauri::generate_context! embeds the frontend build output, so it must exist.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Build frontend
+        id: build
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
       - name: Tests
         working-directory: src-tauri
         run: cargo test --locked --workspace --no-fail-fast

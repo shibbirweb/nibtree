@@ -11,7 +11,10 @@ fi
 out=native/build
 app="$out/Nibtree Native.app"
 
-swift build --package-path native/App -c release --product NibtreeNative -Xswiftc -warnings-as-errors
+core_flags=$(sh native/scripts/core.sh --release)
+# The flags are several words, none with a space inside.
+# shellcheck disable=SC2086
+swift build --package-path native/App -c release --product NibtreeNative -Xswiftc -warnings-as-errors $core_flags
 bin=$(swift build --package-path native/App -c release --show-bin-path)
 
 rm -rf "$out"

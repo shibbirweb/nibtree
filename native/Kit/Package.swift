@@ -10,7 +10,26 @@ let package = Package(
         .library(name: "NibtreeKit", targets: ["NibtreeKit"]),
     ],
     targets: [
-        .target(name: "NibtreeKit"),
+        // The Rust core's C interface. native/scripts/core.sh builds the library and prints where it is, so every
+        // `swift build` and `swift test` needs its flags. The system libraries are the ones rustc lists for it.
+        .target(
+            name: "CNibtree",
+            linkerSettings: [
+                .linkedLibrary("nibtree_native"),
+                .linkedLibrary("ssl", .when(platforms: [.linux])),
+                .linkedLibrary("crypto", .when(platforms: [.linux])),
+                .linkedLibrary("gcc_s", .when(platforms: [.linux])),
+                .linkedLibrary("m", .when(platforms: [.linux])),
+                .linkedFramework("AppKit", .when(platforms: [.macOS])),
+                .linkedFramework("CoreFoundation", .when(platforms: [.macOS])),
+                .linkedFramework("CoreServices", .when(platforms: [.macOS])),
+                .linkedFramework("Foundation", .when(platforms: [.macOS])),
+                .linkedFramework("Security", .when(platforms: [.macOS])),
+                .linkedLibrary("iconv", .when(platforms: [.macOS])),
+                .linkedLibrary("objc", .when(platforms: [.macOS])),
+                .linkedLibrary("z", .when(platforms: [.macOS])),
+            ]),
+        .target(name: "NibtreeKit", dependencies: ["CNibtree"]),
         .testTarget(name: "NibtreeKitTests", dependencies: ["NibtreeKit"]),
     ]
 )
