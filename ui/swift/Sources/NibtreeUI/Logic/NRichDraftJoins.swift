@@ -94,7 +94,7 @@ extension NRichDraft {
                 document.blocks[other].path[depth] = before.path[depth]
             }
         }
-        document.blocks[index - 1].text.append(before.isCode ? NRichText(block.text.units) : block.text)
+        document.blocks[index - 1].text.append(before.isCode ? NRichText(block.text.plain) : block.text)
         document.blocks.remove(at: index)
         place(index - 1, offset)
     }

@@ -79,7 +79,7 @@ struct NRichDraft: Equatable, Sendable {
                 block.text = block.text.slice(high.offset..<max(high.offset, block.text.length))
                 if tables.isEmpty, !first.isAtom {
                     // What is left of the last block goes on in the first.
-                    kept[0].text.append(block.isCode && !first.isCode ? NRichText(block.text.units) : block.text)
+                    kept[0].text.append(first.isCode || block.isCode ? NRichText(block.text.plain) : block.text)
                     continue
                 }
             } else if let table = block.table, tables.contains(table.id) {
@@ -123,7 +123,7 @@ struct NRichDraft: Equatable, Sendable {
             document.blocks[caret.block].kind = .paragraph
         }
         let spot = caret
-        let words = current.isCode ? NRichText(text.units) : text
+        let words = current.isCode ? NRichText(text.plain) : text
         document.blocks[spot.block].text.replace(spot.offset..<spot.offset, with: words)
         place(spot.block, spot.offset + words.length)
     }
@@ -147,7 +147,7 @@ struct NRichDraft: Equatable, Sendable {
             if case .heading = current.kind {
                 return
             }
-            insert(NRichText(.lineBreak))
+            insert(NRichText(NRichAtom.lineBreak))
         }
     }
 

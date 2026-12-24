@@ -192,7 +192,8 @@ final class NRichSurface: NSView {
         trackingAreas.forEach { removeTrackingArea($0) }
         addTrackingArea(
             NSTrackingArea(
-                rect: .zero, options: [.mouseMoved, .cursorUpdate, .activeInKeyWindow, .inVisibleRect], owner: self))
+                rect: .zero, options: [.mouseMoved, .cursorUpdate, .activeInKeyWindow, .inVisibleRect], owner: self,
+                userInfo: nil))
     }
 
     override func cursorUpdate(with event: NSEvent) { point(event) }

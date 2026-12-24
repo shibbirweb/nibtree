@@ -160,7 +160,7 @@ struct NRichReader {
             case .softBreak:
                 out.append(NRichText("\n", style: style))
             case .hardBreak:
-                out.append(NRichText(.lineBreak, style: style))
+                out.append(NRichText(NRichAtom.lineBreak, style: style))
             case .image:
                 func value(_ name: String) -> String { token.attributes.first { $0.name == name }?.value ?? "" }
                 let image = NRichAtom.image(address: value("src"), alt: value("alt"), title: value("title"))

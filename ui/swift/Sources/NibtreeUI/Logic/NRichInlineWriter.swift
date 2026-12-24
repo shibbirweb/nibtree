@@ -27,7 +27,7 @@ struct NRichInlineWriter {
         }
     }
 
-    private static let marks = Set("\\`*_[]<>~&".utf16)
+    private static let signs = Set("\\`*_[]<>~&".utf16)
     private static let starters = Set("#>-+=~`*|:".utf16)
 
     private let runs: [NRichRun]
@@ -226,7 +226,7 @@ struct NRichInlineWriter {
         if escapes == .few {
             return false
         }
-        if escapes == .all, Self.marks.contains(unit) || (unit == NMarkdownUnit.colon && next == NMarkdownUnit.slash) {
+        if escapes == .all, Self.signs.contains(unit) || (unit == NMarkdownUnit.colon && next == NMarkdownUnit.slash) {
             return true
         }
         guard place == .paragraph else {
