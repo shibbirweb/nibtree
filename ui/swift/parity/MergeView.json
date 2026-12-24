@@ -1,0 +1,139 @@
+[
+  {
+    "id": "merge-view-conflict",
+    "width": 900,
+    "height": 200,
+    "node": {
+      "component": "MergeView",
+      "props": {
+        "label": "settings.yml",
+        "left": "title: Store\ncolor: blue\nitems: 12\nfooter: on\n",
+        "result": "title: Store\ncolor: ?\nitems: 12\nfooter: on\n",
+        "right": "title: Storefront\ncolor: green\nitems: 12\n",
+        "chunks": [
+          { "kind": "modified", "left": [0, 1], "result": [0, 1], "right": [0, 1] },
+          { "kind": "conflict", "left": [1, 2], "result": [1, 2], "right": [1, 2] },
+          { "kind": "deleted", "left": [3, 4], "result": [3, 4], "right": [3, 3] }
+        ],
+        "apply": true,
+        "ignore": true
+      }
+    }
+  },
+  {
+    "id": "merge-view-kinds",
+    "width": 1200,
+    "height": 220,
+    "node": {
+      "component": "MergeView",
+      "props": {
+        "label": "Merge server.ts",
+        "labels": { "left": "Yours: main", "result": "Result", "right": "Theirs: feature" },
+        "fileName": "server.ts",
+        "language": "ts",
+        "left": [
+          "import { serve } from \"./server\";",
+          "",
+          "const port = 3000;",
+          "const host = \"localhost\";",
+          "",
+          "serve(host, port);",
+          "log(\"ready\");",
+          ""
+        ],
+        "result": [
+          "import { serve } from \"./server\";",
+          "",
+          "const port = 8080;",
+          "const host = \"localhost\";",
+          "",
+          "// Starts it",
+          "serve(host, port);",
+          ""
+        ],
+        "right": [
+          "import { serve } from \"./server\";",
+          "",
+          "const port = 9000;",
+          "const host = env.HOST;",
+          "const mode = \"dev\";",
+          "",
+          "serve(host, port);",
+          ""
+        ],
+        "chunks": [
+          { "kind": "conflict", "left": [2, 3], "result": [2, 3], "right": [2, 3] },
+          { "kind": "modified", "left": [3, 4], "result": [3, 4], "right": [3, 5] },
+          { "kind": "deleted", "left": [5, 5], "result": [5, 6], "right": [6, 6] },
+          { "kind": "added", "left": [6, 7], "result": [7, 7], "right": [7, 7] }
+        ],
+        "apply": true,
+        "ignore": true
+      }
+    }
+  },
+  {
+    "id": "merge-view-plain",
+    "width": 900,
+    "height": 200,
+    "node": {
+      "component": "MergeView",
+      "props": {
+        "label": "settings.yml",
+        "left": "title: Store\ncolor: blue\nitems: 12\nfooter: on\n",
+        "result": "title: Store\ncolor: ?\nitems: 12\nfooter: on\n",
+        "right": "title: Storefront\ncolor: green\nitems: 12\n",
+        "chunks": [
+          { "kind": "modified", "left": [0, 1], "result": [0, 1], "right": [0, 1] },
+          { "kind": "conflict", "left": [1, 2], "result": [1, 2], "right": [1, 2] },
+          { "kind": "deleted", "left": [3, 4], "result": [3, 4], "right": [3, 3] }
+        ]
+      }
+    }
+  },
+  {
+    "id": "merge-view-one-button",
+    "width": 900,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "MergeView",
+          "props": {
+            "label": "settings.yml",
+            "height": "small",
+            "left": "title: Store\ncolor: blue\nitems: 12\nfooter: on\n",
+            "result": "title: Store\ncolor: ?\nitems: 12\nfooter: on\n",
+            "right": "title: Storefront\ncolor: green\nitems: 12\n",
+            "chunks": [
+              { "kind": "modified", "left": [0, 1], "result": [0, 1], "right": [0, 1] },
+              { "kind": "conflict", "left": [1, 2], "result": [1, 2], "right": [1, 2] },
+              { "kind": "deleted", "left": [3, 4], "result": [3, 4], "right": [3, 3] }
+            ],
+            "apply": true
+          }
+        },
+        {
+          "component": "MergeView",
+          "props": {
+            "label": "settings.yml",
+            "height": "small",
+            "left": "title: Store\ncolor: blue\nitems: 12\nfooter: on\n",
+            "result": "title: Store\ncolor: ?\nitems: 12\nfooter: on\n",
+            "right": "title: Storefront\ncolor: green\nitems: 12\n",
+            "chunks": [
+              { "kind": "modified", "left": [0, 1], "result": [0, 1], "right": [0, 1] },
+              { "kind": "conflict", "left": [1, 2], "result": [1, 2], "right": [1, 2] },
+              { "kind": "deleted", "left": [3, 4], "result": [3, 4], "right": [3, 3] }
+            ],
+            "ignore": true
+          }
+        }
+      ]
+    }
+  }
+]

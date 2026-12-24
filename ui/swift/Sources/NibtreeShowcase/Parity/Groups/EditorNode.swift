@@ -29,6 +29,7 @@ enum EditorNode: Sendable {
     case diffFrame(DiffFrameProps)
     case diffView(DiffViewProps)
     case mergeFrame(MergeFrameProps)
+    case mergeView(MergeViewProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -253,6 +254,15 @@ enum EditorNode: Sendable {
                     split: NThreeSplit.read(node.list("split")?.compactMap(\.numberValue)),
                     left: ResolvedNode.list(node.slots?["left"]), result: ResolvedNode.list(node.slots?["result"]),
                     right: ResolvedNode.list(node.slots?["right"])))
+        case "MergeView":
+            self = .mergeView(
+                MergeViewProps(
+                    left: Self.text(node, "left"), result: Self.text(node, "result"),
+                    right: Self.text(node, "right"), chunks: MergeViewProps.chunks(node.list("chunks")),
+                    labels: MergeFrameProps.labels(node.object("labels")), fileName: node.string("fileName") ?? "",
+                    language: node.string("language").flatMap(NCodeLanguage.init(rawValue:)) ?? .plain,
+                    height: node.string("height").flatMap(NViewHeight.init(rawValue:)) ?? .fill,
+                    label: node.string("label") ?? "", apply: node.flag("apply"), ignore: node.flag("ignore")))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in

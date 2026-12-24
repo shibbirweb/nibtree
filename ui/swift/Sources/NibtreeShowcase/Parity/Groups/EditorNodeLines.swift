@@ -2,6 +2,11 @@ import NibtreeUI
 
 /// The Editor group's lines, read from a scenario's lists.
 extension EditorNode {
+    /// A text prop, or its list of lines when it is too long for one line of JSON.
+    static func text(_ node: ScenarioNode, _ name: String) -> String {
+        node.string(name) ?? (node.list(name) ?? []).compactMap(\.text).joined(separator: "\n")
+    }
+
     static func sampleLine(_ value: PropValue) -> NSampleLine {
         let line = value.record ?? [:]
         var parts: [NSamplePart] = []
