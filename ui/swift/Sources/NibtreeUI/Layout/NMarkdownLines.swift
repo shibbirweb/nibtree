@@ -133,9 +133,12 @@ final class NMarkdownLines: @unchecked Sendable {
                 kCFStringTokenizerUnitLineBreak, nil)
             while CFStringTokenizerAdvanceToNextToken(tokenizer) != [] {
                 let range = CFStringTokenizerGetCurrentTokenRange(tokenizer)
-                let start = found.last?.upperBound ?? 0
-                if range.location + range.length > start {
-                    found.append(start..<(range.location + range.length))
+                let (start, end) = (found.last?.upperBound ?? 0, range.location + range.length)
+                if let last = found.last, start > 0, text.character(at: start - 1) == UInt16(ascii: "/") {
+                    // WebKit does not break a line after a slash.
+                    found[found.count - 1] = last.lowerBound..<max(start, end)
+                } else if end > start {
+                    found.append(start..<end)
                 }
             }
             if let last = found.last?.upperBound ?? (all.length > 0 ? 0 : nil), last < all.length {
