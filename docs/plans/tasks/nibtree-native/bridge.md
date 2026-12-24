@@ -78,6 +78,16 @@ The C interface, `native/Kit/Sources/CNibtree/include/nibtree.h`:
 - `nibtree_release_window(window)`: A window closed: its watchers, terminals and searches end
 - `nibtree_shutdown()`: Ends every terminal, the MCP server and the memory log, returns the mergetool exit code
 
+As built in part 2 (the header explains each one):
+
+- Bytes and text cross as `nibtree_bytes { data, length }`. An event says which windows it is for: all, one, or all but
+  one, with that window's label.
+- Calls start in the order they are made. A short command (a key sent to a terminal) ends before the next one starts.
+- Every `call_id` gets one reply. A call before `nibtree_start` gets its error once the core starts.
+- The merge tool's Save and Cancel send the event `exit-requested` `{ code }`; Swift closes its windows and ends.
+- After `nibtree_shutdown` no event or stream message starts; commands that still run may reply.
+- `native/scripts/core.sh` builds the library and prints the flags every `swift build` and `swift test` needs.
+
 Rules: callbacks arrive on Rust threads and their bytes are valid only during the call, so `CoreClient` copies them and
 hops to the main actor. Events and streams keep their order. No Rust panic may cross the interface.
 

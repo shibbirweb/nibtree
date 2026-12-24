@@ -26,6 +26,7 @@ mod mcp;
 mod memory;
 mod memory_log;
 mod merge;
+pub mod native;
 mod run_process;
 mod node_versions;
 mod open_files;
@@ -59,7 +60,7 @@ use {
     tauri::{Manager, RunEvent},
 };
 
-/// The browser server's entry point for a command, or None when no command has that name.
+/// Runs a command by name for the browser server and the native macOS app. None when no command has that name.
 pub fn browser_command(command_name: &str, call: host::Call) -> Option<host::Reply> {
     let handler = with_commands!(nibtree_macros::browser_handler);
     handler(command_name, call)
