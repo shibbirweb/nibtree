@@ -15,7 +15,7 @@ struct CrumbPopupStory: View {
             id: "file\(index)", name: "file\(index).ts", fileIcon: nil, tone: index % 7 == 0 ? .modified : nil,
             title: "src/lib/file\(index).ts")
     }
-    private static let space = "crumbs"
+    private nonisolated static let space = "crumbs"
 
     @State private var query = ""
     @State private var selected = 0
