@@ -60,13 +60,10 @@ line may break between a space and a slash).
 
 Fourth full run (CI run 51573803365, job 159432685131): **731 of 732 pass**.
 
-Open: `reorder-list-groups`, 99.97% near but 98.80% at the same spot (99% needed). The text under the message box is
-one device pixel too low. The box is 66.17 points high, and the numbers fit SwiftUI rounding the stack around it up to
-66.5 (a guess from the pixels, not measured). `NExactHeight` helps only where `NStackLayout` places the text area
-itself; `NReorderListRows` gets the rounded height of the stack. Two things tried did not work: rounding the rows
-(WebKit keeps the fraction, `text-area-mono-rows` shows it), and an alignment guide with the exact bottom (no pixel
-changed, and it does not build with warnings as errors). Next to try: the exact height of the `NStack` itself, out of
-`NStackLayout`.
+Fifth full run (CI run 51625880772, job 159573110664, commit `af6b5614`): **732 of 732 pass**, so stage 2 is done, with
+the components rewritten for speed. The last one was `reorder-list-groups`: every box and line was at the right pixel,
+but the words under the message box were one pixel low. `NTextCanvas` rounded the baseline before it added the 0.17
+points SwiftUI rounds away; it now passes that shift to the drawing as its `phase`.
 
 ## Stage 3: speed
 
@@ -153,14 +150,10 @@ Fixed so far, all built and tested (run 51610676470, job 159521952641: 710 tests
 Some nearly empty scenarios may never pass: `tree-empty-long` is 63 / 29, and the focus, keys, hover, drag and
 VoiceOver a tree has cost more than 29 ms by themselves. Leaving them out would only be for the timing.
 
-`reorder-list-groups`: found in the pictures. Every box and line is at the same pixel on both sides; only the words
-under the message box are one pixel low. `NTextCanvas` rounded the baseline before it added the 0.17 points SwiftUI
-rounds away, and Core Graphics then put the glyphs on the next pixel. It now passes that shift as the `phase`.
-
 `.focused` costs 7.5 to 8 ms in every form (run 51624004674), only reading the focus 1.6.
 
-Temporary, to take out before the last run: `ui/swift/parity/speed-ids.txt` and its lines in `scripts/parity.ts`,
-`SpeedProbe.swift`, `SpeedProbeParts.swift`, the call in `ShowcaseApp.swift`, two steps in `ci.yml`.
+Temporary, to take back before the last run: `ui/swift/parity/speed-ids.txt` and its lines in `scripts/parity.ts`, and in
+`ci.yml` the one speed job (three before, `--part=1/3` to `3/3`). Match stays in three jobs. The probe is gone.
 
 ## Web bugs, left as they are
 
