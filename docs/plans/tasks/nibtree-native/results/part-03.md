@@ -50,10 +50,10 @@ Only macOS can prove these:
 
 ## Decisions
 
-- A command takes `CoreArguments`, written `["repoPath": repoPath, "knownHash": nil]`, and not any `Encodable` struct. A
-  value in it may be a struct. Reason: every command takes an object, and a stream adds its channel to it.
-- `ReplyCheck` also fails on a field that is null in every reply, because a nil that Swift leaves out looks the same as a
-  field Swift lacks. Only `status.bisect` is left out: no repository of the demo is in a bisect.
+- A command takes `CoreArguments`, written `["repoPath": repoPath, "knownHash": nil]`, and not any `Encodable` struct.
+  A value in it may be a struct. Reason: every command takes an object, and a stream adds its channel to it.
+- `ReplyCheck` also fails on a field that is null in every reply, because a nil that Swift leaves out looks the same as
+  a field Swift lacks. Only `status.bisect` is left out: no repository of the demo is in a bisect.
 - Cancelling throws `CancellationError` at once, even when the command then succeeds in Rust. After a cancelled write, a
   screen must read the state again.
 - Numbers in `JSONValue` are doubles, as in the current app.
@@ -61,8 +61,8 @@ Only macOS can prove these:
 
 ## For later parts
 
-- Two calls made from separate tasks may start in any order. Part 49 (terminal keys) must send them from one task, or add
-  a call that does not wait.
+- Two calls made from separate tasks may start in any order. Part 49 (terminal keys) must send them from one task, or
+  add a call that does not wait.
 - `shutdown()` may take seconds and blocks its thread, so part 7 should not leave a window frozen meanwhile.
 - `exit-requested` is an event for all windows: something must listen before the merge tool is used (part 41).
 
