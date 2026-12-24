@@ -14,4 +14,9 @@ extension CoreClient {
     public func watchWorkspace(workspaceRoot: String, repoRoots: [String], window: String) async throws {
         try await call("watch_workspace", ["workspaceRoot": workspaceRoot, "repoRoots": repoRoots], window: window)
     }
+
+    /// Stops watching a folder for a window.
+    public func unwatchWorkspace(workspaceRoot: String, window: String) async throws {
+        try await call("unwatch_workspace", ["workspaceRoot": workspaceRoot], window: window)
+    }
 }
