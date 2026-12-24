@@ -28,3 +28,5 @@
   - `peek-panel-long-title`: the title runs under the panel's edge and the buttons are pushed out, on the web too.
   - `peek-panel-added`: the patch fills the panel down to the line below.
   - By hand in the story: Escape with the patch's text selected should show "Escape".
+- CI: see the pull request; only the two frontend jobs run.
+- PR: #247 (draft, into `feat/GM-146-swift-ui-library`).
