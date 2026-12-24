@@ -1,0 +1,68 @@
+# Library gaps the app will meet
+
+From the Open questions of `swift-ui-library/results/part-12.md` to `part-57.md` and from reading `ui/swift` at
+`1cc0235e`. The part that closes a gap fixes the component in `ui/swift` first, with its story, its test and, when one
+can show it, a scenario. Then it uses it. A gap found later gets the next id.
+
+The brackets hold the state, the library part that reported it, and the part here that closes it.
+
+- G01 (open; from part 23; closed in part 11): An `NInput` being typed in drops its field when it loses the keyboard:
+  a layer cannot give the focus back.
+- G02 (open; from part 32, 33; closed in part 11): A click in `NInput`, `NFindBar` or `NFloatingFindBar` puts the
+  caret at the end, not at the pointer.
+- G03 (open; from part 30; closed in part 11): `NInput` at rest is no text field: Return in a dialog starts editing
+  instead of submitting.
+- G04 (open; from part 24; closed in part 11): `NPopover(textSize: .small)` does not reach `NPopupRow` and `NLink`.
+- G05 (open; from part 24; closed in part 11): A press in a popover inside a popover closes the outer one.
+- G06 (open; from part 25; closed in part 9): A menu opened by a right click in a window behind listens to the wrong
+  window.
+- G07 (open; from part 12; closed in part 11): Toasts have no timers in Swift, and VoiceOver does not announce them.
+- G08 (open; from part 13, 23; closed in part 5): `NToolbar` and `NRow` do not shorten a long name.
+- G09 (open; from the wiki; closed in part 10): `hideAt` and `dotAt` (narrow windows) are missing in `NStack`,
+  `NToolbar` and `NDivider`.
+- G10 (open; from part 38; closed in part 4): Moving the window by `NAppHeader`, and its double click, never tried in
+  a window.
+- G11 (open; from part 39; closed in part 10): `NAppShell`: a banner that is not an `NNotice` must round its own
+  corners.
+- G12 (open; from part 20; closed in part 15): The drag ghost of `NTree` is cut off by the side panel.
+- G13 (open; from part 35; closed in part 16): `NEditorTab` takes no keyboard focus.
+- G14 (open; from part 37; closed in part 18): `NSplitGrid.onFocus` may not hear an AppKit editor that gets the
+  keyboard without a click.
+- G15 (open; from part 50; closed in part 19, 20): `NCodeLanguage` has 10 names; the current app has 23 grammars
+  (`src/lib/editor/languages.ts`), so 14 are missing: PHP, YAML, SQL, Go, Java, XML, C and C++, Kotlin, C#, Swift,
+  Ruby, Shell, TOML and Dockerfile.
+- G16 (open; from part 50; closed in part 21): `NCodeEditor` has no typing with several carets, matching bracket,
+  block comment key or syntax selection.
+- G17 (open; from part 29; closed in part 27): `NBreadcrumbs.onSelect` gives an index, not the crumb's place that
+  `NCrumbPopup` needs.
+- G18 (open; from part 41; closed in part 35): `NCommitGraph` stops at 24 lanes; `NDataTable` stories never had it as
+  their lead.
+- G19 (open; from part 34; closed in part 33): After a click on an `NPeekPanel` button, Escape does not close it.
+- G20 (open; from part 36; closed in part 58): `NSessionTabs` in a strip too narrow for its sessions differs from the
+  web.
+- G21 (open; from part 57; closed in part 49, 50): `NTerminal`: emoji are one cell wide; no OSC 8 links, palette
+  changes or blinking cursor.
+- G22 (open; from part 57; closed in part 50): `NTerminal` has no search in its text for the find bar.
+- G23 (open; from part 47; closed in part 54): Nothing in macOS draws Mermaid: `NMarkdownDiagrams.configure` needs a
+  drawer.
+- G24 (open; from part 48; closed in part 55): `NMarkdownEditor`: no spelling check, no drag of selected text, Copy
+  has no HTML.
+- G25 (open; from part 42; closed in part 56): `NImageCanvas`: a file that cannot load shows no message, an animated
+  image stands still.
+- G26 (open; from part 43; closed in part 56): `NMediaView`: a PDF that cannot be read leaves an empty area.
+- G27 (open; from part 45, 56; closed in part 49): A hidden `NElementHost` or `NTerminalScreen` still takes its
+  stack's gap.
+- G28 (open; from part 58; closed in part 68): Text a canvas draws is read by VoiceOver only where the component says
+  so.
+
+## Likely bugs in the web components, copied so both match
+
+They stay as they are here. The owner decides whether the current app fixes them (README, Open questions). A fix changes
+both twins together, in a pull request of its own into `develop`.
+
+- A double click in `MergeFrame` sets a half, not even thirds (part 54).
+- An inline `DiffFrame` gives its label and find bar only half of the width (part 51).
+- `MarkdownPreview` drops a table column's alignment (part 47); a nested list has 16 points under it (part 46).
+- `MediaCompare` does not fit a large image that is on one side only (part 44).
+- `PatchView` has an empty line before its note, and `ListBox` may squash rows before it scrolls (part 58).
+- `MergeView` does not show a new `result` set from outside (part 55).

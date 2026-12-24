@@ -1,0 +1,92 @@
+# Where every feature goes
+
+The 70 features of `docs/wiki/features.json` (read 2026-12-25 at `1cc0235e`):
+69 have parts, 1 is left out. Each part updates its rows: State is `open`, `part done` or `done`;
+Missing says what the native app does not do yet, or `none`.
+
+| Feature | Parts | State | Missing |
+|---|---|---|---|
+| `welcome-screen` | 13 | open | all |
+| `workspaces` | 4, 7, 8 | open | all |
+| `files-panel` | 14 | open | all |
+| `file-operations` | 15 | open | all |
+| `file-icons` | 14 | open | all |
+| `editor` | 16, 17 | open | all |
+| `tab-strip` | 16 | open | all |
+| `single-tab-title` | 16 | open | all |
+| `split-editor` | 18 | open | all |
+| `new-file-and-unsaved-changes` | 17 | open | all |
+| `unload-hidden-tabs` | 18 | open | all |
+| `code-editing` | 21, 23 | open | all |
+| `code-appearance` | 19, 20, 22, 23 | open | all |
+| `markdown` | 54, 55 | open | all |
+| `media-preview` | 56 | open | all |
+| `search-everywhere` | 25, 26 | open | all |
+| `recent-files` | 25, 26 | open | all |
+| `navigation-bar` | 27 | open | all |
+| `find-replace` | 24, 26 | open | all |
+| `changes` | 28, 29 | open | all |
+| `sign-in-prompts` | 30 | open | all |
+| `commit-box-layout` | 29 | open | all |
+| `repo-actions` | 30 | open | all |
+| `commit-options` | 29 | open | all |
+| `gitignore` | 28 | open | all |
+| `diffs` | 31, 32, 56 | open | all |
+| `inline-diffs` | 31, 32 | open | all |
+| `change-peek` | 33 | open | all |
+| `aligned-diffs` | 31, 32 | open | all |
+| `staging-view` | 32 | open | all |
+| `revert-change` | 32, 33, 36 | open | all |
+| `conflicts` | 39 | open | all |
+| `merge-tool` | 40, 41 | open | all |
+| `blame` | 34 | open | all |
+| `log` | 35, 36 | open | all |
+| `merge-commits` | 36 | open | all |
+| `commit-tabs` | 36 | open | all |
+| `branches` | 37 | open | all |
+| `branches-popup` | 38 | open | all |
+| `remotes` | 30 | open | all |
+| `stashes` | 42 | open | all |
+| `shelf` | 42 | open | all |
+| `git-menu` | 44, 45 | open | all |
+| `git-dialogs` | 43, 44 | open | all |
+| `interactive-rebase` | 46 | open | all |
+| `worktrees` | 47 | open | all |
+| `ai-agents` | 58 | open | all |
+| `ai-usage` | 59 | open | all |
+| `keep-awake` | 59 | open | all |
+| `ai-tasks` | 59 | open | all |
+| `submodules` | 48 | open | all |
+| `git-lfs` | 48 | open | all |
+| `github` | 60 | open | all |
+| `git-console` | 51 | open | all |
+| `navigation` | 27 | open | all |
+| `terminal` | 49, 50 | open | all |
+| `scripts` | 51 | open | all |
+| `menus` | 9 | open | all |
+| `settings` | 52, 53 | open | all |
+| `settings-search` | 52, 53 | open | all |
+| `color-themes` | 6, 52, 53 | open | all |
+| `activity-bar-positions` | 10 | open | all |
+| `rounded-panels` | 10 | open | all |
+| `updates` | 63 | open | all |
+| `status-bar` | 12 | open | all |
+| `notifications` | 12 | open | all |
+| `memory` | 64, 66 | open | all |
+| `clear-cache` | none | left out | see below |
+| `mcp` | 61, 62 | open | all |
+| `mergetool` | 41 | open | all |
+
+## Left out
+
+- `clear-cache`. Not for the native app: it restarts the web view's process to give memory back, and there is none.
+  Memory that stays is a bug for part 66.
+
+## In the current app without a feature entry
+
+- Local History and comparing any two files: part 57.
+- Reflog, bisect and Undo of a git action: part 45. Automatic fetch: part 30.
+- The browser version's own pieces (`src/lib/browser/`, the menu bar in the page) and the developer tools of the page
+  (`src/lib/dev/`, `src/lib/mcp/layoutDebug.ts`): not for the native app.
+- Pieces that only serve the web view: the terminal's graphics renderer choice (`gpuStatus.ts`), its text kept over
+  Clear Cache (`terminalStash.ts`) and the `run_script` tool: not for the native app.
