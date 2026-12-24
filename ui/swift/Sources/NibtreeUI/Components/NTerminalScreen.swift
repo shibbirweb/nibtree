@@ -65,11 +65,13 @@ public struct NTerminalScreen<Content: View>: View {
     public var body: some View {
         let grows = height.points == nil && !hidden
         NTerminalScreenLayout(look: look, height: height.points, hidden: hidden) {
-            if look.status == .ready, onready == nil, still == nil {
-                NTerminalScreenFace(look: look, words: false)
-            } else {
+            if onready != nil || still != nil {
                 NTerminalScreenBase(
                     look: look, hidden: hidden, ligatures: ligatures, onready: onready, onretry: onretry, still: still)
+            } else if look.status == .ready {
+                NTerminalScreenFace(look: look, words: false)
+            } else {
+                NTerminalScreenState(look: look, fills: true, onretry: onretry)
             }
             content
             if flashing || dropTarget || oncontextmenu != nil || onfocusin != nil {

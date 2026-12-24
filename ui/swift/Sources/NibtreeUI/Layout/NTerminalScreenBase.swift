@@ -1,8 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The screen's background and its terminal, with what its state shows over it: a starting screen's spinner and words,
-/// or a failed one's message, detail and Retry button.
+/// The screen's background and its terminal, with what its state shows over it.
 struct NTerminalScreenBase: View {
     let look: NTerminalScreenLook
     let hidden: Bool
@@ -10,17 +9,9 @@ struct NTerminalScreenBase: View {
     let onready: NElementView.Ready?
     let onretry: (() -> Void)?
     let still: NTerminalStill?
-    /// The detail is drawn until the pointer comes over it (or VoiceOver is on), when it becomes selectable text.
-    @State private var live = false
-    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
-
-    var body: some View {
-        terminal
-        state
-    }
 
     /// The background and the terminal, with the state's words over it, or in the background's canvas without one.
-    @ViewBuilder private var terminal: some View {
+    var body: some View {
         if let onready {
             NTerminalScreenFace(look: look, words: false)
             NTerminalScreenMount(
@@ -28,50 +19,70 @@ struct NTerminalScreenBase: View {
             )
             .layoutValue(key: NTerminalScreenPart.self, value: .element)
             if look.status != .ready {
-                words(fills: look.status == .failed)
+                NTerminalScreenState(look: look, fills: look.status == .failed, onretry: onretry)
             }
         } else if let still, look.status != .failed {
             NTerminalScreenFace(look: look, words: false)
             still.layoutValue(key: NTerminalScreenPart.self, value: .element)
             if look.status == .starting {
-                words(fills: false)
+                NTerminalScreenState(look: look, fills: false, onretry: nil)
             }
         } else {
-            words(fills: true)
+            NTerminalScreenState(look: look, fills: true, onretry: onretry)
         }
     }
+}
 
-    private func words(fills: Bool) -> some View {
-        NTerminalScreenFace(look: look, fills: fills, showsDetail: !selectsDetail)
-            .onHover { inside in
-                if inside && !live && look.detail != nil {
-                    live = true
-                }
-            }
-            // A starting screen's words are for the eye: the pointer is the terminal's.
-            .allowsHitTesting(look.status == .failed)
-    }
+/// A starting screen's spinner and words, or a failed one's message, detail and Retry button; `fills` draws the
+/// background under them.
+struct NTerminalScreenState: View {
+    let look: NTerminalScreenLook
+    let fills: Bool
+    let onretry: (() -> Void)?
 
-    private var selectsDetail: Bool { live || voiceOver }
-
-    @ViewBuilder private var state: some View {
-        switch look.status {
-        case .ready:
-            EmptyView()
-        case .starting:
-            // The spinner is the status region and reads the message.
+    var body: some View {
+        if look.status == .starting {
+            // The words are for the eye: the pointer is the terminal's. The spinner is the status region and reads the
+            // message.
+            NTerminalScreenFace(look: look, fills: fills)
+                .allowsHitTesting(false)
             NSpinner(label: look.message?.text ?? "Starting", size: .small)
                 .allowsHitTesting(false)
                 .layoutValue(key: NTerminalScreenPart.self, value: .spinner)
-        case .failed:
-            if selectsDetail, let detail = look.detail {
-                NTerminalScreenDetail(spec: detail)
-                    .layoutValue(key: NTerminalScreenPart.self, value: .detail)
+        } else {
+            if let detail = look.detail {
+                NTerminalScreenFailed(look: look, detail: detail, fills: fills)
+            } else {
+                NTerminalScreenFace(look: look, fills: fills)
             }
             if let onretry {
                 NButton("Retry", size: .small, action: onretry)
                     .layoutValue(key: NTerminalScreenPart.self, value: .retry)
             }
+        }
+    }
+}
+
+/// A failed screen's words with a detail, which is drawn until the pointer comes over it (or VoiceOver is on), when it
+/// becomes selectable text.
+private struct NTerminalScreenFailed: View {
+    let look: NTerminalScreenLook
+    let detail: NTextSpec
+    let fills: Bool
+    @State private var live = false
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+
+    var body: some View {
+        let selects = live || voiceOver
+        NTerminalScreenFace(look: look, fills: fills, showsDetail: !selects)
+            .onHover { inside in
+                if inside && !live {
+                    live = true
+                }
+            }
+        if selects {
+            NTerminalScreenDetail(spec: detail)
+                .layoutValue(key: NTerminalScreenPart.self, value: .detail)
         }
     }
 }
