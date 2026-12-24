@@ -109,7 +109,10 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
             listen()
         }
         let shadow = move == nil ? GMShadows.popup : GMShadows.lifted
-        return NDialogRoom(look: look, watch: watch) {
+        let flow = NDialogFlow(look: look, drawsTitle: drawsTitle && !look.fixed, scrolls: scrolls)
+        return NDialogRoom(
+            flow: flow, watch: watch, offset: offset, reach: NDialogFace.reach(shadow), overflow: overflow
+        ) {
             palette.color(.overlay)
                 .contentShape(Rectangle())
                 .onTapGesture {
@@ -118,18 +121,19 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
                     }
                 }
                 .accessibilityHidden(true)
-            box(look)
-                .background { NPopupBox(radius: look.radius, shadow: shadow) }
+                .layoutValue(key: NDialogPart.self, value: .backdrop)
+            NDialogFace(look: look, drawsTitle: drawsTitle, shadow: shadow, placed: watch.placed)
                 // Clicks on the dialog's own background stay on it.
-                .contentShape(Rectangle())
+                .contentShape(Rectangle().inset(by: NDialogFace.reach(shadow)))
                 .onTapGesture {}
-                .offset(offset)
-                .environment(\.nibtreeCurrentColor, .text)
-                .focused($focused)
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(title)
-                .accessibilityAddTraits(.isModal)
+                .layoutValue(key: NDialogPart.self, value: .face)
+            inside(look, flow: flow)
         }
+        .environment(\.nibtreeCurrentColor, .text)
+        .focused($focused)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(.isModal)
         .zIndex(look.layer)
         .onAppear {
             watch.start(in: NPopoverWatch.currentWindow, level: look.layer)
@@ -148,107 +152,78 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
         }
     }
 
+    /// Hears when the body does not fit, until it scrolls.
+    private var overflow: NOptionListOverflow? { scrolls ? nil : NOptionListOverflow(scrolls: $scrolls) }
+
+    /// Whether a head draws the title, with an icon, a subtitle or a close button.
+    private var hasHead: Bool {
+        variant != .split && (icon != nil || !subtitle.isEmpty || variant == .panel || variant == .view)
+    }
+
+    /// The canvas draws a plain title; one that moves the dialog is a view of its own.
+    private var drawsTitle: Bool { !hasHead && !movable }
+
+    /// The dialog's own views, straight in the room's layout, or in one that cuts them off at the round corners.
     @ViewBuilder
-    private func box(_ look: NDialogLook) -> some View {
+    private func inside(_ look: NDialogLook, flow: NDialogFlow) -> some View {
         switch variant {
         case .split:
-            split(look)
-                // Exactly the size on offer: content too tall for it goes off the bottom.
-                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .topLeading)
-                .clipShape(NDialogInside(radius: look.radius))
-        case .view:
-            column(look).clipShape(NDialogInside(radius: look.radius))
-        case .message, .form, .panel:
-            column(look)
-        }
-    }
-
-    private func column(_ look: NDialogLook) -> some View {
-        NDialogColumn(look: look, overflow: scrolls ? nil : NOptionListOverflow(scrolls: $scrolls)) {
-            if icon != nil || !subtitle.isEmpty || look.boxed {
-                NDialogHead(
-                    title: title, subtitle: subtitle, icon: icon, iconTone: iconTone,
-                    size: look.boxed ? .panel : .normal, onClose: look.boxed && dismissible ? { close() } : nil)
-            } else {
-                heading(look).padding(.bottom, GMDialogTokens.titleGap)
-            }
-            toolbar()
-            main(look)
-                .overlay(alignment: .top) {
-                    if variant == .view {
-                        palette.color(.borderStrong).frame(height: NDialogLook.border)
-                    }
-                }
-                .layoutValue(key: NDialogPart.self, value: .body)
-            foot(look)
-        }
-    }
-
-    @ViewBuilder
-    private func main(_ look: NDialogLook) -> some View {
-        let row = variant == .view
-        let stack = NStackLayout(
-            axis: row ? .horizontal : .vertical, spacing: look.bodyGap, align: .stretch, justify: .start,
-            insets: look.bodyInsets, fills: row)
-        if scrolls {
-            ScrollView(.vertical) { stack { content() } }
-        } else {
-            stack { content() }
-        }
-    }
-
-    private func foot(_ look: NDialogLook) -> some View {
-        let row = NStackLayout(axis: .horizontal, spacing: look.footGap, align: .center, justify: .end)
-        return NDialogFoot(look: look) {
-            footnote()
-            row { actions() }.layoutValue(key: NDialogPart.self, value: .actions)
-        }
-        .background {
-            if variant == .panel {
-                NDialogLine()
-            }
-        }
-    }
-
-    private func split(_ look: NDialogLook) -> some View {
-        let border = NDialogLook.border
-        let columns = NStackLayout(
-            axis: .horizontal, spacing: 0, align: .stretch, justify: .start,
-            insets: EdgeInsets(top: border, leading: border, bottom: border, trailing: border), fills: true)
-        let nav = NStackLayout(
-            axis: .vertical, spacing: GMSpace.s1, align: .stretch, justify: .start, insets: look.navInsets,
-            fills: true, width: GMSplitDialogTokens.navWidth)
-        let main = NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start, fills: true)
-        return columns {
-            nav {
+            NDialogSplit(look: look, drawsTitle: drawsTitle, placed: watch.placed) {
                 heading(look)
-                    .padding(EdgeInsets(top: 0, leading: GMSpace.s4, bottom: GMSpace.s6, trailing: GMSpace.s4))
-                sidebar()
-            }
-            .background(alignment: .trailing) { palette.color(.borderStrong).frame(width: border) }
-            .background { palette.color(.panelAlt) }
-            main {
+                sidebar().layoutValue(key: NDialogPart.self, value: .sidebar)
                 if !contentTitle.isEmpty {
                     handle(
                         NDialogHead(
-                            title: contentTitle, size: .content, onClose: dismissible ? { close() } : nil))
+                            title: contentTitle, size: .content, onClose: dismissible ? { close() } : nil)
+                    )
+                    .layoutValue(key: NDialogPart.self, value: .head)
                 }
-                content()
+                content().layoutValue(key: NDialogPart.self, value: .body)
             }
-            .layoutValue(key: NStackGrows.self, value: true)
+            .clipShape(NDialogInside(radius: look.radius))
+            .layoutValue(key: NDialogPart.self, value: .inside)
+        case .view:
+            NDialogColumn(flow: flow, placed: watch.placed, overflow: overflow) { column(look, flow) }
+                .clipShape(NDialogInside(radius: look.radius))
+                .layoutValue(key: NDialogPart.self, value: .inside)
+        case .message, .form, .panel:
+            column(look, flow)
         }
     }
 
-    /// The plain title; a movable one is as wide as its column, to be grabbed anywhere on its line.
+    @ViewBuilder
+    private func column(_ look: NDialogLook, _ flow: NDialogFlow) -> some View {
+        if hasHead {
+            NDialogHead(
+                title: title, subtitle: subtitle, icon: icon, iconTone: iconTone,
+                size: look.boxed ? .panel : .normal, onClose: look.boxed && dismissible ? { close() } : nil
+            )
+            .layoutValue(key: NDialogPart.self, value: .head)
+        } else {
+            heading(look)
+        }
+        toolbar().layoutValue(key: NDialogPart.self, value: .toolbar)
+        if scrolls {
+            ScrollView(.vertical) { flow.stack { content() } }
+                .layoutValue(key: NDialogPart.self, value: .scroller)
+        } else {
+            content().layoutValue(key: NDialogPart.self, value: .body)
+        }
+        footnote().layoutValue(key: NDialogPart.self, value: .footnote)
+        actions().layoutValue(key: NDialogPart.self, value: .actions)
+    }
+
+    /// The title that moves the dialog, as wide as its column, to be grabbed anywhere on its line.
     @ViewBuilder
     private func heading(_ look: NDialogLook) -> some View {
-        let words = NTextCanvas(spec: look.title)
-            .accessibilityLabel(title)
-            .accessibilityAddTraits(.isHeader)
         if movable {
-            handle(words.frame(maxWidth: .infinity, alignment: .leading))
-        } else {
-            words
+            handle(
+                NTextCanvas(spec: look.title)
+                    .accessibilityLabel(title)
+                    .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            )
+            .layoutValue(key: NDialogPart.self, value: .title)
         }
     }
 

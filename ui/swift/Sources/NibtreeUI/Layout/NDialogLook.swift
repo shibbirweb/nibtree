@@ -184,18 +184,3 @@ struct NDialogInside: Shape {
             style: .circular)
     }
 }
-
-/// The line above a panel's footer; nothing when the footer is empty.
-struct NDialogLine: View {
-    var body: some View {
-        Canvas(opaque: false, rendersAsynchronously: false) { context, size in
-            MainActor.assumeIsolated {
-                let palette = context.environment.nibtreePalette
-                context.withCGContext { cg in
-                    cg.setFillColor(palette.cgColor(.borderStrong))
-                    cg.fill(CGRect(x: 0, y: 0, width: size.width, height: min(size.height, NDialogLook.border)))
-                }
-            }
-        }
-    }
-}

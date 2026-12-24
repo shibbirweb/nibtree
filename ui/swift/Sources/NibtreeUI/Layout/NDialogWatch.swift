@@ -9,6 +9,8 @@ final class NDialogWatch {
     /// Keeps the app's shortcuts from the views behind it.
     var urgent = false
     var onAction: ((NDialogKey.Action) -> Void)?
+    /// Where its layout put what its canvas draws.
+    let placed = NDialogPlaced()
     /// The room the dialog is in and its centered box there, for moving it.
     var room = CGSize.zero
     var box = CGRect.zero
@@ -105,4 +107,11 @@ final class NDialogWatch {
         let typed = event.charactersIgnoringModifiers ?? ""
         return !(urgent && NDialogKey.isShortcut(typed: typed, command: command, control: control))
     }
+}
+
+/// What a dialog's layout hands its canvas.
+final class NDialogPlaced: @unchecked Sendable {
+    /// The box's corner, fractions kept.
+    var origin = CGPoint.zero
+    var places = NDialogPlaces()
 }
