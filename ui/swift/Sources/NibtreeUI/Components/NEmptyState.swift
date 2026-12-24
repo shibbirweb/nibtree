@@ -75,7 +75,8 @@ extension NEmptyState {
         self.action = action
     }
 
-    public var body: some View {
+    // In an extension Swift does not make it a view builder by itself.
+    @ViewBuilder public var body: some View {
         // Only words, as most are, or with a button or a fade: one choice, as each costs a view of its own.
         if delayed || Action.self != EmptyView.self {
             full.layoutValue(key: NStackGrows.self, value: grows)
