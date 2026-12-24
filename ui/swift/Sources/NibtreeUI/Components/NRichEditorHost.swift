@@ -93,7 +93,7 @@ public struct NRichEditorHost<Content: View>: View {
                 .layoutValue(key: NRichEditorHostPart.self, value: .element)
             }
             if handlers.isHeard || controller != nil || (scrolls && variant == .preview) {
-                NRichEditorHostProbe(core: core, isTabStop: variant == .preview, scrolls: scrolls)
+                NLiveOnly { NRichEditorHostProbe(core: core, isTabStop: variant == .preview, scrolls: scrolls) }
                     .layoutValue(key: NRichEditorHostPart.self, value: .probe)
             }
         }

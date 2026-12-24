@@ -22,6 +22,23 @@ extension View {
     }
 }
 
+/// An AppKit view that only takes the pointer or the keyboard, left out under `nibtreeStill`: `ImageRenderer` draws one
+/// as a yellow placeholder over the whole picture.
+struct NLiveOnly<Content: View>: View {
+    let content: Content
+    @Environment(\.nibtreeStill) private var still
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        if !still {
+            content
+        }
+    }
+}
+
 private struct NPulse: ViewModifier {
     @State private var started = false
     @Environment(\.nibtreeStill) private var still
