@@ -98,6 +98,7 @@ extension Stories {
         Story("MergeConnector", group: "Editor") { MergeConnectorStory() },
         Story("DiffFrame", group: "Editor") { DiffFrameStory() },
         Story("DiffView", group: "Editor") { DiffViewStory() },
+        Story("MergeFrame", group: "Editor") { MergeFrameStory() },
     ]
 }
 

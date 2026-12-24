@@ -28,6 +28,7 @@ enum EditorNode: Sendable {
     case mergeConnector(MergeConnectorProps)
     case diffFrame(DiffFrameProps)
     case diffView(DiffViewProps)
+    case mergeFrame(MergeFrameProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -235,6 +236,23 @@ enum EditorNode: Sendable {
                     sideLabels: names.map {
                         NDiffSideLabels(original: $0["original"] ?? "", modified: $0["modified"] ?? "")
                     }, ratio: node.number("ratio") ?? 0.5))
+        case "MergeFrame":
+            let titles = node.object("applyTitles")
+            self = .mergeFrame(
+                MergeFrameProps(
+                    label: node.string("label") ?? "", labels: MergeFrameProps.labels(node.object("labels")),
+                    fileName: node.string("fileName") ?? "",
+                    height: node.string("height").flatMap(NViewHeight.init(rawValue:)) ?? .fill,
+                    leftRibbons: MergeConnectorProps.ribbons(node.list("leftRibbons")),
+                    rightRibbons: MergeConnectorProps.ribbons(node.list("rightRibbons")),
+                    apply: node.flag("apply"), ignore: node.flag("ignore"), revert: node.flag("revert"),
+                    applyTitles: titles.map { NMergeSides(left: $0["left"] ?? "", right: $0["right"] ?? "") },
+                    revertTitle: node.string("revertTitle"),
+                    actionSides: MergeFrameProps.sides(node.list("actionSides")),
+                    colors: MergeFrameProps.colors(node.object("colors")),
+                    split: NThreeSplit.read(node.list("split")?.compactMap(\.numberValue)),
+                    left: ResolvedNode.list(node.slots?["left"]), result: ResolvedNode.list(node.slots?["result"]),
+                    right: ResolvedNode.list(node.slots?["right"])))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
