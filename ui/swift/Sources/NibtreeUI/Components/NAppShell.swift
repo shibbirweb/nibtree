@@ -100,14 +100,23 @@ public struct NAppShell<
     public var body: some View {
         let plan = plan
         NAppShellLayout(
-            plan: plan, bottomHeight: CGFloat(bottomSize.wrappedValue), height: height.points, measure: measure
+            plan: plan, bottomHeight: CGFloat(bottomSize.wrappedValue), height: height.points, measure: measure,
+            banners: NAppShellBanners(gap: look.rounded ? GMAppShellTokens.panelGap : 0)
         ) {
             window
             panels
-            rows
-            if !NSlot.isLeftOut(leftBar) {
-                bar(leftBar, part: .leftBar)
-            }
+            // The parts as wide as the window and the bars stand in the shell's own layout.
+            header.layoutValue(key: NAppShellPartKey.self, value: .header)
+            banners
+                .environment(\.nibtreeInShellFrame, look.rounded)
+                .layoutValue(key: NAppShellPartKey.self, value: .banners)
+            statusBar.layoutValue(key: NAppShellPartKey.self, value: .statusBar)
+            leftBar
+                .environment(\.nibtreeInShellFrame, look.rounded)
+                .layoutValue(key: NAppShellPartKey.self, value: .leftBar)
+            rightBar
+                .environment(\.nibtreeInShellFrame, look.rounded)
+                .layoutValue(key: NAppShellPartKey.self, value: .rightBar)
             if plan.sidebar != nil {
                 panel(sidebar, .sidebar, label: "Left panel")
             }
@@ -118,9 +127,6 @@ public struct NAppShell<
             }
             if plan.right != nil {
                 panel(right, .right, label: "Right panel")
-            }
-            if !NSlot.isLeftOut(rightBar) {
-                bar(rightBar, part: .rightBar)
             }
             if interactive || voiceOver {
                 handles(plan)
@@ -146,7 +152,6 @@ public struct NAppShell<
                 }
             }
         }
-        .allowsHitTesting(false)
         .layoutValue(key: NAppShellPartKey.self, value: .window)
     }
 
@@ -162,35 +167,7 @@ public struct NAppShell<
                 }
             }
         }
-        .allowsHitTesting(false)
         .layoutValue(key: NAppShellPartKey.self, value: .panels)
-    }
-
-    /// The parts as wide as the window.
-    @ViewBuilder
-    private var rows: some View {
-        if !NSlot.isLeftOut(header) {
-            row(header, part: .header)
-        }
-        if !NSlot.isLeftOut(banners) {
-            NAppShellBanners(gap: look.rounded ? GMAppShellTokens.panelGap : 0) { banners }
-                .environment(\.nibtreeInShellFrame, look.rounded)
-                .layoutValue(key: NAppShellPartKey.self, value: .banners)
-        }
-        if !NSlot.isLeftOut(statusBar) {
-            row(statusBar, part: .statusBar)
-        }
-    }
-
-    private func row(_ content: some View, part: NAppShellPart) -> some View {
-        NStackLayout(axis: .vertical, spacing: 0, align: .stretch, justify: .start) { content }
-            .layoutValue(key: NAppShellPartKey.self, value: part)
-    }
-
-    private func bar(_ content: some View, part: NAppShellPart) -> some View {
-        NStackLayout(axis: .horizontal, spacing: 0, align: .stretch, justify: .start) { content }
-            .environment(\.nibtreeInShellFrame, look.rounded)
-            .layoutValue(key: NAppShellPartKey.self, value: part)
     }
 
     private func panel(
