@@ -55,8 +55,17 @@ The speed check takes two hours on one runner, so CI runs it as three jobs with 
 (`--part`), and each result is printed as it is measured.
 
 Third full run (CI run 51564100172, job 159366439583): 730 of 732 pass. Fixed since: `markdown-preview-long-words` (a
-line may break between a space and a slash) and `reorder-list-groups` (its detail keeps the fraction of the text area's
-height).
+line may break between a space and a slash).
+
+Fourth full run (CI run 51573803365, job 159432685131): **731 of 732 pass**.
+
+Open: `reorder-list-groups`, 99.97% near but 98.80% at the same spot (99% needed). The text under the message box is
+one device pixel too low. The box is 66.17 points high, and the numbers fit SwiftUI rounding the stack around it up to
+66.5 (a guess from the pixels, not measured). `NExactHeight` helps only where `NStackLayout` places the text area
+itself; `NReorderListRows` gets the rounded height of the stack. Two things tried did not work: rounding the rows
+(WebKit keeps the fraction, `text-area-mono-rows` shows it), and an alignment guide with the exact bottom (no pixel
+changed, and it does not build with warnings as errors). Next to try: the exact height of the `NStack` itself, out of
+`NStackLayout`.
 
 ## Stage 3: speed
 
