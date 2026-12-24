@@ -128,18 +128,22 @@ final class NMarkdownLines: @unchecked Sendable {
         var found: [Range<Int>] = []
         let all = NSRange(location: 0, length: text.length)
         if wraps {
-            let tokenizer = CFStringTokenizerCreate(
-                kCFAllocatorDefault, text as CFString, CFRange(location: 0, length: all.length),
-                kCFStringTokenizerUnitLineBreak, nil)
+            let isSlash = { [text] (place: Int) in text.character(at: place) == NMarkdownUnit.slash }
+            let isWordSlash = { [text] in isSlash($0) && text.character(at: $0 - 1) == NMarkdownUnit.space }
+            let (page, whole) = (text as CFString, CFRange(location: 0, length: all.length))
+            let tokenizer = CFStringTokenizerCreate(nil, page, whole, kCFStringTokenizerUnitLineBreak, nil)
             while CFStringTokenizerAdvanceToNextToken(tokenizer) != [] {
                 let range = CFStringTokenizerGetCurrentTokenRange(tokenizer)
-                let (start, end) = (found.last?.upperBound ?? 0, range.location + range.length)
-                if let last = found.last, start > 0, text.character(at: start - 1) == UInt16(ascii: "/") {
-                    // WebKit does not break a line after a slash.
-                    found[found.count - 1] = last.lowerBound..<max(start, end)
-                } else if end > start {
-                    found.append(start..<end)
+                var (start, end) = (found.last?.upperBound ?? 0, range.location + range.length)
+                // WebKit does not break a line after a slash, but it does between a space and a slash.
+                if start > 0, isSlash(start - 1), let last = found.popLast() {
+                    (start, end) = (last.lowerBound, max(start, end))
                 }
+                for place in start..<max(start, end) where place > start && isWordSlash(place) {
+                    found.append(start..<place)
+                    start = place
+                }
+                found.append(contentsOf: end > start ? [start..<end] : [])
             }
             if let last = found.last?.upperBound ?? (all.length > 0 ? 0 : nil), last < all.length {
                 found.append(last..<all.length)
