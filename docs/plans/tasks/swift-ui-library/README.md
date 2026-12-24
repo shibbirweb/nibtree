@@ -185,7 +185,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 31 CommandPalette
 - [x] Part 32 FindBar
 - [x] Part 33 FloatingFindBar
-- [ ] Part 34 PeekPanel
+- [x] Part 34 PeekPanel
 - [ ] Part 35 TabStrip
 - [ ] Part 36 SessionTabs
 - [ ] Part 37 SplitGrid
