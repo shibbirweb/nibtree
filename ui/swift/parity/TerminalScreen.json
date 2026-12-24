@@ -131,7 +131,7 @@
         "height": "large",
         "status": "failed",
         "message": "The shell of this terminal ended before it was ready",
-        "detail": "The program chosen in Settings could not be found on this computer. Choose another shell in Settings.",
+        "detail": "The program chosen in Settings could not be found on this computer. Choose another shell there.",
         "retry": true
       },
       "children": [
