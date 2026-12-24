@@ -1,0 +1,150 @@
+[
+  {
+    "id": "diff-view-added",
+    "width": 760,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "new.txt",
+            "original": "",
+            "modified": "a new file\nwith two lines\n",
+            "layout": "split",
+            "height": "small"
+          }
+        },
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "new.txt",
+            "original": "",
+            "modified": "a new file\nwith two lines\n",
+            "layout": "aligned",
+            "height": "small"
+          }
+        },
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "new.txt",
+            "original": "",
+            "modified": "a new file\nwith two lines\n",
+            "layout": "inline",
+            "height": "small"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "diff-view-removed",
+    "width": 760,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "old.txt",
+            "original": "one\ntwo\nthree\n",
+            "modified": "",
+            "layout": "split",
+            "height": "small"
+          }
+        },
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "old.txt",
+            "original": "one\ntwo\nthree\n",
+            "modified": "",
+            "layout": "aligned",
+            "height": "small"
+          }
+        },
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "old.txt",
+            "original": "one\ntwo\nthree\n",
+            "modified": "",
+            "layout": "inline",
+            "height": "small"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "diff-view-empty",
+    "width": 760,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "empty.txt",
+            "original": "",
+            "modified": "",
+            "layout": "split",
+            "height": "small"
+          }
+        },
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "same.txt",
+            "original": "the same\n",
+            "modified": "the same\n",
+            "layout": "aligned",
+            "height": "small"
+          }
+        },
+        {
+          "component": "DiffView",
+          "props": {
+            "label": "same.txt",
+            "original": "the same\n",
+            "modified": "the same\n",
+            "layout": "inline",
+            "height": "small"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "diff-view-json",
+    "width": 760,
+    "height": 240,
+    "node": {
+      "component": "DiffView",
+      "props": {
+        "label": "settings.json",
+        "original": ["{", "  \"theme\": \"light\",", "  \"fontSize\": 13,", "  \"wrap\": false", "}"],
+        "modified": ["{", "  \"theme\": \"dark\",", "  \"fontSize\": 13,", "  \"tabs\": 4,", "  \"wrap\": true", "}"],
+        "layout": "inline",
+        "language": "json",
+        "sideLabels": {
+          "original": "settings.json before the last update",
+          "modified": "settings.json"
+        }
+      }
+    }
+  }
+]

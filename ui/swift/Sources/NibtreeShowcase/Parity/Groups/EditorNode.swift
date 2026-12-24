@@ -27,6 +27,7 @@ enum EditorNode: Sendable {
     case codeEditor(CodeEditorProps)
     case mergeConnector(MergeConnectorProps)
     case diffFrame(DiffFrameProps)
+    case diffView(DiffViewProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -218,6 +219,22 @@ enum EditorNode: Sendable {
                     colors: node.string("colors").flatMap(NConnectorColors.init(rawValue:)) ?? .kinds,
                     ruler: node.flag("ruler"), ratio: node.number("ratio") ?? 0.5, apply: node.flag("apply"),
                     revert: node.flag("revert"), slots: DiffFrameProps.Slots(node)))
+        case "DiffView":
+            // Lists of lines, as in a CodeEditor.
+            let old = (node.list("original") ?? []).compactMap(\.text)
+            let new = (node.list("modified") ?? []).compactMap(\.text)
+            let names = node.object("sideLabels")
+            self = .diffView(
+                DiffViewProps(
+                    original: node.string("original") ?? old.joined(separator: "\n"),
+                    modified: node.string("modified") ?? new.joined(separator: "\n"),
+                    layout: node.string("layout").flatMap(NDiffViewLayout.init(rawValue:)) ?? .split,
+                    language: node.string("language").flatMap(NCodeLanguage.init(rawValue:)) ?? .plain,
+                    height: node.string("height").flatMap(NViewHeight.init(rawValue:)) ?? .fill,
+                    label: node.string("label") ?? "",
+                    sideLabels: names.map {
+                        NDiffSideLabels(original: $0["original"] ?? "", modified: $0["modified"] ?? "")
+                    }, ratio: node.number("ratio") ?? 0.5))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in

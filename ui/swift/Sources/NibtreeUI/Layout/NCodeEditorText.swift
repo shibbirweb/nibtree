@@ -126,7 +126,7 @@ final class NCodeEditorText: NSTextView {
 
     private static func shade(_ color: CGColor) -> NSColor { NSColor(cgColor: color) ?? .textColor }
 
-    private static let paragraph: NSParagraphStyle = {
+    static let paragraph: NSParagraphStyle = {
         let style = NSMutableParagraphStyle()
         let line = NCodeEditorLook.line
         style.minimumLineHeight = line.height
