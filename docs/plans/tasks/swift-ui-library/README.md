@@ -191,7 +191,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 37 SplitGrid
 - [x] Part 38 AppHeader
 - [x] Part 39 AppShell
-- [ ] Part 40 FormatToolbar
+- [x] Part 40 FormatToolbar
 - [ ] Part 41 CommitGraph
 - [ ] Part 42 ImageCanvas
 - [ ] Part 43 MediaView
