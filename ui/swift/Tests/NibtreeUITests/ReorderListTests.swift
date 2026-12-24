@@ -92,6 +92,14 @@ struct ReorderListTests {
         #expect(size(view).height == size(list(2)).height + 50)
     }
 
+    @Test("a detail's height keeps the fraction of its text area, which SwiftUI rounds up")
+    func exactHeight() {
+        #expect(NReorderListRows.exact(74.5, bottom: 70.25) == 74.25)
+        #expect(NReorderListRows.exact(75, bottom: 70.75) == 74.75)
+        #expect(NReorderListRows.exact(74, bottom: 70) == 74)
+        #expect(NReorderListRows.exact(30.5, bottom: nil) == 30.5)
+    }
+
     @Test("a press finds its row, not a line, a detail or a heading")
     func hits() {
         let core = NReorderCore()

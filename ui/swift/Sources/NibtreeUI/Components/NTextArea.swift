@@ -98,6 +98,7 @@ public struct NTextArea<Tools: View>: View {
         .accessibilityRepresentation {
             TextEditor(text: $value).disabled(look.disabled)
         }
+        .alignmentGuide(.nibtreeExactBottom) { _ in look.boxHeight + grown }
         .layoutValue(key: NExactHeight.self, value: look.boxHeight + grown)
     }
 }
