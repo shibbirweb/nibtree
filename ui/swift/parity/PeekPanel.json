@@ -89,22 +89,6 @@
           {
             "component": "IconButton",
             "props": {
-              "icon": "arrow-down",
-              "label": "Next change",
-              "size": "compact"
-            }
-          },
-          {
-            "component": "IconButton",
-            "props": {
-              "icon": "arrow-up",
-              "label": "Previous change",
-              "size": "compact"
-            }
-          },
-          {
-            "component": "IconButton",
-            "props": {
               "icon": "x",
               "label": "Close",
               "size": "compact"
@@ -198,19 +182,6 @@
               "text": "export function total(items: Item[]): number"
             }
           ]
-        },
-        {
-          "component": "PatchView",
-          "props": {
-            "label": "cart.ts",
-            "patch": [
-              "@@ -10,3 +10,4 @@ export class Cart {",
-              "   add(item: Item): void {",
-              "     this.items.push(item);",
-              "+    Queue.dispatch(\"added\", item.id);",
-              "   }"
-            ]
-          }
         }
       ]
     }
@@ -242,30 +213,6 @@
       },
       "slots": {
         "actions": [
-          {
-            "component": "IconButton",
-            "props": {
-              "icon": "plus",
-              "label": "Stage this change",
-              "size": "compact"
-            }
-          },
-          {
-            "component": "IconButton",
-            "props": {
-              "icon": "discard",
-              "label": "Revert this change",
-              "size": "compact"
-            }
-          },
-          {
-            "component": "IconButton",
-            "props": {
-              "icon": "arrow-down",
-              "label": "Next change",
-              "size": "compact"
-            }
-          },
           {
             "component": "IconButton",
             "props": {
