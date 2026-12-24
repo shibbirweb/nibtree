@@ -207,7 +207,7 @@ Conventions for Swift twins: `docs/wiki/developer/Swift-UI-Library.md`, `Swift-U
 - [x] Part 53 MergeConnector
 - [x] Part 54 MergeFrame
 - [x] Part 55 MergeView
-- [ ] Part 56 TerminalScreen
+- [x] Part 56 TerminalScreen
 - [ ] Part 57 TerminalView
 - [ ] Part 58 Test everything
 
