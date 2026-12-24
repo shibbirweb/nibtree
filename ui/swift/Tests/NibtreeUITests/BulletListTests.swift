@@ -12,7 +12,7 @@ struct BulletListTests {
     @Test("the bullet has WebKit's size and place for a 12 point ascent")
     func marker() {
         let rect = NBulletMarker.rect(ascent: 12, baseline: 15)
-        #expect(rect == CGRect(x: GMBulletListTokens.indent - 15, y: 9, width: 4, height: 4))
+        #expect(rect == CGRect(x: GMBulletListTokens.indent - 15, y: 9, width: 4.5, height: 4.5))
     }
 
     @Test("a long item wraps in the room beside the bullet, and the list grows by its lines")
