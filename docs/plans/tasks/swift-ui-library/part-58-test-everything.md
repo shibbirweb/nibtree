@@ -54,6 +54,21 @@ After each stage, write it in `results/part-58.md`. If the session has grown lon
   run of all three speed jobs decide.
 - `reorder-list-groups` stays open meanwhile: try the exact `NStack` height once, together with a speed push.
 
+### Stage 3, next session (advisor, 2026-12-25)
+
+The rule "faster than web" stands; whether nearly empty scenarios count is asked of the owner. Do what holds either way:
+
+1. First delete `speed-ids.txt` and its code, bring back the three speed jobs (match stays in three), and push. That
+   full run times the 635 again after the rewrites. Do not push while it runs.
+2. Meanwhile write, without pushing, the next cuts for scenarios that draw something and lose by up to about 25%
+   (SplitGrid, Dialog, Tree, AppShell, TerminalScreen, DataTable, List, MediaView). Leave the empty ones.
+3. Read the full run. A scenario that was faster before and loses now is a regression from the rewrites: fix it first.
+   Then push all of it at once, for a second full run, and one re-run of what lost (D8).
+4. Not now: a focus through an AppKit view (option 2), and any change to the rule or `ci-baseline.md`.
+
+End with `Part 58 done:` if only scenarios for the owner's decision are left, and list them by component: Swift and web
+ms, ms per copy, and what it draws (nothing, a message, or real content).
+
 ## Done when
 
 - The three Swift jobs and the two frontend jobs pass on one commit of the branch, by the README's baseline rule.
