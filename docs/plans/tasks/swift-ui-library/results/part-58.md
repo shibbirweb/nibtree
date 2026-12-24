@@ -144,8 +144,8 @@ Fixed so far, all built and tested (run 51610676470, job 159521952641: 710 tests
 
 - Second batch (run 51612035722: build, 710 tests and every story pass in job 159526432111): Stack, Button, SplitGrid,
   WindowLayer, MenuBar, CodeBlock, MediaView, TerminalScreen, ReorderList (empty), AppShell, EmptyState, PickList and
-  DataTable (rows of only words are one canvas), AppHeader. Timed in jobs 159526432308 and 159526432240: 36 of 72 of
-  the short list pass, of which 65 failed before. Swift / web before and after: `command-palette-plain` 3.71 to 1.15,
+  DataTable (rows of only words are one canvas), AppHeader. Timed in jobs 159526432308 and 159526432240: 36 of 72
+  pass; 64 of them failed before, and 28 of those pass now. Swift / web before and after: `command-palette-plain` 3.71 to 1.15,
   `rich-editor-host-empty` 3.35 to 1.02, `data-table-medium` 1.54 to 0.72, `pick-list-branches` 1.58 to 0.48.
 - Third batch (run 51624004674): Popover, TreeRow, ZoomBar, SplitButton, Fieldset, MarkdownPreview, MarkdownView, List,
   ElementHost, and one `@State` per component (each costs about 1.1 ms).
