@@ -85,6 +85,7 @@ extension Stories {
         Story("FindBar", group: "Editor") { FindBarStory() },
         Story("FloatingFindBar", group: "Editor") { FloatingFindBarStory() },
         Story("PeekPanel", group: "Editor") { PeekPanelStory() },
+        Story("FormatToolbar", group: "Editor") { FormatToolbarStory() },
     ]
 }
 
