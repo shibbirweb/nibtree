@@ -7,6 +7,10 @@ enum NMarkdownObject {
     case task(line: Int, isDone: Bool, isDocument: Bool)
     /// The triangle of a `<details>`.
     case fold(id: Int, isOpen: Bool)
+    /// Why a preview does not show an image.
+    case note(String)
+    /// The room of an image a preview has not loaded yet: `img:not([src])`.
+    case waiting(file: String?, width: CGFloat?, height: CGFloat?)
 }
 
 /// An image that could be read, and the size its tag gives it.
@@ -32,6 +36,8 @@ struct NMarkdownPicture {
 struct NMarkdownObjectBox {
     /// WebKit's checkbox is 12 points square, in an 11 point font its margins are measured in.
     private static let controlFont: CGFloat = 11
+    /// The least an image without a picture takes.
+    private static let least: CGFloat = 24
 
     let size: CGSize
     var left: CGFloat = 0
@@ -48,6 +54,7 @@ struct NMarkdownObjectBox {
     init(_ object: NMarkdownObject, face: NMarkdownFace, room: CGFloat?) {
         var bottom: CGFloat = 0
         var isMiddle = false
+        var baseline: CGFloat?
         switch object {
         case .picture(let picture):
             size = picture.size(room: room)
@@ -61,10 +68,17 @@ struct NMarkdownObjectBox {
         case .fold:
             size = CGSize(width: 0.66 * face.size, height: 0.66 * face.size)
             right = 0.4 * face.size
+        case .note(let text):
+            let note = NMarkdownNote(text, face: face)
+            size = note.size(room: room)
+            baseline = note.baseline(room: room)
+        case .waiting(_, let width, let height):
+            size = CGSize(width: max(Self.least, width ?? 0), height: max(Self.least, height ?? 0))
+            isMiddle = true
         }
         let height = top + size.height + bottom
         let xHeight = isMiddle ? NMarkdownMetrics.of(face).xHeight : 0
-        above = isMiddle ? height / 2 + xHeight / 2 : height
+        above = baseline ?? (isMiddle ? height / 2 + xHeight / 2 : height)
         below = height - above
     }
 }

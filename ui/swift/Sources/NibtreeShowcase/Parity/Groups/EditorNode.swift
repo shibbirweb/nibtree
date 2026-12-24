@@ -22,6 +22,7 @@ enum EditorNode: Sendable {
     case mediaCompare(MediaCompareProps)
     case markdownView(MarkdownViewProps)
     case richEditorHost(RichEditorHostProps)
+    case markdownPreview(MarkdownPreviewProps)
 
     struct FontSampleProps: Sendable {
         let lines: [NSampleLine]
@@ -162,6 +163,15 @@ enum EditorNode: Sendable {
                     notice: node.string("notice") ?? "",
                     variant: node.string("variant").flatMap(NRichEditorHostVariant.init(rawValue:)) ?? .editor,
                     html: node.string("html") ?? pieces.joined()))
+        case "MarkdownPreview":
+            // A list of lines, as in a MarkdownView.
+            let texts = (node.list("source") ?? []).compactMap(\.text)
+            self = .markdownPreview(
+                MarkdownPreviewProps(
+                    label: node.string("label") ?? "", source: texts.joined(separator: "\n"),
+                    docVersion: Int(node.number("docVersion") ?? 0),
+                    initialLine: Int(node.number("initialLine") ?? 0), visible: node.flag("visible"),
+                    syncScroll: node.flag("syncScroll"), highlighting: node.flag("highlighting")))
         case "HighlightText":
             // The web's [start, end] pairs; a backwards pair matches nothing, as on the web.
             let ranges = (node.list("ranges") ?? []).compactMap { pair -> Range<Int>? in
@@ -259,6 +269,8 @@ extension EditorNode {
         case .markdownView(let props):
             props.view
         case .richEditorHost(let props):
+            props.view
+        case .markdownPreview(let props):
             props.view
         case .highlightText(let text, let ranges, let variant):
             NHighlightText(text: text, ranges: ranges, variant: variant)

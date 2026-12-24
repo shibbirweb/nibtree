@@ -42,6 +42,33 @@ struct NMarkdownFace: Hashable, Sendable {
             family: family == .fixed ? "Menlo" : nil, italic: isItalic)
     }
 
+    /// The colors of highlighted code: the `tok-*` classes in styles/code.css.
+    mutating func paint(classes: String) {
+        for name in classes.split(separator: " ") {
+            switch name {
+            case "tok-keyword": tone = .tokKeyword
+            case "tok-bool", "tok-atom": tone = .tokConstant
+            case "tok-operator": tone = .tokOperator
+            case "tok-string", "tok-string2", "tok-literal": tone = .tokString
+            case "tok-number": tone = .tokNumber
+            case "tok-comment":
+                tone = .tokComment
+                isItalic = true
+            case "tok-typeName", "tok-className", "tok-namespace": tone = .tokType
+            case "tok-function", "tok-macroName": tone = .tokFunction
+            case "tok-propertyName", "tok-labelName": tone = .tokProperty
+            case "tok-meta": tone = .tokMeta
+            case "tok-tagName": tone = .tokTag
+            case "tok-attributeName": tone = .tokAttr
+            case "tok-heading", "tok-strong": weight = .semibold
+            case "tok-emphasis": isItalic = true
+            case "tok-link", "tok-url": isUnderlined = true
+            case "tok-invalid": tone = .tokInvalid
+            default: break
+            }
+        }
+    }
+
     /// CSS `bolder`.
     mutating func embolden() {
         weight = weight == .regular || weight == .medium ? .bold : .black
@@ -126,6 +153,8 @@ extension NMarkdownView.Variant {
             // WebKit's `sub` and `super`, from the size of the words around them.
             face.raise += element.tag == "sub" ? -(outer.size / 5 + 1) : outer.size / 3 + 1
             face.size = outer.size / 1.2
+        case "span":
+            face.paint(classes: element.attributes["class"] ?? "")
         case "code", "kbd", "samp", "tt":
             code(element.tag, &face, isPre: isPre, chipId: chipId)
         default:

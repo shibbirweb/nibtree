@@ -81,6 +81,8 @@ final class NRichEditorHostView: NSView {
     /// A press that moved further selected text or dragged; it is no click.
     private static let slack: CGFloat = 3
     private static let middleButton = 2
+    /// How long a smooth scroll takes, in seconds.
+    private static let glide = 0.3
 
     var core: NRichEditorHostCore?
     var isTabStop = false
@@ -166,15 +168,29 @@ final class NRichEditorHostView: NSView {
         core?.handlers.onscroll?(top)
     }
 
-    func scroll(to top: CGFloat) {
+    var room: (page: CGFloat, seen: CGFloat)? {
+        clip.map { (page: bounds.height, seen: convert($0.bounds, from: $0).height) }
+    }
+
+    func scroll(to top: CGFloat, smooth: Bool) {
         guard let clip, let scroll = enclosingScrollView else {
             return
         }
         let seen = convert(clip.bounds, from: clip)
         var room = clip.bounds
         room.origin = convert(CGRect(x: seen.minX, y: top, width: seen.width, height: seen.height), to: clip).origin
-        clip.scroll(to: clip.constrainBoundsRect(room).origin)
-        scroll.reflectScrolledClipView(clip)
+        let target = clip.constrainBoundsRect(room).origin
+        guard smooth, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
+            clip.scroll(to: target)
+            scroll.reflectScrolledClipView(clip)
+            return
+        }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = Self.glide
+            clip.animator().setBoundsOrigin(target)
+        } completionHandler: {
+            MainActor.assumeIsolated { scroll.reflectScrolledClipView(clip) }
+        }
     }
 
     // MARK: Clicks and keys

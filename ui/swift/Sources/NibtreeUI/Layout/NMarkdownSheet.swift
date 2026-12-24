@@ -14,6 +14,7 @@ struct NMarkdownPaint {
         case task(isDone: Bool, isDocument: Bool)
         case fold(isOpen: Bool, GMColorToken)
         case picture(NCanvasImage)
+        case note(NMarkdownNote)
     }
 
     var rect: CGRect
@@ -55,9 +56,24 @@ final class NMarkdownSheet: @unchecked Sendable {
     var paints: [NMarkdownPaint] = []
     var words: [Word] = []
     var presses: [(rect: CGRect, press: Press)] = []
+    /// Images and other objects in a link.
+    var linked: [(rect: CGRect, link: Int)] = []
     /// The blocks wider than the page: where each is, and all of it.
     var wides: [Int: (rect: CGRect, sheet: NMarkdownSheet)] = [:]
     let text = NSMutableString()
+    /// In a preview: where source lines and ids are, and what the page still waits for.
+    var anchors: [NMarkdownAnchor] = []
+    var names: [String: CGFloat] = [:]
+    var pending: [NMarkdownPending] = []
+
+    /// Takes over the places of a block that is on a sheet of its own.
+    func adopt(_ sheet: NMarkdownSheet, at origin: CGPoint) {
+        anchors += sheet.anchors.map { NMarkdownAnchor(line: $0.line, top: $0.top + origin.y) }
+        names.merge(sheet.names.mapValues { $0 + origin.y }) { own, _ in own }
+        pending += sheet.pending.map {
+            NMarkdownPending(rect: $0.rect.offsetBy(dx: origin.x, dy: origin.y), media: $0.media)
+        }
+    }
 
     // MARK: Pointing
 
@@ -67,6 +83,7 @@ final class NMarkdownSheet: @unchecked Sendable {
 
     func link(at point: CGPoint) -> Int? {
         words.first { $0.link != nil && $0.contains(point) }?.link
+            ?? linked.first { $0.rect.contains(point) }?.link
     }
 
     /// The character nearest to `point`, for selecting.

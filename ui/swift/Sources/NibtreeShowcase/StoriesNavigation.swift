@@ -92,6 +92,7 @@ extension Stories {
         Story("MediaCompare", group: "Editor") { MediaCompareStory() },
         Story("MarkdownView", group: "Editor") { MarkdownViewStory() },
         Story("RichEditorHost", group: "Editor") { RichEditorHostStory() },
+        Story("MarkdownPreview", group: "Editor") { MarkdownPreviewStory() },
     ]
 }
 

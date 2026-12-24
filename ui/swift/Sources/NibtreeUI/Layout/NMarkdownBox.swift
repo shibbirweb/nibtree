@@ -11,6 +11,8 @@ struct NMarkdownBox {
         case table(NMarkdownTable)
         /// A `<details>`: its summary, then what it hides.
         case fold(id: Int, isOpen: Bool, summary: [NMarkdownBox], rest: [NMarkdownBox])
+        /// A preview's drawn diagram, in the middle and never wider than the page.
+        case diagram(NMarkdownPicture)
         /// Only its own height, such as a rule.
         case none
     }
@@ -34,6 +36,12 @@ struct NMarkdownBox {
     /// A rule's height, in the color of borders.
     var rule: CGFloat = 0
     var marker: Marker?
+    /// A color its box has a touch of, such as red under an error.
+    var fill: GMColorToken?
+    /// In a preview: its first source line, the ids a link may scroll to, and the diagram to draw in its place.
+    var line: Int?
+    var names: [String] = []
+    var diagram: String?
     /// The words of an item with none of its own, which still has a line.
     var face: NMarkdownFace
     var content = Content.none
@@ -43,7 +51,7 @@ struct NMarkdownBox {
         switch content {
         case .boxes(let boxes): boxes
         case .fold(let id, let isOpen, let summary, let rest): isOpen != turned.contains(id) ? summary + rest : summary
-        case .lines, .code, .table, .none: nil
+        case .lines, .code, .table, .diagram, .none: nil
         }
     }
 
@@ -73,6 +81,8 @@ struct NMarkdownTable {
 
     let id: Int
     let rows: [[Cell]]
+    /// Each row's source line, in a preview.
+    let lines: [Int?]
     let columns: Int
     /// The line between cells (`border-collapse`), or the empty gap of a table without a style.
     let gap: CGFloat

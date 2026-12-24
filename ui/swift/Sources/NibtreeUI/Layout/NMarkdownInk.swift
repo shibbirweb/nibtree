@@ -126,6 +126,7 @@ struct NMarkdownInk {
 
         // MARK: Boxes
 
+        @MainActor
         private func fill(_ paint: NMarkdownPaint, in cg: CGContext) {
             switch paint.ink {
             case .fill(let tone, let alpha, let radius, let left, let right):
@@ -156,6 +157,8 @@ struct NMarkdownInk {
                 cg.fillPath()
             case .picture(let image):
                 image.draw(in: snapped(paint.rect), context: cg)
+            case .note(let note):
+                note.draw(in: snapped(paint.rect), exact: paint.rect, palette: palette, scale: scale, cg)
             case .task:
                 break
             }

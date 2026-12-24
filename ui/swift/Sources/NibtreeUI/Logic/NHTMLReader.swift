@@ -33,18 +33,21 @@ struct NHTMLReader {
     private static let sections: Set<String> = ["thead", "tbody", "tfoot"]
 
     private let units: [UInt16]
+    /// A preview's rules, in `strict(_:)`.
+    private let isStrict: Bool
     private var spot = 0
     /// The open elements; the first is the page.
     private var open = [NHTMLElement(tag: "")]
 
-    static func read(_ html: String) -> [NHTMLNode] {
-        var reader = NHTMLReader(units: Array(html.utf16))
+    static func read(_ html: String, strict: Bool = false) -> [NHTMLNode] {
+        var reader = NHTMLReader(units: Array(html.utf16), isStrict: strict)
         reader.run()
         return reader.open[0].children
     }
 
-    private init(units: [UInt16]) {
+    private init(units: [UInt16], isStrict: Bool) {
         self.units = units
+        self.isStrict = isStrict
     }
 
     private mutating func run() {
@@ -149,8 +152,8 @@ struct NHTMLReader {
             close([name], walls: walls)
         } else if Self.dropped.contains(name) {
             skipContent(of: name)
-        } else {
-            start(NHTMLElement(tag: name, attributes: attributes))
+        } else if !isStrict || name != "form" {
+            start(NHTMLElement(tag: name, attributes: isStrict ? Self.strict(attributes) : attributes))
         }
         return true
     }
