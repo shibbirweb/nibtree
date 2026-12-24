@@ -54,6 +54,65 @@ Second full run (CI run 51554144719, job 159333113334): 726 of 732 pass. Fixed s
 The speed check takes two hours on one runner, so CI runs it as three jobs with a third of the scenarios each
 (`--part`), and each result is printed as it is measured.
 
+Third full run (CI run 51564100172, job 159366439583): 730 of 732 pass. Fixed since: `markdown-preview-long-words` (a
+line may break between a space and a slash) and `reorder-list-groups` (its detail keeps the fraction of the text area's
+height).
+
+## Stage 3: speed
+
+Not fixed yet. First full timing (jobs 159398701654, 159398701670 of run 51573803365, 159366439047 of run
+51564100172): 635 of 732 scenarios are faster than the web. The 97 others, as Swift / web ms, the worst component first.
+`fieldset-dim`, `toolbar-top-bars` and `toolbar-boxed-bars` are rows of `ci-baseline.md`; `zoom-bar-fitted` is not.
+
+Most are empty or very small scenarios: what costs is a component's fixed part (states, focus, hover and key watches,
+`ViewThatFits`, overlays), not its drawing. Start there: `docs/wiki/developer/Swift-UI-Speed.md`.
+
+- CommandPalette: `command-palette-empty` 169.1 / 47, `command-palette-wide` 328.9 / 283,
+  `command-palette-wrapped-hints` 225.8 / 159, `command-palette-plain` 200.6 / 54, `command-palette-first-pickable`
+  245.1 / 125, `command-palette-recent` 412.4 / 387.
+- RichEditorHost: `rich-editor-host-loading` 55.8 / 25, `rich-editor-host-failed` 58 / 26, `rich-editor-host-empty` 57
+  / 17.
+- MarkdownPreview: `markdown-preview-plain-code` 135.9 / 92, `markdown-preview-long-words` 155.9 / 92,
+  `markdown-preview-empty` 108.5 / 37, `markdown-preview-hidden` 98.8 / 35.
+- Tree: `tree-named-icons` 145.1 / 112, `tree-long` 217.6 / 199, `tree-files` 242.1 / 237, `tree-empty` 66.8 / 27,
+  `tree-no-rows` 82.5 / 31, `tree-single` 182.2 / 148, `tree-drop-root` 190.5 / 161, `tree-custom-icons` 389 / 298,
+  `tree-content` 137.7 / 117, `tree-empty-long` 77.3 / 32.
+- MediaView: `media-view-pdf-message` 66.8 / 30, `media-view-binary-message` 32.5 / 21, `media-view-image-actual`
+  118.9 / 117, `media-view-image-unreadable` 148.7 / 119, `media-view-binary` 62.5 / 46, `media-view-image-loading`
+  141.2 / 75, `media-view-binary-long-name` 40.7 / 31.
+- SplitGrid: `split-grid-one` 56.4 / 30, `split-grid-handles` 187.2 / 147, `split-grid-two` 152.8 / 134,
+  `split-grid-long-text` 144.7 / 120, `split-grid-nested` 171.9 / 138, `split-grid-empty-group` 101.4 / 59,
+  `split-grid-rounded` 235.5 / 202.
+- List: `list-field-enters` 146.3 / 110, `list-empty` 51.4 / 28, `list-multiple` 211.3 / 203.
+- ReorderList: `reorder-list-empty` 48.3 / 27, `reorder-list-one` 53.2 / 39.
+- Dialog: `dialog-split-head` 158.9 / 119, `dialog-message-long` 156.5 / 115, `dialog-form` 163 / 114,
+  `dialog-panel-empty` 96 / 58, `dialog-message-bare` 103.6 / 59, `dialog-split` 126.1 / 95, `dialog-message` 153 /
+  108, `dialog-icon` 165.9 / 134, `dialog-panel-icon` 145.7 / 143.
+- PickList: `pick-list-branches` 132.8 / 84, `pick-list-pinned-only` 61.1 / 45, `pick-list-filtered` 121.8 / 95,
+  `pick-list-nothing` 62.8 / 51, `pick-list-long` 112.5 / 96, `pick-list-empty` 53.5 / 41.
+- DataTable: `data-table-cells` 241.7 / 205, `data-table-long-names` 162 / 143, `data-table-plain` 145.4 / 134,
+  `data-table-large` 142.3 / 96, `data-table-empty-plain` 49.3 / 34, `data-table-fills` 208.9 / 171,
+  `data-table-small` 206.5 / 147, `data-table-relaxed` 177.1 / 120, `data-table-medium` 143.2 / 93.
+- AppShell: `app-shell-empty-slots` 72.9 / 50, `app-shell-editor-only` 55.2 / 41, `app-shell-fills` 135.7 / 118.
+- TerminalScreen: `terminal-screen-starting` 38 / 30, `terminal-screen-failed` 42.9 / 40, `terminal-screen-ready` 31.9
+  / 22, `terminal-screen-starting-empty` 45 / 35, `terminal-screen-failed-message` 36.7 / 33, `terminal-screen-hidden`
+  73.1 / 52, `terminal-screen-starting-long` 41 / 35, `terminal-screen-failed-empty` 48.5 / 37, `terminal-screen-drop`
+  64.4 / 51.
+- Toolbar: `toolbar-boxed-bars` 584.2 / 439, `toolbar-top-bars` 495.4 / 446.
+- ElementHost: `element-host-empty` 26.5 / 20.
+- CommitGraph: `commit-graph-in-table` 155.1 / 118.
+- AppHeader: `app-header-empty` 155.9 / 122.
+- TabStrip: `tab-strip-empty` 121.6 / 96.
+- Popover: `popover-menu` 79 / 76, `popover-empty` 70.8 / 56.
+- CodeBlock: `code-block-wraps` 60.6 / 48, `code-block-output` 42.6 / 36, `code-block-boxes` 103.7 / 98,
+  `code-block-empty` 61.8 / 52.
+- WindowLayer: `window-layer-bar-only` 51.4 / 44, `window-layer-empty` 26.6 / 22.
+- Fieldset: `fieldset-dim` 38.6 / 33.
+- ZoomBar: `zoom-bar-fitted` 81.6 / 71.
+- SplitButton: `split-button-action-disabled` 126 / 113.
+- MenuBar: `menu-bar-empty` 51 / 47.
+- Table: `table-empty` 23.8 / 22.
+
 ## Web bugs, left as they are
 
 - MarkdownEditor (or WebKit): once the editor lost the focus, its first block was not drawn in the pictures. Seen only
