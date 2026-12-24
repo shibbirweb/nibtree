@@ -1,0 +1,212 @@
+[
+  {
+    "id": "session-tabs-closable",
+    "width": 640,
+    "node": {
+      "component": "SessionTabs",
+      "props": {
+        "label": "Runs",
+        "value": "dev",
+        "closable": true,
+        "sessions": [
+          {
+            "key": "dev",
+            "name": "bun run dev",
+            "icon": "play",
+            "tone": "success"
+          },
+          {
+            "key": "test",
+            "name": "bun run test",
+            "icon": "check",
+            "tone": "success"
+          },
+          {
+            "key": "build",
+            "name": "cargo build --release",
+            "icon": "alert",
+            "tone": "danger",
+            "title": "Exit code 101"
+          },
+          {
+            "key": "lint",
+            "name": "bun run lint",
+            "icon": "stop",
+            "tone": "dim"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "session-tabs-plain",
+    "width": 600,
+    "node": {
+      "component": "SessionTabs",
+      "props": {
+        "label": "Runs",
+        "value": "build",
+        "sessions": [
+          {
+            "key": "dev",
+            "name": "bun run dev",
+            "icon": "play",
+            "tone": "success"
+          },
+          {
+            "key": "test",
+            "name": "bun run test",
+            "icon": "check",
+            "tone": "success"
+          },
+          {
+            "key": "build",
+            "name": "cargo build --release",
+            "icon": "alert",
+            "tone": "danger",
+            "title": "Exit code 101"
+          },
+          {
+            "key": "lint",
+            "name": "bun run lint",
+            "icon": "stop",
+            "tone": "dim"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "session-tabs-none-selected",
+    "width": 420,
+    "node": {
+      "component": "SessionTabs",
+      "props": {
+        "label": "Runs",
+        "closable": true,
+        "sessions": [
+          {
+            "key": "dev",
+            "name": "dev",
+            "icon": "play"
+          },
+          {
+            "key": "test",
+            "name": "test",
+            "icon": "check",
+            "tone": "success"
+          },
+          {
+            "key": "build",
+            "name": "build",
+            "icon": "alert",
+            "tone": "danger"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "session-tabs-long-name",
+    "width": 480,
+    "node": {
+      "component": "SessionTabs",
+      "props": {
+        "label": "Runs",
+        "value": "watch",
+        "closable": true,
+        "sessions": [
+          {
+            "key": "watch",
+            "name": "bun run test --watch --reporter=verbose src/lib/stores",
+            "icon": "play",
+            "tone": "success"
+          },
+          {
+            "key": "build",
+            "name": "cargo build --release --workspace",
+            "icon": "alert",
+            "tone": "danger"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "session-tabs-long-name-plain",
+    "width": 480,
+    "node": {
+      "component": "SessionTabs",
+      "props": {
+        "label": "Runs",
+        "value": "build",
+        "sessions": [
+          {
+            "key": "watch",
+            "name": "bun run test --watch --reporter=verbose src/lib/stores",
+            "icon": "play",
+            "tone": "success"
+          },
+          {
+            "key": "build",
+            "name": "cargo build --release --workspace",
+            "icon": "alert",
+            "tone": "danger"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "session-tabs-empty",
+    "width": 320,
+    "node": {
+      "component": "SessionTabs",
+      "props": {
+        "label": "Runs",
+        "closable": true,
+        "sessions": []
+      }
+    }
+  },
+  {
+    "id": "session-tabs-in-row",
+    "width": 520,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "direction": "row",
+        "gap": "sm",
+        "align": "center"
+      },
+      "children": [
+        {
+          "component": "Text",
+          "text": "Runs:"
+        },
+        {
+          "component": "SessionTabs",
+          "props": {
+            "label": "Runs",
+            "value": "test",
+            "closable": true,
+            "sessions": [
+              {
+                "key": "dev",
+                "name": "bun run dev",
+                "icon": "play",
+                "tone": "success"
+              },
+              {
+                "key": "test",
+                "name": "bun run test",
+                "icon": "check",
+                "tone": "success"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]
