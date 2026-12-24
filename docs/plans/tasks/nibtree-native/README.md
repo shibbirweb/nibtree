@@ -235,7 +235,7 @@ this order.
 
 ## Decisions
 
-The owner's: D3, D7, D9, D10 and D17. The planner's, assumed until the owner answers: the rest.
+The owner's: D3, D7, D9, D10, D17 and D18. The planner's, assumed until the owner answers: the rest.
 
 - D1 (2026-12-25): the bridge is a small C interface over the `host` layer (`bridge.md`, choice A). Reason: all 228
   commands at once, proven by the browser version, the smallest change to shared code.
@@ -264,12 +264,15 @@ The owner's: D3, D7, D9, D10 and D17. The planner's, assumed until the owner ans
   pattern to copy, from the results before it. Reason: written now, it would be out of date.
 - D17 (2026-12-25): the plan branch starts from the common Swift branch, and parts commit, push and merge into it
   without asking. Reason: the owner's yes to Q1 and Q2. Merging into `develop` still needs the owner's word each time.
+- D18 (2026-12-25): Linux and Windows checks gate a merge; no part waits for a macOS runner. The advisor reads the
+  macOS run when it arrives, and the next part fixes a failure first. Replaces the second half of D6. Reason: the
+  owner's "do not stop, CI will run when it gets a runner".
 
 ## Handoff
 
-- Done: the plan (this folder) and its branch. Nothing is built.
-- Left: parts 1 to 69 in order; the owner's answers to Q4 to Q10 before the parts they name.
-- Decisions: D1 to D17.
+- Done: the plan (this folder) and its branch. Part 1 is merged.
+- Left: parts 2 to 69 in order; the owner's answers to Q4 to Q10 before the parts they name.
+- Decisions: D1 to D18.
 - Files: this folder.
 - Open questions: for the owner, each with the planner's recommendation. Q1 and Q2 are answered in D17. Q3,
   the bridge, was not answered on its own: it goes on as recommended (D1), an assumption until the owner says otherwise.
