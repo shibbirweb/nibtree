@@ -67,58 +67,41 @@ points SwiftUI rounds away; it now passes that shift to the drawing as its `phas
 
 ## Stage 3: speed
 
-Not fixed yet. First full timing (jobs 159398701654, 159398701670 of run 51573803365, 159366439047 of run
-51564100172): 635 of 732 scenarios are faster than the web. The 97 others, as Swift / web ms, the worst component first.
-`fieldset-dim`, `toolbar-top-bars` and `toolbar-boxed-bars` are rows of `ci-baseline.md`; `zoom-bar-fitted` is not.
+First full timing (jobs 159398701654, 159398701670 of run 51573803365, 159366439047 of run 51564100172): 635 of 732
+scenarios are faster than the web, 97 are not. Last timing of the short list (run 51633086542, job 159609553559, commit
+`f822f420`): 46 of the 97 are faster now, 51 are not. A scenario
+dropped from the list as clearly faster counts by its own last timing. The 635 were not timed again after the rewrites.
 
-Most are empty or very small scenarios: what costs is a component's fixed part (states, focus, hover and key watches,
-`ViewThatFits`, overlays), not its drawing. Start there: `docs/wiki/developer/Swift-UI-Speed.md`.
+Left, as Swift / web ms, the worst component first. `toolbar-boxed-bars` is a row of `ci-baseline.md`:
 
-- CommandPalette: `command-palette-empty` 169.1 / 47, `command-palette-wide` 328.9 / 283,
-  `command-palette-wrapped-hints` 225.8 / 159, `command-palette-plain` 200.6 / 54, `command-palette-first-pickable`
-  245.1 / 125, `command-palette-recent` 412.4 / 387.
-- RichEditorHost: `rich-editor-host-loading` 55.8 / 25, `rich-editor-host-failed` 58 / 26, `rich-editor-host-empty` 57
-  / 17.
-- MarkdownPreview: `markdown-preview-plain-code` 135.9 / 92, `markdown-preview-long-words` 155.9 / 92,
-  `markdown-preview-empty` 108.5 / 37, `markdown-preview-hidden` 98.8 / 35.
-- Tree: `tree-named-icons` 145.1 / 112, `tree-long` 217.6 / 199, `tree-files` 242.1 / 237, `tree-empty` 66.8 / 27,
-  `tree-no-rows` 82.5 / 31, `tree-single` 182.2 / 148, `tree-drop-root` 190.5 / 161, `tree-custom-icons` 389 / 298,
-  `tree-content` 137.7 / 117, `tree-empty-long` 77.3 / 32.
-- MediaView: `media-view-pdf-message` 66.8 / 30, `media-view-binary-message` 32.5 / 21, `media-view-image-actual`
-  118.9 / 117, `media-view-image-unreadable` 148.7 / 119, `media-view-binary` 62.5 / 46, `media-view-image-loading`
-  141.2 / 75, `media-view-binary-long-name` 40.7 / 31.
-- SplitGrid: `split-grid-one` 56.4 / 30, `split-grid-handles` 187.2 / 147, `split-grid-two` 152.8 / 134,
-  `split-grid-long-text` 144.7 / 120, `split-grid-nested` 171.9 / 138, `split-grid-empty-group` 101.4 / 59,
-  `split-grid-rounded` 235.5 / 202.
-- List: `list-field-enters` 146.3 / 110, `list-empty` 51.4 / 28, `list-multiple` 211.3 / 203.
-- ReorderList: `reorder-list-empty` 48.3 / 27, `reorder-list-one` 53.2 / 39.
-- Dialog: `dialog-split-head` 158.9 / 119, `dialog-message-long` 156.5 / 115, `dialog-form` 163 / 114,
-  `dialog-panel-empty` 96 / 58, `dialog-message-bare` 103.6 / 59, `dialog-split` 126.1 / 95, `dialog-message` 153 /
-  108, `dialog-icon` 165.9 / 134, `dialog-panel-icon` 145.7 / 143.
-- PickList: `pick-list-branches` 132.8 / 84, `pick-list-pinned-only` 61.1 / 45, `pick-list-filtered` 121.8 / 95,
-  `pick-list-nothing` 62.8 / 51, `pick-list-long` 112.5 / 96, `pick-list-empty` 53.5 / 41.
-- DataTable: `data-table-cells` 241.7 / 205, `data-table-long-names` 162 / 143, `data-table-plain` 145.4 / 134,
-  `data-table-large` 142.3 / 96, `data-table-empty-plain` 49.3 / 34, `data-table-fills` 208.9 / 171,
-  `data-table-small` 206.5 / 147, `data-table-relaxed` 177.1 / 120, `data-table-medium` 143.2 / 93.
-- AppShell: `app-shell-empty-slots` 72.9 / 50, `app-shell-editor-only` 55.2 / 41, `app-shell-fills` 135.7 / 118.
-- TerminalScreen: `terminal-screen-starting` 38 / 30, `terminal-screen-failed` 42.9 / 40, `terminal-screen-ready` 31.9
-  / 22, `terminal-screen-starting-empty` 45 / 35, `terminal-screen-failed-message` 36.7 / 33, `terminal-screen-hidden`
-  73.1 / 52, `terminal-screen-starting-long` 41 / 35, `terminal-screen-failed-empty` 48.5 / 37, `terminal-screen-drop`
-  64.4 / 51.
-- Toolbar: `toolbar-boxed-bars` 584.2 / 439, `toolbar-top-bars` 495.4 / 446.
-- ElementHost: `element-host-empty` 26.5 / 20.
-- CommitGraph: `commit-graph-in-table` 155.1 / 118.
-- AppHeader: `app-header-empty` 155.9 / 122.
-- TabStrip: `tab-strip-empty` 121.6 / 96.
-- Popover: `popover-menu` 79 / 76, `popover-empty` 70.8 / 56.
-- CodeBlock: `code-block-wraps` 60.6 / 48, `code-block-output` 42.6 / 36, `code-block-boxes` 103.7 / 98,
-  `code-block-empty` 61.8 / 52.
-- WindowLayer: `window-layer-bar-only` 51.4 / 44, `window-layer-empty` 26.6 / 22.
-- Fieldset: `fieldset-dim` 38.6 / 33.
-- ZoomBar: `zoom-bar-fitted` 81.6 / 71.
-- SplitButton: `split-button-action-disabled` 126 / 113.
-- MenuBar: `menu-bar-empty` 51 / 47.
-- Table: `table-empty` 23.8 / 22.
+- Tree: `tree-empty` 58 / 26, `tree-no-rows` 46 / 21, `tree-empty-long` 59 / 27, `tree-drop-root` 173 / 147,
+  `tree-single` 186 / 160, `tree-named-icons` 142 / 128, `tree-content` 118 / 107.
+- MediaView: `media-view-pdf-message` 70 / 32, `media-view-image-loading` 118 / 72, `media-view-binary` 52 / 43,
+  `media-view-image-unreadable` 133 / 118, `media-view-binary-long-name` 29 / 26.
+- List: `list-empty` 58 / 35, `list-field-enters` 167 / 145.
+- SplitGrid: `split-grid-one` 53 / 32, `split-grid-empty-group` 89 / 57, `split-grid-long-text` 108 / 93,
+  `split-grid-handles` 188 / 164, `split-grid-nested` 160 / 142, `split-grid-two` 126 / 114, `split-grid-rounded` 227
+  / 216.
+- ReorderList: `reorder-list-one` 60 / 40.
+- Popover: `popover-empty` 57 / 38.
+- CommitGraph: `commit-graph-in-table` 147 / 99.
+- AppShell: `app-shell-editor-only` 54 / 39, `app-shell-fills` 138 / 112.
+- RichEditorHost: `rich-editor-host-loading` 25 / 18, `rich-editor-host-failed` 26 / 22.
+- TerminalScreen: `terminal-screen-starting-empty` 44 / 32, `terminal-screen-starting-long` 44 / 32,
+  `terminal-screen-starting` 41 / 33, `terminal-screen-drop` 55 / 46, `terminal-screen-failed-empty` 44 / 39,
+  `terminal-screen-failed-message` 32 / 31.
+- DataTable: `data-table-empty-plain` 56 / 41.
+- Dialog: `dialog-panel-empty` 81 / 61, `dialog-message-bare` 64 / 52, `dialog-form` 154 / 138, `dialog-icon` 135 /
+  123, `dialog-message` 111 / 101, `dialog-split-head` 165 / 151.
+- AppHeader: `app-header-empty` 124 / 99.
+- TabStrip: `tab-strip-empty` 128 / 103.
+- WindowLayer: `window-layer-empty` 27 / 22, `window-layer-bar-only` 54 / 51.
+- PickList: `pick-list-nothing` 50 / 42.
+- Toolbar: `toolbar-boxed-bars` 601 / 505.
+- CodeBlock: `code-block-wraps` 67 / 58.
+- Table: `table-empty` 29 / 26.
+- CommandPalette: `command-palette-plain` 53 / 49.
+- MenuBar: `menu-bar-empty` 60 / 57.
 
 ### What a view costs (measured in CI, run 51608106920)
 
@@ -144,11 +127,8 @@ Fixed so far, all built and tested (run 51610676470, job 159521952641: 710 tests
   DataTable (rows of only words are one canvas), AppHeader. Timed in jobs 159526432308 and 159526432240: 36 of 72
   pass; 64 of them failed before, and 28 of those pass now. Swift / web before and after: `command-palette-plain` 3.71
   to 1.15, `rich-editor-host-empty` 3.35 to 1.02, `data-table-medium` 1.54 to 0.72, `pick-list-branches` 1.58 to 0.48.
-- Third batch (run 51624004674): Popover, TreeRow, ZoomBar, SplitButton, Fieldset, MarkdownPreview, MarkdownView, List,
-  ElementHost, and one `@State` per component (each costs about 1.1 ms).
-
-Some nearly empty scenarios may never pass: `tree-empty-long` is 63 / 29, and the focus, keys, hover, drag and
-VoiceOver a tree has cost more than 29 ms by themselves. Leaving them out would only be for the timing.
+- Third batch (runs 51624004674, 51625880772 and 51633086542): Popover, TreeRow, ZoomBar, SplitButton, Fieldset,
+  MarkdownPreview, MarkdownView, List, ElementHost, TabStrip, and one `@State` per component.
 
 `.focused` costs 7.5 to 8 ms in every form (run 51624004674), only reading the focus 1.6.
 
@@ -163,13 +143,26 @@ in `ci.yml` the one speed job (three before, `--part=1/3` to `3/3`). Match stays
 
 ## Handoff
 
-- Done: stage 1, and stage 2 but for one scenario. Both frontend jobs pass on `d4b1a9ac`.
-- Left: `reorder-list-groups` (Stage 2, Open), then stage 3: 97 speed scenarios, 3 of them baseline rows.
+- Done: stage 1 (713 tests and every story, job 159596986890) and stage 2 (732 of 732, job 159573110664). Both frontend
+  jobs pass on `f822f420`.
+- Left: stage 3, 51 scenarios (above). Then take back the temporary parts and let one full run of the three speed
+  jobs decide. That run also has to time the 635 again.
+- Open question for the owner: the scenarios left are nearly empty, or lose by 3 to 25%. A tree with nothing in it must
+  still hear focus, keys, hover, drags and VoiceOver, which costs about 50 ms where the web's whole box takes 26.
+  `.focused` is 7.5 to 8 of that in every form. Three ways on:
+  1. Accept them: count a scenario only when it draws something, or by milliseconds per copy (most lose by
+     less than 0.2 ms).
+  2. Take the focus with a small AppKit view made on the first click. It saves up to 6 ms in Tree, List, ReorderList,
+     Dialog and WindowLayer, but changes how the keyboard reaches them, so it needs a try by hand.
+  3. Go on cutting: a few more rounds may win the ones that lose by less than 10%, not the empty ones.
+- Changes in how things work, for a try by hand: the clicks behind a dialog and a palette, a palette's first frame and
+  highlight, a tree's drag and right click, a pick list and a data table by pointer, the focus of a read-only page.
+- VoiceOver: a dialog's plain title and a palette's status are read from the canvas; a pick list's rows as before.
 - Not seen by any check: everything the "By hand" lines of parts 8 to 57 name. No app ran.
-- Decisions for the advisor: the speed check is three CI jobs (`ci.yml`), so there are five Swift jobs, not three.
-  `toast-host-one` and `toast-host-long` are 20 points wider and `list-long-names` got its missing names; no limit
-  changed.
-- For the chapters (D10): `Swift-UI-WebKit.md` lacks the rules found here: the ellipsis of a cut span, long words,
-  breaks around a slash, wrapped text in a column, bullets, the caret's room, `content-visibility`.
-- CI: macOS jobs that wait about 15 minutes are cancelled. `gh run rerun --job <id>` starts one again, once its run has
-  ended. A push cancels the run before it, so push rarely.
+- Decisions for the advisor: match is three CI jobs, speed one for now (`ci.yml`). `toast-host-one` and
+  `toast-host-long` are 20 points wider and `list-long-names` got its missing names; no limit changed.
+- For the chapters (D10): `Swift-UI-Speed.md` has what a view costs. `Swift-UI-WebKit.md` lacks the rules found here:
+  the ellipsis of a cut span, long words, breaks around a slash, wrapped text in a column, bullets, the caret's room,
+  `content-visibility`, and the baseline that is rounded at its real place.
+- CI: macOS jobs that wait about 15 minutes are cancelled. `gh run rerun <run> --failed` starts them all again, once
+  the run has ended. A push cancels the run before it, so push rarely.
