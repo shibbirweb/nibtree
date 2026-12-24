@@ -13,6 +13,9 @@ final class NCodeEditorText: NSTextView {
     var onredraw: (() -> Void)?
     /// The code may have another size now.
     var onresize: (() -> Void)?
+    /// Colors behind the rows, such as a merge's chunks: drawn under the selection, in the part that is asked for.
+    var onbackground: (@MainActor (CGRect, CGContext) -> Void)?
+    var marksActiveLine = true
 
     static let endless = CGSize(width: 10_000_000, height: 10_000_000)
 

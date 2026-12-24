@@ -99,6 +99,7 @@ extension Stories {
         Story("DiffFrame", group: "Editor") { DiffFrameStory() },
         Story("DiffView", group: "Editor") { DiffViewStory() },
         Story("MergeFrame", group: "Editor") { MergeFrameStory() },
+        Story("MergeView", group: "Editor") { MergeViewStory() },
     ]
 }
 

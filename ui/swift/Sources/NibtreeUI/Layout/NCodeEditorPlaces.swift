@@ -35,9 +35,12 @@ extension NCodeEditorText {
         guard let cg = NSGraphicsContext.current?.cgContext else {
             return
         }
-        cg.setFillColor(palette.cgColor(.editorActiveLine))
-        let active = lineBox(activeLine).onPixels(window?.backingScaleFactor ?? 2)
-        cg.fill(CGRect(x: 0, y: active.minY, width: bounds.width, height: active.height))
+        onbackground?(rect, cg)
+        if marksActiveLine {
+            cg.setFillColor(palette.cgColor(.editorActiveLine))
+            let active = lineBox(activeLine).onPixels(window?.backingScaleFactor ?? 2)
+            cg.fill(CGRect(x: 0, y: active.minY, width: bounds.width, height: active.height))
+        }
         let boxes = selectionBoxes()
         if boxes.isEmpty {
             return
