@@ -8,6 +8,8 @@ struct NCrumbPopupLook: Sendable {
     nonisolated static let border: CGFloat = NPopupBox.border
     /// WebKit's own `padding: 1px` on a text field, which CrumbPopup.svelte leaves.
     nonisolated static let inputPadding: CGFloat = 1.0
+    /// What WebKit keeps free for the caret after a text field's words.
+    nonisolated static let caretRoom: CGFloat = 2
     nonisolated static let magnifier: CGFloat = NIconSize.medium.points
     nonisolated static let chevron: CGFloat = NIconSize.small.points
     /// From the popup's edge to its rows.

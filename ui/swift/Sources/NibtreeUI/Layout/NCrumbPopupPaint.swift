@@ -62,13 +62,12 @@ struct NCrumbPopupPaint {
             shown, font: look.font, kerning: 0, tabular: false, truncate: false, width: nil)
         let left = NCrumbPopupLook.textLeft
         let top = shift.height + border + (height - look.line.height) / 2
+        let room = max(0, width - left - NCrumbPopupLook.textRight)
+        // The field has the keyboard, so a text too long for it is scrolled to its end, the caret's room included.
+        let hidden = query.isEmpty ? 0 : max(0, (layout.width + NCrumbPopupLook.caretRoom - room).rounded(.up))
         cg.saveGState()
-        // The input clips what does not fit, as a text field scrolls its text.
-        cg.clip(
-            to: CGRect(
-                x: shift.width + left, y: 0, width: max(0, width - left - NCrumbPopupLook.textRight),
-                height: NCrumbPopupLook.listTop))
-        cg.translateBy(x: shift.width + left, y: top)
+        cg.clip(to: CGRect(x: shift.width + left, y: 0, width: room, height: NCrumbPopupLook.listTop))
+        cg.translateBy(x: shift.width + left - hidden, y: top)
         NTextEngine.draw(
             layout, line: look.line, color: palette.cgColor(query.isEmpty ? .textFaint : .text), strike: nil,
             scale: scale, in: cg, phase: top)
