@@ -7,7 +7,8 @@ import SwiftUI
 /// blocks it is in, which keep their own spelling where it fits. A file whose Markdown cannot be kept exactly
 /// (reference links, footnotes, over 600 KB) is only shown, with a notice.
 ///
-/// Markdown typed by hand turns into what it means: `# `, `- `, `1. `, `[ ] `, `> `, three backticks, `---`, `**bold**`.
+/// Markdown typed by hand turns into what it means: `# `, `- `, `1. `, `[ ] `, `> `, three backticks, `---`,
+/// `**bold**`.
 /// A click on a link places the caret; Cmd+click (Ctrl+click) sends it to `onlink`. `loadImage` returns a `data:` or a
 /// `file:` URL, once the image is scrolled near. Diagrams need `NMarkdownDiagrams.configure` once. `onleave` gets the
 /// scroll position when it closes, to give back as `initialScroll`, and `onkeydown` returns true to keep a key.
