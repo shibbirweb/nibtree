@@ -87,6 +87,7 @@ extension Stories {
         Story("PeekPanel", group: "Editor") { PeekPanelStory() },
         Story("FormatToolbar", group: "Editor") { FormatToolbarStory() },
         Story("CommitGraph", group: "Editor") { CommitGraphStory() },
+        Story("ImageCanvas", group: "Editor") { ImageCanvasStory() },
     ]
 }
 
