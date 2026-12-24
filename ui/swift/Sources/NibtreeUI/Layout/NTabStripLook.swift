@@ -114,13 +114,13 @@ struct NTabStripLayout: Layout {
         for subview in subviews where subview[NTabStripPart.self] == .lifted {
             subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
         }
-        let subviews = inStrip(subviews)
-        let plan = plan(subviews, width: bounds.width)
-        let boxes = zip(subviews, plan.frames).filter { $0.0[NTabStripPart.self] == .tab }.map { $0.1 }
+        let strip = inStrip(subviews)
+        let plan = plan(strip, width: bounds.width)
+        let boxes = zip(strip, plan.frames).filter { $0.0[NTabStripPart.self] == .tab }.map { $0.1 }
         core.placed(
             ids: ids, boxes: boxes, width: bounds.width, content: plan.width, active: active,
             scrolls: look.layout == .scroll)
-        for (subview, frame) in zip(subviews, plan.frames) {
+        for (subview, frame) in zip(strip, plan.frames) {
             subview.place(
                 at: CGPoint(x: bounds.minX + frame.minX - core.offset, y: bounds.minY + frame.minY),
                 anchor: .topLeading, proposal: ProposedViewSize(frame.size))
