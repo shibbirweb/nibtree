@@ -41,3 +41,4 @@
   - `diff-frame-long-inline`: both names cut in proportion, with the arrow between them.
   - By hand in the story: drag the line, open Find, change the layout, right-click a pane, and rest on a label.
 - CI: see the pull request; only the two frontend jobs run.
+- PR: #265 (draft, into `feat/GM-146-swift-ui-library`).
