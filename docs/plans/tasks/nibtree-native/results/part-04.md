@@ -83,10 +83,11 @@ folder opens.
 |---|---|---|---|---|
 | 51688465716 | `1daacadb`, draft | K | failed: one test expression did not compile | |
 | 51688945468 | `869db161`, draft | K | passed, 78 Swift tests, none skipped | 2 min 42 s |
-| 51689532466 | `d294dd20`, draft | K | failed: a test waited only for the newest of the repositories it made | 2 min 1 s |
+| 51689532466 | `d294dd20`, draft | K | failed: a test waited for one repository only | 2 min 1 s |
 | 51688945520 | `869db161`, draft | F, W | passed | |
 
 Earlier macOS runs, both read before the last push: part 2's (51683345793) and part 3's (51686790404) passed. So the
 core links on a Mac, and the kit and the messy demo work there.
 
-The last commit changes that test only, no code of the kit or the app. Its runs, and jobs A and L, are on the pull request (#275).
+The last commits change that test only, no code of the kit or the app. Their runs, and jobs A and L, are on the pull
+request (#275).
