@@ -68,12 +68,12 @@ private struct ProbeFocusKinds: View {
 
     var body: AnyView {
         switch kind {
-        case .only: AnyView(ProbeBox().focused($focused))
-        case .both: AnyView(ProbeBox().focusable(interactions: .edit).focused($focused))
-        case .equals: AnyView(ProbeBox().focusable(interactions: .edit).focused($part, equals: 1))
-        case .inside: AnyView(ProbeBox().focused($focused).focusable(interactions: .edit))
+        case .only: return AnyView(ProbeBox().focused($focused))
+        case .both: return AnyView(ProbeBox().focusable(interactions: .edit).focused($focused))
+        case .equals: return AnyView(ProbeBox().focusable(interactions: .edit).focused($part, equals: 1))
+        case .inside: return AnyView(ProbeBox().focused($focused).focusable(interactions: .edit))
         case .leaf:
-            AnyView(ProbeStack { Color.clear.focusable(interactions: .edit).focused($focused) })
+            return AnyView(ProbeStack { Color.clear.focusable(interactions: .edit).focused($focused) })
         }
     }
 }
