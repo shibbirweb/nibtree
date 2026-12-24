@@ -32,6 +32,8 @@ struct NPatchViewLook: Sendable {
         for line in lines {
             rows.append(contentsOf: Self.rows(line, font: line.kind == .file ? headerFont : font))
         }
+        // The web's template has a line break between the lines and the note, which `white-space: pre` gives a line.
+        rows.append(Row(kind: .context, text: "", width: 0))
         if !note.isEmpty {
             rows.append(contentsOf: Self.rows(NPatchLine(.hunk, note), font: font))
         }
@@ -64,7 +66,7 @@ struct NPatchViewLook: Sendable {
     }
 
     /// The whole patch as one text, for VoiceOver.
-    var spoken: String { rows.map(\.text).joined(separator: "\n") }
+    var spoken: String { rows.map(\.text).joined(separator: "\n").trimmingCharacters(in: .newlines) }
 
     // MARK: Sizes
 
