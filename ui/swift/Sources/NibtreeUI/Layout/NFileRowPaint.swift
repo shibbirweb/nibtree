@@ -2,12 +2,13 @@ import NibtreeTokens
 import SwiftUI
 
 extension NFileRowLook {
-    /// The whole row but its buttons: background, checkbox, status letter, file icon, words and tag.
+    /// The whole row but its buttons: background, checkbox, status letter, file icon, words and tag. `acts` leaves
+    /// room for the buttons.
     @MainActor
-    func draw(hovering: Bool, placed: NFileRowPlaced, size: CGSize, in context: GraphicsContext) {
+    func draw(hovering: Bool, acts: Bool, placed: NFileRowPlaced, size: CGSize, in context: GraphicsContext) {
         let palette = context.environment.nibtreePalette
         let scale = max(1, context.environment.displayScale)
-        let parts = parts(width: size.width, actions: hovering ? placed.actions : nil)
+        let parts = parts(width: size.width, actions: acts ? placed.actions : nil)
         if selected || hovering {
             context.withCGContext { cg in
                 let strong = context.environment.nibtreeListFocused(in: .listbox)

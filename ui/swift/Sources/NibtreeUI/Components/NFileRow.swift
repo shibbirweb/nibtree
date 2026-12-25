@@ -23,11 +23,12 @@ public struct NFileRowAction: Sendable {
 }
 
 /// A changed file in a list: its status letter, type icon, name and dim folder, an optional tag and the actions that
-/// show on hover (stage, discard...): the Swift side of ui/web `FileRow` (docs/components/FileRow.md). A click calls
-/// `onSelect`, a double click `onActivate`. `checked` adds a box for lists that pick files, such as Shelve. One canvas
-/// draws all of it but the buttons. `title` is the row's tooltip; the web's `id`, `keepFocus` and `oncontextmenu`
-/// belong to its lists (the context menu is the caller's `.contextMenu`). In an `NList` its clicks select it, and it
-/// takes the strong selected color while the list has the keyboard, as in an `NListRegion` that is a listbox.
+/// show on hover, on the selected row and while one of them has the keyboard (stage, discard...): the Swift side of
+/// ui/web `FileRow` (docs/components/FileRow.md). A click calls `onSelect`, a double click `onActivate`. `checked`
+/// adds a box for lists that pick files, such as Shelve. One canvas draws all of it but the buttons. `title` is the
+/// row's tooltip; the web's `id`, `keepFocus` and `oncontextmenu` belong to its lists (the context menu is the
+/// caller's `.contextMenu`). In an `NList` its clicks select it, and it takes the strong selected color while the list
+/// has the keyboard, as in an `NListRegion` that is a listbox.
 public struct NFileRow: View {
     private let look: NFileRowLook
     @Binding private var checked: Bool
@@ -37,6 +38,7 @@ public struct NFileRow: View {
     private let onActivate: (() -> Void)?
     private let placed = NFileRowPlaced()
     @State private var hovering = false
+    @FocusState private var focused: Bool
 
     public init(
         kind: NStatusLetter.Kind?, name: String, directory: String = "", note: String = "", badge: String = "",
@@ -56,18 +58,20 @@ public struct NFileRow: View {
 
     public var body: some View {
         let (look, placed, hot) = (look, placed, hovering)
+        let acts = !actions.isEmpty && look.showsActions(hovering: hot, focused: focused)
         NFileRowLayout(look: look, placed: placed) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, size in
                 MainActor.assumeIsolated {
-                    look.draw(hovering: hot, placed: placed, size: size, in: context)
+                    look.draw(hovering: hot, acts: acts, placed: placed, size: size, in: context)
                 }
             }
-            if hot && !actions.isEmpty {
+            if acts {
                 HStack(spacing: NFileRowLook.actionsGap) {
                     ForEach(actions.indices, id: \.self) { index in
                         NFileRowButton(action: actions[index])
                     }
                 }
+                .focused($focused)
             }
         }
         .contentShape(Rectangle())
@@ -138,6 +142,12 @@ private struct NFileRowButton: View {
         }
         .frame(width: GMFileRowTokens.actionSize, height: GMFileRowTokens.actionSize)
         .contentShape(Rectangle())
+        // Like a system button: Tab reaches it where the Mac's keyboard navigation is on, a click leaves the focus.
+        .focusable(interactions: .activate)
+        .onKeyPress(keys: [.space, .return]) { _ in
+            action.run()
+            return .handled
+        }
         .onTapGesture { action.run() }
         .onHover { inside in
             hovering = inside
