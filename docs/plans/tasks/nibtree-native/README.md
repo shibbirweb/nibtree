@@ -172,7 +172,7 @@ this order.
 - [x] Part 7 Windows, titles and the session
 - [x] Part 8 Workspaces in full
 - [x] Part 9 Commands, shortcuts and the menu bar
-- [ ] Part 10 Header, activity bars and panels
+- [x] Part 10 Header, activity bars and panels
 - [ ] Part 11 Fields, popovers and dialogs in real use
 - [ ] Part 12 Dialogs, toasts, notifications and the status bar
 - [ ] Part 13 Welcome screen
