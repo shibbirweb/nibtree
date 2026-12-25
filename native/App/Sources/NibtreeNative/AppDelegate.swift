@@ -5,10 +5,13 @@ import NibtreeScreens
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let client = CoreClient()
-    private var mainWindow: MainWindow?
+    private lazy var controller = WindowController(client: client)
+    private var isEnding = false
 
     func applicationWillFinishLaunching(_ notification: Notification) {
-        NSApplication.shared.mainMenu = Self.makeMenu()
+        // The app's header lies where AppKit would put its tab bar.
+        NSWindow.allowsAutomaticWindowTabbing = false
+        NSApplication.shared.mainMenu = makeMenu()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -18,16 +21,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSAlert(error: error).runModal()
             exit(1)
         }
-        let window = MainWindow(named: AppInfo.name, client: client)
-        mainWindow = window
+        let launchPath = StartArguments.folderPath(
+            CommandLine.arguments, workingFolder: FileManager.default.currentDirectoryPath)
         Task {
-            await window.show()
+            await controller.start(launchPath: launchPath)
             NSApplication.shared.activate()
         }
-        if let folderPath = StartArguments.folderPath(
-            CommandLine.arguments, workingFolder: FileManager.default.currentDirectoryPath) {
-            window.open(folderPath: folderPath)
-        }
+    }
+
+    @objc private func openNewWindow(_ sender: Any?) {
+        controller.openEmptyWindow()
+    }
+
+    @objc private func openFolderInNewWindow(_ sender: Any?) {
+        controller.chooseFolderForNewWindow()
     }
 
     /// The current app ends with its last window too.
@@ -37,8 +44,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Ending the core may take seconds, so it happens off the main thread, and the app ends after it.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        Task { [client, mainWindow] in
-            await mainWindow?.saveSettings()
+        // Asked again while it ends already.
+        guard !isEnding else {
+            return .terminateLater
+        }
+        isEnding = true
+        Task { [client, controller] in
+            await controller.quit()
             DispatchQueue.global(qos: .userInitiated).async {
                 _ = client.shutdown()
                 DispatchQueue.main.async {
@@ -51,18 +63,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateLater
     }
 
-    private static func makeMenu() -> NSMenu {
+    /// The names and keys of `src/lib/menu/menuSpec.ts`, as far as there is something behind them.
+    private func makeMenu() -> NSMenu {
         let appMenu = NSMenu(title: AppInfo.name)
         appMenu.addItem(
             withTitle: "Quit \(AppInfo.name)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+
         let fileMenu = NSMenu(title: "File")
+        let newWindow = fileMenu.addItem(
+            withTitle: "New Window", action: #selector(openNewWindow(_:)), keyEquivalent: "n")
+        newWindow.keyEquivalentModifierMask = [.command, .shift]
+        newWindow.target = self
+        fileMenu.addItem(.separator())
         // Without a target, the window in front answers.
         fileMenu.addItem(
             withTitle: "Open Folder...", action: #selector(MainWindow.chooseFolder(_:)), keyEquivalent: "o")
+        let openInNewWindow = fileMenu.addItem(
+            withTitle: "Open Folder in New Window...", action: #selector(openFolderInNewWindow(_:)),
+            keyEquivalent: "")
+        openInNewWindow.target = self
+        fileMenu.addItem(.separator())
+        let closeWindow = fileMenu.addItem(
+            withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        closeWindow.keyEquivalentModifierMask = [.command, .shift]
+
         let windowMenu = NSMenu(title: "Window")
         windowMenu.addItem(
             withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
         windowMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        // AppKit lists the open windows in it by their titles.
+        NSApplication.shared.windowsMenu = windowMenu
 
         let mainMenu = NSMenu()
         for submenu in [appMenu, fileMenu, windowMenu] {

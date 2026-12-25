@@ -97,6 +97,13 @@ As built in part 3 (`native/Kit/Sources/NibtreeKit/`):
 - Each new command gets a `ReplyCheck` test on the messy demo: it fails on a field Swift lacks.
 - Cancelling a task drops the reply and throws at once; the command itself goes on in Rust.
 
+As built in part 7 (`src-tauri/src/native/windows.rs`):
+
+- Commands whose name begins with `native_window` are the native app's own: the bridge answers them, and they are in no
+  shared list. They keep the window book (`windows.rs`): restore, open, owner, shown, moved, focused, closed, quit.
+- `native_window_closed` comes before `nibtree_release_window`. After `native_window_quit` nothing changes the saved
+  windows.
+
 Rules: callbacks arrive on Rust threads and their bytes are valid only during the call, so `RustCore` copies them.
 Replies are read off the main actor; a store on the main actor awaits them. Events and streams keep their order. No
 Rust panic may cross the interface.

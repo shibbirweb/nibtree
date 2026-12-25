@@ -4,12 +4,16 @@
 //! which window/desktop.rs makes (only in the desktop app: the browser's tabs stand in for them).
 
 use std::path::Path;
+use std::sync::atomic::Ordering;
 
 use serde::Serialize;
+use serde_json::Value;
 
+use crate::config::{self, ConfigPatch, PatchSet};
 use crate::host::HostApp;
+use crate::mcp::McpWindow;
 use crate::state::AppState;
-use crate::windows::WindowStart;
+use crate::windows::{self, Bounds, SessionEntry, WindowStart};
 
 #[cfg(feature = "desktop")]
 mod desktop;
@@ -21,10 +25,16 @@ pub use desktop::{on_quit, on_window_event, restore_at_start};
 use {
     super::blocking,
     crate::error::{AppError, AppResult},
-    crate::windows::{self, Shown, WindowOpen},
-    desktop::{create_window, current_bounds, focus_window, publish, save_session, DEFAULT_TITLE},
+    crate::windows::{Shown, WindowOpen},
+    desktop::{create_window, current_bounds, focus_window, DEFAULT_TITLE},
     tauri::{AppHandle, Manager, State, Window},
 };
+
+/// The smallest size of a window, as in tauri.conf.json.
+pub(crate) const MIN_SIZE: Pair = (960.0, 600.0);
+
+/// A logical (x, y) position or (width, height) size.
+pub(crate) type Pair = (f64, f64);
 
 /// What happened when a page asked for a window.
 #[cfg(feature = "desktop")]
@@ -66,10 +76,10 @@ pub async fn window_set_workspace(
     state.preview_folders.set(&window_label, &folder_paths);
     // macOS lists the windows by title in the Window menu.
     let _ = window.set_title(&title);
-    publish(&app);
+    publish(&state);
     let app_for_save = app.clone();
     blocking(move || {
-        save_session(&app_for_save);
+        save_session(app_for_save.state::<AppState>().inner());
         Ok(())
     })
     .await
@@ -168,4 +178,78 @@ pub fn release_window_state(state: &AppState, window_label: &str) {
     drop(watchers);
     state.terminals.close_window(window_label);
     state.file_search.remove(window_label);
+}
+
+// What the desktop app and the native macOS app (native/windows.rs) share: the saved session and the MCP server's list.
+
+/// Tells the MCP server which windows are open and which was focused last.
+pub(crate) fn publish(state: &AppState) {
+    let (summaries, focused) = {
+        let book = state.window_book();
+        (book.summaries(), book.focused())
+    };
+    let windows = summaries
+        .into_iter()
+        .map(|summary| McpWindow {
+            label: summary.label,
+            title: summary.title,
+            folders: summary.folders,
+        })
+        .collect();
+    state.mcp.set_windows(windows, focused);
+}
+
+/// Writes the window session into state.json. Never in git mergetool mode, and never over a
+/// state.json that does not parse (the patch refuses).
+pub(crate) fn save_session(state: &AppState) {
+    if state.launch.is_mergetool() {
+        return;
+    }
+    // Read and written under one lock, so an older session never lands after a newer one.
+    static SESSION_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = SESSION_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let session = state.window_book().session();
+    write_session(&session);
+}
+
+fn write_session(session: &[SessionEntry]) {
+    let Ok(home) = config::home_dir() else {
+        return;
+    };
+    let patch = ConfigPatch {
+        set: vec![PatchSet {
+            path: vec![windows::SESSION_KEY.to_string()],
+            value: windows::session_to_json(session),
+        }],
+        remove: Vec::new(),
+    };
+    let _ = config::update_in(&config::config_dir_in(&home), "state", &patch);
+}
+
+/// The app is about to quit: every window open now stays in the session. Asking again does nothing.
+pub(crate) fn save_at_quit(state: &AppState) {
+    if !state.quitting.swap(true, Ordering::SeqCst) {
+        save_session(state);
+    }
+}
+
+/// The windows of the last session, as the settings files have them (`windows::restore_plan`).
+pub(crate) fn saved_windows(launch_folder: bool) -> Vec<SessionEntry> {
+    let dir = config::home_dir().map(|home| config::config_dir_in(&home));
+    let read = |config_name: &str| -> Option<Value> {
+        dir.as_ref().ok().and_then(|dir| config::load_in(dir, config_name).ok().flatten())
+    };
+    windows::restore_plan(read("settings").as_ref(), read("state").as_ref(), launch_folder)
+}
+
+/// Where a saved window goes, as (position, size): no position when it would be off every screen now.
+pub(crate) fn saved_place(entry: &SessionEntry, screens: &[Bounds]) -> (Option<Pair>, Option<Pair>) {
+    match entry.bounds {
+        Some(bounds) => {
+            let size = Some((bounds.width.max(MIN_SIZE.0), bounds.height.max(MIN_SIZE.1)));
+            let position = windows::on_screen(&bounds, screens).then_some((bounds.x, bounds.y));
+            (position, size)
+        }
+        None => (None, None),
+    }
 }

@@ -3,7 +3,7 @@
 use std::ffi::c_void;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Condvar, Mutex, OnceLock};
+use std::sync::{Condvar, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
@@ -29,6 +29,12 @@ pub fn sandbox_home() -> &'static PathBuf {
         std::env::set_var("GIT_CONFIG_GLOBAL", &global_config);
         home
     })
+}
+
+/// For a test that writes state.json: all tests share the file, so they take turns.
+pub fn state_file() -> MutexGuard<'static, ()> {
+    static TURN: Mutex<()> = Mutex::new(());
+    TURN.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 #[derive(Debug, Clone)]

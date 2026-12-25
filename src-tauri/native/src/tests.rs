@@ -10,8 +10,9 @@ use crate::hooks::{NibtreeBytes, NibtreeHooks, TARGET_ALL, TARGET_ALL_BUT};
 mod header;
 mod streams;
 mod support;
+mod windows;
 
-use support::{hooks, sandbox_home, Client, Seen};
+use support::{hooks, sandbox_home, state_file, Client, Seen};
 
 fn assert_invalid(error: &Value, part: &str) {
     assert_eq!(error["kind"], "invalid", "{error}");
@@ -94,6 +95,7 @@ fn a_command_that_panics_answers_with_an_error() {
 
 #[test]
 fn a_reply_of_several_megabytes_arrives_whole() {
+    let _state = state_file();
     let client = Client::start();
     // Four megabytes of text that is not ASCII.
     let text = "é".repeat(2_000_000);

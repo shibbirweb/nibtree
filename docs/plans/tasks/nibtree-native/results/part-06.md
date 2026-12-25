@@ -61,7 +61,22 @@ buttons.", is right, and part 6's "interface scale" does not exist.
   `recentFileLists` (25) and `commitMessages` (29) are kept as they are in the file. Part 10 also moves an open panel
   to the side of its icon when a file says otherwise.
 - Size, line height, weight and ligatures of code are read and kept, and used from part 17 on.
-- Read jobs A, L and P on macOS.
+- Read jobs A, L and P on macOS: see "macOS run" below.
+
+## macOS run (read in part 7)
+
+Run 51824300748. **No picture of `theme-other` or `fonts-other` from the native app exists to look at, and the window
+and library tests of this part have not run on macOS.**
+
+- A: ended by its limit of 60 minutes in "Build and test the kit", so no app was built. The kit compiled on macOS, and
+  58 of 120 tests passed in the first tenth of a second. Then everything stood still: all tests on the main actor, and
+  all others, also old ones without any waiting. Even the time limits of the tests did not end them.
+- So the main thread and the thread pool were blocked together, while the core started. It is no single test of this
+  part. The cause is **not found**: the log has no stacks, and it may not happen each time (part 5's run passed).
+- L: cancelled, "not acquired by Runner". P: did not run, as it needs A.
+
+Part 7 gave the step a limit of 15 minutes. After 5 minutes it prints where each thread stands (`sample`). The steps
+after it still run, so the pictures are drawn all the same.
 
 ## Decisions
 

@@ -3,6 +3,7 @@ public struct WorkspaceProblem: Identifiable, Hashable, Sendable {
     /// What failed. There is one problem for each.
     public enum Source: Hashable, Sendable {
         case opening
+        case newWindow
         case scanning
         case watching
         case events
@@ -13,11 +14,12 @@ public struct WorkspaceProblem: Identifiable, Hashable, Sendable {
         var rank: Int {
             switch self {
             case .opening: 0
-            case .scanning: 1
-            case .watching: 2
-            case .events: 3
-            case .branches: 4
-            case .status: 5
+            case .newWindow: 1
+            case .scanning: 2
+            case .watching: 3
+            case .events: 4
+            case .branches: 5
+            case .status: 6
             }
         }
     }
