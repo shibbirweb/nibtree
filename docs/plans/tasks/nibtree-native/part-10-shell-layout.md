@@ -26,7 +26,42 @@ All read 2026-12-25 at `1cc0235e` unless a line says otherwise.
 
 ## Code
 
-To be written just before this part starts.
+Read 2026-12-26 at part 9's end. Names are fixed; what is inside may change when the compiler says so.
+
+- **First:** part 9 was never compiled on macOS before it merged (its PR 282: jobs A, L, P). Read them, fix what they
+  show in a commit of its own, and write it into `results/part-09.md`. Job L there also proves the fonts of part 6.
+- `native/Kit/Sources/NibtreeKit/Rules/`: `ActivityLayout.swift` (`ui/web/src/lib/logic/activityLayout.ts`),
+  `SidePanels.swift` (`sidePanels.ts`, with `PanelSlots`), `ActivityItems.swift` (icon, words, badge, dot and the menu
+  of `activityItems.svelte.ts` as data) and `ProjectTint.swift` with `badgeColor` of `welcomeModel.ts`. The color of a
+  project must be the current app's for the same id: take the web's own results as test cases.
+- `activityLayout` is the last key of `state-cases.json` that nobody checks: read it with `normalizeActivityLayout`,
+  move open panels to the side of their icon as `parseState` does (`followLayout`), take it off the `later` list.
+- What is open belongs to the window: `WindowState` holds `leftPanel`, `rightPanel`, `explorerOpen`, the sizes and the
+  two bars. A drag changes the size on the screen only; `oncommit` saves it once. A test with two windows: sizes stay
+  apart, `activityLayout` goes to both.
+- `MainScreen` gives `NAppShell` all of its places as `Workspace.svelte` does: look, tint, both bars, the panel of each
+  side, the bottom. A panel is chosen in one function, `PanelContent`. Only Changes exists. The others open as an empty
+  panel with their title and Hide button and nothing else: no words such as "coming soon". Say in `missing` which part
+  fills each. The Log and the terminal have nothing to open yet: their icons show and are disabled, if the library can;
+  if it cannot, a click does nothing, and the results file says so.
+- **A gap the plan did not have, G31:** `NActivityBar` cannot move its icons: no `movable`, no `onmove`, no menu of a
+  right click, which the web's `ActivityBar` has (`activityDrag.svelte.ts`). Add it to `library-gaps.md` and close it
+  here: dragging inside a bar and to the other one with the line that shows the place, and `onContextMenu`. The rules of
+  the drag are pure: port them with their tests. The menu goes through `WindowChrome.openContextMenu`.
+- G09, G11 and G30 as the list says. G30: `wrap` in `NStack` as the web's `Stack` has it, with a scenario; then the two
+  buttons of an empty Changes panel are whole in a narrow panel (`no-repository` in a small window shows it).
+- Header: Back and Forward (disabled until part 27), the two bar buttons with `NLayoutIcon`, the theme button, Settings
+  (disabled until part 52), the busy words, in the places and with the tooltips of `Header.svelte`, keys from
+  `KeyText`. The branch button opens nothing until part 30, but gets its chevron and its counts of commits to push and
+  pull, so that the header has the current app's width from now on.
+- Commands that begin to work here: the bars, the panels that exist, the sidebar. Take them out of `CommandId.waiting`,
+  and fill `shownPanels`, `isLeftSideOpen` and what else of `menuInputs` is real now.
+- The panel's title gets Hide, as in the web. The mark of an open panel in the bar follows at once.
+- The smallest window with both panels at their widest: the editor keeps its smallest width, the panels give way in the
+  web's order (`shellLayout.ts`, which `NAppShell` follows). The saved sizes stay as they were.
+- Scenes `shell-flat`, `shell-rounded`, `shell-narrow`, and one with the icons moved to other places. From now on the
+  other scenes start with the bars shown on both sides, as the current app does: take the lines that closed them out of
+  the settings of the web side.
 
 ## Steps
 
