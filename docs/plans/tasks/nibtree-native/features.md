@@ -7,7 +7,7 @@ Missing says what the native app does not do yet, or `none`.
 | Feature | Parts | State | Missing |
 |---|---|---|---|
 | `welcome-screen` | 13 | open | all |
-| `workspaces` | 4, 7, 8, 9 | part done | picking a repository in the status bar and Auto (12), in Changes and Files (14, 28), the questions about unsaved text (17); the dialogs of macOS were not tried by hand yet |
+| `workspaces` | 4, 7, 8, 9 | part done | picking a repository in Changes and Files (14, 28), Auto for file tabs (16), the questions about unsaved text (17); the dialogs of macOS were not tried by hand yet |
 | `files-panel` | 14 | open | all |
 | `file-operations` | 15 | open | all |
 | `file-icons` | 14 | open | all |
@@ -67,11 +67,11 @@ Missing says what the native app does not do yet, or `none`.
 | `settings` | 52, 53 | open | all |
 | `settings-search` | 52, 53 | open | all |
 | `color-themes` | 6, 52, 53 | part done | the two lists and Light, Dark, System to pick from (52, 53); the menu's items (9) and the header's button (10) were not tried on macOS yet |
-| `activity-bar-positions` | 10 | part done | the Log (35) and the terminal (49) behind their icons, the panels of Branches, Scripts, Files, AI Agents and Notifications (37, 51, 14, 58, 12), Left sidebar in the settings (52); dragging was not tried on macOS yet |
+| `activity-bar-positions` | 10 | part done | the Log (35) and the terminal (49) behind their icons, the panels of Branches, Scripts, Files and AI Agents (37, 51, 14, 58), Left sidebar in the settings (52); dragging was not tried on macOS yet |
 | `rounded-panels` | 10 | part done | the switch in the settings (52), rounded tabs (16), split editors (18) and the terminal panel (49); not looked at on macOS yet |
 | `updates` | 63 | open | all |
-| `status-bar` | 12 | open | all |
-| `notifications` | 12 | open | all |
+| `status-bar` | 12 | part done | a click on the branch (38), sync (30), changes (37) and conflicts (39); caret, indentation, line ends and language (17); auto fetch (30); AI usage and Keep Awake (59); updates (63); memory (64); not run on macOS yet |
+| `notifications` | 12 | part done | messages of git work come with the parts that do it (29, 30 and on), whose words are ready; not run on macOS yet |
 | `memory` | 64, 66 | open | all |
 | `clear-cache` | none | left out | see below |
 | `mcp` | 61, 62 | open | all |
