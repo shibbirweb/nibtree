@@ -6,8 +6,6 @@ import AppKit
 final class NFindBarWatch {
     /// Whether the bar used the key.
     var onKey: ((NSEvent, NFindField) -> Bool)?
-    /// Whether the field that gets the keyboard next has its text selected.
-    var selects = false
     private(set) var field: NFindField?
     private weak var window: NSWindow?
     /// The dialog or popover the bar is in, if any.
@@ -22,7 +20,7 @@ final class NFindBarWatch {
         }
         self.field = field
         self.window = window
-        under = NOpenLayers.top(in: window)
+        under = NLayers.top(in: window)
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
             guard let self else {
                 return event
@@ -48,7 +46,7 @@ final class NFindBarWatch {
 
     /// Whether `event` goes on to the field, after the bar used it.
     func passes(_ event: NSEvent) -> Bool {
-        guard let field, let window, event.window === window, NOpenLayers.top(in: window) === under else {
+        guard let field, let window, event.window === window, NLayers.top(in: window) === under else {
             return true
         }
         return !(onKey?(event, field) ?? false)
@@ -57,19 +55,6 @@ final class NFindBarWatch {
     /// Whether the field is composing text with an input method, whose Return and Escape are its own.
     static func isComposing(_ event: NSEvent) -> Bool {
         (event.window?.firstResponder as? NSTextView)?.hasMarkedText() ?? false
-    }
-
-    /// The text of the field with the keyboard selected, or the caret at its end. AppKit selects a field's whole text
-    /// when it takes the focus.
-    static func putCaret(selecting: Bool) {
-        guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView else {
-            return
-        }
-        if selecting {
-            editor.selectAll(nil)
-        } else {
-            editor.moveToEndOfDocument(nil)
-        }
     }
 }
 

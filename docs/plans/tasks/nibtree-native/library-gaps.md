@@ -6,27 +6,28 @@ can show it, a scenario. Then it uses it. A gap found later gets the next id.
 
 The brackets hold the state, the library part that reported it, and the part here that closes it.
 
-- G01 (open; from part 23; closed in part 11): An `NInput` being typed in drops its field when it loses the keyboard:
-  a layer cannot give the focus back.
-- G02 (open; from part 32, 33; closed in part 11): A click in `NInput`, `NFindBar` or `NFloatingFindBar` puts the
-  caret at the end, not at the pointer.
-- G03 (open; from part 30; closed in part 11): `NInput` at rest is no text field: Return in a dialog starts editing
-  instead of submitting.
-- G04 (open; from part 24; closed in part 11): `NPopover(textSize: .small)` does not reach `NPopupRow` and `NLink`.
-- G05 (open; from part 24; closed in part 11): A press in a popover inside a popover closes the outer one.
-- G06 (closed in part 9, its test not run on macOS yet; from part 25): A menu opened by a right click in a window behind
+- G01 (closed in part 11; from part 23): A used `NInput` keeps its text field (`NInputBox`), and a layer that closes
+  gives it the keyboard and its selection back. `NSearchField`, both find bars and `NTextArea` too.
+- G02 (closed in part 11; from part 32, 33): The first press in a field puts the caret at the pointer and its drag
+  selects.
+- G03 (closed in part 11; from part 30): A field that gets the keyboard is a text field at once, so Return in a dialog
+  submits.
+- G04 (closed in part 11; from part 24): `NPopover(textSize: .small)` reaches `NPopupRow` and `NLink`.
+- G05 (closed in part 11; from part 24): A press closes only the layers above the one it is in (`NLayers`), and a window
+  popover or menu inside a window popover shows.
+- G06 (closed in part 9; from part 25): A menu opened by a right click in a window behind
   listens to the wrong window.
-- G07 (open; from part 12; closed in part 11): Toasts have no timers in Swift, and VoiceOver does not announce them.
+- G07 (closed in part 11; from part 12): `NToastStore` has the timers, and VoiceOver reads a new toast.
 - G08 (part done; from part 13, 23; `NRow` closed in part 5, `NToolbar` in part 17): `NRow` shortens an
   `NText(truncate:)` since part 5, each in proportion to its width. Left: `NToolbar`, whose first long name is a file's,
   and the web's `giveWay` (a text that shortens before the others), for a repository's path in its row (part 28).
-- G09 (closed in part 10, its tests not run on macOS yet; from the wiki): `responsive` in `NStack` and `NToolbar`, with
+- G09 (closed in part 10; from the wiki): `responsive` in `NStack` and `NToolbar`, with
   `hideAt` in `NStack`, `NText`, `NBadge` and `NDivider` and `dotAt` in `NBadge` and `NPill`. `ImageRenderer` draws only
   the first frame, before a bar knows its width, so the scenarios show wide bars and a test shows a narrow one.
 - G10 (open; from part 38; closed in part 4): `NAppHeader` is in a real window since part 4, and a test holds the window
   buttons in place. Left, by hand for the owner (milestone 1): moving the window by the header, its double click (once,
   not twice: AppKit's own title bar lies over the header), and full screen.
-- G11 (closed in part 10, its test not run on macOS yet; from part 39): `NAppShell` rounds every banner itself.
+- G11 (closed in part 10; from part 39): `NAppShell` rounds every banner itself.
 - G12 (open; from part 20; closed in part 15): The drag ghost of `NTree` is cut off by the side panel.
 - G13 (open; from part 35; closed in part 16): `NEditorTab` takes no keyboard focus.
 - G14 (open; from part 37; closed in part 18): `NSplitGrid.onFocus` may not hear an AppKit editor that gets the
@@ -59,10 +60,17 @@ The brackets hold the state, the library part that reported it, and the part her
   so.
 - G29 (open; from part 4; closed in part 28): A lazy `NListRegion` (`lazy`, new in part 4) has no room between its
   sections (`NStackMargin` counts only in the plain one), where the current app has 2 to 6 points.
-- G30 (closed in part 10, its scenarios not run on macOS yet; from part 8): `NStack` has `wrap`, and an `NEmptyState`
+- G30 (closed in part 10; from part 8): `NStack` has `wrap`, and an `NEmptyState`
   gives its buttons no more than its own width.
-- G31 (closed in part 10, its tests not run on macOS yet; from part 10): `NActivityBar` could not move its icons. It has
+- G31 (closed in part 10; from part 10): `NActivityBar` could not move its icons. It has
   `movable`, `onMove` and `onContextMenu` now. The library, like the web's, has no icon that is off.
+- G32 (open; from part 11): The pointer over a field nobody used is an arrow, not the text cursor of the web. SwiftUI
+  has a pointer style from macOS 15 on; watching the pointer on every field costs time.
+- G33 (open; from part 11): `NList.onKeyDown` does not hear the keys of an `NInput` or `NSearchField` above the list,
+  only a SwiftUI field's: `KeyPress` cannot be made from an AppKit event. The list's own keys work.
+- G34 (open; from part 11): macOS gives the first field of a new window the keyboard by itself, and a field that has
+  it is one being typed in now. The web focuses nothing. The first screen with a field that is always there (parts 13,
+  28) must open its window with nothing focused.
 
 ## Likely bugs in the web components, copied so both match
 

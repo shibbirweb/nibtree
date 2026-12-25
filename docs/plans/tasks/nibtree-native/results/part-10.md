@@ -98,3 +98,6 @@ the current app's pictures (job S).
 | 51845318753 | first push, draft | F, W | passed |
 
 The runs of the last commit, and macOS, are on pull request 283.
+
+Later (2026-12-26): the macOS jobs of its last commit passed, run 51846771759: the library with 736 tests and its
+scenarios, and the app. Nothing had to be fixed. The lines "not run" above are from before.

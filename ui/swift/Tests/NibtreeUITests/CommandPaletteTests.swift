@@ -181,9 +181,9 @@ extension Windowed {
             #expect(!watch.passes(down))
             #expect(watch.passes(letter))
             let menu = NCommandPaletteWatch()
-            NOpenLayers.open(menu, in: window)
+            NLayers.open(menu, in: window)
             #expect(watch.passes(down))
-            NOpenLayers.close(menu)
+            NLayers.close(menu)
             #expect(!watch.passes(down))
         }
     }

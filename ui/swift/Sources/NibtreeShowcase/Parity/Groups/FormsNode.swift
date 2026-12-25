@@ -42,6 +42,7 @@ enum FormsNode: Sendable {
         let placeholder: String
         let disabled: Bool
         let label: String?
+        let autofocus: Bool
     }
 
     struct SliderProps: Sendable {
@@ -69,7 +70,7 @@ enum FormsNode: Sendable {
                     value: node.string("value") ?? "", invalid: node.flag("invalid"), mono: node.flag("mono"),
                     width: node.string("width").flatMap(NControlWidth.init) ?? .auto,
                     placeholder: node.string("placeholder") ?? "", disabled: node.flag("disabled"),
-                    label: node.string("label")))
+                    label: node.string("label"), autofocus: node.flag("autofocus")))
         case "SearchField":
             self = .searchField(
                 value: node.string("value") ?? "", placeholder: node.string("placeholder") ?? "Search",
@@ -186,7 +187,8 @@ extension FormsNode {
         case .input(let props):
             NInput(
                 value: .constant(props.value), invalid: props.invalid, mono: props.mono, width: props.width,
-                placeholder: props.placeholder, disabled: props.disabled, label: props.label)
+                placeholder: props.placeholder, disabled: props.disabled, label: props.label,
+                autofocus: props.autofocus)
         case .searchField(let value, let placeholder, let label, let autofocus, let size, let width):
             NSearchField(
                 value: .constant(value), placeholder: placeholder, label: label, autofocus: autofocus, size: size,

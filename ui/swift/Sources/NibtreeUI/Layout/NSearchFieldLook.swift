@@ -89,10 +89,20 @@ struct NSearchFieldLook: Sendable {
         return textLeft + input + (clearing ? gap + clearSide : 0) + paddingRight + Self.border
     }
 
+    /// A press on the field as one in its text's place, where the text field is.
+    func inText(_ start: NInputStart) -> NInputStart {
+        guard case .points(let from, let to) = start else {
+            return start
+        }
+        return .points(
+            from: CGPoint(x: from.x - textLeft, y: from.y), to: CGPoint(x: to.x - textLeft, y: to.y))
+    }
+
+    /// `value` is nil while a text field shows it.
     @MainActor
     func draw(
-        value: String, focused: Bool, origin: CGPoint, size box: CGSize, palette: Palette, scale: CGFloat,
-        in cg: CGContext
+        value: String?, clearing: Bool, focused: Bool, origin: CGPoint, size box: CGSize, palette: Palette,
+        scale: CGFloat, in cg: CGContext
     ) {
         let radius = GMSearchFieldTokens.radius
         let frame = CGRect(origin: .zero, size: box)
@@ -132,11 +142,14 @@ struct NSearchFieldLook: Sendable {
             cg.draw(image, in: CGRect(x: 0, y: 0, width: points, height: points))
             cg.restoreGState()
         }
+        guard let value else {
+            return
+        }
         let shown = value.isEmpty ? placeholder : value
         guard !shown.isEmpty else {
             return
         }
-        let right = value.isEmpty ? 0 : gap + clearSide
+        let right = clearing ? gap + clearSide : 0
         let room = box.width - textLeft - right - paddingRight - Self.border
         let layout = NTextEngine.layout(shown, font: font, kerning: 0, tabular: false, truncate: false, width: nil)
         // The input clips what does not fit, as a text field scrolls its text.
@@ -178,8 +191,8 @@ struct NSearchFieldFrame: Layout {
                 let left = bounds.minX + look.textLeft
                 let end = clearing ? right - clearSide - look.gap : right
                 subview.place(
-                    at: CGPoint(x: left, y: bounds.midY), anchor: .leading,
-                    proposal: ProposedViewSize(width: max(0, end - left), height: nil))
+                    at: CGPoint(x: left, y: bounds.minY), anchor: .topLeading,
+                    proposal: ProposedViewSize(width: max(0, end - left), height: bounds.height))
             }
         }
     }

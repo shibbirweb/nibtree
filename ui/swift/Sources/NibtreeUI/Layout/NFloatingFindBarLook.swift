@@ -59,6 +59,11 @@ struct NFloatingFindBarLook: Sendable {
         NTextEngine.layout(words, font: font, kerning: 0, tabular: false, truncate: false, width: nil)
     }
 
+    /// From the field's left edge to its text: the border, the padding, the magnifier and the gap.
+    static var textLeft: CGFloat {
+        border + GMFloatingFindBarTokens.fieldPaddingLeft + NIconSize.medium.points + GMFloatingFindBarTokens.fieldGap
+    }
+
     /// The bar in a view `room` wide: as wide as its parts, up to the room less the inset on both sides.
     @MainActor
     func geometry(room: CGFloat) -> NFloatingFindBarGeometry {
@@ -80,7 +85,7 @@ struct NFloatingFindBarLook: Sendable {
         let top = border + Tokens.paddingY
         let field = CGRect(
             x: ends, y: top + (inside - Tokens.fieldHeight) / 2, width: widths.first, height: Tokens.fieldHeight)
-        let textLeft = field.minX + border + Tokens.fieldPaddingLeft + NIconSize.medium.points + Tokens.fieldGap
+        let textLeft = field.minX + Self.textLeft
         // In a field too narrow for them the toggles run past its end, as they do not shrink.
         let togglesLeft = max(
             textLeft + Tokens.fieldGap,
@@ -132,7 +137,7 @@ final class NFloatingFindBarPlaced: @unchecked Sendable {
 /// Which part of a floating find bar a subview is.
 enum NFloatingFindBarSlot: LayoutValueKey {
     case face, toggles
-    /// The field at rest covers its box, for the keyboard; while edited it sits in its text's place.
+    /// The field's box, for presses and the keyboard, and its text field in the text's place once it was used.
     case rest, input
 
     static let defaultValue = NFloatingFindBarSlot.face
@@ -174,8 +179,8 @@ struct NFloatingFindBarFrame: Layout {
             case .input:
                 let box = geometry.text
                 subview.place(
-                    at: CGPoint(x: corner.x + box.minX, y: corner.y + box.midY), anchor: .leading,
-                    proposal: ProposedViewSize(width: box.width, height: nil))
+                    at: CGPoint(x: corner.x + box.minX, y: corner.y + box.minY), anchor: .topLeading,
+                    proposal: ProposedViewSize(box.size))
             }
         }
     }

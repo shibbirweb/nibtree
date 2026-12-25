@@ -109,3 +109,6 @@ it to `working` in `WaitingCommandsTests`, and fill its fields of `MainWindow.me
 | 51843233794 | last commit | A | cancelled before it ran; part 10's job A is the first to compile this part's app code |
 
 The other runs of the last commit are on pull request 282.
+
+Later (2026-12-26): its app code compiled and passed its tests on macOS with part 10's run 51846771759. Nothing had to
+be fixed.

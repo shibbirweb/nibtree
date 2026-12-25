@@ -365,7 +365,7 @@ jobs:
         run: swift build -Xswiftc -warnings-as-errors
 
       - name: Tests
-        run: sh ui/swift/scripts/test.sh
+        run: sh ui/swift/scripts/test-ci.sh
 
       - name: Every story renders
         working-directory: ui/swift

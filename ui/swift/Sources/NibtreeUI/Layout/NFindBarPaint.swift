@@ -4,20 +4,22 @@ import SwiftUI
 /// The find bar drawn in one canvas: its panel, the fields at rest, the counter and the buttons.
 struct NFindBarFace: View {
     let look: NFindBarLook
-    /// The field being edited, whose text its text field shows.
+    /// The field that shows its focus.
     let editing: NFindField?
+    /// The field whose text its text field shows.
+    let typed: NFindField?
     let hovered: NFindBarPart?
     let press: (NFindBarPart) -> Void
 
     var body: some View {
-        let (look, editing, hovered) = (look, editing, hovered)
+        let (look, editing, typed, hovered) = (look, editing, typed, hovered)
         Canvas(opaque: false, rendersAsynchronously: false) { context, size in
             MainActor.assumeIsolated {
                 let palette = context.environment.nibtreePalette
                 let scale = max(1, context.environment.displayScale)
                 context.withCGContext { cg in
                     let pen = NFindBarPen(look: look, palette: palette, scale: scale, cg: cg)
-                    pen.draw(size: size, editing: editing, hovered: hovered)
+                    pen.draw(size: size, editing: editing, typed: typed, hovered: hovered)
                 }
             }
         }
@@ -64,16 +66,16 @@ private struct NFindBarPen {
         return CGRect(x: left, y: top, width: across(box.maxX) - left, height: down(box.maxY) - top)
     }
 
-    func draw(size: CGSize, editing: NFindField?, hovered: NFindBarPart?) {
+    func draw(size: CGSize, editing: NFindField?, typed: NFindField?, hovered: NFindBarPart?) {
         let geometry = look.placed.geometry ?? look.geometry(width: size.width)
         cg.setFillColor(palette.cgColor(.panel))
         cg.fill(CGRect(origin: .zero, size: size))
         cg.setFillColor(palette.cgColor(.borderStrong))
         let edge = NFindBarLook.bottomEdge
         cg.fill(CGRect(x: 0, y: size.height - edge, width: size.width, height: edge))
-        field(.find, geometry, editing: editing == .find)
+        field(.find, geometry, editing: editing == .find, typed: typed == .find)
         if look.replaceOpen {
-            field(.replace, geometry, editing: editing == .replace)
+            field(.replace, geometry, editing: editing == .replace, typed: typed == .replace)
         }
         if let left = geometry.counterLeft, !look.counter.isEmpty {
             let color = palette.cgColor(look.problem == nil ? .textDim : .danger)
@@ -84,7 +86,7 @@ private struct NFindBarPen {
         }
     }
 
-    private func field(_ field: NFindField, _ geometry: NFindBarGeometry, editing: Bool) {
+    private func field(_ field: NFindField, _ geometry: NFindBarGeometry, editing: Bool, typed: Bool) {
         let box = snapped(geometry.box(field))
         let radius = GMFindBarTokens.radius
         let border = NFindBarGeometry.border
@@ -111,10 +113,10 @@ private struct NFindBarPen {
             let left = geometry.find.minX + border + GMSpace.s3
             icon(.search, size: .medium, x: left, in: geometry.find, color: palette.cgColor(.textFaint))
         }
-        guard !editing else {
+        let text = look.text(field)
+        guard !typed || text.isEmpty else {
             return
         }
-        let text = look.text(field)
         let spot = geometry.textBox(field)
         cg.saveGState()
         // The input clips what does not fit, as a text field scrolls its text.

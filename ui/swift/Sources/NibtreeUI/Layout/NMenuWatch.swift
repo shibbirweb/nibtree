@@ -1,9 +1,10 @@
 import AppKit
 
-/// What an open menu hears, like Menu.svelte's key and window listeners: it sees the app's events while the menu
-/// shows. The keys work the menu without the keyboard's focus, as in a system menu, so the view that had it keeps it.
+/// What an open menu hears, like Menu.svelte's key and window listeners: `NLayers` gives it the app's events while the
+/// menu shows. The keys work the menu without the keyboard's focus, as in a system menu, so the view that had it keeps
+/// it.
 @MainActor
-final class NMenuWatch: NSObject {
+final class NMenuWatch: NSObject, NLayer {
     /// Where the menu and its open submenus are, in their window's content from its top left.
     var panels: [[Int]: CGRect] = [:]
     /// Where the button that opened the menu is, if one did: a click on it is the button's, which closes the menu.
@@ -12,9 +13,8 @@ final class NMenuWatch: NSObject {
     /// A press outside every open menu, or another window or app came to the front.
     var onLeave: (() -> Void)?
     private(set) weak var window: NSWindow?
-    private var monitor: Any?
 
-    var isRunning: Bool { monitor != nil }
+    var isRunning: Bool { onKey != nil }
 
     /// Whether the app is handling a mouse click now; a button pressed without one (VoiceOver) opens its menu on the
     /// first item, as the web does for a click whose `detail` is 0.
@@ -34,15 +34,7 @@ final class NMenuWatch: NSObject {
         self.onLeave = onLeave
         NotificationCenter.default.addObserver(
             self, selector: #selector(windowLeft), name: NSWindow.didResignKeyNotification, object: window)
-        NOpenLayers.open(self, in: window)
-        monitor = NSEvent.addLocalMonitorForEvents(
-            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown]
-        ) { [weak self] event in
-            guard let self else {
-                return event
-            }
-            return self.passes(event) ? event : nil
-        }
+        NLayers.open(self, in: window)
     }
 
     /// Brings the keyboard to a window behind, in which a right click opened the menu: its keys work the menu, and it
@@ -58,18 +50,18 @@ final class NMenuWatch: NSObject {
     }
 
     func stop() {
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
-        }
-        NOpenLayers.close(self)
+        NLayers.close(self)
         NotificationCenter.default.removeObserver(self)
-        monitor = nil
         onKey = nil
         onLeave = nil
     }
 
     @objc private func windowLeft() {
         onLeave?()
+    }
+
+    func holds(_ spot: CGPoint) -> Bool {
+        trigger.contains(spot) || panels.values.contains { $0.contains(spot) }
     }
 
     /// Whether `event` goes on to the app, after the menu used it.

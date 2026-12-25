@@ -18,8 +18,9 @@ public enum NPopoverLayer: String, CaseIterable, Sendable { case anchor, window 
 /// window's content, since without it a window popover does not show.
 ///
 /// `autofocus` hands the keyboard to the panel, and Escape gives it back to the view that had it. `textSize` is the
-/// font of SwiftUI's own texts in the panel; library components set their own size. An `auto` panel is as wide as its
-/// content, where the web's wraps its words in a room as narrow as the trigger.
+/// size that SwiftUI's own texts, `NPopupRow` and `NLink` in the panel inherit, as in CSS; other components set their
+/// own. A popover or menu opened in the panel lies over it: a press there leaves this one open. An `auto` panel is as
+/// wide as its content, where the web's wraps its words in a room as narrow as the trigger.
 public struct NPopover<Trigger: View, Content: View>: View {
     private let given: Binding<Bool>?
     private let label: String

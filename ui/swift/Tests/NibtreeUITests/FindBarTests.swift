@@ -132,9 +132,9 @@ extension Windowed {
                 contentRect: CGRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled], backing: .buffered,
                 defer: false)
             window.isReleasedWhenClosed = false
-            let dialog = NFindBarWatch()
-            NOpenLayers.open(dialog, in: window)
-            defer { NOpenLayers.close(dialog) }
+            let dialog = NDialogWatch()
+            NLayers.open(dialog, in: window)
+            defer { NLayers.close(dialog) }
             let watch = NFindBarWatch()
             watch.onKey = { event, field in field == .find && NCrumbKey(event) == .enter }
             watch.start(.find, in: window)
@@ -142,10 +142,10 @@ extension Windowed {
             let (enter, letter) = (try key(36, in: window), try key(0, in: window))
             #expect(!watch.passes(enter))
             #expect(watch.passes(letter))
-            let menu = NFindBarWatch()
-            NOpenLayers.open(menu, in: window)
+            let menu = NMenuWatch()
+            NLayers.open(menu, in: window)
             #expect(watch.passes(enter))
-            NOpenLayers.close(menu)
+            NLayers.close(menu)
             #expect(!watch.passes(enter))
             watch.stop(.replace)
             #expect(!watch.passes(enter))

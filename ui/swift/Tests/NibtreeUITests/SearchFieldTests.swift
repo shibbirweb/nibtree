@@ -41,28 +41,18 @@ extension Windowed {
             #expect(look().clearSide == hugged)
         }
 
-        private func window(_ view: some View) -> NSWindow {
-            let window = NSWindow(
-                contentRect: CGRect(x: 0, y: 0, width: 300, height: 60), styleMask: [.titled], backing: .buffered,
-                defer: false)
-            window.contentView = NSHostingView(rootView: view.frame(width: 300, height: 60))
-            window.alphaValue = 0
-            window.setFrameOrigin(CGPoint(x: -20000, y: -20000))
-            window.orderFrontRegardless()
-            return window
-        }
-
         private func hasTextField(_ view: NSView) -> Bool {
             view is NSTextField || view.subviews.contains { hasTextField($0) }
         }
 
         @Test("at rest it is a drawing; autofocus makes it a text field once on screen")
         func autofocus() async throws {
-            let resting = window(NSearchField(value: .constant(""), label: "Search"))
-            let focused = window(NSearchField(value: .constant(""), label: "Search", autofocus: true))
+            let resting = FrontWindow.showing(NSearchField(value: .constant(""), label: "Search"))
+            let focused = FrontWindow.showing(
+                NSearchField(value: .constant(""), label: "Search", autofocus: true))
             defer {
-                resting.orderOut(nil)
-                focused.orderOut(nil)
+                resting.leave()
+                focused.leave()
             }
             try await Task.sleep(for: .milliseconds(300))
             #expect(!hasTextField(resting.contentView!))

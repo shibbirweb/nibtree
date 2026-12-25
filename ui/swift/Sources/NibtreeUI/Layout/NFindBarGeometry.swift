@@ -26,13 +26,17 @@ struct NFindBarGeometry: Sendable {
     /// The field's text: inside the border and padding, after the magnifier and before the toggles.
     func textBox(_ field: NFindField) -> CGRect {
         let box = box(field)
-        var left = box.minX + Self.border + GMSpace.s3
+        let left = box.minX + Self.textLeft(field)
         var right = box.maxX - Self.border - GMSpace.s1
         if field == .find {
-            left += NIconSize.medium.points + GMSpace.s2
             right = togglesLeft - GMSpace.s2
         }
         return CGRect(x: left, y: box.minY, width: max(0, right - left), height: box.height)
+    }
+
+    /// From the field's left edge to its text: the border, the padding and the magnifier.
+    static func textLeft(_ field: NFindField) -> CGFloat {
+        border + GMSpace.s3 + (field == .find ? NIconSize.medium.points + GMSpace.s2 : 0)
     }
 
     /// The part of the field that starts editing: all but the toggles.

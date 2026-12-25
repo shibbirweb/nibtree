@@ -116,7 +116,7 @@ final class NFindBarPlaced: @unchecked Sendable {
 /// Which part of a find bar a subview is.
 enum NFindBarSlot: LayoutValueKey {
     case face, toggles
-    /// A field at rest covers its box, for the keyboard; one being edited sits in its text's place.
+    /// A field's box, for presses and the keyboard, and its text field in the text's place once it was used.
     case rest(NFindField)
     case input(NFindField)
     static let defaultValue = NFindBarSlot.face
@@ -151,8 +151,8 @@ struct NFindBarFrame: Layout {
             case .input(let field):
                 let box = geometry.textBox(field)
                 subview.place(
-                    at: CGPoint(x: bounds.minX + box.minX, y: bounds.minY + box.midY), anchor: .leading,
-                    proposal: ProposedViewSize(width: box.width, height: nil))
+                    at: CGPoint(x: bounds.minX + box.minX, y: bounds.minY + box.minY), anchor: .topLeading,
+                    proposal: ProposedViewSize(box.size))
             }
         }
     }
