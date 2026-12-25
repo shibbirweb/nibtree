@@ -132,7 +132,11 @@ jobs:
         working-directory: native/Kit
         run: |
           swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
+          # Seen once: every thread stood still as the core started. After five minutes this prints where each one is.
+          (sleep 300; for pid in $(pgrep -f NibtreeKitPackageTests); do sample "$pid" 3 -file /dev/stdout; done) &
+          watcher=$!
           swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
+          kill "$watcher"
 
       # From here on a step also runs when only a test before it failed, so that one failure hides no picture and no
       # app. The job still fails.

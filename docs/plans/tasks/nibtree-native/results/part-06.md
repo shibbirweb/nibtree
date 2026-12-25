@@ -63,20 +63,20 @@ buttons.", is right, and part 6's "interface scale" does not exist.
 - Size, line height, weight and ligatures of code are read and kept, and used from part 17 on.
 - Read jobs A, L and P on macOS: see "macOS run" below.
 
-## macOS run (looked at in part 7, 2026-12-25 at 18:17 UTC)
+## macOS run (read in part 7)
 
-Run 51824300748, still going. **Nothing of this part is proven on macOS yet, and no picture of `theme-other` or
-`fonts-other` from the native app exists to look at.**
+Run 51824300748. **No picture of `theme-other` or `fonts-other` from the native app exists to look at, and the window
+and library tests of this part have not run on macOS.**
 
-- A: the core and the demos were built. "Build and test the kit" had run for 20 minutes, where part 5's run took 70
-  seconds. So the kit of this part probably hangs on macOS, in its build or its tests; on Linux the same tests take
-  seconds. GitHub gives no log before the job ends, at the latest at 18:55 UTC by its limit of 60 minutes. The tests of
-  this part were read again without finding the cause.
-- L: cancelled by GitHub, "not acquired by Runner". It needs `gh run rerun 51824300748 --failed` once the run ended.
-- P: not started, as it needs A.
+- A: ended by its limit of 60 minutes in "Build and test the kit", so no app was built. The kit compiled on macOS, and
+  58 of 120 tests passed in the first tenth of a second. Then everything stood still: all tests on the main actor, and
+  all others, also old ones without any waiting. Even the time limits of the tests did not end them.
+- So the main thread and the thread pool were blocked together, while the core started. It is no single test of this
+  part. The cause is **not found**: the log has no stacks, and it may not happen each time (part 5's run passed).
+- L: cancelled, "not acquired by Runner". P: did not run, as it needs A.
 
-Part 7 gave the kit's step and the app's tests a limit of 15 minutes each, so a hang shows its log sooner and the
-pictures are still drawn.
+Part 7 gave the step a limit of 15 minutes. After 5 minutes it prints where each thread stands (`sample`). The steps
+after it still run, so the pictures are drawn all the same.
 
 ## Decisions
 

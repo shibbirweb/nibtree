@@ -59,13 +59,14 @@ lines are the same, so the current app behaves as before; its own tests of `wind
   without
   the file. `WindowOpener.closeFolder` is there, but no menu item calls it. Recent folders are not written yet.
 - Parts 16, 17 and 49: reasons not to close go into `WindowController.mayClose`.
-- **First for part 8:** the kit seems to hang on macOS since part 6 (`part-06.md`, "macOS run"). This part has the same
-  code, so its job A will likely stop there too. Its log names the test that started and did not end.
+- **First for part 8:** on macOS the kit's tests once stood still as the core started (`part-06.md`, "macOS run"). If
+  job A of this part does it too, its log has the stacks of all threads.
 - Read jobs A, P and RM of this part on macOS, and the pictures of `theme-other` and `fonts-other`, which part 6 owes.
 
 ## CI
 
-`native.yml`: "Build and test the kit" and "Tests" of job A end after 15 minutes each. The steps after them still run.
+`native.yml`: "Build and test the kit" and "Tests" of job A end after 15 minutes each, and the steps after them still
+run. The first one prints the stacks of its threads after 5 minutes.
 
 ## Decisions
 
@@ -87,6 +88,8 @@ lines are the same, so the current app behaves as before; its own tests of `wind
 | 51826029096 | first push, draft | K | failed: four tests did not use the new answer of `WorkspaceStore.open` |
 | 51827386428 | second push, draft | K, R on Linux | passed: 145 kit tests |
 | 51826029017 | first push, draft | F, W | passed |
+| 51828882554 | third push, ready | K, R on Linux and Windows | passed |
+| 51828882554 | third push, ready | A, RM, P | cancelled: GitHub had no macOS runner |
 
-After them only this file, `part-06.md` and the two limits in `native.yml` changed. The runs of the last commit, and
+After them only this file, `part-06.md` and `native.yml` changed. The runs of the last commit, and
 macOS, are on pull request 280.
