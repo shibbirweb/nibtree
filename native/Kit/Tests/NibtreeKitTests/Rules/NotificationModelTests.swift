@@ -48,7 +48,7 @@ struct NotificationModelTests {
         #expect(list.unreadAlerts == 2)
         list.markAllRead()
         #expect(list.unreadAlerts == 0)
-        #expect(list.entries.allSatisfy(\.isRead))
+        #expect(list.entries.allSatisfy { $0.isRead })
     }
 
     @Test("offers a link without a check for 2 minutes, one with a check for 30")

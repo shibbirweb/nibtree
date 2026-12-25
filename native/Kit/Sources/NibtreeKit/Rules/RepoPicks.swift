@@ -48,12 +48,13 @@ public enum RepoPicks {
     /// The value of the Auto line; every other value is a repository's root.
     public static let auto = "auto"
 
-    /// Auto first, then every repository with its branch and folder. The current choice says "selected".
+    /// Auto first, then every repository with its branch and folder. The current choice says "selected". The current app
+    /// puts two spaces between the parts, which its page shows as one.
     public static func items(
         _ repositories: [RepoInfo], statuses: [String: RepoStatus], isAuto: Bool, activeRoot: String?
     ) -> [PickChoice] {
         let first = PickChoice(
-            value: auto, label: "Auto", description: (isAuto ? "selected  " : "") + "follows the open tab")
+            value: auto, label: "Auto", description: (isAuto ? "selected " : "") + "follows the open tab")
         return [first] + repositories.map { repo in
             let isSelected = !isAuto && repo.root == activeRoot
             let folder = repo.relativePath.isEmpty || repo.relativePath == repo.name ? nil : repo.relativePath
@@ -62,7 +63,7 @@ public enum RepoPicks {
             ].compactMap { $0 }
             return PickChoice(
                 value: repo.root, label: repo.name,
-                description: parts.isEmpty ? nil : parts.joined(separator: "  "), group: "Repositories")
+                description: parts.isEmpty ? nil : parts.joined(separator: " "), group: "Repositories")
         }
     }
 

@@ -100,11 +100,11 @@ struct RepoPicksTests {
         #expect(auto.map(\.label) == ["Auto", "web", "lib", "api"])
         #expect(auto.map(\.group) == [nil, "Repositories", "Repositories", "Repositories"])
         #expect(auto.map(\.description) == [
-            "selected  follows the open tab", "main", "web/vendor/lib", "detached 1a2b3c4",
+            "selected follows the open tab", "main", "web/vendor/lib", "detached 1a2b3c4",
         ])
         let picked = RepoPicks.items(repos, statuses: statuses, isAuto: false, activeRoot: "/work/api")
         #expect(picked.map(\.description) == [
-            "follows the open tab", "main", "web/vendor/lib", "selected  detached 1a2b3c4",
+            "follows the open tab", "main", "web/vendor/lib", "selected detached 1a2b3c4",
         ])
     }
 }

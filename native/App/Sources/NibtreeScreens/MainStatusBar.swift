@@ -58,7 +58,7 @@ struct MainStatusBar: View {
                 NStatusItem(text: branch, icon: .branch, limit: .branch)
                     .help("Branch \(branch) of \(repository.name). Click to check out another branch.")
             }
-            sync(RowSync(status.head))
+            sync(RowSync(status.head), isOff: store.busy != nil || status.op.kind != .none)
             files(status.files, of: repository)
             if status.op.kind != .none {
                 NStatusItem(text: status.op.description, limit: .operation)
@@ -66,15 +66,21 @@ struct MainStatusBar: View {
         }
     }
 
+    /// Dimmed while git works or a merge or rebase is stopped. Only a button can be off, so it is one then.
     @ViewBuilder
-    private func sync(_ sync: RowSync) -> some View {
+    private func sync(_ sync: RowSync, isOff: Bool) -> some View {
+        let action: (() -> Void)? = isOff ? {} : nil
         switch sync {
         case .hidden:
             EmptyView()
         case .publish:
-            NStatusItem(icon: .cloudUpload, label: "Publish Branch").help(sync.tooltip)
+            NStatusItem(icon: .cloudUpload, label: "Publish Branch", disabled: isOff, action: action)
+                .help(sync.tooltip)
         case .sync:
-            NStatusItem(text: sync.badge, icon: .sync, label: "Synchronize Changes").help(sync.tooltip)
+            NStatusItem(
+                text: sync.badge, icon: .sync, label: "Synchronize Changes", disabled: isOff, action: action
+            )
+            .help(sync.tooltip)
         }
     }
 
