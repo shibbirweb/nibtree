@@ -12,11 +12,13 @@ public final class MainWindow: NSWindow {
     public let store: WorkspaceStore
     public let changes = ChangesStore()
     public let settings: SettingsStore
+    public let opener: WindowOpener
+    let windowLabel: String
     private let client: CoreClient
-    private let windowLabel: String
     private let chrome: WindowChrome
     private let isPicture: Bool
     private var buttons: WindowButtons?
+    private var loading: Task<Void, Never>?
     private var closing: Task<Void, Never>?
 
     /// `windowLabel` is the window's name in the core. `isPicture` is for a window that is drawn into a picture: two
@@ -31,6 +33,7 @@ public final class MainWindow: NSWindow {
         chrome = WindowChrome(isStill: isPicture)
         store = WorkspaceStore(client: client, windowLabel: windowLabel)
         settings = SettingsStore(client: client, windowLabel: windowLabel)
+        opener = WindowOpener(client: client, windowLabel: windowLabel, store: store, settings: settings)
         super.init(
             contentRect: NSRect(origin: .zero, size: Self.defaultSize),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -57,6 +60,7 @@ public final class MainWindow: NSWindow {
         }
         NotificationCenter.default.addObserver(
             self, selector: #selector(becameActive(_:)), name: NSWindow.didBecomeKeyNotification, object: self)
+        opener.showTitle = { [weak self] in self?.showTitle($0) }
         followSettings()
     }
 
@@ -69,28 +73,76 @@ public final class MainWindow: NSWindow {
     /// Reads the settings and applies them. When the time is up it goes on with the defaults; they still apply when
     /// they come.
     public func loadSettings(within limit: Duration) async {
-        await TimeLimit.wait(limit, for: Task { await settings.load() })
-        apply(settings.preferences)
+        await TimeLimit.wait(limit, for: readSettings())
+        apply(settings.preferences, areRead: settings.isLoaded)
+    }
+
+    /// Reads the settings, once however often it is asked for.
+    private func readSettings() -> Task<Void, Never> {
+        if let loading {
+            return loading
+        }
+        let task = Task { [settings] in
+            await settings.load()
+        }
+        loading = task
+        return task
+    }
+
+    /// Puts the window where the core wants it. A frame is the content too, which lies under the title bar.
+    func place(at start: WindowStart) {
+        let size = start.size ?? WindowSize(width: Self.defaultSize.width, height: Self.defaultSize.height)
+        guard let position = start.position else {
+            setContentSize(NSSize(width: size.width, height: size.height))
+            center()
+            return
+        }
+        let place = WindowPlaces.frame(position: position, size: size, firstScreenHeight: Self.firstScreenHeight)
+        setFrame(NSRect(x: place.x, y: place.y, width: place.width, height: place.height), display: false)
+    }
+
+    /// Where it is now, as the core counts.
+    var placeInBook: WindowBounds {
+        WindowPlaces.inBook(frame: WindowBounds(frame), firstScreenHeight: Self.firstScreenHeight)
+    }
+
+    /// The first screen has the menu bar, and AppKit counts from its lower left corner.
+    private static var firstScreenHeight: Double {
+        NSScreen.screens.first.map { Double($0.frame.height) } ?? 0
+    }
+
+    /// Opens what the window was made for.
+    func begin(_ start: WindowStart, launchPath: String?) async {
+        await opener.begin(start, launchPath: launchPath, loading: readSettings())
+    }
+
+    /// The Window menu lists it by this name. AppKit moves the buttons when it changes.
+    private func showTitle(_ text: String) {
+        title = text
+        buttons?.place()
     }
 
     /// Applies the settings now and after every change.
     private func followSettings() {
-        let preferences = withObservationTracking {
-            settings.preferences
+        let (preferences, areRead) = withObservationTracking {
+            (settings.preferences, settings.isLoaded)
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 self?.followSettings()
             }
         }
-        apply(preferences)
+        apply(preferences, areRead: areRead)
     }
 
     /// What SwiftUI cannot do for the whole window: light or dark, which its menus and sheets follow too, and the
     /// fonts, which all windows share. The screen takes the color themes itself.
-    private func apply(_ preferences: Preferences) {
-        NTypography.use(
-            codeFont: preferences[Preferences.editorFontFamily],
-            uiSize: CGFloat(preferences[Preferences.uiFontSize]))
+    private func apply(_ preferences: Preferences, areRead: Bool) {
+        // The defaults of a window that is still reading would change the letters of all the others for a moment.
+        if areRead {
+            NTypography.use(
+                codeFont: preferences[Preferences.editorFontFamily],
+                uiSize: CGFloat(preferences[Preferences.uiFontSize]))
+        }
         // A picture is drawn in both.
         guard !isPicture else {
             return
@@ -106,8 +158,14 @@ public final class MainWindow: NSWindow {
         }
     }
 
-    /// Waits until the settings are written, but not for a core that does not answer.
-    public func saveSettings() async {
+    /// Waits until the settings are written and the core knows what the window shows, but not for a core that does not
+    /// answer.
+    public func saveAll() async {
+        await saveSettings()
+        await TimeLimit.wait(.seconds(2), for: Task { await opener.finish() })
+    }
+
+    func saveSettings() async {
         if let closing {
             await closing.value
         } else {
@@ -127,6 +185,13 @@ public final class MainWindow: NSWindow {
 
     /// File > Open Folder...
     @objc public func chooseFolder(_ sender: Any?) {
+        askForFolder { [weak self] folderPath in
+            self?.open(folderPath: folderPath)
+        }
+    }
+
+    /// Asks for a folder in a sheet; `message` says what for.
+    func askForFolder(_ message: String? = nil, then use: @escaping @MainActor (String) -> Void) {
         guard attachedSheet == nil else {
             return
         }
@@ -134,21 +199,24 @@ public final class MainWindow: NSWindow {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
-        panel.beginSheetModal(for: self) { [weak self] response in
+        if let message {
+            panel.message = message
+        }
+        panel.beginSheetModal(for: self) { response in
             if response == .OK, let folder = panel.url {
-                self?.open(folderPath: folder.path)
+                use(folder.path)
             }
         }
     }
 
     public func open(folderPath: String) {
         Task {
-            await store.open(folderPath: folderPath)
+            await opener.open(folderPath: folderPath)
         }
     }
 
     public override func close() {
-        store.close()
+        opener.close()
         if closing == nil {
             closing = Task { [settings, client, windowLabel] in
                 await TimeLimit.wait(.seconds(2), for: Task { await settings.close() })
@@ -166,5 +234,11 @@ public final class MainWindow: NSWindow {
 
     @objc private func fullScreenChanged(_ notification: Notification) {
         chrome.controlsInBar = notification.name == NSWindow.didExitFullScreenNotification
+    }
+}
+
+extension WindowBounds {
+    init(_ frame: NSRect) {
+        self.init(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height)
     }
 }

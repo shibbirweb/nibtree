@@ -73,6 +73,11 @@ impl Runtime {
         Runtime { app }
     }
 
+    /// For the native macOS app's own calls (native/windows.rs).
+    pub(crate) fn app(&self) -> HostApp {
+        self.app.clone()
+    }
+
     pub(crate) fn state(&self) -> &AppState {
         self.app.state()
     }

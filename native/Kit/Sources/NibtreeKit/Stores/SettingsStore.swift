@@ -20,14 +20,14 @@ public final class SettingsStore {
     public private(set) var loadErrors: [ConfigName: String] = [:]
     /// Until it is closed.
     public private(set) var problem: SettingsProblem?
+    /// Both files were read once. Before that nothing is written, and what is here are the defaults.
+    public private(set) var isLoaded = false
 
     private let client: CoreClient
     private let windowLabel: String
     private let saveDelay: Duration
     /// Each file as this window last wrote or heard of it.
     @ObservationIgnored private var synced: [ConfigName: ConfigFile] = [:]
-    /// Nothing is written before both files were read once.
-    @ObservationIgnored private var isLoaded = false
     @ObservationIgnored private var hasSaveFailed = false
     /// The wait before the next save, and the last write.
     @ObservationIgnored private var saving: Task<Void, Never>?

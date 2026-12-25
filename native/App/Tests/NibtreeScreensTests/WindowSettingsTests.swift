@@ -5,11 +5,12 @@ import Testing
 
 @testable import NibtreeScreens
 
-/// Windows that take the settings from the real core's files.
+/// Windows that take the settings from the real core's files. `WindowControllerTests.swift` has more of this suite: they
+/// share the files and the fonts, so they run one after the other.
 @MainActor
 @Suite("Main window and the settings", .serialized, .timeLimit(.minutes(1)))
 struct WindowSettingsTests {
-    private func eventually(_ condition: () -> Bool) async -> Bool {
+    func eventually(_ condition: () -> Bool) async -> Bool {
         for _ in 0..<500 where !condition() {
             try? await Task.sleep(for: .milliseconds(20))
         }

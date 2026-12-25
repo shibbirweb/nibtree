@@ -106,6 +106,9 @@ fn begin(runtime: &Runtime, channels: Channels, call: BridgeCall) -> AppResult<R
         serde_json::from_slice(&call.args)
             .map_err(|err| AppError::invalid(format!("The arguments are not a JSON object: {err}")))?
     };
+    if native::windows::is_window_call(&command_name) {
+        return Ok(native::windows::call(runtime, &command_name, args, &window_label));
+    }
     let raw = (!call.raw.is_empty()).then_some(call.raw);
     Ok(runtime.call(&command_name, args, &window_label, raw, channels))
 }

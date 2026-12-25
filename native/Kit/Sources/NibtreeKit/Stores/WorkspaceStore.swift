@@ -36,6 +36,9 @@ public final class WorkspaceStore {
     public internal(set) var loadingChanges: LoadingChanges?
     public internal(set) var problems: [WorkspaceProblem] = []
 
+    /// Called when a folder opened, before its statuses are read.
+    @ObservationIgnored var didShowFolders: () -> Void = {}
+
     let client: CoreClient
     let windowLabel: String
     /// A clone or an init makes many events: the repositories are looked for once they stop.
@@ -73,8 +76,9 @@ public final class WorkspaceStore {
     }
 
     /// Opens a folder in place of the one that is open, and returns when every status is read. When the folder is
-    /// gone or cannot be read, what was open stays, and `problem` says why.
-    public func open(folderPath: String) async {
+    /// gone or cannot be read, what was open stays, and `problem` says why. True when it opened.
+    @discardableResult
+    public func open(folderPath: String) async -> Bool {
         openings += 1
         let opening = openings
         openingFolder = folderPath
@@ -82,20 +86,22 @@ public final class WorkspaceStore {
             let workspace = try await client.openWorkspace(folderPath: folderPath)
             // Another folder was asked for meanwhile, or the window closed.
             guard opening == openings else {
-                return
+                return false
             }
             openingFolder = nil
             await show(workspace)
+            return true
         } catch {
             guard opening == openings else {
-                return
+                return false
             }
             openingFolder = nil
             if error is CancellationError {
-                return
+                return false
             }
             let failure = OpeningProgress.failure(folderPaths: [folderPath], message: Self.message(error))
             report(WorkspaceProblem(source: .opening, title: failure.title, detail: failure.detail))
+            return false
         }
     }
 
@@ -143,6 +149,7 @@ public final class WorkspaceStore {
         folders = [WorkspaceFolder(root: workspace.root, name: workspace.name)]
         repositories = workspace.repos
         pickActive()
+        didShowFolders()
         // Before the first read, so that no change after it is missed.
         listen()
         await watch()

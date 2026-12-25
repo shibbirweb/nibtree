@@ -1,6 +1,8 @@
 //! The app's side of the native macOS app (`nibtree-native`, src-tauri/native): its own settings folder, its
 //! launch modes and what ends with it. Commands, events and Channels are the browser version's (browser.rs).
 
+pub mod windows;
+
 use std::sync::atomic::Ordering;
 
 use serde_json::json;
