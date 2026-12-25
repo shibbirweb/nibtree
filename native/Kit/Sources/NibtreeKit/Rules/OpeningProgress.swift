@@ -7,6 +7,32 @@ public enum OpeningProgress {
         public let detail: String
     }
 
+    /// The card over the window while a folder is on its way.
+    public struct Card: Equatable, Sendable {
+        public let title: String
+        /// What it does now.
+        public let step: String
+    }
+
+    /// For an opening that takes long.
+    public static let slowHint = "Big folders take a moment. Folders such as node_modules are skipped."
+    /// A quick opening shows no card, so that it does not flash.
+    public static let cardDelay = Duration.milliseconds(150)
+    public static let hintDelay = Duration.milliseconds(4000)
+
+    /// Of several folders the step names the one it is at; nil before the first.
+    static func opening(folderPaths: [String], at folderPath: String? = nil) -> Card {
+        guard folderPaths.count > 1, let folderPath else {
+            return Card(title: title(folderPaths: folderPaths), step: "Looking for repositories...")
+        }
+        return Card(
+            title: title(folderPaths: folderPaths), step: "Looking for repositories in \(baseName(folderPath))...")
+    }
+
+    static func adding(folderPath: String) -> Card {
+        Card(title: "Adding \(baseName(folderPath))", step: "Looking for repositories...")
+    }
+
     /// The last part of a path: "/work/acme" becomes "acme".
     public static func baseName(_ folderPath: String) -> String {
         FilePath.split(FilePath.withoutTrailingSlashes(folderPath)).name.nonEmpty ?? folderPath

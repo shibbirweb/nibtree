@@ -1,7 +1,7 @@
 import NibtreeUI
 import SwiftUI
 
-/// A "..." button, one with words, one whose menu lines up with its right edge, and one that is off.
+/// A "..." button, one with words, one whose menu lines up with its right edge, one that is off, and a header's picker.
 struct MenuButtonStory: View {
     @State private var last = "nothing yet"
 
@@ -23,6 +23,9 @@ struct MenuButtonStory: View {
             NMenuButton(items: branchActions, label: "Branch", icon: .branch, text: "main")
             NMenuButton(items: actions, label: "More actions", alignEnd: true)
             NMenuButton(items: actions, label: "More actions", disabled: true)
+            NMenuButton(items: branchActions, label: "Repository", icon: .folderGit, count: 3) {
+                NText("storefront", truncate: true)
+            }
             NText("Ran: \(last)", tone: .dim)
         }
         .frame(width: 520, height: 200, alignment: .topLeading)

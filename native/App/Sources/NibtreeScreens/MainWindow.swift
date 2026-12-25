@@ -13,9 +13,12 @@ public final class MainWindow: NSWindow {
     public let changes = ChangesStore()
     public let settings: SettingsStore
     public let opener: WindowOpener
+    /// What the header's menu asks of whoever makes the windows.
+    var openNewWindow: () -> Void = {}
+    var openFolderInNewWindow: () -> Void = {}
     let windowLabel: String
     private let client: CoreClient
-    private let chrome: WindowChrome
+    let chrome: WindowChrome
     private let isPicture: Bool
     private var buttons: WindowButtons?
     private var loading: Task<Void, Never>?
@@ -43,9 +46,9 @@ public final class MainWindow: NSWindow {
         titlebarAppearsTransparent = true
         // Swift owns the window: AppKit must not release it a second time when it closes.
         isReleasedWhenClosed = false
-        let screen = MainScreen(store: store, changes: changes, settings: settings, chrome: chrome) { [weak self] in
-            self?.chooseFolder(nil)
-        }
+        let screen = MainScreen(
+            store: store, changes: changes, settings: settings, chrome: chrome,
+            perform: { [weak self] in self?.perform($0) })
         let hostingView = NSHostingView(rootView: screen)
         // The window sets its own sizes; by default the hosting view would replace them with the content's.
         hostingView.sizingOptions = []
@@ -183,35 +186,19 @@ public final class MainWindow: NSWindow {
         isPicture ? frameRect : super.constrainFrameRect(frameRect, to: screen)
     }
 
-    /// File > Open Folder...
-    @objc public func chooseFolder(_ sender: Any?) {
-        askForFolder { [weak self] folderPath in
-            self?.open(folderPath: folderPath)
-        }
+    /// The menu of its header that is open.
+    public var openMenu: HeaderMenu? {
+        get { chrome.openMenu }
+        set { chrome.openMenu = newValue }
     }
 
-    /// Asks for a folder in a sheet; `message` says what for.
-    func askForFolder(_ message: String? = nil, then use: @escaping @MainActor (String) -> Void) {
-        guard attachedSheet == nil else {
-            return
-        }
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.allowsMultipleSelection = false
-        if let message {
-            panel.message = message
-        }
-        panel.beginSheetModal(for: self) { response in
-            if response == .OK, let folder = panel.url {
-                use(folder.path)
-            }
-        }
-    }
-
-    public func open(folderPath: String) {
-        Task {
-            await opener.open(folderPath: folderPath)
+    /// These need something open, as in the current app.
+    public override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        switch menuItem.action {
+        case #selector(chooseFolderToAdd(_:)), #selector(saveWorkspaceAs(_:)), #selector(closeFolder(_:)):
+            return !store.folders.isEmpty
+        default:
+            return super.validateMenuItem(menuItem)
         }
     }
 

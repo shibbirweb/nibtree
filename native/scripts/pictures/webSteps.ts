@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { tabUrl } from "../../../src/lib/browser/tabs";
 import { rowElementId } from "../../../src/lib/views/changes/fileStatus";
-import type { FoldGroup, Scene, SceneStep } from "./scenes";
+import type { FoldGroup, HeaderMenu, Scene, SceneStep } from "./scenes";
 
 const GROUP_TITLES: Record<FoldGroup, string> = {
   clean: "No Changes",
@@ -55,9 +55,21 @@ export class WebSteps {
   private async step(step: SceneStep): Promise<void> {
     switch (step.do) {
       case "openFolder":
-        this.openFolder = realpathSync(sceneFolder(this.demoFolder, step.folder));
-        await this.page.goto(tabUrl(this.page.url(), { folderPaths: [this.openFolder], workspaceFile: null }));
-        await this.page.getByRole("banner").getByText(basename(this.openFolder), { exact: true }).first().waitFor();
+        await this.open([step.folder]);
+        break;
+      case "openFolders":
+        await this.open(step.folders);
+        break;
+      case "activate":
+        await this.openMenu("repository");
+        await this.page
+          .getByRole("menuitem")
+          .filter({ has: this.page.getByText(basename(step.repository), { exact: true }) })
+          .first()
+          .click();
+        break;
+      case "openMenu":
+        await this.openMenu(step.menu);
         break;
       case "selectFile": {
         const repoRoot = step.repository === "" ? this.openFolder : join(this.openFolder, step.repository);
@@ -72,6 +84,28 @@ export class WebSteps {
         await this.page.setViewportSize({ width: step.width, height: step.height });
         break;
     }
+  }
+
+  private async open(folders: string[]): Promise<void> {
+    const folderPaths = folders.map((folder) => realpathSync(sceneFolder(this.demoFolder, folder)));
+    this.openFolder = folderPaths[0];
+    await this.page.goto(tabUrl(this.page.url(), { folderPaths, workspaceFile: null }));
+    const name = folderPaths.map((folderPath) => basename(folderPath)).join(", ");
+    await this.page.getByRole("banner").getByText(name, { exact: true }).first().waitFor();
+  }
+
+  /** The app opens it where the pointer is: at the button's lower left corner, where the native app's menu is. */
+  private async openMenu(menu: HeaderMenu): Promise<void> {
+    const button =
+      menu === "repository"
+        ? this.page.getByTitle(/^Active repository: /)
+        : this.page.getByRole("banner").locator("button[aria-haspopup=menu][title]").first();
+    const box = await button.boundingBox();
+    if (box === null) {
+      throw new Error(`no ${menu} menu in the header`);
+    }
+    await button.dispatchEvent("click", { clientX: box.x, clientY: box.y + box.height + 2, detail: 1 });
+    await this.page.getByRole("menu").first().waitFor();
   }
 
   private async fold(repository: string | null, group: FoldGroup | null): Promise<void> {

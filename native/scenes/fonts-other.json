@@ -10,7 +10,7 @@
   "steps": [],
   "waitFor": "render.ts",
   "missing": [
-    "the buttons at both ends of the header, and the menus of its folder, repository and branch (parts 8, 10, 27)",
+    "the buttons at both ends of the header, and the menu of its branch (parts 10, 27, 30)",
     "Hide and the commit box layout in the panel's title (parts 10, 29), the commit box under the list (part 29)",
     "the status bar's sync, notifications, links and memory (parts 12, 30, 63, 64)",
     "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",

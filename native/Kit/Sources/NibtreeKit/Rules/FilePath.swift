@@ -25,4 +25,15 @@ public enum FilePath {
         }
         return "\(withoutTrailingSlashes(workingFolder))/\(path)"
     }
+
+    /// With "~" for a home folder, as menus show it (`shortPath` in `src/lib/views/recentEntries.ts`).
+    static func short(_ path: String) -> String {
+        let users = "/Users/"
+        guard path.utf8.starts(with: users.utf8) else {
+            return path
+        }
+        let rest = path.utf8.dropFirst(users.utf8.count)
+        let name = rest.prefix { $0 != slash }
+        return name.isEmpty ? path : "~" + String(decoding: rest.dropFirst(name.count), as: UTF8.self)
+    }
 }

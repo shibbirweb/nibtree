@@ -18,8 +18,8 @@ public enum SceneWait {
 extension WorkspaceStore {
     /// What is still read, in words, or nil when nothing is.
     public var unfinished: String? {
-        if let openingFolder {
-            return OpeningProgress.title(folderPaths: [openingFolder])
+        if let openingCard {
+            return openingCard.title
         }
         if let loadingChanges {
             return OpeningProgress.loadingChanges(done: loadingChanges.done, total: loadingChanges.total)
@@ -28,6 +28,11 @@ extension WorkspaceStore {
             statuses[repo.root] == nil && !problems.contains { $0.source == .status(repoRoot: repo.root) }
         }
         return unread.map { "reading the status of \($0.name)" }
+    }
+
+    /// Does a scene's `activate`.
+    public func activate(_ relativePath: String) async throws {
+        await setActiveRepository(root: try repository(at: relativePath).root)
     }
 
     /// A repository by its path in the open folder.
@@ -72,10 +77,15 @@ extension ChangesStore {
         select(picked, in: list)
     }
 
-    /// The words that the header and the list show, to find a scene's `waitFor` in.
-    public func shownWords(in workspace: WorkspaceStore) -> [String] {
+    /// The words that the header, its open menu and the list show, to find a scene's `waitFor` in.
+    public func shownWords(in workspace: WorkspaceStore, openMenu: HeaderMenu? = nil) -> [String] {
         let list = list(of: workspace)
-        var words = workspace.folders.map(\.name)
+        var words = workspace.workspace.map { [$0.name] } ?? []
+        for line in openMenu.map({ workspace.lines(of: $0) }) ?? [] {
+            if case .item(let item) = line {
+                words += [item.label, item.hint].compactMap { $0 }
+            }
+        }
         if let active = workspace.activeRepository {
             words += [active.name, ChangeWords.headerBranch(workspace.activeStatus?.head)]
         }

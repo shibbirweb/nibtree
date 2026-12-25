@@ -20,6 +20,8 @@ struct WindowOpenerTests {
         /// The window that has each folder already.
         var owners: [String: String] = [:]
         var focused: [String] = []
+        /// Whether the windows of `owners` are really there.
+        var hasWindows = true
         var titles: [String] = []
         private var playing: Task<Void, Never>?
 
@@ -29,7 +31,10 @@ struct WindowOpenerTests {
             store = WorkspaceStore(client: client, windowLabel: "test")
             settings = SettingsStore(client: client, windowLabel: "test")
             opener = WindowOpener(client: client, windowLabel: "test", store: store, settings: settings)
-            opener.focus = { [weak self] in self?.focused.append($0) }
+            opener.focus = { [weak self] in
+                self?.focused.append($0)
+                return self?.hasWindows ?? false
+            }
             opener.showTitle = { [weak self] in self?.titles.append($0) }
             playing = Task { [weak self] in
                 while let call = await core.nextCall() {
@@ -61,6 +66,13 @@ struct WindowOpenerTests {
                 } else {
                     let name = FilePath.split(folderPath).name
                     core.answer(call, #"{"root":"\#(folderPath)","name":"\#(name)","repos":[]}"#)
+                }
+            case "read_workspace_file":
+                let file = arguments(of: call)["filePath"]?.text ?? ""
+                if file.contains("gone") {
+                    core.fail(call, #"{"kind":"io","message":"No such file"}"#)
+                } else {
+                    core.answer(call, #"{"name":"w","folders":["/a","/b"],"missing":[]}"#)
                 }
             case "native_window_owner":
                 let folderPath = arguments(of: call)["folderPaths"]?.texts.first ?? ""
@@ -99,7 +111,7 @@ struct WindowOpenerTests {
         #expect(player.folders(of: "native_window_shown") == ["/work/é"])
         #expect(await player.opener.open(folderPath: "/gone") == false)
         #expect(player.opener.content == WindowContent(folderPaths: ["/work/é"]))
-        player.opener.closeFolder()
+        player.store.closeWorkspace()
         await player.opener.finish()
         #expect(player.titles == ["é", "Nibtree Native"])
         #expect(player.settings.state.sessionSteps.isEmpty)
@@ -199,5 +211,73 @@ struct WindowOpenerTests {
         #expect(await player.opener.openWindow(.nothing) == nil)
         #expect(player.store.problem?.title == "Could not open a new window")
         #expect(player.store.problem?.detail == "no")
+    }
+
+    @Test("a window that the core still knows but nobody has: the folder opens where it was asked for")
+    func windowNobodyHas() async throws {
+        let player = try Player()
+        defer { player.stop() }
+        player.owners["/a"] = "window-2"
+        player.hasWindows = false
+        #expect(await player.opener.open(folderPath: "/a"))
+        #expect(player.focused == ["window-2"])
+        #expect(player.opener.content == WindowContent(folderPaths: ["/a"]))
+    }
+
+    @Test("a window's workspace file and all of its folders come back, and become recent things")
+    func workspaceFile() async throws {
+        let player = try Player()
+        defer { player.stop() }
+        let content = WindowContent(folderPaths: ["/a"], workspaceFile: "/x/w.nibtree-workspace")
+        let start = WindowStart(label: "test", open: content)
+        await player.opener.begin(start, launchPath: nil, loading: loaded)
+        await player.opener.finish()
+        let shown = WindowContent(folderPaths: ["/a", "/b"], workspaceFile: "/x/w.nibtree-workspace")
+        #expect(player.opener.content == shown)
+        #expect(player.titles == ["w"])
+        #expect(await eventually { player.settings.state.lastSession == ["/a", "/b"] })
+        #expect(player.settings.state.lastSessionFile == "/x/w.nibtree-workspace")
+        #expect(player.settings.state.recentWorkspaceFiles == ["/x/w.nibtree-workspace"])
+        #expect(player.settings.state.recentFolders.isEmpty)
+        // It was the window's own: nobody is asked.
+        #expect(player.folders(of: "native_window_owner") == [])
+
+        await player.store.open(folderPaths: ["/c", "/d"])
+        #expect(await eventually { player.settings.state.recentWorkspaces == [["/c", "/d"]] })
+        await player.store.open(folderPath: "/c")
+        #expect(await eventually { player.settings.state.recentFolders == ["/c"] })
+        #expect(player.settings.state.lastSessionFile == nil)
+    }
+
+    @Test("a session's workspace file that is gone is told, and its folders open")
+    func sessionWithoutFile() async throws {
+        let player = try Player()
+        defer { player.stop() }
+        player.settings.update { state in
+            state.lastSession = ["/a", "/b"]
+            state.lastSessionFile = "/x/gone.nibtree-workspace"
+        }
+        await player.opener.begin(.usual, launchPath: nil, loading: loaded)
+        #expect(player.opener.content == WindowContent(folderPaths: ["/a", "/b"]))
+        #expect(player.store.problems.map(\.title) == ["Could not open gone.nibtree-workspace"])
+    }
+
+    @Test("a workspace file on the command line")
+    func launchedFile() async throws {
+        let player = try Player()
+        defer { player.stop() }
+        await player.opener.begin(.usual, launchPath: "/x/w.code-workspace", loading: loaded)
+        #expect(player.opener.content.workspaceFile == "/x/w.code-workspace")
+        #expect(player.opener.content.folderPaths == ["/a", "/b"])
+    }
+
+    @Test("the active repository is remembered by the workspace's id")
+    func activeRepository() async throws {
+        let player = try Player()
+        defer { player.stop() }
+        player.store.rememberRepository("/a\n/b", "/a/web")
+        #expect(player.settings.state.activeRepositories == ["/a\n/b": "/a/web"])
+        #expect(player.store.rememberedRepository("/a\n/b") == "/a/web")
+        #expect(player.store.rememberedRepository("/a") == nil)
     }
 }

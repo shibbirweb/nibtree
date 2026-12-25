@@ -2,29 +2,29 @@ import NibtreeKit
 import NibtreeUI
 import SwiftUI
 
-/// The bar at the top of the window (`src/lib/views/Header.svelte`): the folder, the active repository and its branch.
-/// Their menus, and the buttons at the other end, come with later parts.
+/// The bar at the top of the window (`src/lib/views/Header.svelte`): the workspace and the active repository with their
+/// menus, and its branch. The branch's menu, and the buttons at both ends, come with later parts.
 struct MainHeader: View {
     let store: WorkspaceStore
-    let controlsInBar: Bool
-    let openFolder: () -> Void
+    let chrome: WindowChrome
+    let perform: @MainActor (HeaderMenuItem.Action) -> Void
 
     var body: some View {
         NAppHeader(
-            windowControls: controlsInBar,
+            busy: store.busy.map { "\($0)..." } ?? "", windowControls: chrome.controlsInBar,
             start: {
-                if let folder = store.folders.first {
-                    NButton(variant: .ghost, icon: .folder, action: openFolder) {
-                        NText(folder.name, weight: .semibold, truncate: true)
+                if let workspace = store.workspace {
+                    NMenuButton(
+                        items: items(.workspace), label: "Workspace", icon: .folder, isOpen: isOpen(.workspace)
+                    ) {
+                        NText(workspace.name, weight: .semibold, truncate: true)
                     }
-                    .help(folder.root)
-                    if let repository = store.activeRepository {
-                        if showsRepository(in: folder) {
-                            NText("/", tone: .faint)
-                            NIcon(.folderGit, size: .medium)
-                            NText(repository.name, truncate: true)
-                                .help("Active repository: \(repository.root)")
-                        }
+                    .help(workspace.folders.map(\.root).joined(separator: "\n"))
+                    if HeaderMenus.showsRepositories(workspace, store.repositories) {
+                        NText("/", tone: .faint)
+                        repositoryPicker
+                    }
+                    if store.activeRepository != nil {
                         branch
                     } else {
                         NText("No git repository", tone: .dim, size: .small)
@@ -33,9 +33,40 @@ struct MainHeader: View {
             })
     }
 
-    /// Its name only helps when the folder is not simply one repository.
-    private func showsRepository(in folder: WorkspaceFolder) -> Bool {
-        store.repositories.count > 1 || store.repositories.first?.root != folder.root
+    private var repositoryPicker: some View {
+        NMenuButton(
+            items: items(.repository), label: "Active repository", icon: .folderGit,
+            count: store.repositories.count, isOpen: isOpen(.repository)
+        ) {
+            NText(store.activeRepository?.name ?? "Select repository", truncate: true)
+        }
+        .help("Active repository: \(store.activeRepository?.root ?? "none")")
+    }
+
+    private func isOpen(_ menu: HeaderMenu) -> Binding<Bool> {
+        Binding {
+            chrome.openMenu == menu
+        } set: { isOpen in
+            if isOpen {
+                chrome.openMenu = menu
+            } else if chrome.openMenu == menu {
+                chrome.openMenu = nil
+            }
+        }
+    }
+
+    private func items(_ menu: HeaderMenu) -> [NMenuItem] {
+        store.lines(of: menu).map { line -> NMenuItem in
+            switch line {
+            case .separator:
+                return .separator
+            case .item(let item):
+                return .command(
+                    NMenuCommand(label: item.label, hint: item.hint, checked: item.isChecked) { [perform] in
+                        perform(item.action)
+                    })
+            }
+        }
     }
 
     @ViewBuilder

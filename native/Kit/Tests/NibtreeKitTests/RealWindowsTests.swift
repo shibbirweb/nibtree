@@ -23,7 +23,10 @@ extension RealCoreTests {
             store = WorkspaceStore(client: client, windowLabel: label)
             settings = SettingsStore(client: client, windowLabel: label)
             opener = WindowOpener(client: client, windowLabel: label, store: store, settings: settings)
-            opener.focus = { [weak self] in self?.focused.append($0) }
+            opener.focus = { [weak self] in
+                self?.focused.append($0)
+                return true
+            }
             let loading = Task { [settings] in
                 await settings.load()
             }
@@ -98,9 +101,11 @@ extension RealCoreTests {
         let client = try RealCore.client()
         try RealCore.removeSettings()
         let folder = try await RealCore.newFolder(client)
+        let file = "\(folder)/w é.nibtree-workspace"
+        try await client.writeWorkspaceFile(filePath: file, folders: [folder])
         let state = """
             {"windows":[
-            {"folders":["\(folder)"],"workspaceFile":"/w é.nibtree-workspace",
+            {"folders":["\(folder)"],"workspaceFile":"\(file)",
             "bounds":{"x":40,"y":60,"width":1200,"height":800}},
             {"folders":["\(folder)/gone"],"workspaceFile":null,"bounds":{"x":9000,"y":60,"width":500,"height":400}},
             "no window"]}
@@ -120,7 +125,8 @@ extension RealCoreTests {
 
         let main = await Window(client, starts[0])
         let gone = await Window(client, starts[1])
-        #expect(main.opener.content.folderPaths == [folder])
+        #expect(main.opener.content == WindowContent(folderPaths: [folder], workspaceFile: file))
+        #expect(main.store.workspace?.name == "w é")
         #expect(gone.store.problem?.title == "Could not open gone")
         #expect(try await savedFolders(client) == [[folder], []])
         try await gone.close()

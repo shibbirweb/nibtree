@@ -1,20 +1,13 @@
 import Observation
 
-public struct WorkspaceFolder: Identifiable, Hashable, Sendable {
-    public let root: String
-    public let name: String
-
-    public var id: String { root }
-}
-
 /// How many statuses of a folder that just opened are read.
 public struct LoadingChanges: Hashable, Sendable {
     public let done: Int
     public let total: Int
 }
 
-/// What a window has open: its folder, the repositories in it with their statuses, and the active repository. It
-/// follows changes on disk until it is closed. The part of `src/lib/stores/repo.svelte.ts` that reads.
+/// What a window has open: its folders, the repositories in them with their statuses, and the active repository. It
+/// follows changes on disk until it is closed. `src/lib/stores/repo.svelte.ts` without its tabs.
 @MainActor
 @Observable
 public final class WorkspaceStore {
@@ -22,6 +15,8 @@ public final class WorkspaceStore {
     static let mostReadsAtOnce = 4
 
     public internal(set) var folders: [WorkspaceFolder] = []
+    /// The workspace file the folders belong to. It follows them.
+    public internal(set) var workspaceFile: String?
     /// Every repository of the folders, parents before children.
     public internal(set) var repositories: [RepoInfo] = []
     /// The latest status by repository root; none while the first one is read.
@@ -30,24 +25,38 @@ public final class WorkspaceStore {
     public internal(set) var activeRepository: RepoInfo?
     /// Branches, tags and remotes of the active repository; nil while they are read.
     public internal(set) var refs: Refs?
-    /// The path of a folder on its way: there is nothing else to show of it yet.
-    public internal(set) var openingFolder: String?
+    /// While folders are on their way: there is nothing else to show of them yet.
+    public internal(set) var openingCard: OpeningProgress.Card?
     /// Nil once every status of a folder that opened is there.
     public internal(set) var loadingChanges: LoadingChanges?
     public internal(set) var problems: [WorkspaceProblem] = []
 
-    /// Called when a folder opened, before its statuses are read.
-    @ObservationIgnored var didShowFolders: () -> Void = {}
+    /// How often HEAD, the index, entries or attributes of each repository may have changed. Edits of a file's content
+    /// do not count.
+    public internal(set) var treeVersions: [String: Int] = [:]
+    var running: [RunningWork] = []
+
+    /// Hears what only informs (`tell`).
+    @ObservationIgnored public var onNote: (WorkspaceNote) -> Void = { _ in }
+    /// Called when other folders or another file are open, before their statuses are read.
+    @ObservationIgnored var didChangeFolders: (FolderChange) -> Void = { _ in }
+    /// Asked before something opens: false when another window shows it.
+    @ObservationIgnored var mayOpen: @MainActor (WindowContent) async -> Bool = { _ in true }
+    /// The active repository a workspace had, by the workspace's id.
+    @ObservationIgnored var rememberedRepository: (_ workspaceId: String) -> String? = { _ in nil }
+    @ObservationIgnored var rememberRepository: (_ workspaceId: String, _ repoRoot: String) -> Void = { _, _ in }
 
     let client: CoreClient
     let windowLabel: String
     /// A clone or an init makes many events: the repositories are looked for once they stop.
     let scanDelay: Duration
 
-    /// Changes with every folder that opens or closes. What was asked for before that is dropped when it answers.
+    /// Changes with every workspace that opens or closes, not with a folder added to it or taken out. What was asked
+    /// for before that is dropped when it answers.
     @ObservationIgnored var session = 0
     @ObservationIgnored var openings = 0
     @ObservationIgnored var scans = 0
+    @ObservationIgnored var runs = 0
     @ObservationIgnored var reads = ReadQueue()
     @ObservationIgnored let slots = ReadSlots(WorkspaceStore.mostReadsAtOnce)
     /// The hash of each status held, so that an unchanged one is not sent again.
@@ -65,6 +74,11 @@ public final class WorkspaceStore {
         self.scanDelay = scanDelay
     }
 
+    /// The folders that are open; nil without one.
+    public var workspace: OpenWorkspace? {
+        folders.isEmpty ? nil : OpenWorkspace(folders: folders, file: workspaceFile)
+    }
+
     /// The status of the active repository.
     public var activeStatus: RepoStatus? {
         activeRepository.flatMap { statuses[$0.root] }
@@ -75,43 +89,28 @@ public final class WorkspaceStore {
         statuses.values.reduce(0) { $0 + $1.files.count }
     }
 
-    /// Opens a folder in place of the one that is open, and returns when every status is read. When the folder is
-    /// gone or cannot be read, what was open stays, and `problem` says why. True when it opened.
-    @discardableResult
-    public func open(folderPath: String) async -> Bool {
-        openings += 1
-        let opening = openings
-        openingFolder = folderPath
-        do {
-            let workspace = try await client.openWorkspace(folderPath: folderPath)
-            // Another folder was asked for meanwhile, or the window closed.
-            guard opening == openings else {
-                return false
-            }
-            openingFolder = nil
-            await show(workspace)
-            return true
-        } catch {
-            guard opening == openings else {
-                return false
-            }
-            openingFolder = nil
-            if error is CancellationError {
-                return false
-            }
-            let failure = OpeningProgress.failure(folderPaths: [folderPath], message: Self.message(error))
-            report(WorkspaceProblem(source: .opening, title: failure.title, detail: failure.detail))
-            return false
+    /// The lines of a header menu as they are now.
+    public func lines(of menu: HeaderMenu) -> [HeaderMenuLine] {
+        guard let workspace else {
+            return []
+        }
+        switch menu {
+        case .workspace: return HeaderMenus.workspace(workspace)
+        case .repository:
+            return HeaderMenus.repositories(repositories, activeRoot: activeRepository?.root, statuses: statuses)
         }
     }
 
-    /// Makes another repository of the folder the active one.
+    /// Makes another repository of the workspace the active one, also for the next time it opens.
     public func setActiveRepository(root: String) async {
         guard root != activeRepository?.root, let repository = repositories.first(where: { $0.root == root }) else {
             return
         }
         activeRepository = repository
         refs = nil
+        if let workspace {
+            rememberRepository(workspace.id, root)
+        }
         async let status: Void = readStatus(of: root)
         async let branches: Void = readRefs()
         _ = await (status, branches)
@@ -125,14 +124,15 @@ public final class WorkspaceStore {
         let session = self.session
         await findRepositories()
         if session == self.session {
+            treeChanged(repositories.map(\.root))
             await readEverything()
         }
     }
 
-    /// Closes the folder.
+    /// Forgets what is open and drops what is still on its way.
     public func close() {
         openings += 1
-        openingFolder = nil
+        openingCard = nil
         listening?.cancel()
         listening = nil
         let closed = folders
@@ -142,42 +142,37 @@ public final class WorkspaceStore {
         }
     }
 
-    private func show(_ workspace: WorkspaceInfo) async {
-        let previous = folders
-        clear()
-        let session = self.session
-        folders = [WorkspaceFolder(root: workspace.root, name: workspace.name)]
-        repositories = workspace.repos
-        pickActive()
-        didShowFolders()
-        // Before the first read, so that no change after it is missed.
-        listen()
-        await watch()
-        await unwatch(previous)
-        if session == self.session {
-            await readEverything(counting: true)
-        }
-    }
-
-    private func clear() {
+    func clear() {
         session += 1
         nextScan?.cancel()
         nextScan = nil
         reads = ReadQueue()
         statusHashes = [:]
         folders = []
+        workspaceFile = nil
         repositories = []
         statuses = [:]
         activeRepository = nil
         refs = nil
         loadingChanges = nil
+        treeVersions = [:]
         problems = []
     }
 
-    /// The repository that is the folder itself, else the first one.
+    /// The one that was active in this workspace, else a repository that is a folder of it, else the first one.
     func pickActive() {
-        activeRepository = repositories.first { repo in folders.contains { $0.root == repo.root } }
+        let remembered = workspace.flatMap { rememberedRepository($0.id) }
+        activeRepository = repositories.first { $0.root == remembered }
+            ?? repositories.first { repo in folders.contains { $0.root == repo.root } }
             ?? repositories.first
         refs = nil
     }
+}
+
+/// Why the folders of a window are others now.
+enum FolderChange {
+    /// A workspace opened in place of the last one.
+    case opened
+    /// A folder came or went, the workspace has another file, or it closed.
+    case changed
 }
