@@ -73,7 +73,7 @@ jobs:
       PROFILE: ${{ inputs.publish && 'release' || 'debug' }}
       EXE: ${{ contains(matrix.target, 'windows') && '.exe' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag }}
 
@@ -82,7 +82,7 @@ jobs:
           bun-version: latest
 
       # Only to run the launcher the way `npx nibtree` does; the repository's own tools run on Bun.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
 
@@ -135,7 +135,7 @@ jobs:
 
       - name: Keep the UI test screenshots
         if: ${{ failure() && !inputs.publish && matrix.target == 'x86_64-unknown-linux-gnu' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ui-test-failures
           path: ui-test-failures/
@@ -155,7 +155,7 @@ jobs:
 
       # For the Docker jobs (the Linux ones) and for publishing.
       - name: Keep the packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: npm-${{ matrix.target }}
           path: npm-packages/*.tgz
@@ -171,7 +171,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag }}
 
@@ -180,13 +180,13 @@ jobs:
           bun-version: latest
 
       # The only npm CLI in the repository: trusted publishing needs npm 11.5.1 or later on Node 22.14 or later.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: npm install --global npm@11.21.1
 
       # Every platform packed the same launcher; one copy is kept.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: npm-*
           path: npm-packages
@@ -214,7 +214,7 @@ jobs:
           - { arch: amd64, runner: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
           - { arch: arm64, runner: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag }}
 
@@ -222,7 +222,7 @@ jobs:
         with:
           bun-version: latest
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: npm-${{ matrix.target }}
           path: npm-packages
@@ -260,7 +260,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag }}
 
@@ -268,17 +268,17 @@ jobs:
         with:
           bun-version: latest
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: npm-*-linux-gnu
           path: npm-packages
           merge-multiple: true
 
       # Both architectures from one runner: QEMU only runs the image's apt-get, the programs are already built.
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         if: ${{ !inputs.dry_run }}
         with:
           registry: ghcr.io
