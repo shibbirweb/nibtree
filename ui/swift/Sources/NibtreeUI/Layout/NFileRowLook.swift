@@ -70,6 +70,9 @@ struct NFileRowLook: Sendable {
     @MainActor
     var tagWidth: CGFloat? { tag.map { width($0) + 2 * (GMFileRowTokens.tagPaddingX + Self.tagBorder) } }
 
+    /// FileRow.svelte's `.row:hover`, `.row.selected` and `.row:focus-within`.
+    func showsActions(hovering: Bool, focused: Bool) -> Bool { hovering || selected || focused }
+
     /// Where the parts of a row go.
     struct Parts {
         var checkbox: CGFloat?

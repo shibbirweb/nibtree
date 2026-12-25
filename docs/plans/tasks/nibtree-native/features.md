@@ -66,7 +66,7 @@ Missing says what the native app does not do yet, or `none`.
 | `menus` | 9 | open | all |
 | `settings` | 52, 53 | open | all |
 | `settings-search` | 52, 53 | open | all |
-| `color-themes` | 6, 52, 53 | open | all |
+| `color-themes` | 6, 52, 53 | part done | the two lists and Light, Dark, System to pick from (52, 53), the header's button (10), the menu (9); macOS run not read yet |
 | `activity-bar-positions` | 10 | open | all |
 | `rounded-panels` | 10 | open | all |
 | `updates` | 63 | open | all |

@@ -35,6 +35,12 @@ describe("scenes", () => {
     ]);
   });
 
+  it("reads the settings, and none is an empty object", () => {
+    const settings = { darkColorTheme: "dracula" };
+    expect(parseScene("changes", { ...DATA, settings }).settings).toEqual(settings);
+    expect(scene().settings).toEqual({});
+  });
+
   it("names the scene and the step that is wrong", () => {
     expect(() => scene([{ do: "fly" }])).toThrow('Scene changes, step 1, has no step called "fly"');
     expect(() => scene([{ do: "fold", group: "other" }])).toThrow('has no "group" called "other"');

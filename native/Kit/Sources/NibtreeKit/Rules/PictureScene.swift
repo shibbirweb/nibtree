@@ -35,6 +35,8 @@ public struct PictureScene: Decodable, Equatable, Sendable {
     public let width: Int
     public let height: Int
     public let steps: [Step]
+    /// What `settings.json` holds, in both apps.
+    public let settings: [String: JSONValue]?
     /// A text that must be on the screen, so that a picture of the wrong thing is an error.
     public let waitFor: String
     /// What the current app shows here and this one does not yet, for the report.

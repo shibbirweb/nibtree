@@ -35,3 +35,10 @@ public struct ConfigChangedEvent: Codable, Hashable, Sendable {
     public let configName: ConfigName
     public let patch: ConfigPatch
 }
+
+/// The operating system, for the text of a bug report.
+public struct OsInfo: Codable, Hashable, Sendable {
+    /// "macOS", or the name of the Linux distribution.
+    public let name: String
+    public let version: String?
+}

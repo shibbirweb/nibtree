@@ -30,6 +30,7 @@ let package = Package(
                 .linkedLibrary("objc", .when(platforms: [.macOS])),
             ]),
         .target(name: "NibtreeKit", dependencies: ["CNibtree"]),
-        .testTarget(name: "NibtreeKitTests", dependencies: ["NibtreeKit"]),
+        // The fixtures are read by their path: the current app's tests read them too.
+        .testTarget(name: "NibtreeKitTests", dependencies: ["NibtreeKit"], exclude: ["Fixtures"]),
     ]
 )

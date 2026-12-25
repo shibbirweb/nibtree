@@ -28,6 +28,11 @@ public enum NTextEngine {
     private static var layouts: [Key: Layout] = [:]
     private static let limit = 4000
 
+    /// The fonts changed.
+    static func forget() {
+        layouts = [:]
+    }
+
     private static let tabularFeature: [[NSFontDescriptor.FeatureKey: Int]] = [
         [.typeIdentifier: kNumberSpacingType, .selectorIdentifier: kMonospacedNumbersSelector],
     ]

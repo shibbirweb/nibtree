@@ -120,7 +120,7 @@ public struct NText: View {
 
     public var body: some View {
         let style = variant.style
-        let font = NTypography.FontKey(style, size: size?.points, weight: weight?.fontWeight, mono: mono)
+        let font = NTypography.FontKey(style, size: size?.points ?? style.size, weight: weight?.fontWeight, mono: mono)
         let line = NTextMetrics.lineBox(font, lineHeight: style.lineHeight)
         let shown = style.uppercase ? content.uppercased() : content
         let kerning = style.letterSpacing * font.size

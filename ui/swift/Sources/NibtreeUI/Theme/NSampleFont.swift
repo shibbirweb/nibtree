@@ -2,16 +2,16 @@ import AppKit
 import CoreText
 import NibtreeTokens
 
-/// The font a user's settings name: a CSS `font-family` list, any CSS weight from 100 to 900 and ligatures on or off.
-/// `NTypography` has only the tokens' four weights; a sample shows the very face the setting picks.
+/// The font a user's settings name: a CSS `font-family` list (nil for the code font in use), any
+/// CSS weight from 100 to 900 and ligatures on or off. `NTypography` has only the tokens' four weights; a sample shows
+/// the very face the setting picks.
 @MainActor
 enum NSampleFont {
     private nonisolated static let weightAxis = 0x7767_6874  // 'wght'
     private nonisolated static let os2Table: CTFontTableTag = 0x4F53_2F32  // 'OS/2'
 
     static func font(family: String?, size: CGFloat, weight: Int, ligatures: Bool) -> NSFont {
-        let list = family?.split(separator: ",").map(String.init) ?? GMFontFamilyMono.names
-        let names = list.map { $0.trimmingCharacters(in: CharacterSet(charactersIn: "\"' ")) }
+        let names = family.map(NTypography.families(in:)) ?? NTypography.codeNames
         let found =
             names.lazy.compactMap { named($0, size: size, weight: weight) }.first
             ?? NSFont.monospacedSystemFont(ofSize: size, weight: .regular)

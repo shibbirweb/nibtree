@@ -41,7 +41,8 @@ private struct NibtreeThemeModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let dark = colorScheme == .dark
-        let palette = Palette(themeId: dark ? darkThemeId : lightThemeId, fallbackDark: dark)
+        let palette = Palette(
+            themeId: dark ? darkThemeId : lightThemeId, fallbackDark: dark, fonts: NFontSettings.shared.version)
         content.environment(\.nibtreePalette, palette)
     }
 }

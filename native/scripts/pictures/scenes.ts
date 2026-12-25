@@ -30,6 +30,8 @@ export interface Scene {
   width: number;
   height: number;
   steps: SceneStep[];
+  /** What settings.json holds, in both apps. */
+  settings: Record<string, unknown>;
   /** A text that must be on the screen. */
   waitFor: string;
   /** What the current app shows here and the native one does not yet, for the report. */
@@ -113,8 +115,9 @@ function parseStep(place: string, value: unknown): SceneStep {
 
 export function parseScene(name: string, value: unknown): Scene {
   const place = `Scene ${name}`;
-  const keys = ["demo", "folder", "width", "height", "steps", "waitFor", "missing"];
-  const fields = new Fields(place, object(value), keys);
+  const keys = ["demo", "folder", "width", "height", "steps", "settings", "waitFor", "missing"];
+  const data = object(value);
+  const fields = new Fields(place, data, keys);
   const missing = fields.list("missing");
   const waitFor = fields.text("waitFor");
   if (waitFor === "") {
@@ -127,6 +130,7 @@ export function parseScene(name: string, value: unknown): Scene {
     width: fields.size("width"),
     height: fields.size("height"),
     steps: fields.list("steps").map((step, index) => parseStep(`${place}, step ${index + 1},`, step)),
+    settings: object(data.settings),
     waitFor,
     missing: missing.map((words) => (typeof words === "string" ? words : fields.fail("has a missing that is no text"))),
   };

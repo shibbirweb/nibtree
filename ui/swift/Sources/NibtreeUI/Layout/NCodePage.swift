@@ -34,6 +34,7 @@ final class NCodePage: @unchecked Sendable {
 
     @MainActor
     static func shared(_ source: String, language: NCodeLanguage) -> NCodePage {
+        NFontSettings.shared.watch()
         let key = Key(source: source, language: language)
         if let page = pages[key] {
             return page
@@ -91,8 +92,26 @@ final class NCodePage: @unchecked Sendable {
     @MainActor private static var fonts: [Bool: [Bool: NSFont]] = [:]
 
     /// The width of one character.
-    @MainActor static let advance = NTextMetrics.width(
-        of: "0", font: NTypography.FontKey(GMTextStyles.code, size: GMFontSize.code), kerning: 0)
+    @MainActor static var advance: CGFloat {
+        if let knownAdvance {
+            return knownAdvance
+        }
+        let font = NTypography.FontKey(GMTextStyles.code, size: GMFontSize.code)
+        let advance = NTextMetrics.width(of: "0", font: font, kerning: 0)
+        knownAdvance = advance
+        return advance
+    }
+
+    @MainActor private static var knownAdvance: CGFloat?
+
+    /// The fonts changed.
+    @MainActor
+    static func forget() {
+        pages = [:]
+        held = 0
+        fonts = [:]
+        knownAdvance = nil
+    }
 
     /// The code font without ligatures, as the web's `.cm-content` has it unless Settings turns them on. Bold is
     /// code.css's 200 over the normal weight.

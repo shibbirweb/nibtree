@@ -50,8 +50,10 @@ struct NNotificationLook: Sendable {
 
     /// Notification.svelte's `1px solid` border around a balloon.
     nonisolated static let cssBorder = 1.0
-    nonisolated static let titleFont = NTypography.FontKey(GMTextStyles.body, weight: .semibold)
-    nonisolated static let bodyFont = NTypography.FontKey(GMTextStyles.body)
+    nonisolated static var titleFont: NTypography.FontKey {
+        NTypography.FontKey(GMTextStyles.body, weight: .semibold)
+    }
+    nonisolated static var bodyFont: NTypography.FontKey { NTypography.FontKey(GMTextStyles.body) }
     nonisolated static let smallFont = NTypography.FontKey(GMTextStyles.body, size: GMFontSize.small)
     /// The `.head` and `.source` gaps (`--space-4`) and the `.actions` padding on top (`--space-1`).
     nonisolated static let wordGap = GMSpace.s4

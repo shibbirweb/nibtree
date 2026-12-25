@@ -65,7 +65,8 @@ its folder to the tests in `NIBTREE_MESSY_DEMO`; without it those tests are skip
 ## Scenes
 
 A scene is `native/scenes/<name>.json`: `demo` (`clean` or `messy`), `folder` in it, `width`, `height`, `steps`,
-`waitFor` (a text that must be on the screen) and `missing` (what the native app does not have there yet, for the
+`waitFor` (a text that must be on the screen), `settings` (may be left out: what `settings.json` holds in
+both apps) and `missing` (what the native app does not have there yet, for the
 report). Each is drawn light and dark, two pixels for a point. Steps:
 
 - `{"do": "openFolder", "folder": "apps/web"}`, by its path in the demo.

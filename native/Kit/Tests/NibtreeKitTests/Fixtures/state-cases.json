@@ -1,0 +1,116 @@
+{
+  "about": "What both apps read from state.json, checked by settingsCases.test.ts and SettingsDataTests.swift.",
+  "later": ["activityLayout", "openTabs", "recentFileLists", "commitMessages"],
+  "defaults": {
+    "recentFolders": [], "recentWorkspaces": [], "lastSession": [], "lastSessionFile": null,
+    "recentWorkspaceFiles": [], "lastRunVersion": null, "skippedVersion": null, "activeRepos": {},
+    "scriptNodeVersions": {}, "explorerOpen": true, "rightPanel": "files", "leftBarVisible": true,
+    "rightBarVisible": true, "diffSplitRatio": 0.5, "threePaneSplit": [0.3333333333333333, 0.6666666666666666],
+    "mergeStackHeight": 0, "mergeStackRatio": 0.5, "leftPanel": "changes", "sidebarWidth": 260, "explorerWidth": 260,
+    "commitInfoHeight": 260, "terminalHeight": 260, "terminalListWidth": 180, "changesListWidth": 320,
+    "changesListVisible": true, "markdownPreviewRatio": 0.5, "recentCommands": []
+  },
+  "cases": [
+    {"what": "an empty file", "file": {}, "reads": {}},
+    {
+      "what": "sizes below their range",
+      "file": {
+        "diffSplitRatio": -1, "mergeStackHeight": -1, "mergeStackRatio": -1, "sidebarWidth": -1, "explorerWidth": -1,
+        "commitInfoHeight": -1, "terminalHeight": -1, "terminalListWidth": -1, "changesListWidth": -1,
+        "markdownPreviewRatio": -1
+      },
+      "reads": {
+        "diffSplitRatio": 0.15, "mergeStackRatio": 0.15, "sidebarWidth": 120, "explorerWidth": 120,
+        "commitInfoHeight": 80, "terminalHeight": 80, "terminalListWidth": 120, "changesListWidth": 160,
+        "markdownPreviewRatio": 0.15
+      }
+    },
+    {
+      "what": "sizes above it",
+      "file": {
+        "diffSplitRatio": 9999, "mergeStackHeight": 9999, "mergeStackRatio": 9999, "sidebarWidth": 9999,
+        "explorerWidth": 9999, "commitInfoHeight": 9999, "terminalHeight": 9999, "terminalListWidth": 9999,
+        "changesListWidth": 9999, "markdownPreviewRatio": 9999
+      },
+      "reads": {
+        "diffSplitRatio": 0.85, "mergeStackHeight": 4000, "mergeStackRatio": 0.85, "sidebarWidth": 2000,
+        "explorerWidth": 2000, "commitInfoHeight": 2000, "terminalHeight": 2000, "terminalListWidth": 1200,
+        "changesListWidth": 2000, "markdownPreviewRatio": 0.85
+      }
+    },
+    {
+      "what": "everything shut",
+      "file": {
+        "explorerOpen": false, "leftBarVisible": false, "rightBarVisible": false, "changesListVisible": false,
+        "leftPanel": null
+      },
+      "reads": {
+        "explorerOpen": false, "leftBarVisible": false, "rightBarVisible": false, "changesListVisible": false,
+        "leftPanel": null
+      }
+    },
+    {
+      "what": "values of the wrong type",
+      "file": {
+        "diffSplitRatio": "wide", "mergeStackHeight": "wide", "mergeStackRatio": "wide", "sidebarWidth": "wide",
+        "explorerWidth": "wide", "commitInfoHeight": "wide", "terminalHeight": "wide", "terminalListWidth": "wide",
+        "changesListWidth": "wide", "markdownPreviewRatio": "wide", "explorerOpen": "no", "leftBarVisible": "no",
+        "rightBarVisible": "no", "changesListVisible": "no", "leftPanel": "nope", "rightPanel": 4,
+        "lastSession": "/a", "lastSessionFile": 7, "recentWorkspaces": "x", "activeRepos": [],
+        "recentCommands": "git.push", "threePaneSplit": "wide", "lastRunVersion": 1
+      },
+      "reads": {}
+    },
+    {
+      "what": "other panels", "file": {"leftPanel": "scripts", "rightPanel": "ai"},
+      "reads": {"leftPanel": "scripts", "rightPanel": "ai"}
+    },
+    {"what": "a split of three", "file": {"threePaneSplit": [0.2, 0.6]}, "reads": {"threePaneSplit": [0.2, 0.6]}},
+    {"what": "a split that leaves a pane no room", "file": {"threePaneSplit": [0.6, 0.2]}, "reads": {}},
+    {
+      "what": "recent things, what does not fit left out",
+      "file": {
+        "recentFolders": ["/a", 3, "/b é"], "recentWorkspaces": [["/a", "/b"], ["/single"], "bad"],
+        "lastSession": ["/a"], "lastSessionFile": "/w.nibtree-workspace",
+        "recentWorkspaceFiles": ["/w.nibtree-workspace"], "lastRunVersion": "1.2.3", "skippedVersion": "1.3.0",
+        "activeRepos": {"/a": "/a/web", "/b": false},
+        "scriptNodeVersions": {"/a/package.json": "default", "/b/package.json": 18, "/c/package.json": ""},
+        "recentCommands": ["git.push", 7, "git.push", "", "view.log"]
+      },
+      "reads": {
+        "recentFolders": ["/a", "/b é"], "recentWorkspaces": [["/a", "/b"]], "lastSession": ["/a"],
+        "lastSessionFile": "/w.nibtree-workspace", "recentWorkspaceFiles": ["/w.nibtree-workspace"],
+        "lastRunVersion": "1.2.3", "skippedVersion": "1.3.0", "activeRepos": {"/a": "/a/web"},
+        "scriptNodeVersions": {"/a/package.json": "default"}, "recentCommands": ["git.push", "view.log"]
+      }
+    },
+    {
+      "what": "more recent things than are kept",
+      "file": {
+        "recentFolders": ["/0", "/1", "/2", "/3", "/4", "/5", "/6", "/7", "/8", "/9", "/10", "/11", "/12", "/13"],
+        "recentCommands": [
+          "command.0", "command.1", "command.2", "command.3", "command.4", "command.5", "command.6", "command.7",
+          "command.8", "command.9", "command.10", "command.11", "command.12", "command.13", "command.14",
+          "command.15", "command.16", "command.17", "command.18", "command.19", "command.20", "command.21"
+        ]
+      },
+      "reads": {
+        "recentFolders": ["/0", "/1", "/2", "/3", "/4", "/5", "/6", "/7", "/8", "/9", "/10", "/11"],
+        "recentCommands": [
+          "command.0", "command.1", "command.2", "command.3", "command.4", "command.5", "command.6", "command.7",
+          "command.8", "command.9", "command.10", "command.11", "command.12", "command.13", "command.14",
+          "command.15", "command.16", "command.17", "command.18", "command.19"
+        ]
+      }
+    },
+    {
+      "what": "the old name of the recent folders", "file": {"recentRepos": ["/old"], "recentFolders": null},
+      "reads": {"recentFolders": ["/old"]}
+    },
+    {
+      "what": "keys nobody knows, and keys of the other file",
+      "file": {"windows": [{"folders": ["/a"], "bounds": null}], "theme": "dark", "activeRepoAuto": false},
+      "reads": {}, "unknown": {"windows": [{"folders": ["/a"], "bounds": null}]}
+    }
+  ]
+}

@@ -42,7 +42,12 @@ final class Pictures: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Task {
             var problems = 0
+            // Each scene writes its settings, so never where someone has their own.
+            let home = FileManager.default.temporaryDirectory
+                .appendingPathComponent("nibtree-pictures-\(UUID().uuidString)", isDirectory: true)
             do {
+                try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+                setenv("HOME", home.path, 1)
                 try client.start()
                 problems = try await drawAll()
             } catch {
@@ -50,6 +55,7 @@ final class Pictures: NSObject, NSApplicationDelegate {
                 problems = 1
             }
             _ = client.shutdown()
+            try? FileManager.default.removeItem(at: home)
             exit(problems == 0 ? 0 : 1)
         }
     }
@@ -82,8 +88,13 @@ final class Pictures: NSObject, NSApplicationDelegate {
     }
 
     private func draw(_ scene: PictureScene, named name: String, appearance: NSAppearance.Name) async throws -> Data {
+        try await client.saveConfig(configName: .settings, value: .object(scene.settings ?? [:]))
         let window = MainWindow(named: AppInfo.name, client: client, windowLabel: name, isPicture: true)
         defer { window.close() }
+        await window.loadSettings(within: Self.limit)
+        if let problem = window.settings.problem {
+            throw SceneProblem("\(problem.title): \(problem.detail)")
+        }
         window.appearance = NSAppearance(named: appearance)
         window.colorSpace = .sRGB
         window.setContentSize(NSSize(width: scene.width, height: scene.height))
