@@ -115,6 +115,10 @@ public struct NActivityBar: View {
     public var body: some View {
         // What a drag from the other bar finds here.
         kept.box.entries = entries
+        if kept.watch.isRunning {
+            // The icons and callbacks of this update, not of the one the pointer came with.
+            kept.watch.start { event in uses(event) }
+        }
         return bar
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [box = kept.box] in box.frame = $0 }
             .onContinuousHover { phase in hovered(phase) }

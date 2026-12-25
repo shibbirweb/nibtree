@@ -32,6 +32,7 @@ extension WindowState {
             ? nil : data["leftPanel"]?.text.flatMap { SidePanel(rawValue: $0) } ?? .changes
         isLeftBarVisible = isOn("leftBarVisible")
         isRightBarVisible = isOn("rightBarVisible")
+        activityLayout = ActivityLayout(reading: data["activityLayout"])
         leftWidth = size("sidebarWidth", 260, 120...2000)
         rightWidth = size("explorerWidth", 260, 120...2000)
         diffSplitRatio = size("diffSplitRatio", 0.5, 0.15...0.85)
@@ -49,6 +50,8 @@ extension WindowState {
         later = data.filter { Self.laterKeys.contains($0.key) }
         // The current app once kept both files in one place.
         unknown = data.filter { !Self.keys.contains($0.key) && !Preferences.names.contains($0.key) }
+        // Each side shows only panels whose icon is on it.
+        panels.follow(activityLayout)
     }
 
     /// Ids of commands, each once. One this version does not know stays: a later one may.
@@ -82,6 +85,7 @@ extension WindowState {
             "leftPanel": Self.text(leftPanel?.rawValue),
             "leftBarVisible": .bool(isLeftBarVisible),
             "rightBarVisible": .bool(isRightBarVisible),
+            "activityLayout": activityLayout.json,
             "sidebarWidth": .number(leftWidth),
             "explorerWidth": .number(rightWidth),
             "diffSplitRatio": .number(diffSplitRatio),

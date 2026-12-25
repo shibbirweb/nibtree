@@ -44,10 +44,17 @@ public struct PictureScene: Decodable, Equatable, Sendable {
     public let steps: [Step]
     /// What `settings.json` holds, in both apps.
     public let settings: [String: JSONValue]?
+    /// What `state.json` holds for this scene besides `state`'s own.
+    public let layout: [String: JSONValue]?
     /// A text that must be on the screen, so that a picture of the wrong thing is an error.
     public let waitFor: String
     /// What the current app shows here and this one does not yet, for the report.
     public let missing: [String]
+
+    /// What `state.json` holds, in both apps: the bars and the Changes panel show, the right side is closed.
+    public var state: [String: JSONValue] {
+        ["explorerOpen": .bool(false)].merging(layout ?? [:]) { $1 }
+    }
 }
 
 extension PictureScene.Step: Decodable {

@@ -125,6 +125,8 @@ final class NActivityBarWatch {
 
     init() {}
 
+    var isRunning: Bool { monitor != nil }
+
     /// `hears` returns whether it used the event. Called again it replaces the one before.
     func start(_ hears: @escaping @MainActor (NSEvent) -> Bool) {
         self.hears = hears

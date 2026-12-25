@@ -13,6 +13,7 @@ public final class CommandRunner {
         actions = Self.typing.merging(HelpLink.commands) { _, link in link }
         addFolders(window)
         addLooks(window.settings)
+        addPanels(window.settings)
         actions[.helpShortcuts] = { [weak window] in window?.isShortcutsOpen = true }
     }
 
@@ -48,6 +49,18 @@ public final class CommandRunner {
         }
         actions[.viewZoomReset] = { [weak settings] in
             settings?.set(Preferences.editorFontSize, to: Preferences.editorFontSize.fallback)
+        }
+    }
+
+    private func addPanels(_ settings: SettingsStore) {
+        let changes: [(CommandId, @Sendable (inout WindowState) -> Void)] = [
+            (.viewChanges, { $0.showPanel(.changes) }),
+            (.viewSidebar, { $0.toggleLeftSide() }),
+            (.viewLeftActivityBar, { $0.toggleActivityBar(.left) }),
+            (.viewRightActivityBar, { $0.toggleActivityBar(.right) }),
+        ]
+        for (command, change) in changes {
+            actions[command] = { [weak settings] in settings?.update(change) }
         }
     }
 

@@ -157,3 +157,10 @@ public enum ShortcutSettings {
         return conflicts
     }
 }
+
+extension SettingsStore {
+    /// The keys of the settings that count, for tooltips and menus.
+    public var customKeys: CustomKeys {
+        ShortcutSettings.usable(preferences[Preferences.keybindings])
+    }
+}

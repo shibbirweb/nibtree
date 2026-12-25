@@ -56,6 +56,15 @@ struct PictureSceneTests {
         #expect(scene.settings == ["uiFontSize": .number(16)])
     }
 
+    @Test("the right side is closed unless the scene's layout opens it")
+    func layout() throws {
+        #expect(try scene("").state == ["explorerOpen": .bool(false)])
+        let json = #"{"demo":"clean","folder":"","width":1,"height":1,"steps":[],"waitFor":"a","missing":[],"#
+            + #""layout":{"explorerOpen":true,"sidebarWidth":900}}"#
+        let scene = try CoreJSON.decode(PictureScene.self, from: Data(json.utf8))
+        #expect(scene.state == ["explorerOpen": .bool(true), "sidebarWidth": .number(900)])
+    }
+
     @Test("reads the scenes of the repository")
     func files() throws {
         let native = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

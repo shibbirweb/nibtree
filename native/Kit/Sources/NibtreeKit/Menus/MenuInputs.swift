@@ -128,6 +128,15 @@ public struct MenuInputs: Equatable, Sendable {
         detectIndentation = preferences[Preferences.detectIndentation]
         doNotDisturb = preferences[Preferences.notificationsDoNotDisturb]
     }
+
+    /// What the window's layout says.
+    public mutating func read(_ state: WindowState) {
+        shownPanels = state.panels.shown
+        isLeftSideOpen = state.leftPanel != nil
+        isLeftBarVisible = state.isLeftBarVisible
+        isRightBarVisible = state.isRightBarVisible
+        hasRecent = state.hasRecent
+    }
 }
 
 extension WorkspaceStore {

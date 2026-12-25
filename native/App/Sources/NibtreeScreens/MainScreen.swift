@@ -2,8 +2,8 @@ import NibtreeKit
 import NibtreeUI
 import SwiftUI
 
-/// Everything inside a main window (`src/lib/views/Workspace.svelte`): the header, the Changes list, the editor area
-/// and the status bar.
+/// Everything inside a main window (`src/lib/views/Workspace.svelte`): the header, both activity bars, a panel at each
+/// side, the editor area and the status bar.
 public struct MainScreen: View {
     private let store: WorkspaceStore
     private let changes: ChangesStore
@@ -25,25 +25,7 @@ public struct MainScreen: View {
     }
 
     public var body: some View {
-        let isOpen = !store.folders.isEmpty
-        NAppShell(
-            header: { MainHeader(store: store, settings: settings, chrome: chrome, perform: perform) },
-            banners: {
-                if let problem = settings.problem {
-                    ProblemBanner(title: problem.title, detail: problem.detail) { settings.dismissProblem() }
-                }
-                if let problem = store.problem {
-                    ProblemBanner(title: problem.title, detail: problem.detail) { store.dismiss(problem) }
-                }
-            },
-            sidebar: {
-                if isOpen {
-                    ChangesPanel(store: store, changes: changes)
-                }
-            },
-            editor: { EditorArea(store: store) { perform(.openFolder) } },
-            statusBar: { MainStatusBar(store: store) }
-        )
+        shell
         .overlay { OpeningCard(card: store.openingCard) }
         .overlay {
             if chrome.isShortcutsOpen {
@@ -58,6 +40,85 @@ public struct MainScreen: View {
             light: settings.preferences[Preferences.lightColorTheme],
             dark: settings.preferences[Preferences.darkColorTheme])
         .environment(\.nibtreeStill, chrome.isStill)
+    }
+
+    private var isOpen: Bool { !store.folders.isEmpty }
+    private var isRounded: Bool { settings.preferences[Preferences.roundedPanels] }
+
+    /// The project's color, in the header and behind the rounded panels.
+    private var tint: NProjectTint {
+        let color = ProjectColor.ofHeader(
+            isOn: settings.preferences[Preferences.projectColorHeader], workspaceId: store.workspace?.id)
+        return switch color {
+        case nil: .none
+        case .blue: .blue
+        case .green: .green
+        case .magenta: .magenta
+        case .cyan: .cyan
+        case .red: .red
+        }
+    }
+
+    private var shell: some View {
+        NAppShell(
+            look: isRounded ? .rounded : .flat, tint: tint, sidebarWidth: size(\.leftWidth),
+            rightWidth: size(\.rightWidth), bottomHeight: size(\.terminalHeight),
+            rightLabel: settings.state.rightPanel.resizeLabel, bottomLabel: "Resize terminal panel",
+            oncommit: { [settings] in settings.keepLayout() },
+            header: { MainHeader(store: store, settings: settings, chrome: chrome, tint: tint, perform: perform) },
+            banners: { banners },
+            leftBar: { bar(.left, isShown: settings.state.isLeftBarVisible) },
+            sidebar: { panel(.left) },
+            editor: { EditorArea(store: store) { perform(.openFolder) } },
+            right: { panel(.right) },
+            rightBar: { bar(.right, isShown: settings.state.isRightBarVisible) },
+            statusBar: { MainStatusBar(store: store, look: isRounded ? .rounded : .flat) }
+        )
+    }
+
+    /// A panel's size: a drag changes it on the screen, and saves it once at its end.
+    private func size(_ size: WritableKeyPath<WindowState, Double> & Sendable) -> Binding<Double> {
+        Binding { [settings] in
+            settings.state[keyPath: size]
+        } set: { [settings] points in
+            settings.adjust { $0[keyPath: size] = points }
+        }
+    }
+
+    @ViewBuilder
+    private var banners: some View {
+        if let problem = settings.problem {
+            ProblemBanner(title: problem.title, detail: problem.detail) { settings.dismissProblem() }
+        }
+        if let problem = store.problem {
+            ProblemBanner(title: problem.title, detail: problem.detail) { store.dismiss(problem) }
+        }
+    }
+
+    /// What a side shows; nothing leaves its room to the editors.
+    @ViewBuilder
+    private func panel(_ side: WindowSide) -> some View {
+        if isOpen, let panel = settings.state.panels[side] {
+            PanelContent(panel: panel, store: store, changes: changes, settings: settings)
+        }
+    }
+
+    @ViewBuilder
+    private func bar(_ side: WindowSide, isShown: Bool) -> some View {
+        if isOpen, isShown {
+            WindowActivityBar(side: side, inputs: activity, settings: settings, chrome: chrome)
+        }
+    }
+
+    private var activity: ActivityInputs {
+        var inputs = ActivityInputs()
+        inputs.layout = settings.state.activityLayout
+        inputs.shownPanels = settings.state.panels.shown
+        inputs.changes = store.changeCount
+        inputs.conflicts = store.conflictCount
+        inputs.doNotDisturb = settings.preferences[Preferences.notificationsDoNotDisturb]
+        inputs.custom = settings.customKeys
+        return inputs
     }
 }
 

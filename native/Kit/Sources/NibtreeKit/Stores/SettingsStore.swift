@@ -135,6 +135,16 @@ public final class SettingsStore {
         save()
     }
 
+    /// Changes the layout on the screen, as a drag does many times. `keepLayout` saves it, or any other change.
+    public func adjust(_ change: (inout WindowState) -> Void) {
+        change(&state)
+    }
+
+    /// The drag is over: one save.
+    public func keepLayout() {
+        save()
+    }
+
     /// Every preference as it was at first, also when the file could not be read.
     public func resetPreferences() async {
         preferences = Preferences()

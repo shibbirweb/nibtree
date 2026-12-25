@@ -1,0 +1,19 @@
+{
+  "demo": "messy",
+  "folder": "",
+  "width": 1400,
+  "height": 880,
+  "layout": { "explorerOpen": true },
+  "steps": [],
+  "waitFor": "four-thousand-lines.ts",
+  "missing": [
+    "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
+    "the commit box layout in the panel's title, and the commit box under the list (part 29)",
+    "the status bar's sync, notifications, links and memory (parts 12, 30, 63, 64)",
+    "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
+    "the room between the parts of the list (G29, part 28)",
+    "the Navigation Bar over the editor and the empty editor's list of actions (parts 16, 27)",
+    "the Files panel's buttons and its tree (part 14)",
+    "the banner of the merge that is stopped (part 39)"
+  ]
+}

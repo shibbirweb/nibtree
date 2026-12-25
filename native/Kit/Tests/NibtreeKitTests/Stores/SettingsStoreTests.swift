@@ -98,6 +98,24 @@ struct SettingsStoreTests {
         #expect(try player.patch(1) == change("sidebarWidth", .number(320)))
     }
 
+    @Test("a dragged edge is saved once, when the drag is over")
+    func dragged() async throws {
+        let player = try Player()
+        await player.store.load()
+        await player.store.flush()
+        player.writes = []
+        for width in stride(from: 261.0, through: 300, by: 1) {
+            player.store.adjust { $0.leftWidth = width }
+        }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(player.store.state.leftWidth == 300)
+        #expect(player.writes.isEmpty)
+        player.store.keepLayout()
+        #expect(await eventually { player.writes.count == 1 })
+        #expect(try player.patch(0) == change("sidebarWidth", .number(300)))
+        await player.store.close()
+    }
+
     @Test("never writes to a file that cannot be read, and says so")
     func broken() async throws {
         let player = try Player()
