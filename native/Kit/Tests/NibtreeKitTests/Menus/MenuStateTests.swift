@@ -29,7 +29,9 @@ struct MenuStateTests {
         }
         #expect(dirty.isEnabled(.fileSave))
         #expect(dirty.isEnabled(.fileSaveAll))
-        #expect(!state { $0.dirtyCount = 1 }.isEnabled(.fileSave))
+        let elsewhere = state { $0.dirtyCount = 1 }
+        #expect(!elsewhere.isEnabled(.fileSave))
+        #expect(elsewhere.isEnabled(.fileSaveAll))
     }
 
     @Test("names what is ahead and behind, and what is going on")
@@ -40,7 +42,8 @@ struct MenuStateTests {
         }
         #expect(ahead[.gitPush]?.text == "Push (1 ahead)...")
         #expect(ahead[.gitPull]?.text == "Pull (2 behind)...")
-        #expect(state { _ in }[.gitPush]?.text == "Push...")
+        let level = state { _ in }
+        #expect(level[.gitPush]?.text == "Push...")
         let rebase = state { inputs in
             inputs.repository?.operation = .rebase
             inputs.repository?.conflicts = 2
@@ -49,7 +52,8 @@ struct MenuStateTests {
         #expect(rebase[.gitAbortOp] == MenuItemState(true, text: "Abort Rebase"))
         #expect(rebase[.gitSkipCommit] == MenuItemState(true))
         #expect(!rebase.isEnabled(.gitPull))
-        #expect(state { $0.folderCount = 2 }[.fileCloseFolder]?.text == "Close Workspace")
+        let folders = state { $0.folderCount = 2 }
+        #expect(folders[.fileCloseFolder]?.text == "Close Workspace")
     }
 
     @Test("a line or submenu shows while one of its items does")
@@ -57,9 +61,11 @@ struct MenuStateTests {
         let resting = state { _ in }
         #expect(resting.isShown(with: []))
         #expect(!resting.isShown(with: [.gitContinueOp, .gitAbortOp]))
-        #expect(state { $0.repository?.conflicts = 1 }.isShown(with: [.gitContinueOp, .gitResolveConflicts]))
+        let conflicts = state { $0.repository?.conflicts = 1 }
+        #expect(conflicts.isShown(with: [.gitContinueOp, .gitResolveConflicts]))
         #expect(resting.isShown(with: [.gitGithubShare]))
-        #expect(!state { $0.repository = nil }.isShown(with: [.gitGithubShare]))
+        let plain = state { $0.repository = nil }
+        #expect(!plain.isShown(with: [.gitGithubShare]))
     }
 
     @Test("git items that would wait are off while git runs, the ones that only show something are on")
