@@ -173,7 +173,7 @@ this order.
 - [x] Part 8 Workspaces in full
 - [x] Part 9 Commands, shortcuts and the menu bar
 - [x] Part 10 Header, activity bars and panels
-- [ ] Part 11 Fields, popovers and dialogs in real use
+- [x] Part 11 Fields, popovers and dialogs in real use
 - [ ] Part 12 Dialogs, toasts, notifications and the status bar
 - [ ] Part 13 Welcome screen
 - [ ] Part 14 Files panel and file icons
