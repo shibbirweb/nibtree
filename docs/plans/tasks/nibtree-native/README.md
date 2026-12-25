@@ -42,7 +42,7 @@ README wins (a branch and a pull request per part).
 | Commits | `<type>:[GM-216] <summary>` (feat, fix, docs, test, chore); no Co-Authored-By | 2026-12-25 |
 | Pull request | One draft per part into the plan branch; at a milestone, plan branch into `develop` | 2026-12-25 |
 | CI | Every part (`ci.md`) | 2026-12-25 |
-| The current app, to compare with | `develop` at `18b91bf8`, the last one in this branch (D11) | 2026-12-25 |
+| The current app, to compare with | `develop` at `5b65b21e`, merged into this branch after part 5 (D11) | 2026-12-25 |
 
 GM-216 was the first free ticket on 2026-12-25; ask `scripts/version.ts next-ticket` again when the branch is made.
 

@@ -1,0 +1,46 @@
+{
+  "name": "@shibbirweb/split-plan-skill",
+  "version": "1.1.0",
+  "description": "Agent Skill that plans a task too big for one session as a README plus short part files, one fresh session per part. Installs into Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI and OpenCode.",
+  "bin": {
+    "split-plan-skill": "bin/split-plan-skill.js"
+  },
+  "files": [
+    "SKILL.md",
+    "assets/",
+    "references/",
+    "scripts/",
+    "examples/",
+    "bin/",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "author": "MD. Shibbir Ahmed",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shibbirweb/split-plan-skill.git"
+  },
+  "homepage": "https://github.com/shibbirweb/split-plan-skill#readme",
+  "bugs": {
+    "url": "https://github.com/shibbirweb/split-plan-skill/issues"
+  },
+  "keywords": [
+    "agent-skills",
+    "skill",
+    "planning",
+    "handoff",
+    "claude-code",
+    "codex",
+    "cursor",
+    "github-copilot",
+    "gemini-cli",
+    "opencode"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -99,3 +99,18 @@ export function saveName(name: string, filters: PickFilter[]): string {
 export function chosenPath(folderPath: string, selectedName: string | null): string {
   return selectedName ? joinPath(folderPath, selectedName) : folderPath;
 }
+
+/**
+ * The selection after a folder is listed again: kept when it is the same folder and the entry is still there (a
+ * click made while the same folder was reloading must survive it), cleared for another folder.
+ */
+export function keptSelection(
+  selectedName: string | null,
+  shownFolderPath: string | null,
+  next: { folderPath: string; entries: BrowseEntry[] },
+): string | null {
+  if (selectedName === null || shownFolderPath !== next.folderPath) {
+    return null;
+  }
+  return next.entries.some((entry) => entry.name === selectedName) ? selectedName : null;
+}

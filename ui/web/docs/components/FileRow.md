@@ -1,6 +1,7 @@
 # FileRow
 
-A changed file in a list: status letter, type icon, name, dim folder, tag and hover actions.
+A changed file in a list: status letter, type icon, name, dim folder, tag, and actions shown on hover and on the
+selected row.
 
 ```ts
 import FileRow from "@nibtree/ui/components/FileRow.svelte";

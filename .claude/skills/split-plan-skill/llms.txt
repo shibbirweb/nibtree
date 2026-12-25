@@ -1,0 +1,31 @@
+# split-plan-skill
+
+> An Agent Skill for any AI coding agent that plans a task too big for one short session as a plan folder: a README with the rules, the shared result formats, a parts table, a status checklist and a handoff, plus one short part file per session. Each part runs in its own fresh session, so every session starts small and reads only what it needs.
+
+The repository root is the skill, in the open Agent Skills format (SKILL.md with name and description frontmatter plus assets, references, scripts and examples), so it works in Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode and other agents that support the format. Install with `npx @shibbirweb/split-plan-skill` (Node 18 or newer): it asks which agents and whether to install for this project or your user account; without questions, `npx --yes @shibbirweb/split-plan-skill --agents <agent> --scope project|user --yes`. Or place a copy of the folder, named split-plan-skill, in the skills folder your agent reads: .agents/skills/ for most agents, .claude/skills/ for Claude Code. INSTALL.md lists the folder for each agent.
+
+Plans run in advisor mode when the agent can start new sessions and is told when they end (the session the person talks to starts, checks and chains every part until the plan is done), and in manual mode otherwise (the person pastes a one-line start message per part into a new session). Either can add delivery mode for code: one branch per plan, a Model per part, a Code section the advisor writes just before each part, and finished plans archived; optionally kept in sync with a code host (a draft pull request, CI at the last part by default or on every part, a tracker issue per part).
+
+## Start here
+
+- [INSTALL.md](INSTALL.md): step-by-step install, verification and uninstall instructions written for an AI agent to execute, starting with working out which agent it is and asking for the install scope, then installing with npx or by copying the folder
+- [SKILL.md](SKILL.md): a short router that sends the planner, the part runner and the advisor each to one reference file, with a table of what to do when a capability is missing
+- [README.md](README.md): why the skill exists, the two ways to run a plan, and the shape of a plan folder
+
+## Reference
+
+- [assets/readme-template.md](assets/readme-template.md): the plan README template
+- [assets/part-template.md](assets/part-template.md): the part file template
+- [references/planning.md](references/planning.md): the planner, from verifying facts to handing over part 1
+- [references/sizing.md](references/sizing.md): signs a part is too big, with a worked example
+- [references/running-a-part.md](references/running-a-part.md): checklist for a part session, with a good and a bad Handoff; all a runner reads
+- [references/advisor.md](references/advisor.md): the advisor loop, a sample brief, sample progress lines and the pause list
+- [references/changing-a-plan.md](references/changing-a-plan.md): inserting, dropping and recording changes to a plan under way
+- [references/delivery-mode.md](references/delivery-mode.md): delivery mode for every role: one branch, the Model column, Code sections, archiving, and the optional sync with a code host (pull request, CI per part, Issue column)
+- [assets/delivery-readme-additions.md](assets/delivery-readme-additions.md) and [assets/delivery-part-additions.md](assets/delivery-part-additions.md): what delivery mode adds to the two templates
+- [scripts/validate_plan.js](scripts/validate_plan.js): checks a plan folder against the templates
+- [examples/sample-plan/README.md](examples/sample-plan/README.md): a made-up 5-part plan with part 1 finished
+- [bin/split-plan-skill.js](bin/split-plan-skill.js): the npx installer published as @shibbirweb/split-plan-skill
+- [AGENTS.md](AGENTS.md): rules for changing this repository and releasing
+- [CHANGELOG.md](CHANGELOG.md): Features and Fixes for every version, also the GitHub release notes
+- [LICENSE](LICENSE): MIT
