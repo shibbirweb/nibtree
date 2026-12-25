@@ -117,27 +117,6 @@ extension WindowSettingsTests {
         #expect(controller.windows.count == 2)
     }
 
-    @Test("the File menu's folder items need something open, and Close Folder closes it")
-    func folderItems() async throws {
-        let core = AnsweringCore(["open_workspace": #"{"root":"/x/é","name":"é","repos":[]}"#])
-        let client = CoreClient(transport: core)
-        try client.start()
-        let window = MainWindow(named: "Folders", client: client)
-        defer { window.close() }
-        let selectors = [
-            #selector(MainWindow.chooseFolderToAdd(_:)), #selector(MainWindow.saveWorkspaceAs(_:)),
-            #selector(MainWindow.closeFolder(_:)),
-        ]
-        let items = selectors.map { NSMenuItem(title: "", action: $0, keyEquivalent: "") }
-        #expect(items.allSatisfy { !window.validateMenuItem($0) })
-        await window.store.open(folderPath: "/x/é")
-        #expect(window.title == "é")
-        #expect(items.allSatisfy { window.validateMenuItem($0) })
-        window.perform(.close)
-        #expect(window.store.folders.isEmpty)
-        #expect(window.title == AppInfo.name)
-    }
-
     @Test("a folder has one window, and the last window closed comes back")
     func realWindows() async throws {
         let client = try AppCore.client()

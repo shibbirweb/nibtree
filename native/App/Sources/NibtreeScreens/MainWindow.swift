@@ -16,6 +16,9 @@ public final class MainWindow: NSWindow {
     /// What the header's menu asks of whoever makes the windows.
     var openNewWindow: () -> Void = {}
     var openFolderInNewWindow: () -> Void = {}
+    var openContentInNewWindow: (WindowContent) -> Void = { _ in }
+    /// What the menu bar's items do in this window.
+    private(set) lazy var commands = CommandRunner(window: self)
     let windowLabel: String
     private let client: CoreClient
     let chrome: WindowChrome
@@ -192,14 +195,26 @@ public final class MainWindow: NSWindow {
         set { chrome.openMenu = newValue }
     }
 
-    /// These need something open, as in the current app.
-    public override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        switch menuItem.action {
-        case #selector(chooseFolderToAdd(_:)), #selector(saveWorkspaceAs(_:)), #selector(closeFolder(_:)):
-            return !store.folders.isEmpty
-        default:
-            return super.validateMenuItem(menuItem)
-        }
+    /// Help > Keyboard Shortcuts.
+    public var isShortcutsOpen: Bool {
+        get { chrome.isShortcutsOpen }
+        set { chrome.isShortcutsOpen = newValue }
+    }
+
+    /// Something in front of the window asks for an answer.
+    var isDialogOpen: Bool {
+        attachedSheet != nil || chrome.isShortcutsOpen
+    }
+
+    /// What the menu bar's state is worked out from. The Changes list is always there until part 10.
+    var menuInputs: MenuInputs {
+        var inputs = MenuInputs(settings.preferences)
+        inputs.folderCount = store.folders.count
+        inputs.repository = store.menuRepository
+        inputs.hasRecent = settings.state.hasRecent
+        inputs.shownPanels = [.changes]
+        inputs.isLeftSideOpen = true
+        return inputs
     }
 
     public override func close() {

@@ -89,13 +89,13 @@ public final class WorkspaceStore {
         statuses.values.reduce(0) { $0 + $1.files.count }
     }
 
-    /// The lines of a header menu as they are now.
-    public func lines(of menu: HeaderMenu) -> [HeaderMenuLine] {
+    /// The lines of a header menu as they are now. `recent` are the things that were open before.
+    public func lines(of menu: HeaderMenu, recent: [RecentEntry] = []) -> [HeaderMenuLine] {
         guard let workspace else {
             return []
         }
         switch menu {
-        case .workspace: return HeaderMenus.workspace(workspace)
+        case .workspace: return HeaderMenus.workspace(workspace, recent: recent)
         case .repository:
             return HeaderMenus.repositories(repositories, activeRoot: activeRepository?.root, statuses: statuses)
         }

@@ -23,7 +23,7 @@ struct PictureSceneTests {
             {"do": "fold", "repository": "apps/api", "group": "unstaged"},
             {"do": "resize", "width": 960, "height": 600},
             {"do": "openFolders", "folders": ["apps", ""]}, {"do": "activate", "repository": "apps/api"},
-            {"do": "openMenu", "menu": "repository"}
+            {"do": "openMenu", "menu": "repository"}, {"do": "openShortcuts"}
             """)
         #expect(
             scene.steps == [
@@ -32,6 +32,7 @@ struct PictureSceneTests {
                 .fold(.cleanRepositories), .fold(.repository("apps/api")),
                 .fold(.group(.unstaged, repository: "apps/api")), .resize(width: 960, height: 600),
                 .openFolders(["apps", ""]), .activate("apps/api"), .openMenu(.repository),
+                .openShortcuts,
             ])
         #expect(scene.demo.folderName == "messy demo")
         #expect(scene.missing == ["the log"])

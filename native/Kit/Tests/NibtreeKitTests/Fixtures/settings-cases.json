@@ -1,6 +1,6 @@
 {
   "about": "What both apps read from settings.json, checked by settingsCases.test.ts and SettingsDataTests.swift.",
-  "later": ["commitTemplates", "keybindings", "aiAgentCommands"],
+  "later": ["commitTemplates", "aiAgentCommands"],
   "words": {
     "theme": ["system", "light", "dark"], "fileIcons": ["off", "minimal", "material"],
     "fileToolbar": ["top", "bottom", "none"],
@@ -64,7 +64,7 @@
     "memoryLogThresholdMb": 5, "localHistoryEnabled": true, "localHistoryDays": 7, "localHistorySizeMb": 200,
     "notificationsDoNotDisturb": false, "mcpTools": {}, "aiPermissionMode": "ask", "aiAgentArgs": {},
     "aiDefaultAgent": "", "aiWorktreeLinks": ["node_modules"], "aiUsagePosition": "hidden", "aiUsageHidden": [],
-    "computerAwakeMode": "off"
+    "computerAwakeMode": "off", "keybindings": {}
   },
   "cases": [
     {"what": "an empty file", "file": {}, "reads": {}}, {"what": "no object", "file": [1, 2], "reads": {}},
@@ -268,6 +268,21 @@
         "aiWorktreeLinks": ["vendor", "node_modules"], "aiUsageHidden": ["codex"]
       }
     },
+    {
+      "what": "keys of commands, what does not fit left out",
+      "file": {
+        "keybindings": {
+          "git.push": " CmdOrCtrl+Shift+U ", "view.sidebar": null, "nav.goBack": "Ctrl+[", "git.nope": "F5",
+          "git.pull": "Hyper+K", "git.fetch": 5, "git.merge": "", "git.rebase": ["F5"], "file.save": "Mod-Shift-d"
+        }
+      },
+      "reads": {
+        "keybindings": {
+          "git.push": "CmdOrCtrl+Shift+U", "view.sidebar": null, "nav.goBack": "Ctrl+[", "file.save": "Mod-Shift-d"
+        }
+      }
+    },
+    {"what": "no keys but a list", "file": {"keybindings": [["git.push", "F5"]]}, "reads": {}},
     {"what": "no folder to link", "file": {"aiWorktreeLinks": []}, "reads": {"aiWorktreeLinks": []}},
     {
       "what": "keys nobody knows, and keys of the other file",

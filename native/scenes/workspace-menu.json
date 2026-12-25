@@ -15,7 +15,6 @@
   ],
   "waitFor": "Remove \"shared\" from Workspace",
   "missing": [
-    "the recent folders at the top of the workspace's menu (part 13)",
     "the buttons at both ends of the header, and the menu of its branch (parts 10, 27, 30)",
     "Hide and the commit box layout in the panel's title (parts 10, 29), the commit box under the list (part 29)",
     "the status bar's sync, notifications, links and memory (parts 12, 30, 63, 64)",

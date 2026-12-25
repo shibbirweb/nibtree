@@ -8,20 +8,22 @@ extension MainWindow {
     func perform(_ action: HeaderMenuItem.Action) {
         switch action {
         case .newWindow: openNewWindow()
-        case .openFolder: chooseFolder(nil)
+        case .openFolder: chooseFolder()
         case .openFolderInNewWindow: openFolderInNewWindow()
-        case .openWorkspaceFile: chooseWorkspaceFile(nil)
-        case .addFolder: chooseFolderToAdd(nil)
-        case .saveWorkspace: saveWorkspaceAs(nil)
+        case .openWorkspaceFile: chooseWorkspaceFile()
+        case .addFolder: chooseFolderToAdd()
+        case .saveWorkspace: saveWorkspaceAs()
         case .removeFolder(let folderRoot): Task { await store.removeFolder(root: folderRoot) }
         case .activate(let repoRoot): Task { await store.setActiveRepository(root: repoRoot) }
         case .scan: Task { await store.refresh() }
-        case .close: closeFolder(nil)
+        case .close: closeFolder()
+        case .openRecent(let content): open(recent: content)
+        case .openRecentInNewWindow(let content): openContentInNewWindow(content)
         }
     }
 
     /// File > Open Folder...
-    @objc public func chooseFolder(_ sender: Any?) {
+    func chooseFolder() {
         askForFolder("Open Folder") { [weak self] folderPath in
             self?.open(folderPath: folderPath)
         }
@@ -33,8 +35,15 @@ extension MainWindow {
         }
     }
 
+    /// File > Open Recent
+    func open(recent content: WindowContent) {
+        Task {
+            await store.open(content)
+        }
+    }
+
     /// File > Add Folder to Workspace...
-    @objc public func chooseFolderToAdd(_ sender: Any?) {
+    func chooseFolderToAdd() {
         askForFolder("Add Folder to Workspace") { [store] folderPath in
             Task {
                 await store.addFolder(folderPath: folderPath)
@@ -43,7 +52,7 @@ extension MainWindow {
     }
 
     /// File > Open Workspace from File...
-    @objc public func chooseWorkspaceFile(_ sender: Any?) {
+    func chooseWorkspaceFile() {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = false
         panel.allowedContentTypes = WorkspaceFileName.extensions.compactMap { UTType(filenameExtension: $0) }
@@ -55,7 +64,7 @@ extension MainWindow {
     }
 
     /// File > Save Workspace As...
-    @objc public func saveWorkspaceAs(_ sender: Any?) {
+    func saveWorkspaceAs() {
         guard let workspace = store.workspace else {
             return
         }
@@ -72,7 +81,7 @@ extension MainWindow {
     }
 
     /// File > Close Folder
-    @objc public func closeFolder(_ sender: Any?) {
+    func closeFolder() {
         store.closeWorkspace()
     }
 

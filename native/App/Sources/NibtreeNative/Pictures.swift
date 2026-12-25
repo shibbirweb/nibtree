@@ -109,6 +109,7 @@ final class Pictures: NSObject, NSApplicationDelegate {
             case .openFolders(let folders): try await open(folders, of: demo, in: window)
             case .activate(let repository): try await window.store.activate(repository)
             case .openMenu(let menu): window.openMenu = menu
+            case .openShortcuts: window.isShortcutsOpen = true
             case .selectFile(let file): try window.changes.select(file, in: window.store)
             case .fold(let fold): try window.changes.fold(fold, in: window.store)
             case .resize(let width, let height): window.setContentSize(NSSize(width: width, height: height))
@@ -144,7 +145,8 @@ final class Pictures: NSObject, NSApplicationDelegate {
                 last = nil
                 return unfinished
             }
-            let words = window.changes.shownWords(in: window.store, openMenu: window.openMenu)
+            let words = window.changes.shownWords(
+                in: window.store, openMenu: window.openMenu, showsShortcuts: window.isShortcutsOpen)
             guard words.contains(where: { $0.contains(text) }) else {
                 return "\"\(text)\" is not on the screen"
             }

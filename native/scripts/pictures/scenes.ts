@@ -23,6 +23,8 @@ export type SceneStep =
   | { do: "activate"; repository: string }
   /** A menu of the header, which stays open in the picture. */
   | { do: "openMenu"; menu: HeaderMenu }
+  /** Help > Keyboard Shortcuts, which stays open in the picture. */
+  | { do: "openShortcuts" }
   | { do: "selectFile"; repository: string; path: string; area: Area }
   /** `group` alone is `clean`, the repositories without changes; `repository` alone is all of it. */
   | { do: "fold"; repository: string | null; group: FoldGroup | null }
@@ -109,6 +111,9 @@ function parseStep(place: string, value: unknown): SceneStep {
       return { do: "activate", repository: fields("repository").text("repository") };
     case "openMenu":
       return { do: "openMenu", menu: fields("menu").oneOf("menu", MENUS) };
+    case "openShortcuts":
+      fields();
+      return { do: "openShortcuts" };
     case "selectFile": {
       const step = fields("repository", "path", "area");
       return {
