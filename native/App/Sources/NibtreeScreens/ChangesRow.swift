@@ -17,15 +17,8 @@ struct ChangesRow: View {
 
     var body: some View {
         switch row {
-        case .repository(let repo, let changeCount, let operation):
-            // NRow, as on the web, does not shorten a long name yet (gap G08).
-            NSectionTitle(title: repo.name, count: changeCount) {
-                if let operation {
-                    pill(operation)
-                }
-                activeButton(repo)
-            }
-            .help(title(of: repo))
+        case .repository(let repo, let changeCount, let operation, let isOpen):
+            heading(repo, changeCount: changeCount, operation: operation, isOpen: isOpen)
         case .group(let group, _, let count, let isOpen):
             NCollapsible(title: group.title, open: folding(isOpen), count: count, nested: isNested) {
                 EmptyView()
@@ -42,6 +35,24 @@ struct ChangesRow: View {
         case .cleanRepository(let repo, let isLoading, let operation):
             cleanRow(repo, isLoading: isLoading, operation: operation)
         }
+    }
+
+    private func heading(
+        _ repo: RepoInfo, changeCount: Int, operation: OpState?, isOpen: Bool
+    ) -> some View {
+        NRow(size: .section, expanded: isOpen ? .open : .closed, mark: repo.root == activeRoot, action: toggle) {
+            NText(repo.name, weight: .semibold, truncate: true)
+            NBadge(
+                count: changeCount, tone: .quiet, size: .large,
+                label: ChangeWords.count(changeCount, "changed file", "changed files"))
+            if let operation {
+                pill(operation)
+            }
+            NSpacer()
+        } actions: {
+            activeButton(repo)
+        }
+        .help(title(of: repo))
     }
 
     private func folding(_ isOpen: Bool) -> Binding<Bool> {
@@ -85,13 +96,11 @@ struct ChangesRow: View {
     private func cleanRow(_ repo: RepoInfo, isLoading: Bool, operation: OpState?) -> some View {
         NRow(size: .group, mark: repo.root == activeRoot) {
             NIcon(.folderGit, size: .medium, tone: .faint)
-            // A growing stack is as wide as the row leaves it, so a long name ends in an ellipsis.
-            NStack(gap: .none, grow: true) {
-                NText(repo.name, truncate: true)
-            }
+            NText(repo.name, truncate: true)
             if let operation {
                 pill(operation)
             }
+            NSpacer()
             if isLoading {
                 NText("reading status", tone: .faint, size: .small)
             }

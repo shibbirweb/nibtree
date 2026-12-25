@@ -16,7 +16,12 @@ if CommandLine.arguments.contains("--check") {
 }
 
 let application = NSApplication.shared
+let pictures = Pictures.asked()
 let appDelegate = AppDelegate()
-application.delegate = appDelegate
+if let pictures {
+    application.delegate = pictures
+} else {
+    application.delegate = appDelegate
+}
 application.setActivationPolicy(.regular)
 application.run()

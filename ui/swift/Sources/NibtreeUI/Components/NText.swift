@@ -128,11 +128,13 @@ public struct NText: View {
             NSelectableText(
                 text: shown, font: font, line: line, kerning: kerning, tone: resolvedTone.token, truncate: truncate,
                 tabular: tabular, strike: strike)
+                .layoutValue(key: NShortens.self, value: truncate)
         } else {
             NTextCanvas(
                 spec: NTextSpec(
                     text: shown, font: font, kerning: kerning, tabular: tabular, truncate: truncate, line: line,
                     tone: resolvedTone.token, strike: strike, keepsWords: true))
+                .layoutValue(key: NShortens.self, value: truncate)
                 // Read as its text: the canvas itself has no accessibility of its own.
                 .accessibilityLabel(content)
         }

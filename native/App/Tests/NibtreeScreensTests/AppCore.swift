@@ -6,8 +6,6 @@ enum AppCore {
     private static let environment = ProcessInfo.processInfo.environment
     /// The folder of `make-messy-demo.sh`, which CI makes.
     static let messyDemo: String? = environment["NIBTREE_MESSY_DEMO"]
-    /// Where the pictures of the window go; without it they are drawn and dropped.
-    static let pictures: String? = environment["NIBTREE_PICTURES"]
 
     private static let started: Result<CoreClient, any Error> = Result {
         let home = FileManager.default.temporaryDirectory

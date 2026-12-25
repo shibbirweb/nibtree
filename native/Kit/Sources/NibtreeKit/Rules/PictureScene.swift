@@ -1,0 +1,117 @@
+/// One screen that CI draws with the native app and with the current one (`native/scenes/<name>.json`). The current
+/// app's side reads the same file in `native/scripts/pictures/scenes.ts`: a word added here is added there too.
+public struct PictureScene: Decodable, Equatable, Sendable {
+    /// Which demo folder of `native/scripts/make-demos.sh`.
+    public enum Demo: String, Decodable, Sendable {
+        case clean
+        case messy
+
+        /// The folder's name.
+        public var folderName: String { "\(rawValue) demo" }
+    }
+
+    /// What a step folds or opens.
+    public enum Fold: Equatable, Sendable {
+        /// The list of repositories without changes.
+        case cleanRepositories
+        /// A repository, by its path in the open folder.
+        case repository(String)
+        case group(ChangeGroup, repository: String)
+    }
+
+    /// What is done before the picture. A step acts on the app's state; none sends a click or a key to the system.
+    public enum Step: Equatable, Sendable {
+        /// Opens another folder of the demo, by its path in it.
+        case openFolder(String)
+        case selectFile(FileSelection)
+        case fold(Fold)
+        case resize(width: Int, height: Int)
+    }
+
+    public let demo: Demo
+    /// The folder that is opened, by its path in the demo; empty for the demo itself.
+    public let folder: String
+    /// The window's content in points.
+    public let width: Int
+    public let height: Int
+    public let steps: [Step]
+    /// A text that must be on the screen, so that a picture of the wrong thing is an error.
+    public let waitFor: String
+    /// What the current app shows here and this one does not yet, for the report.
+    public let missing: [String]
+}
+
+extension PictureScene.Step: Decodable {
+    private enum Key: String, CodingKey {
+        case action = "do"
+        case folder, repository, path, area, group, width, height
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: Key.self)
+        let action = try values.decode(String.self, forKey: .action)
+        switch action {
+        case "openFolder":
+            self = .openFolder(try values.decode(String.self, forKey: .folder))
+        case "selectFile":
+            self = .selectFile(
+                FileSelection(
+                    repoRoot: try values.decode(String.self, forKey: .repository),
+                    path: try values.decode(String.self, forKey: .path),
+                    area: try values.decode(ChangeArea.self, forKey: .area)))
+        case "fold":
+            self = .fold(try Self.fold(values))
+        case "resize":
+            self = .resize(
+                width: try values.decode(Int.self, forKey: .width),
+                height: try values.decode(Int.self, forKey: .height))
+        default:
+            throw DecodingError.dataCorruptedError(
+                forKey: .action, in: values, debugDescription: "There is no step \"\(action)\"")
+        }
+    }
+
+    private static func fold(_ values: KeyedDecodingContainer<Key>) throws -> PictureScene.Fold {
+        guard let word = try values.decodeIfPresent(String.self, forKey: .group) else {
+            return .repository(try values.decode(String.self, forKey: .repository))
+        }
+        if word == "clean" {
+            return .cleanRepositories
+        }
+        guard let group = ChangeGroup(rawValue: word) else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .group, in: values, debugDescription: "There is no group \"\(word)\"")
+        }
+        return .group(group, repository: try values.decode(String.self, forKey: .repository))
+    }
+}
+
+/// Why a scene has no picture.
+public struct SceneProblem: Error, Equatable, CustomStringConvertible, Sendable {
+    public let description: String
+
+    public init(_ description: String) {
+        self.description = description
+    }
+}
+
+/// `--pictures <scenes> <demos> <out>`: draw every scene and end.
+public struct PictureArguments: Equatable, Sendable {
+    public let scenesFolder: String
+    public let demosFolder: String
+    public let outFolder: String
+
+    /// Nil when the program was not started for pictures. `arguments` begins with the program's own path.
+    public init?(_ arguments: [String], workingFolder: String) throws {
+        guard let index = arguments.firstIndex(of: "--pictures") else {
+            return nil
+        }
+        let folders = arguments[(index + 1)...].map { FilePath.absolute($0, in: workingFolder) }
+        guard folders.count == 3 else {
+            throw SceneProblem("--pictures needs three folders: the scenes, the demos and where the pictures go")
+        }
+        scenesFolder = folders[0]
+        demosFolder = folders[1]
+        outFolder = folders[2]
+    }
+}

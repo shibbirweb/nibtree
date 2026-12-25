@@ -1,0 +1,71 @@
+import Foundation
+import Testing
+
+@testable import NibtreeKit
+
+@Suite("Picture scenes")
+struct PictureSceneTests {
+    private func scene(_ steps: String) throws -> PictureScene {
+        let json = """
+            {"demo": "messy", "folder": "", "width": 1400, "height": 880, "steps": [\(steps)],
+             "waitFor": "atlas", "missing": ["the log"]}
+            """
+        return try CoreJSON.decode(PictureScene.self, from: Data(json.utf8))
+    }
+
+    @Test("reads every step")
+    func steps() throws {
+        let scene = try scene(
+            """
+            {"do": "openFolder", "folder": "apps/web"},
+            {"do": "selectFile", "repository": "", "path": "src/a.ts", "area": "staged"},
+            {"do": "fold", "group": "clean"}, {"do": "fold", "repository": "apps/api"},
+            {"do": "fold", "repository": "apps/api", "group": "unstaged"},
+            {"do": "resize", "width": 960, "height": 600}
+            """)
+        #expect(
+            scene.steps == [
+                .openFolder("apps/web"),
+                .selectFile(FileSelection(repoRoot: "", path: "src/a.ts", area: .staged)),
+                .fold(.cleanRepositories), .fold(.repository("apps/api")),
+                .fold(.group(.unstaged, repository: "apps/api")), .resize(width: 960, height: 600),
+            ])
+        #expect(scene.demo.folderName == "messy demo")
+        #expect(scene.missing == ["the log"])
+    }
+
+    @Test(
+        "refuses a step or a group it does not know",
+        arguments: [#"{"do": "fly"}"#, #"{"do": "fold", "group": "x"}"#])
+    func unknownWords(step: String) {
+        #expect(throws: DecodingError.self) {
+            try scene(step)
+        }
+    }
+
+    @Test("reads the scenes of the repository")
+    func files() throws {
+        let native = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let folder = native.appendingPathComponent("scenes", isDirectory: true)
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "json" }
+        #expect(files.count >= 2)
+        for file in files {
+            let scene = try CoreJSON.decode(PictureScene.self, from: Data(contentsOf: file))
+            #expect(!scene.waitFor.isEmpty, "\(file.lastPathComponent)")
+        }
+    }
+
+    @Test("the arguments: three folders after --pictures, or none of it")
+    func arguments() throws {
+        #expect(try PictureArguments(["app", "/work"], workingFolder: "/here") == nil)
+        let given = try PictureArguments(["app", "--pictures", "scenes", "/demos", "out"], workingFolder: "/here")
+        #expect(given?.scenesFolder == "/here/scenes")
+        #expect(given?.demosFolder == "/demos")
+        #expect(given?.outFolder == "/here/out")
+        #expect(throws: SceneProblem.self) {
+            try PictureArguments(["app", "--pictures", "scenes"], workingFolder: "/here")
+        }
+    }
+}

@@ -1,0 +1,144 @@
+// The screens that are drawn with both apps: native/scenes/<name>.json. The native app reads the same files in
+// native/Kit/Sources/NibtreeKit/Rules/PictureScene.swift: a word added here is added there too.
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+export const THEMES = ["light", "dark"] as const;
+export type Theme = (typeof THEMES)[number];
+
+const DEMOS = ["clean", "messy"] as const;
+const AREAS = ["staged", "unstaged"] as const;
+const GROUPS = ["clean", "conflicts", "staged", "unstaged"] as const;
+
+type Area = (typeof AREAS)[number];
+export type FoldGroup = (typeof GROUPS)[number];
+
+/** What is done before the picture. A repository is named by its path in the open folder. */
+export type SceneStep =
+  | { do: "openFolder"; folder: string }
+  | { do: "selectFile"; repository: string; path: string; area: Area }
+  /** `group` alone is `clean`, the repositories without changes; `repository` alone is all of it. */
+  | { do: "fold"; repository: string | null; group: FoldGroup | null }
+  | { do: "resize"; width: number; height: number };
+
+export interface Scene {
+  name: string;
+  demo: (typeof DEMOS)[number];
+  /** The folder that is opened, by its path in the demo; empty for the demo itself. */
+  folder: string;
+  /** The window's content in points. */
+  width: number;
+  height: number;
+  steps: SceneStep[];
+  /** A text that must be on the screen. */
+  waitFor: string;
+  /** What the current app shows here and the native one does not yet, for the report. */
+  missing: string[];
+}
+
+type Json = Record<string, unknown>;
+
+/** Reads the fields of one JSON object, and names the scene when one is wrong. */
+class Fields {
+  constructor(
+    private readonly place: string,
+    private readonly data: Json,
+    known: string[],
+  ) {
+    const extra = Object.keys(data).filter((key) => !known.includes(key));
+    if (extra.length > 0) {
+      this.fail(`does not know ${extra.join(", ")}`);
+    }
+  }
+
+  fail(problem: string): never {
+    throw new Error(`${this.place} ${problem}`);
+  }
+
+  text(key: string): string {
+    const value = this.data[key];
+    return typeof value === "string" ? value : this.fail(`needs a text "${key}"`);
+  }
+
+  size(key: string): number {
+    const value = this.data[key];
+    return typeof value === "number" && Number.isInteger(value) && value > 0
+      ? value
+      : this.fail(`needs a whole number "${key}"`);
+  }
+
+  list(key: string): unknown[] {
+    const value = this.data[key];
+    return Array.isArray(value) ? value : this.fail(`needs a list "${key}"`);
+  }
+
+  oneOf<Word extends string>(key: string, words: readonly Word[]): Word {
+    const value = this.text(key);
+    return words.find((word) => word === value) ?? this.fail(`has no "${key}" called "${value}"`);
+  }
+}
+
+function object(value: unknown): Json {
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Json) : {};
+}
+
+function parseStep(place: string, value: unknown): SceneStep {
+  const data = object(value);
+  const fields = (...keys: string[]) => new Fields(place, data, ["do", ...keys]);
+  switch (data.do) {
+    case "openFolder":
+      return { do: "openFolder", folder: fields("folder").text("folder") };
+    case "selectFile": {
+      const step = fields("repository", "path", "area");
+      return {
+        do: "selectFile",
+        repository: step.text("repository"),
+        path: step.text("path"),
+        area: step.oneOf("area", AREAS),
+      };
+    }
+    case "fold": {
+      const step = fields("repository", "group");
+      const group = data.group === undefined ? null : step.oneOf("group", GROUPS);
+      return { do: "fold", repository: group === "clean" ? null : step.text("repository"), group };
+    }
+    case "resize": {
+      const step = fields("width", "height");
+      return { do: "resize", width: step.size("width"), height: step.size("height") };
+    }
+    default:
+      throw new Error(`${place} has no step called "${String(data.do)}"`);
+  }
+}
+
+export function parseScene(name: string, value: unknown): Scene {
+  const place = `Scene ${name}`;
+  const keys = ["demo", "folder", "width", "height", "steps", "waitFor", "missing"];
+  const fields = new Fields(place, object(value), keys);
+  const missing = fields.list("missing");
+  const waitFor = fields.text("waitFor");
+  if (waitFor === "") {
+    fields.fail("waits for nothing");
+  }
+  return {
+    name,
+    demo: fields.oneOf("demo", DEMOS),
+    folder: fields.text("folder"),
+    width: fields.size("width"),
+    height: fields.size("height"),
+    steps: fields.list("steps").map((step, index) => parseStep(`${place}, step ${index + 1},`, step)),
+    waitFor,
+    missing: missing.map((words) => (typeof words === "string" ? words : fields.fail("has a missing that is no text"))),
+  };
+}
+
+export function readScenes(folder: string): Scene[] {
+  const names = readdirSync(folder)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => file.slice(0, -".json".length))
+    .sort();
+  if (names.length === 0) {
+    throw new Error(`No scenes in ${folder}`);
+  }
+  return names.map((name) => parseScene(name, JSON.parse(readFileSync(join(folder, `${name}.json`), "utf8"))));
+}

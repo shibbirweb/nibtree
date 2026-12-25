@@ -132,6 +132,7 @@ src-tauri/
     ├── images.rs           local images for the Markdown preview as data URLs
     ├── media.rs            image and PDF types and size limits for the previews
     ├── preview_scheme.rs   the gmpreview URL scheme that streams previews to the web view
+    ├── watch_events.rs     the system's file watcher, without what macOS tells too late
     ├── watcher.rs          debounced file watching, repo-changed and workspace-changed
     ├── config.rs           ~/.nibtree/settings.json and state.json, atomic writes
     ├── workspace_file.rs   .nibtree-workspace and .code-workspace files

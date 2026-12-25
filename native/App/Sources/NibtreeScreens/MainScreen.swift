@@ -6,12 +6,17 @@ import SwiftUI
 /// and the status bar.
 public struct MainScreen: View {
     private let store: WorkspaceStore
+    private let changes: ChangesStore
     private let chrome: WindowChrome
     private let openFolder: () -> Void
 
     /// `openFolder` asks for a folder and opens it.
-    public init(store: WorkspaceStore, chrome: WindowChrome = WindowChrome(), openFolder: @escaping () -> Void = {}) {
+    public init(
+        store: WorkspaceStore, changes: ChangesStore = ChangesStore(), chrome: WindowChrome = WindowChrome(),
+        openFolder: @escaping () -> Void = {}
+    ) {
         self.store = store
+        self.changes = changes
         self.chrome = chrome
         self.openFolder = openFolder
     }
@@ -27,7 +32,7 @@ public struct MainScreen: View {
             },
             sidebar: {
                 if isOpen {
-                    ChangesPanel(store: store)
+                    ChangesPanel(store: store, changes: changes)
                 }
             },
             editor: { EditorArea(store: store, openFolder: openFolder) },
@@ -36,6 +41,7 @@ public struct MainScreen: View {
         // The window's title bar is clear and lies over the shell, which draws up to the top edge.
         .ignoresSafeArea()
         .nibtreeTheme()
+        .environment(\.nibtreeStill, chrome.isStill)
     }
 }
 
@@ -46,7 +52,12 @@ public final class WindowChrome {
     /// The window's own buttons are over the header; in full screen they are not.
     public internal(set) var controlsInBar = true
 
-    public init() {}
+    /// Nothing moves or fades: the window is drawn for a picture.
+    let isStill: Bool
+
+    public init(isStill: Bool = false) {
+        self.isStill = isStill
+    }
 }
 
 /// Something that went wrong, over the panels until it works again or is closed.
@@ -67,6 +78,13 @@ private struct EditorArea: View {
     let openFolder: () -> Void
 
     var body: some View {
+        NStack(gap: .none, grow: true, surface: .editor) {
+            content
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if let folderPath = store.openingFolder {
             NEmptyState(
                 title: OpeningProgress.title(folderPaths: [folderPath]), hint: "Looking for repositories...",

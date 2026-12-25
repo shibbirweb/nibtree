@@ -44,7 +44,8 @@ Chromium, which is how the Git Remotes bug below was found on a Mac.
 | File | What it holds |
 | --- | --- |
 | `scripts/ui-test.ts` | Options, the group list, the run and the summary |
-| `scripts/ui-test/workspace.ts` | `Workspace`: the repositories, the home folder, the server and plain git |
+| `scripts/ui-test/workspace.ts` | `Workspace`: the repositories, the home folder and plain git |
+| `scripts/ui-test/server.ts` | Starts `nibtree-browser` on a folder and gives its address |
 | `scripts/ui-test/harness.ts` | `Group`: the page, `menu`, `press`, `expect`, `until` |
 | `scripts/ui-test/sync.ts` | Commit, Fetch, Pull, Push, Force Push, Update Project, remotes |
 | `scripts/ui-test/branches.ts` | Branches, tags, Merge, Rebase, Interactive Rebase, Cherry-Pick, Reset, Undo |

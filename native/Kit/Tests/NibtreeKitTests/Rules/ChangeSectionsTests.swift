@@ -148,6 +148,18 @@ struct ChangeSectionsTests {
         #expect(ids(Array(clean.prefix(3))).count == 5)
     }
 
+    @Test("a folded repository keeps its heading, and one repository alone cannot be folded")
+    func foldedRepository() {
+        var layout = ChangesLayout()
+        layout.toggleRepository(web.root)
+        #expect(!layout.isRepositoryOpen(web.root))
+        #expect(ids(sections, layout).filter { $0.contains("web") } == ["repository|/work/apps/web"])
+        #expect(ids(sections, layout).count == 5)
+        #expect(ids([sections[0]], layout) == ids([sections[0]]))
+        layout.toggleRepository(web.root)
+        #expect(ids(sections, layout) == ids(sections))
+    }
+
     @Test("one repository has no heading, and says when it is clean, but not before it was read")
     func oneRepository() {
         #expect(ids([sections[1]]).first == "unstaged|/work/apps/api")
@@ -163,8 +175,8 @@ struct ChangeSectionsTests {
     func operation() {
         let merging = RepoSection(repo: web, status: Samples.status([Samples.file("a.ts")], operation: .merge))
         let rows = ChangeRow.rows([merging, sections[1]], layout: ChangesLayout())
-        #expect(rows.first == .repository(web, changeCount: 1, operation: merging.status?.op))
-        #expect(rows.contains(.repository(api, changeCount: 2, operation: nil)))
+        #expect(rows.first == .repository(web, changeCount: 1, operation: merging.status?.op, isOpen: true))
+        #expect(rows.contains(.repository(api, changeCount: 2, operation: nil, isOpen: true)))
     }
 }
 

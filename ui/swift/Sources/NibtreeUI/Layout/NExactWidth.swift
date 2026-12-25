@@ -11,6 +11,12 @@ struct NStackGrows: LayoutValueKey {
     static let defaultValue = false
 }
 
+/// Set by a text with `truncate`: a row too narrow for its content shortens it, like a flex item with `min-width: 0`.
+/// Everything else in the row keeps its width.
+struct NShortens: LayoutValueKey {
+    static let defaultValue = false
+}
+
 /// Set with `NStackGrows` on a child that scrolls what does not fit: it may get less than its content's length, like
 /// `min-height: 0` with `overflow: auto`.
 struct NStackShrinks: LayoutValueKey {

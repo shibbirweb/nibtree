@@ -1,0 +1,14 @@
+{
+  "demo": "messy",
+  "folder": "states/a-repository-with-a-name-of-more-than-eighty-characters-that-no-header-or-menu-can-show-in-full",
+  "width": 960,
+  "height": 600,
+  "steps": [],
+  "waitFor": "a-repository-with-a-name",
+  "missing": [
+    "the buttons at both ends of the header, and the menus of its folder, repository and branch (parts 8, 10, 27)",
+    "Hide and the commit box layout in the panel's title (parts 10, 29), the commit box under the list (part 29)",
+    "the status bar's sync, notifications, links and memory (parts 12, 30, 63, 64)",
+    "the Navigation Bar over the editor and the empty editor's list of actions (parts 16, 27)"
+  ]
+}

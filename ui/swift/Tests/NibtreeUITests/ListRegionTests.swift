@@ -50,12 +50,13 @@ struct ListRegionTests {
     @Test("a lazy region takes the height on offer and makes only the rows near it")
     func lazy() {
         let log = Log()
-        let region = NListRegion(label: "Rows", paddingY: .xs, lazy: true) {
+        let region = NListRegion(label: "Rows", paddingY: .xs) {
             ForEach(0..<2000, id: \.self) { index in
                 let _ = log.made.insert(index)
                 NRow { NText("row \(index)") }
             }
         }
+        .lazy()
         #expect(size(region, room: 200).height == 200)
         let host = NSHostingView(rootView: region)
         host.frame = CGRect(x: 0, y: 0, width: 300, height: 200)

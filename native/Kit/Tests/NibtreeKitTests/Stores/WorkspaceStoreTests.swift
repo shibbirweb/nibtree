@@ -28,6 +28,17 @@ struct WorkspaceStoreTests {
         return false
     }
 
+    /// Writes a file into a repository until the store shows one: from then on the watcher works.
+    private func followsFile(in repoPath: String, _ store: WorkspaceStore) async throws -> Bool {
+        var number = 0
+        return try await follows {
+            number += 1
+            try RealCore.write("\(number)", to: "\(repoPath)/written.txt")
+        } until: {
+            store.statuses[repoPath]?.files.isEmpty == false
+        }
+    }
+
     // MARK: The messy demo
 
     @Test(
@@ -130,17 +141,74 @@ struct WorkspaceStoreTests {
         #expect(await eventually { store.repositories.isEmpty })
     }
 
+    #if os(macOS)
+    /// Linux watches a new folder a moment after it was made, so it can miss the `.git` in it (`repositoryOnDisk`).
+    @Test("a folder made together with its .git in one step, as a clone does, shows up")
+    func repositoryInOneStep() async throws {
+        let store = try makeStore()
+        defer { close(store) }
+        let folder = try await RealCore.newFolder(store.client)
+        let first = "\(folder)/first"
+        try runGit(["init", "-q", first])
+        await store.open(folderPath: folder)
+        #expect(store.repositories.map(\.name) == ["first"])
+        // The watcher is at work before the step that it must not miss.
+        #expect(try await followsFile(in: first, store))
+        try runGit(["init", "-q", "\(folder)/second é"])
+        #expect(await eventually { store.repositories.count == 2 })
+        let second = try #require(store.repositories.last)
+        #expect(second.relativePath.hasPrefix("second"))
+        #expect(await eventually { store.statuses[second.root] != nil })
+    }
+    #endif
+
     @Test("a folder that is deleted while it is open: the store says so by itself")
     func folderGone() async throws {
         let store = try makeStore()
         defer { close(store) }
         let repoPath = try await RealCore.newRepository(store.client)
         await store.open(folderPath: repoPath)
+        #expect(try await followsFile(in: repoPath, store))
         try FileManager.default.removeItem(atPath: repoPath)
         #expect(await eventually { store.problem != nil })
         await store.refresh()
         #expect(store.problem?.title == "Could not scan for repositories")
         #expect(store.problem?.detail == "Folder does not exist: \(repoPath)")
+    }
+
+    @Test("a folder that is deleted unnoticed: a window that becomes active says so, and also when it is back")
+    func folderGoneUnnoticed() async throws {
+        let store = try makeStore()
+        defer { close(store) }
+        let repoPath = try await RealCore.newRepository(store.client)
+        await store.open(folderPath: repoPath)
+        await store.windowBecameActive()
+        #expect(store.problems.isEmpty)
+        // At once, so that the watcher may miss it.
+        try FileManager.default.removeItem(atPath: repoPath)
+        await store.windowBecameActive()
+        #expect(store.problem?.title == "Could not scan for repositories")
+        #expect(store.problem?.detail == "Folder does not exist: \(repoPath)")
+        try FileManager.default.createDirectory(atPath: repoPath, withIntermediateDirectories: true)
+        let _: RepoInfo = try await store.client.call("init_repository", ["folderPath": repoPath])
+        await store.windowBecameActive()
+        #expect(await eventually { store.problems.isEmpty })
+        // It is watched again.
+        #expect(try await followsFile(in: repoPath, store))
+    }
+
+    @Test("a repository that is deleted unnoticed goes when the window becomes active")
+    func repositoryGoneUnnoticed() async throws {
+        let store = try makeStore()
+        defer { close(store) }
+        let folder = try await RealCore.newFolder(store.client)
+        let repoPath = "\(folder)/repo"
+        try runGit(["init", "-q", repoPath])
+        await store.open(folderPath: folder)
+        #expect(store.repositories.count == 1)
+        try FileManager.default.removeItem(atPath: repoPath)
+        await store.windowBecameActive()
+        #expect(await eventually { store.repositories.isEmpty && store.problems.isEmpty })
     }
 
     @Test("a folder that is not there, and a file")

@@ -46,6 +46,7 @@ mod terminal_memory;
 mod test_support;
 mod text_search;
 mod unsaved;
+mod watch_events;
 mod watcher;
 mod windows;
 mod workspace_file;
