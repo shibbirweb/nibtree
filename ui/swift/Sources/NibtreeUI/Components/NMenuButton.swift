@@ -41,6 +41,7 @@ public struct NMenuButton: View {
     }
 
     /// A picker in a header, with any views in a row as its words. The truncated ones shorten when room is short.
+    /// VoiceOver reads `label` instead of them.
     public init<Words: View>(
         items: [NMenuItem], label: String, icon: GMIconName, count: Int? = nil, disabled: Bool = false,
         isOpen: Binding<Bool>? = nil, @ViewBuilder words: () -> Words
@@ -90,6 +91,8 @@ public struct NMenuButton: View {
             ) {
                 words
             }
+            // The button itself only speaks words of its own.
+            .accessibilityLabel(label)
         } else if text.isEmpty {
             NIconButton(icon: icon, label: label, active: isOpen, disabled: disabled, action: toggle)
         } else {

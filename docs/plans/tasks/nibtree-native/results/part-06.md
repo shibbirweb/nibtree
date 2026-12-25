@@ -90,7 +90,8 @@ drawn on macOS:
 - What differs is in the scenes' `missing`: the header's buttons, the branch and buttons in a repository's row, the
   selected row's own buttons, the banner of the merge, the diff, and 2 to 6 points between the groups (G29).
 
-The library's own tests of this part (job L) have still not run on macOS; part 8 changes `ui/swift`, so its run has them.
+The library's own tests of this part (job L) have still not run on macOS. Part 8 changes `ui/swift`, so its run has
+them.
 
 Part 7 gave the step a limit of 15 minutes. After 5 minutes it prints where each thread stands (`sample`). The steps
 after it still run, so the pictures are drawn all the same.

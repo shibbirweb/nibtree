@@ -15,7 +15,8 @@ struct MainHeader: View {
             start: {
                 if let workspace = store.workspace {
                     NMenuButton(
-                        items: items(.workspace), label: "Workspace", icon: .folder, isOpen: isOpen(.workspace)
+                        items: items(.workspace), label: "Workspace \(workspace.name)", icon: .folder,
+                        isOpen: isOpen(.workspace)
                     ) {
                         NText(workspace.name, weight: .semibold, truncate: true)
                     }
@@ -34,11 +35,12 @@ struct MainHeader: View {
     }
 
     private var repositoryPicker: some View {
-        NMenuButton(
-            items: items(.repository), label: "Active repository", icon: .folderGit,
+        let name = store.activeRepository?.name ?? "Select repository"
+        return NMenuButton(
+            items: items(.repository), label: "Active repository \(name)", icon: .folderGit,
             count: store.repositories.count, isOpen: isOpen(.repository)
         ) {
-            NText(store.activeRepository?.name ?? "Select repository", truncate: true)
+            NText(name, truncate: true)
         }
         .help("Active repository: \(store.activeRepository?.root ?? "none")")
     }
