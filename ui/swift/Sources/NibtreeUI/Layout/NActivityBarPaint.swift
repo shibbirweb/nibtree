@@ -1,17 +1,24 @@
 import NibtreeTokens
 import SwiftUI
 
-/// The activity bar's drawing: its fill and line, then each entry in the box `NActivityBarPlaced` gives it.
-enum NActivityBarPaint {
+/// The activity bar's drawing: its fill and line, then each entry in the box the plan gives it.
+struct NActivityBarPaint {
     /// ActivityBar.svelte's `color-mix(in srgb, var(--accent) 12%, transparent)` behind the open button.
     static let activeShare = 0.12
+    /// The icon that is dragged, where it comes from.
+    static let liftedOpacity = 0.4
 
-    /// `bare`: on a rounded app shell's frame, with no fill or line of its own.
+    let entries: [NActivityEntry]
+    let plan: NActivityBarPlan
+    let active: String?
+    let hovered: Int?
+    let lifted: String?
+    let side: NActivityBarSide
+    /// On a rounded app shell's frame, with no fill or line of its own.
+    let bare: Bool
+
     @MainActor
-    static func draw(
-        entries: [NActivityEntry], placed: NActivityBarPlaced, active: String?, hovered: Int?, side: NActivityBarSide,
-        size: CGSize, bare: Bool, palette: Palette, scale: CGFloat, in cg: CGContext
-    ) {
+    func draw(size: CGSize, palette: Palette, scale: CGFloat, in cg: CGContext) {
         let line: CGFloat = bare ? 0 : 1
         if !bare {
             cg.setFillColor(palette.cgColor(.panelAlt))
@@ -21,8 +28,11 @@ enum NActivityBarPaint {
         }
         // The buttons are centered in the room the line leaves.
         let left = (side == .left ? 0 : line) + (size.width - line - GMActivityBarTokens.item) / 2
-        for (index, entry) in entries.enumerated() where placed.tops.indices.contains(index) {
-            let top = placed.tops[index]
+        if let top = plan.line {
+            drawDropLine(left: left, top: top, palette: palette, in: cg)
+        }
+        for (index, entry) in entries.enumerated() where plan.tops.indices.contains(index) {
+            let top = plan.tops[index]
             switch entry {
             case .spacer:
                 continue
@@ -37,10 +47,32 @@ enum NActivityBarPaint {
                 let box = CGRect(
                     x: left, y: top, width: GMActivityBarTokens.item, height: GMActivityBarTokens.item)
                 let on = item.active ?? (item.id == active)
-                button(item, box: box, on: on, hovered: index == hovered, side: side, palette: palette, scale: scale,
+                let isLifted = item.id == lifted
+                if isLifted {
+                    cg.saveGState()
+                    cg.setAlpha(Self.liftedOpacity)
+                    cg.beginTransparencyLayer(auxiliaryInfo: nil)
+                }
+                Self.button(
+                    item, box: box, on: on, hovered: index == hovered, side: side, palette: palette, scale: scale,
                     in: cg)
+                if isLifted {
+                    cg.endTransparencyLayer()
+                    cg.restoreGState()
+                }
             }
         }
+    }
+
+    /// Where the dragged icon lands.
+    @MainActor
+    private func drawDropLine(left: CGFloat, top: CGFloat, palette: Palette, in cg: CGContext) {
+        let height = GMActivityBarTokens.indicator
+        let corner = min(GMRadius.tiny, height / 2)
+        let line = CGRect(x: left, y: top, width: GMActivityBarTokens.item, height: height)
+        cg.addPath(CGPath(roundedRect: line, cornerWidth: corner, cornerHeight: corner, transform: nil))
+        cg.setFillColor(palette.cgColor(.accent))
+        cg.fillPath()
     }
 
     @MainActor

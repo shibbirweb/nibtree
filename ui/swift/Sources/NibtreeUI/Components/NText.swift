@@ -2,8 +2,8 @@ import NibtreeTokens
 import SwiftUI
 
 /// Text in a named text style, colored from the theme: the Swift side of ui/web `Text` (docs/components/Text.md).
-/// Same props as presets; `element`, `wrap`, `giveWay`, `hideAt` and `title` are about HTML and come later with the
-/// layouts that need them.
+/// Same props as presets; `element`, `wrap`, `giveWay` and `title` are about HTML and come later with the layouts that
+/// need them. With `hideAt` it goes when its `responsive` toolbar or stack gets that narrow.
 public struct NText: View {
     public enum Variant: String, CaseIterable, Sendable {
         case body, bodyStrong, label, hint, small, caption, sectionLabel, panelTab, title, heading, pageTitle
@@ -90,11 +90,12 @@ public struct NText: View {
     private let selectable: Bool
     private let tabular: Bool
     private let strike: Bool
+    private let hideAt: NNarrowStep?
 
     public init(
         _ content: String, variant: Variant = .body, tone: Tone? = nil, size: Size? = nil, weight: Weight? = nil,
         mono: Bool = false, truncate: Bool = false, selectable: Bool = false, tabular: Bool = false,
-        strike: Bool = false
+        strike: Bool = false, hideAt: NNarrowStep? = nil
     ) {
         self.content = content
         self.variant = variant
@@ -106,6 +107,7 @@ public struct NText: View {
         self.selectable = selectable
         self.tabular = tabular
         self.strike = strike
+        self.hideAt = hideAt
     }
 
     /// The tone shown: the one passed, else the style's own (`hint` is dim; the tokens name it by its color token,
@@ -119,20 +121,29 @@ public struct NText: View {
     }
 
     public var body: some View {
+        if let hideAt {
+            NStepsAside(at: hideAt) { shown }
+        } else {
+            shown
+        }
+    }
+
+    @ViewBuilder
+    private var shown: some View {
         let style = variant.style
         let font = NTypography.FontKey(style, size: size?.points ?? style.size, weight: weight?.fontWeight, mono: mono)
         let line = NTextMetrics.lineBox(font, lineHeight: style.lineHeight)
-        let shown = style.uppercase ? content.uppercased() : content
+        let words = style.uppercase ? content.uppercased() : content
         let kerning = style.letterSpacing * font.size
         if selectable {
             NSelectableText(
-                text: shown, font: font, line: line, kerning: kerning, tone: resolvedTone.token, truncate: truncate,
+                text: words, font: font, line: line, kerning: kerning, tone: resolvedTone.token, truncate: truncate,
                 tabular: tabular, strike: strike)
                 .layoutValue(key: NShortens.self, value: truncate)
         } else {
             NTextCanvas(
                 spec: NTextSpec(
-                    text: shown, font: font, kerning: kerning, tabular: tabular, truncate: truncate, line: line,
+                    text: words, font: font, kerning: kerning, tabular: tabular, truncate: truncate, line: line,
                     tone: resolvedTone.token, strike: strike, keepsWords: true))
                 .layoutValue(key: NShortens.self, value: truncate)
                 // Read as its text: the canvas itself has no accessibility of its own.

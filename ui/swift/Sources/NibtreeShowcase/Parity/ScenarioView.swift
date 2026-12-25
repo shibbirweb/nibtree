@@ -29,10 +29,13 @@ indirect enum ResolvedNode: Sendable {
         let paddingY: NSpacing?
         let align: NStackAlign
         let justify: NStackJustify
+        let wrap: Bool
         let grow: Bool
         let scroll: NStackScroll
         let surface: NStackSurface
         let line: NStackLine
+        let responsive: Bool
+        let hideAt: NNarrowStep?
     }
 
     struct TextProps: Sendable {
@@ -42,6 +45,7 @@ indirect enum ResolvedNode: Sendable {
         let size: NText.Size?
         let weight: NText.Weight?
         let mono, truncate, selectable, tabular, strike: Bool
+        let hideAt: NNarrowStep?
     }
 
     init(_ node: ScenarioNode) {
@@ -65,10 +69,12 @@ indirect enum ResolvedNode: Sendable {
                     paddingY: node.string("paddingY").flatMap(NSpacing.init(rawValue:)),
                     align: node.string("align").flatMap(NStackAlign.init(rawValue:)) ?? .stretch,
                     justify: node.string("justify").flatMap(NStackJustify.init(rawValue:)) ?? .start,
-                    grow: node.flag("grow"),
+                    wrap: node.flag("wrap"), grow: node.flag("grow"),
                     scroll: node.string("scroll").flatMap(NStackScroll.init(rawValue:)) ?? .none,
                     surface: node.string("surface").flatMap(NStackSurface.init(rawValue:)) ?? .none,
-                    line: node.string("line").flatMap(NStackLine.init(rawValue:)) ?? .none),
+                    line: node.string("line").flatMap(NStackLine.init(rawValue:)) ?? .none,
+                    responsive: node.flag("responsive"),
+                    hideAt: node.string("hideAt").flatMap(NNarrowStep.init(rawValue:))),
                 ResolvedNode.list(node.children))
         case "Text":
             let props = TextProps(
@@ -78,7 +84,8 @@ indirect enum ResolvedNode: Sendable {
                 size: node.string("size").flatMap(NText.Size.init(rawValue:)),
                 weight: node.string("weight").flatMap(NText.Weight.init(rawValue:)),
                 mono: node.flag("mono"), truncate: node.flag("truncate"), selectable: node.flag("selectable"),
-                tabular: node.flag("tabular"), strike: node.flag("strike"))
+                tabular: node.flag("tabular"), strike: node.flag("strike"),
+                hideAt: node.string("hideAt").flatMap(NNarrowStep.init(rawValue:)))
             // A Time in a Text takes the Text's style, as the web's inline span inherits it.
             if let child = node.children?.first, case .time(let time, _)? = LayoutNode(child) {
                 self = .layout(.time(time, words: props))
@@ -139,8 +146,9 @@ struct ScenarioView: View {
         case .stack(let props, let children):
             NStack(
                 direction: props.direction, gap: props.gap, padding: props.padding, paddingX: props.paddingX,
-                paddingY: props.paddingY, align: props.align, justify: props.justify, grow: props.grow,
-                scroll: props.scroll, surface: props.surface, line: props.line
+                paddingY: props.paddingY, align: props.align, justify: props.justify, wrap: props.wrap,
+                grow: props.grow, scroll: props.scroll, surface: props.surface, line: props.line,
+                responsive: props.responsive, hideAt: props.hideAt
             ) {
                 ScenarioChildren.content(children)
             }
@@ -148,7 +156,7 @@ struct ScenarioView: View {
             NText(
                 props.content, variant: props.variant, tone: props.tone, size: props.size, weight: props.weight,
                 mono: props.mono, truncate: props.truncate, selectable: props.selectable, tabular: props.tabular,
-                strike: props.strike)
+                strike: props.strike, hideAt: props.hideAt)
         case .layout(let inner):
             inner.view
         case .actions(let inner):

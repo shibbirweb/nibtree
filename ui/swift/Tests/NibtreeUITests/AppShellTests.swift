@@ -169,6 +169,28 @@ struct AppShellTests {
         #expect(look.framed(true).radius == GMAppShellTokens.panelRadius)
     }
 
+    @Test("rounds the corners of any banner in the rounded look, and none in the flat one")
+    func anyBanner() throws {
+        #expect(try cornerIsRed(.flat))
+        #expect(try !cornerIsRed(.rounded))
+    }
+
+    /// Whether a red banner reaches into its own top left corner.
+    private func cornerIsRed(_ look: NAppShellStyle) throws -> Bool {
+        let shell = NAppShell(
+            look: look, banners: { Color(red: 1, green: 0, blue: 0).frame(height: 40) }, editor: { Color.clear }
+        )
+        .frame(width: 600, height: 300)
+        .nibtreeTheme()
+        let image = try #require(ImageRenderer(content: shell).cgImage)
+        let inset = look == .rounded ? Int(Self.gap) : 0
+        let picture = NSBitmapImageRep(cgImage: image)
+        let middle = try #require(picture.colorAt(x: 300, y: 20)?.usingColorSpace(.sRGB))
+        #expect(middle.redComponent > 0.9 && middle.greenComponent < 0.3)
+        let corner = try #require(picture.colorAt(x: inset, y: 0)?.usingColorSpace(.sRGB))
+        return corner.greenComponent < 0.3
+    }
+
     @Test("takes the room on offer, or its set height")
     func sizes() {
         let room = CGSize(width: 700, height: 600)

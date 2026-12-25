@@ -5,7 +5,7 @@ import SwiftUI
 /// ui/web `Pill` (docs/components/Pill.md). Tones tint the background with the color, `strong` makes the word bold,
 /// `border` adds a border in the word's color and `outline` is a small bordered flag (a setting's memory cost). Like
 /// the web's block in a flex box it is as wide as a column that stretches it and as tall as a row that does. The
-/// web's `title` is the caller's `.help(...)`; its `dotAt` comes with the responsive Stack and Toolbar.
+/// web's `title` is the caller's `.help(...)`. In a `responsive` toolbar or stack as narrow as `dotAt` it is a dot.
 public struct NPill: View {
     public enum Tone: String, CaseIterable, Sendable {
         case neutral, accent, success, warning, danger, selected
@@ -29,8 +29,12 @@ public struct NPill: View {
     private let spec: NTextSpec
     private let tone: Tone
     private let variant: Variant
+    private let dotAt: NNarrowStep?
 
-    public init(_ text: String, tone: Tone = .neutral, strong: Bool = false, variant: Variant = .fill) {
+    public init(
+        _ text: String, tone: Tone = .neutral, strong: Bool = false, variant: Variant = .fill,
+        dotAt: NNarrowStep? = nil
+    ) {
         let outline = variant == .outline
         let weight = outline ? GMFontWeight.medium : strong ? GMFontWeight.semibold : GMFontWeight.regular
         let font = NTypography.FontKey(
@@ -42,9 +46,18 @@ public struct NPill: View {
             line: NTextMetrics.lineBox(font, lineHeight: Double(line / font.size)), tone: tone.color, strike: false)
         self.tone = tone
         self.variant = variant
+        self.dotAt = dotAt
     }
 
     public var body: some View {
+        if let dotAt {
+            NTurnsToDot(at: dotAt, size: GMPillTokens.dotSize, color: tone.color, label: spec.text) { pill }
+        } else {
+            pill
+        }
+    }
+
+    private var pill: some View {
         NPillFrame(spec: spec, border: variant == .fill ? 0 : 1) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, box in
                 MainActor.assumeIsolated {

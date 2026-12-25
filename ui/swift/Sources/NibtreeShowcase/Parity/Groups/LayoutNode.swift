@@ -12,15 +12,15 @@ enum LayoutNode: Sendable {
     case appHeader(AppHeaderProps)
     case appShell(AppShellProps)
     case elementHost(ElementHostProps)
-    case divider(NDividerDirection, strong: Bool)
+    case divider(NDividerDirection, strong: Bool, hideAt: NNarrowStep?)
     case spacer
     case treeLine(NTreeLine.Position)
     /// A Time; `words` is the Text it sits in, whose style its words take.
     case time(TimeProps, words: ResolvedNode.TextProps?)
     case card(CardProps, children: [ResolvedNode])
     case toolbar(
-        variant: NToolbarVariant, label: String, placement: NToolbarPlacement, children: [ResolvedNode],
-        end: [ResolvedNode]?)
+        variant: NToolbarVariant, label: String, placement: NToolbarPlacement, responsive: Bool,
+        children: [ResolvedNode], end: [ResolvedNode]?)
     case grid(GridProps, children: [ResolvedNode])
     case pane(PaneProps, children: [ResolvedNode])
     case panelHeader(title: String, count: Int?, actions: [ResolvedNode]?)
@@ -115,7 +115,8 @@ enum LayoutNode: Sendable {
         case "Divider":
             self = .divider(
                 node.string("direction").flatMap(NDividerDirection.init) ?? .horizontal,
-                strong: node.flag("strong", default: true))
+                strong: node.flag("strong", default: true),
+                hideAt: node.string("hideAt").flatMap(NNarrowStep.init))
         case "Spacer":
             self = .spacer
         case "Time":
@@ -166,7 +167,8 @@ enum LayoutNode: Sendable {
                 variant: node.string("variant").flatMap(NToolbarVariant.init) ?? .tab,
                 label: node.string("label") ?? "",
                 placement: node.string("placement").flatMap(NToolbarPlacement.init) ?? .top,
-                children: ResolvedNode.list(node.children ?? []), end: node.slots?["end"].map { ResolvedNode.list($0) })
+                responsive: node.flag("responsive"), children: ResolvedNode.list(node.children ?? []),
+                end: node.slots?["end"].map { ResolvedNode.list($0) })
         case "Card":
             self = .card(
                 CardProps(
@@ -220,8 +222,8 @@ extension LayoutNode {
             props.view
         case .elementHost(let props):
             props.view
-        case .divider(let direction, let strong):
-            NDivider(direction: direction, strong: strong)
+        case .divider(let direction, let strong, let hideAt):
+            NDivider(direction: direction, strong: strong, hideAt: hideAt)
         case .spacer:
             NSpacer()
         case .treeLine(let position):
@@ -258,15 +260,17 @@ extension LayoutNode {
             NPane(label: props.label, width: props.width, side: props.side, line: props.line) {
                 ScenarioChildren(nodes: children)
             }
-        case .toolbar(let variant, let label, let placement, let children, let end):
+        case .toolbar(let variant, let label, let placement, let responsive, let children, let end):
             if let end {
-                NToolbar(variant: variant, label: label, placement: placement) {
+                NToolbar(variant: variant, label: label, placement: placement, responsive: responsive) {
                     ScenarioChildren(nodes: children)
                 } end: {
                     ScenarioChildren(nodes: end)
                 }
             } else {
-                NToolbar(variant: variant, label: label, placement: placement) { ScenarioChildren(nodes: children) }
+                NToolbar(variant: variant, label: label, placement: placement, responsive: responsive) {
+                    ScenarioChildren(nodes: children)
+                }
             }
         case .card(let props, let children):
             NCard(label: props.label, padded: props.padded, selected: props.selected, dim: props.dim) {
