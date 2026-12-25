@@ -107,7 +107,7 @@ struct WorkspaceStoreOrderTests {
         #expect(await eventually { player.store.loadingChanges == LoadingChanges(done: 1, total: 10) })
         player.holds = false
         player.held.forEach { player.answerStatus($0, files: 1) }
-        await opening.value
+        _ = await opening.value
         #expect(player.store.statuses.count == 10)
         #expect(player.store.changeCount == 5)
         #expect(player.store.loadingChanges == nil)
@@ -126,7 +126,7 @@ struct WorkspaceStoreOrderTests {
         player.holds = false
         await player.store.open(folderPath: "/b")
         player.answerStatus(late, files: 3)
-        await opening.value
+        _ = await opening.value
         #expect(player.store.folders.map(\.root) == ["/b"])
         #expect(Array(player.store.statuses.keys) == ["/b"])
         #expect(player.store.changeCount == 0)
@@ -149,7 +149,7 @@ struct WorkspaceStoreOrderTests {
         #expect(await eventually { player.held.count == 1 })
         #expect(player.argument("knownHash", of: player.held[0]) == "2")
         player.answer(player.held.removeFirst(), StatusSnapshot(hash: "2", status: nil))
-        await opening.value
+        _ = await opening.value
         #expect(player.held.isEmpty)
         #expect(player.store.changeCount == 2)
     }
@@ -202,7 +202,7 @@ struct WorkspaceStoreOrderTests {
         #expect(await eventually { player.held.count == 1 })
         player.store.close()
         player.answerStatus(player.held.removeFirst(), files: 1)
-        await opening.value
+        _ = await opening.value
         #expect(player.store.folders.isEmpty)
         #expect(player.store.repositories.isEmpty)
         #expect(player.store.statuses.isEmpty)
