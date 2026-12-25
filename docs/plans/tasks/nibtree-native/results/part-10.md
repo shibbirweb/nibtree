@@ -3,8 +3,10 @@
 ## Check list
 
 "Rule" is a kit test (job K, on Linux), "same file" one whose cases the current app reads too (job F), "real" one on the
-Rust core. "Window" is a test in job A and "library" one in job L: both run on macOS only, and this part did not wait for
-them. **Nothing in `native/App` or `ui/swift` was compiled yet, neither this part's code nor part 9's app.** "Scenes" are
+Rust core. "Window" is a test in job A and "library" one in job L: both run on macOS only, and this part did not wait
+for
+them. **Nothing in `native/App` or `ui/swift` was compiled yet, neither this part's code nor part 9's app.** "Scenes"
+are
 the current app's pictures (job S).
 
 - [x] Icons move to a slot, to a place in it and inside it; every icon is there once, whatever moves: rule.
@@ -12,13 +14,16 @@ the current app's pictures (job S).
 - [x] A panel shows, hides and switches; it opens on its icon's side and goes along with it: rule, same file.
 - [x] Every bar position with every panel, and from each to each other: rule.
 - [ ] The same on the screen: not checked, only the places of `shell-icons-moved` will be drawn, in job A.
-- [x] The words of the icon's menu, which lines are off, Reset Positions: rule. What they do to a window: window, not run.
+- [x] The words of the icon's menu, which lines are off, Reset Positions: rule. What they do to a window: window, not
+  run.
 - [x] Tooltips with their keys, custom ones too, badges, their colors and the dot: rule.
 - [ ] Every icon's name is one of the library's: window, not run.
-- [ ] Drag an icon inside a bar and to the other one, the line, an empty group, Escape: library, not run (the rules, with
+- [ ] Drag an icon inside a bar and to the other one, the line, an empty group, Escape: library, not run (the rules,
+  with
   points given by the test). With the mouse: by hand.
 - [ ] A right click on an icon opens its menu there: by hand.
-- [ ] The View menu's items for the bars, the sidebar and Changes, with check marks: rule for the marks; window, not run.
+- [ ] The View menu's items for the bars, the sidebar and Changes, with check marks: rule for the marks; window, not
+  run.
 - [x] A dragged edge is saved once, at its end: rule. Dragging it: by hand.
 - [x] Sizes and places after a restart, read again from the file: real.
 - [x] Two windows: open panels and sizes apart, the places of the icons in both: real.
