@@ -89,6 +89,11 @@ public final class WorkspaceStore {
         statuses.values.reduce(0) { $0 + $1.files.count }
     }
 
+    /// How many of them have conflicts.
+    public var conflictCount: Int {
+        statuses.values.reduce(0) { $0 + $1.files.filter(\.conflicted).count }
+    }
+
     /// The lines of a header menu as they are now. `recent` are the things that were open before.
     public func lines(of menu: HeaderMenu, recent: [RecentEntry] = []) -> [HeaderMenuLine] {
         guard let workspace else {

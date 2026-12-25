@@ -1,6 +1,6 @@
 {
   "about": "What both apps read from state.json, checked by settingsCases.test.ts and SettingsDataTests.swift.",
-  "later": ["activityLayout", "openTabs", "recentFileLists", "commitMessages"],
+  "later": ["openTabs", "recentFileLists", "commitMessages"],
   "defaults": {
     "recentFolders": [], "recentWorkspaces": [], "lastSession": [], "lastSessionFile": null,
     "recentWorkspaceFiles": [], "lastRunVersion": null, "skippedVersion": null, "activeRepos": {},
@@ -8,7 +8,11 @@
     "rightBarVisible": true, "diffSplitRatio": 0.5, "threePaneSplit": [0.3333333333333333, 0.6666666666666666],
     "mergeStackHeight": 0, "mergeStackRatio": 0.5, "leftPanel": "changes", "sidebarWidth": 260, "explorerWidth": 260,
     "commitInfoHeight": 260, "terminalHeight": 260, "terminalListWidth": 180, "changesListWidth": 320,
-    "changesListVisible": true, "markdownPreviewRatio": 0.5, "recentCommands": []
+    "changesListVisible": true, "markdownPreviewRatio": 0.5, "recentCommands": [],
+    "activityLayout": {
+      "left-top": ["changes", "branches", "log"], "left-bottom": ["scripts", "terminal"],
+      "right-top": ["files", "ai"], "right-bottom": ["notifications"]
+    }
   },
   "cases": [
     {"what": "an empty file", "file": {}, "reads": {}},
@@ -57,13 +61,59 @@
         "changesListWidth": "wide", "markdownPreviewRatio": "wide", "explorerOpen": "no", "leftBarVisible": "no",
         "rightBarVisible": "no", "changesListVisible": "no", "leftPanel": "nope", "rightPanel": 4,
         "lastSession": "/a", "lastSessionFile": 7, "recentWorkspaces": "x", "activeRepos": [],
-        "recentCommands": "git.push", "threePaneSplit": "wide", "lastRunVersion": 1
+        "recentCommands": "git.push", "threePaneSplit": "wide", "lastRunVersion": 1, "activityLayout": "left"
       },
       "reads": {}
     },
     {
       "what": "other panels", "file": {"leftPanel": "scripts", "rightPanel": "ai"},
       "reads": {"leftPanel": "scripts", "rightPanel": "ai"}
+    },
+    {
+      "what": "an icon on the other bar, whose open panel goes along",
+      "file": {
+        "activityLayout": {
+          "left-top": ["branches", "log"], "left-bottom": ["scripts", "terminal"],
+          "right-top": ["files", "changes", "ai"], "right-bottom": ["notifications"]
+        }
+      },
+      "reads": {
+        "activityLayout": {
+          "left-top": ["branches", "log"], "left-bottom": ["scripts", "terminal"],
+          "right-top": ["files", "changes", "ai"], "right-bottom": ["notifications"]
+        },
+        "leftPanel": null, "rightPanel": "changes"
+      }
+    },
+    {
+      "what": "a closed right side, whose panel is on the left now",
+      "file": {
+        "explorerOpen": false,
+        "activityLayout": {
+          "left-top": ["changes", "branches", "log"], "left-bottom": ["files", "scripts", "terminal"],
+          "right-top": ["ai"], "right-bottom": ["notifications"]
+        }
+      },
+      "reads": {
+        "explorerOpen": false, "rightPanel": "ai",
+        "activityLayout": {
+          "left-top": ["changes", "branches", "log"], "left-bottom": ["files", "scripts", "terminal"],
+          "right-top": ["ai"], "right-bottom": ["notifications"]
+        }
+      }
+    },
+    {
+      "what": "icons nobody knows, one twice and some left out",
+      "file": {
+        "activityLayout": {
+          "left-top": ["changes", "changes", "ghost", 4], "right-top": ["files"], "right-bottom": []
+        }
+      },
+      "reads": {}
+    },
+    {
+      "what": "a panel on the side its icon is not", "file": {"leftPanel": "files", "explorerOpen": false},
+      "reads": {"leftPanel": null}
     },
     {"what": "a split of three", "file": {"threePaneSplit": [0.2, 0.6]}, "reads": {"threePaneSplit": [0.2, 0.6]}},
     {"what": "a split that leaves a pane no room", "file": {"threePaneSplit": [0.6, 0.2]}, "reads": {}},

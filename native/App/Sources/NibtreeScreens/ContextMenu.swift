@@ -2,7 +2,7 @@ import NibtreeUI
 import SwiftUI
 
 /// The menu of a right click, at a point of the window (`src/lib/ui/menu.svelte.ts`). Each window has one at most.
-public struct ContextMenu: Identifiable {
+public struct WindowContextMenu: Identifiable {
     /// Another one each time, so that every menu starts fresh.
     public let id = UUID()
     let items: [NMenuItem]
@@ -15,7 +15,7 @@ public struct ContextMenu: Identifiable {
 extension WindowChrome {
     /// Opens a menu in place of the one that is open. One without items does not open.
     func openContextMenu(_ items: [NMenuItem], at point: CGPoint, byKeyboard: Bool = false) {
-        contextMenu = items.isEmpty ? nil : ContextMenu(items: items, point: point, byKeyboard: byKeyboard)
+        contextMenu = items.isEmpty ? nil : WindowContextMenu(items: items, point: point, byKeyboard: byKeyboard)
     }
 }
 

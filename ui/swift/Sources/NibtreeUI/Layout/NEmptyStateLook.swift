@@ -153,12 +153,20 @@ struct NEmptyStateFrame: Layout {
             heights.append(CGFloat(hint.lines.count) * spec.line.height)
             widest = max(widest, hint.width)
         }
-        // The action is as wide as its content, like a flex item centered across the column.
-        if let action = subviews.dropFirst().first?.sizeThatFits(.unspecified) {
+        if let action = subviews.dropFirst().first.map({ $0.sizeThatFits(Self.offer(to: $0, room: room)) }) {
             heights.append(action.height)
             widest = max(widest, action.width)
         }
         return (heights, widest)
+    }
+
+    /// The action is as wide as its content, like a flex item centered across the column, but no wider than the room,
+    /// where a row of buttons wraps.
+    private static func offer(to action: LayoutSubview, room: CGFloat?) -> ProposedViewSize {
+        guard let room, action.sizeThatFits(.unspecified).width > room else {
+            return .unspecified
+        }
+        return ProposedViewSize(width: room, height: nil)
     }
 
     private func height(_ heights: [CGFloat]) -> CGFloat {
@@ -198,7 +206,8 @@ struct NEmptyStateFrame: Layout {
         subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
         if subviews.count > 1 {
             let spot = CGPoint(x: bounds.midX, y: bounds.minY + next())
-            subviews[1].place(at: spot, anchor: .top, proposal: .unspecified)
+            let room = max(0, bounds.width - 2 * insets.width)
+            subviews[1].place(at: spot, anchor: .top, proposal: Self.offer(to: subviews[1], room: room))
         }
     }
 }

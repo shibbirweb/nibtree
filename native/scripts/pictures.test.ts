@@ -45,6 +45,12 @@ describe("scenes", () => {
     expect(scene().settings).toEqual({});
   });
 
+  it("closes the right side unless the scene's layout opens it", () => {
+    expect(scene().state).toEqual({ explorerOpen: false });
+    const layout = { explorerOpen: true, sidebarWidth: 900 };
+    expect(parseScene("changes", { ...DATA, layout }).state).toEqual(layout);
+  });
+
   it("names the scene and the step that is wrong", () => {
     expect(() => scene([{ do: "fly" }])).toThrow('Scene changes, step 1, has no step called "fly"');
     expect(() => scene([{ do: "fold", group: "other" }])).toThrow('has no "group" called "other"');

@@ -20,13 +20,13 @@ The brackets hold the state, the library part that reported it, and the part her
 - G08 (part done; from part 13, 23; `NRow` closed in part 5, `NToolbar` in part 17): `NRow` shortens an
   `NText(truncate:)` since part 5, each in proportion to its width. Left: `NToolbar`, whose first long name is a file's,
   and the web's `giveWay` (a text that shortens before the others), for a repository's path in its row (part 28).
-- G09 (open; from the wiki; closed in part 10): `hideAt` and `dotAt` (narrow windows) are missing in `NStack`,
-  `NToolbar` and `NDivider`.
+- G09 (closed in part 10, its tests not run on macOS yet; from the wiki): `responsive` in `NStack` and `NToolbar`, with
+  `hideAt` in `NStack`, `NText`, `NBadge` and `NDivider` and `dotAt` in `NBadge` and `NPill`. `ImageRenderer` draws only
+  the first frame, before a bar knows its width, so the scenarios show wide bars and a test shows a narrow one.
 - G10 (open; from part 38; closed in part 4): `NAppHeader` is in a real window since part 4, and a test holds the window
   buttons in place. Left, by hand for the owner (milestone 1): moving the window by the header, its double click (once,
   not twice: AppKit's own title bar lies over the header), and full screen.
-- G11 (open; from part 39; closed in part 10): `NAppShell`: a banner that is not an `NNotice` must round its own
-  corners.
+- G11 (closed in part 10, its test not run on macOS yet; from part 39): `NAppShell` rounds every banner itself.
 - G12 (open; from part 20; closed in part 15): The drag ghost of `NTree` is cut off by the side panel.
 - G13 (open; from part 35; closed in part 16): `NEditorTab` takes no keyboard focus.
 - G14 (open; from part 37; closed in part 18): `NSplitGrid.onFocus` may not hear an AppKit editor that gets the
@@ -59,8 +59,10 @@ The brackets hold the state, the library part that reported it, and the part her
   so.
 - G29 (open; from part 4; closed in part 28): A lazy `NListRegion` (`lazy`, new in part 4) has no room between its
   sections (`NStackMargin` counts only in the plain one), where the current app has 2 to 6 points.
-- G30 (open; from part 8; closed in part 10): `NStack` has no `wrap`, so the two buttons of an empty Changes panel do
-  not go under each other in a narrow panel.
+- G30 (closed in part 10, its scenarios not run on macOS yet; from part 8): `NStack` has `wrap`, and an `NEmptyState`
+  gives its buttons no more than its own width.
+- G31 (closed in part 10, its tests not run on macOS yet; from part 10): `NActivityBar` could not move its icons. It has
+  `movable`, `onMove` and `onContextMenu` now. The library, like the web's, has no icon that is off.
 
 ## Likely bugs in the web components, copied so both match
 

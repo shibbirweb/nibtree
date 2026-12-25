@@ -10,9 +10,11 @@ public enum NStackLine: String, CaseIterable, Sendable { case none, top, bottom 
 public enum NStackScroll: String, CaseIterable, Sendable { case none, y, x, both }
 
 /// Lays out its children in a row or a column with a gap from the space tokens: the Swift side of ui/web `Stack`
-/// (docs/components/Stack.md). The web-only props (`element`, `role`, `label`, `responsive`, `hideAt`...) are left
-/// out; `wrap`, `shrink`, `width`, `maxHeight`, `maxWidth`, `height`, `sticky` and `busy` follow with the screens
-/// that use them.
+/// (docs/components/Stack.md). The web-only props (`element`, `role`, `label`...) are left out; `shrink`, `width`,
+/// `maxHeight`, `maxWidth`, `height`, `sticky` and `busy` follow with the screens that use them.
+///
+/// With `wrap` a row goes on in more lines when it is short of room. `responsive` measures the stack, so that what is
+/// inside can step aside with `hideAt` when it gets narrow, itself a stack too.
 public struct NStack<Content: View>: View {
     public typealias Direction = NStackDirection
     public typealias Align = NStackAlign
@@ -28,16 +30,20 @@ public struct NStack<Content: View>: View {
     private let paddingY: NSpacing?
     private let align: Align
     private let justify: Justify
+    private let wrap: Bool
     private let grow: Bool
     private let scroll: Scroll
     private let surface: Surface
     private let line: Line
+    private let responsive: Bool
+    private let hideAt: NNarrowStep?
     private let content: Content
 
     public init(
         direction: Direction = .column, gap: NSpacing = .md, padding: NSpacing = .none, paddingX: NSpacing? = nil,
-        paddingY: NSpacing? = nil, align: Align = .stretch, justify: Justify = .start, grow: Bool = false,
-        scroll: Scroll = .none, surface: Surface = .none, line: Line = .none, @ViewBuilder content: () -> Content
+        paddingY: NSpacing? = nil, align: Align = .stretch, justify: Justify = .start, wrap: Bool = false,
+        grow: Bool = false, scroll: Scroll = .none, surface: Surface = .none, line: Line = .none,
+        responsive: Bool = false, hideAt: NNarrowStep? = nil, @ViewBuilder content: () -> Content
     ) {
         self.direction = direction
         self.gap = gap
@@ -46,10 +52,13 @@ public struct NStack<Content: View>: View {
         self.paddingY = paddingY
         self.align = align
         self.justify = justify
+        self.wrap = wrap
         self.grow = grow
         self.scroll = scroll
         self.surface = surface
         self.line = line
+        self.responsive = responsive
+        self.hideAt = hideAt
         self.content = content()
     }
 
@@ -64,17 +73,39 @@ public struct NStack<Content: View>: View {
     }
 
     public var body: some View {
-        let layout = NStackLayout(
+        // One choice between a plain stack, as most are, and all the rest: SwiftUI pays for every nested one.
+        if scroll == .none, surface == .none, line == .none, !wrap, !responsive, hideAt == nil {
+            layout { content }.layoutValue(key: NStackGrows.self, value: grow)
+        } else if let hideAt {
+            NStepsAside(at: hideAt) { full }.layoutValue(key: NStackGrows.self, value: grow)
+        } else {
+            full.layoutValue(key: NStackGrows.self, value: grow)
+        }
+    }
+
+    private var layout: NStackLayout {
+        NStackLayout(
             axis: direction == .row ? .horizontal : .vertical, spacing: gap.points, align: align, justify: justify,
             insets: insets, fills: grow)
-        // One choice between a plain stack, as most are, and all the rest: SwiftUI pays for every nested one.
-        if scroll == .none, surface == .none, line == .none {
-            layout { content }.layoutValue(key: NStackGrows.self, value: grow)
+    }
+
+    @ViewBuilder
+    private var full: some View {
+        let chrome = NStackChrome(inner: inner, scroll: scroll, fill: surfaceToken, line: line)
+        if responsive {
+            chrome.modifier(NMeasuresBar(padding: insets.leading + insets.trailing))
         } else {
-            NStackChrome(
-                inner: layout { content }, scroll: scroll, fill: surfaceToken, line: line
-            )
-            .layoutValue(key: NStackGrows.self, value: grow)
+            chrome
+        }
+    }
+
+    /// A column with `wrap` has all the height it needs, so it never does.
+    @ViewBuilder
+    private var inner: some View {
+        if wrap, direction == .row {
+            NWrapLayout(spacing: gap.points, align: align, justify: justify, insets: insets) { content }
+        } else {
+            layout { content }
         }
     }
 

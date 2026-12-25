@@ -38,6 +38,20 @@ enum Stories {
                     box("Start")
                     box("End")
                 }
+                NText("row that wraps", variant: .sectionLabel)
+                NStack(direction: .row, gap: .xs, wrap: true) {
+                    ForEach(["main", "develop", "feature/login", "fix/crash", "release/1.0"], id: \.self) { branch in
+                        NButton(branch, size: .small, icon: .branch) {}
+                    }
+                }
+                .frame(width: 260)
+                NText("responsive: under 320 points the branch name goes", variant: .sectionLabel)
+                NStack(direction: .row, gap: .xs, align: .center, responsive: true) {
+                    NText("storefront", weight: .semibold)
+                    NText("feature/checkout", tone: .dim, size: .small, hideAt: .narrow)
+                    NBadge(count: 5, tone: .quiet, hideAt: .tiny)
+                }
+                .frame(width: 300)
                 NText("column on a panel surface, padding lg, line bottom", variant: .sectionLabel)
                 NStack(gap: .xs, padding: .lg, surface: .panel, line: .bottom) {
                     NText("First")

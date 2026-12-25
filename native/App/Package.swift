@@ -20,6 +20,7 @@ let package = Package(
             dependencies: [
                 .product(name: "NibtreeKit", package: "Kit"),
                 .product(name: "NibtreeUI", package: "swift"),
+                .product(name: "NibtreeTokens", package: "swift"),
             ]),
         .executableTarget(
             name: "NibtreeNative",

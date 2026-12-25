@@ -6,9 +6,11 @@ import SwiftUI
 /// statuses are read while a folder opens.
 struct MainStatusBar: View {
     let store: WorkspaceStore
+    var look = NStatusBarLook.flat
 
     var body: some View {
         NStatusBar(
+            look: look,
             start: {
                 if let repository = store.activeRepository {
                     NStatusItem(text: repository.name, icon: .folderGit)

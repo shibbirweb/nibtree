@@ -1,8 +1,3 @@
-/// A panel at the side of the window. Each opens on the side its icon is on.
-public enum SidePanel: String, SettingWord {
-    case changes, branches, scripts, files, ai, notifications
-}
-
 /// Where three panes side by side meet, as shares of their width.
 public struct ThreeSplit: Equatable, Sendable {
     public var first: Double
@@ -64,6 +59,8 @@ public struct WindowState: Equatable, Sendable {
     public var leftPanel: SidePanel?
     public var isLeftBarVisible: Bool
     public var isRightBarVisible: Bool
+    /// Where each icon of the bars is. All windows share it; what is open belongs to each.
+    public var activityLayout: ActivityLayout
     public var leftWidth: Double
     public var rightWidth: Double
     public var diffSplitRatio: Double
@@ -82,8 +79,8 @@ public struct WindowState: Equatable, Sendable {
     /// The last one first.
     public var recentCommands: [String]
 
-    /// As they were read, for the parts of the plan that check and change them: `activityLayout` (part 10, which also
-    /// moves an open panel to the side of its icon), `openTabs` (16), `recentFileLists` (25), `commitMessages` (29).
+    /// As they were read, for the parts of the plan that check and change them: `openTabs` (16), `recentFileLists` (25),
+    /// `commitMessages` (29).
     public var later: [String: JSONValue]
     var unknown: [String: JSONValue]
 
@@ -93,15 +90,15 @@ public struct WindowState: Equatable, Sendable {
 }
 
 extension WindowState {
-    static let laterKeys: Set<String> = ["activityLayout", "openTabs", "recentFileLists", "commitMessages"]
+    static let laterKeys: Set<String> = ["openTabs", "recentFileLists", "commitMessages"]
     /// Every key of `state.json` this version knows.
     static let keys: Set<String> = laterKeys.union([
         "recentWorkspaces", "lastSession", "lastSessionFile", "recentWorkspaceFiles", "lastRunVersion",
         "skippedVersion", "recentFolders", "recentRepos", "activeRepos", "activeRepoAuto", "scriptNodeVersions",
-        "explorerOpen", "rightPanel", "leftBarVisible", "rightBarVisible", "diffSplitRatio", "threePaneSplit",
-        "mergeStackHeight", "mergeStackRatio", "leftPanel", "sidebarWidth", "explorerWidth", "commitInfoHeight",
-        "terminalHeight", "terminalListWidth", "changesListWidth", "changesListVisible", "markdownPreviewRatio",
-        "recentCommands",
+        "explorerOpen", "rightPanel", "leftBarVisible", "rightBarVisible", "activityLayout", "diffSplitRatio",
+        "threePaneSplit", "mergeStackHeight", "mergeStackRatio", "leftPanel", "sidebarWidth", "explorerWidth",
+        "commitInfoHeight", "terminalHeight", "terminalListWidth", "changesListWidth", "changesListVisible",
+        "markdownPreviewRatio", "recentCommands",
     ])
     /// The keys each window keeps for itself: another window that changes them does not move this one's layout. The
     /// core alone writes `windows`.

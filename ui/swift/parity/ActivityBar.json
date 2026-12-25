@@ -86,7 +86,8 @@
             ],
             "active": "files",
             "label": "Right panels",
-            "side": "right"
+            "side": "right",
+            "movable": true
           }
         }
       ]

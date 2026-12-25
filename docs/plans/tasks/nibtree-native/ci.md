@@ -69,7 +69,8 @@ its folder to the tests in `NIBTREE_MESSY_DEMO`; without it those tests are skip
 
 A scene is `native/scenes/<name>.json`: `demo` (`clean` or `messy`), `folder` in it, `width`, `height`, `steps`,
 `waitFor` (a text that must be on the screen), `settings` (may be left out: what `settings.json` holds in
-both apps) and `missing` (what the native app does not have there yet, for the
+both apps), `layout` (may be left out: what `state.json` holds in both; without it the bars and the Changes panel show
+and the right side is closed) and `missing` (what the native app does not have there yet, for the
 report). Each is drawn light and dark, two pixels for a point. Steps:
 
 - `{"do": "openFolder", "folder": "apps/web"}`, by its path in the demo.
@@ -83,7 +84,7 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
 `webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a
-screen gets something, take its words out of `missing` and its panel out of what `webPictures.ts` closes. The demos come
+screen gets something, take its words out of `missing`. The demos come
 from `native/scripts/make-demos.sh`, with one date for every commit.
 
 ## Milestones

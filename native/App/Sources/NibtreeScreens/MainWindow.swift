@@ -206,14 +206,12 @@ public final class MainWindow: NSWindow {
         attachedSheet != nil || chrome.isShortcutsOpen
     }
 
-    /// What the menu bar's state is worked out from. The Changes list is always there until part 10.
+    /// What the menu bar's state is worked out from.
     var menuInputs: MenuInputs {
         var inputs = MenuInputs(settings.preferences)
         inputs.folderCount = store.folders.count
         inputs.repository = store.menuRepository
-        inputs.hasRecent = settings.state.hasRecent
-        inputs.shownPanels = [.changes]
-        inputs.isLeftSideOpen = true
+        inputs.read(settings.state)
         return inputs
     }
 

@@ -10,20 +10,15 @@ import { type Scene, type Theme, THEMES } from "./scenes";
 import { pictureAtRest } from "./settle";
 import { sceneFolder, WebSteps } from "./webSteps";
 
-/** What the native app has no switch for yet is off, and nothing is fetched or asked meanwhile. */
+/** Nothing is fetched or asked meanwhile. */
 function preferences(theme: Theme) {
   return {
     theme,
-    roundedPanels: false,
-    projectColorHeader: false,
     autoFetch: false,
     checkForUpdates: false,
     localHistoryEnabled: false,
   };
 }
-
-/** The panels the native app does not have yet are closed. */
-const LAYOUT = { leftPanel: "changes", explorerOpen: false, leftBarVisible: false, rightBarVisible: false };
 
 /**
  * The header as the desktop app has it: the browser version adds a row of menus, which is the system's menu bar on
@@ -52,7 +47,7 @@ function makeHome(scene: Scene, theme: Theme): string {
   const settings = join(home, ".nibtree-browser");
   mkdirSync(settings);
   writeFileSync(join(settings, "settings.json"), JSON.stringify({ ...preferences(theme), ...scene.settings }));
-  writeFileSync(join(settings, "state.json"), JSON.stringify(LAYOUT));
+  writeFileSync(join(settings, "state.json"), JSON.stringify(scene.state));
   return home;
 }
 

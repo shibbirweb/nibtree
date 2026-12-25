@@ -7,21 +7,25 @@ import SwiftUI
 struct ChangesPanel: View {
     let store: WorkspaceStore
     let changes: ChangesStore
+    let settings: SettingsStore
     @State private var region = NListRegionControl()
 
     var body: some View {
         NStack(gap: .none, grow: true) {
-            NPanelHeader(title: "Changes", count: store.changeCount > 0 ? store.changeCount : nil) {
-                NIconButton(
-                    icon: .refresh, label: "Refresh all", iconSize: .medium, size: .compact, title: "Refresh All",
-                    action: { refresh() })
+            NStack(responsive: true) {
+                NPanelHeader(title: "Changes", count: store.changeCount > 0 ? store.changeCount : nil) {
+                    NIconButton(
+                        icon: .refresh, label: "Refresh all", iconSize: .medium, size: .compact, title: "Refresh All",
+                        action: { refresh() })
+                    HidePanelButton(panel: .changes, settings: settings, label: "Hide changes")
+                }
             }
             if store.repositories.isEmpty {
                 NEmptyState(
                     title: "No git repository", hint: "Initialize one here, or scan again after adding one.",
                     icon: .folderGit, variant: .pane, iconStyle: .circle, iconTone: .accent, strong: true
                 ) {
-                    NStack(direction: .row, gap: .md, align: .center, justify: .center) {
+                    NStack(direction: .row, gap: .md, justify: .center, wrap: true) {
                         NButton(
                             "Initialize Repository", variant: .primary, size: .small, disabled: store.busy != nil,
                             action: { initialize() })

@@ -39,16 +39,21 @@ extension RealCoreTests {
         await two.load()
         #expect(one.preferences[Preferences.tabSize] == 8)
         one.set(Preferences.darkColorTheme, to: "dracula")
-        one.update { $0.leftWidth = 400 }
+        one.update { state in
+            state.leftWidth = 400
+            state.moveActivity(.scripts, to: .rightBottom, at: 0)
+        }
         two.set(Preferences.uiFontSize, to: 15)
         two.update { $0.recentFolders = ["/é"] }
         async let first: Void = one.flush()
         async let second: Void = two.flush()
         _ = await (first, second)
         #expect(await eventually { one.preferences == two.preferences && one.state.recentFolders == ["/é"] })
+        // Where the icons are is for all windows; which panels are open and how wide is each one's own.
+        #expect(await eventually { two.state.activityLayout == one.state.activityLayout })
+        #expect(two.state.activityLayout[.rightBottom] == [.scripts, .notifications])
         #expect(one.preferences[Preferences.uiFontSize] == 15)
         #expect(two.preferences[Preferences.darkColorTheme] == "dracula")
-        // The width of a panel is each window's own.
         #expect(two.state.leftWidth == 260)
 
         let file = try text(of: "settings.json")
@@ -61,6 +66,7 @@ extension RealCoreTests {
         await again.load()
         #expect(again.preferences == one.preferences)
         #expect(again.state.leftWidth == 400)
+        #expect(again.state.activityLayout == one.state.activityLayout)
         for (store, label) in [(one, "settings one"), (two, "settings two"), (again, "settings three")] {
             await store.close()
             client.releaseWindow(label)

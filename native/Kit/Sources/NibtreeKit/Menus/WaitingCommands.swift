@@ -4,7 +4,6 @@ extension CommandId {
     /// is in neither place.
     public static let waiting: [CommandId: Int] = {
         let parts: [(Int, [CommandId])] = [
-            (10, [.viewChanges, .viewSidebar, .viewLeftActivityBar, .viewRightActivityBar]),
             (12, [.viewNotifications, .viewDoNotDisturb]),
             (14, [.viewFilesPanel, .viewFileIconsOff, .viewFileIconsMinimal, .viewFileIconsMaterial]),
             (16, [.fileCloseTab, .fileReopenClosedTab, .windowNextTab, .windowPreviousTab, .windowPinTab]),

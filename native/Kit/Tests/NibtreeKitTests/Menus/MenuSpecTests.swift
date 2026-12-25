@@ -57,7 +57,8 @@ struct WaitingCommandsTests {
             .fileNewWindow, .fileOpenFolder, .fileOpenFolderNewWindow, .fileOpenWorkspace, .fileClearRecent,
             .fileAddFolder, .fileSaveWorkspace, .fileCloseFolder, .fileCloseWindow, .editUndo, .editRedo, .editDelete,
             .editSelectAll, .viewThemeLight, .viewThemeDark, .viewThemeSystem, .viewZoomIn, .viewZoomOut,
-            .viewZoomReset, .helpDocs, .helpShortcuts, .helpReleaseNotes, .helpStar,
+            .viewZoomReset, .viewChanges, .viewSidebar, .viewLeftActivityBar, .viewRightActivityBar, .helpDocs,
+            .helpShortcuts, .helpReleaseNotes, .helpStar,
         ]
         let waiting = Set(CommandId.waiting.keys)
         #expect(waiting.isDisjoint(with: working))
@@ -66,6 +67,6 @@ struct WaitingCommandsTests {
             !waiting.contains(id) && !working.contains(id) && !CommandId.leftOut.contains(id)
         }
         #expect(missing.isEmpty, "\(missing)")
-        #expect(CommandId.waiting.values.allSatisfy { (10...69).contains($0) })
+        #expect(CommandId.waiting.values.allSatisfy { (11...69).contains($0) })
     }
 }
