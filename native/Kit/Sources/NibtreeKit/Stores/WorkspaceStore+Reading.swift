@@ -1,7 +1,12 @@
 extension WorkspaceStore {
     /// The status of every repository, a few at once, and the branches of the active one.
     func readEverything(counting: Bool = false) async {
-        let (session, roots) = (self.session, repositories.map(\.root))
+        await read(repositories.map(\.root), counting: counting)
+    }
+
+    /// The same for some of them.
+    func read(_ roots: [String], counting: Bool = false) async {
+        let session = self.session
         if counting, !roots.isEmpty {
             loadingChanges = LoadingChanges(done: 0, total: roots.count)
         }
@@ -75,25 +80,34 @@ extension WorkspaceStore {
         }
     }
 
-    /// Looks for the repositories of the open folders. True when they are others than before; those are not read yet.
+    /// Looks for the repositories of the open folders. True when a folder has others than before, which are not read
+    /// yet.
     @discardableResult
     func findRepositories() async -> Bool {
         scans += 1
         let (session, scan) = (self.session, scans)
         do {
-            var found: [RepoInfo] = []
-            for folder in folders {
-                found += try await client.discoverRepositories(workspaceRoot: folder.root)
-            }
-            guard session == self.session, scan == scans else {
-                return false
+            var lists: [String: [RepoInfo]] = [:]
+            // A folder may come or go meanwhile, so it looks at them anew after each one.
+            while let folder = folders.first(where: { lists[$0.root] == nil }) {
+                lists[folder.root] = try await client.discoverRepositories(workspaceRoot: folder.root)
+                guard session == self.session, scan == scans else {
+                    return false
+                }
             }
             resolve(.scanning)
-            guard found != repositories else {
+            let scanned = folders.map { folder in
+                WorkspaceFolder(
+                    root: folder.root, name: folder.name,
+                    repositoryRoots: (lists[folder.root] ?? []).map(\.root))
+            }
+            let found = OpenWorkspace.union(folders.map { lists[$0.root] ?? [] })
+            guard scanned != folders || found != repositories else {
                 return false
             }
+            folders = scanned
             take(found)
-            await watch()
+            await watch(folders)
             return session == self.session
         } catch {
             if session == self.session, scan == scans {
@@ -103,12 +117,15 @@ extension WorkspaceStore {
         }
     }
 
-    /// The repositories as a scan found them: what is known of the ones that went away goes too.
-    private func take(_ found: [RepoInfo]) {
+    /// Takes these as the repositories: what is known of the ones that went away goes too. True when another one is
+    /// active now, whose branches are not read yet.
+    @discardableResult
+    func take(_ found: [RepoInfo]) -> Bool {
         let roots = Set(found.map(\.root))
         repositories = found
         statuses = statuses.filter { roots.contains($0.key) }
         statusHashes = statusHashes.filter { roots.contains($0.key) }
+        treeVersions = treeVersions.filter { roots.contains($0.key) }
         problems.removeAll { problem in
             if case .status(let repoRoot) = problem.source {
                 return !roots.contains(repoRoot)
@@ -117,10 +134,11 @@ extension WorkspaceStore {
         }
         if let active = found.first(where: { $0.root == activeRepository?.root }) {
             activeRepository = active
-        } else {
-            resolve(.branches)
-            pickActive()
+            return false
         }
+        resolve(.branches)
+        pickActive()
+        return true
     }
 
     private func isOpen(_ repoRoot: String, in session: Int) -> Bool {

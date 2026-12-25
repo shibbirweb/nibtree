@@ -72,7 +72,9 @@ public final class WindowController: NSObject, NSWindowDelegate {
     private func make(_ start: WindowStart) -> MainWindow {
         let window = MainWindow(named: AppInfo.name, client: client, windowLabel: start.label)
         window.place(at: start)
-        window.opener.focus = { [weak self] in self?.focus($0) }
+        window.opener.focus = { [weak self] in self?.focus($0) ?? false }
+        window.openNewWindow = { [weak self, weak window] in self?.openEmptyWindow(from: window) }
+        window.openFolderInNewWindow = { [weak self, weak window] in self?.chooseFolderForNewWindow(from: window) }
         window.delegate = self
         windows.append(window)
         tellPlace(of: window)
@@ -85,22 +87,25 @@ public final class WindowController: NSObject, NSWindowDelegate {
         guard !isQuitting, let opened = await window.opener.openWindow(content), !isQuitting else {
             return
         }
-        if opened.existing {
-            focus(opened.window.label)
-        } else {
+        if !opened.existing {
             await show([opened.window])
+        } else if !focus(opened.window.label) {
+            // A window of the last session that this start never made, as the core answered too late: it is made now.
+            await show([WindowStart(label: opened.window.label, open: content)])
         }
     }
 
-    /// Brings a window to the front, also out of the Dock.
-    public func focus(_ windowLabel: String) {
+    /// Brings a window to the front, also out of the Dock. False when there is no such window.
+    @discardableResult
+    public func focus(_ windowLabel: String) -> Bool {
         guard let window = window(labeled: windowLabel) else {
-            return
+            return false
         }
         if window.isMiniaturized {
             window.deminiaturize(nil)
         }
         window.makeKeyAndOrderFront(nil)
+        return true
     }
 
     // MARK: The menu
@@ -111,9 +116,9 @@ public final class WindowController: NSObject, NSWindowDelegate {
         return application.keyWindow as? MainWindow ?? application.mainWindow as? MainWindow ?? windows.last
     }
 
-    /// File > New Window
-    public func openEmptyWindow() {
-        guard let window = current else {
+    /// File > New Window, also from the menu in a window's header.
+    public func openEmptyWindow(from asking: MainWindow? = nil) {
+        guard let window = asking ?? current else {
             return
         }
         Task {
@@ -122,8 +127,8 @@ public final class WindowController: NSObject, NSWindowDelegate {
     }
 
     /// File > Open Folder in New Window...
-    public func chooseFolderForNewWindow() {
-        guard let window = current else {
+    public func chooseFolderForNewWindow(from asking: MainWindow? = nil) {
+        guard let window = asking ?? current else {
             return
         }
         window.askForFolder("Open Folder in New Window") { [weak self, weak window] folderPath in

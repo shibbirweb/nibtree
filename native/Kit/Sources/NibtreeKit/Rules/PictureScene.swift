@@ -23,6 +23,11 @@ public struct PictureScene: Decodable, Equatable, Sendable {
     public enum Step: Equatable, Sendable {
         /// Opens another folder of the demo, by its path in it.
         case openFolder(String)
+        /// Opens several folders of the demo as one workspace.
+        case openFolders([String])
+        /// Makes a repository the active one, by its path in its workspace folder.
+        case activate(String)
+        case openMenu(HeaderMenu)
         case selectFile(FileSelection)
         case fold(Fold)
         case resize(width: Int, height: Int)
@@ -46,7 +51,7 @@ public struct PictureScene: Decodable, Equatable, Sendable {
 extension PictureScene.Step: Decodable {
     private enum Key: String, CodingKey {
         case action = "do"
-        case folder, repository, path, area, group, width, height
+        case folder, folders, menu, repository, path, area, group, width, height
     }
 
     public init(from decoder: any Decoder) throws {
@@ -55,6 +60,12 @@ extension PictureScene.Step: Decodable {
         switch action {
         case "openFolder":
             self = .openFolder(try values.decode(String.self, forKey: .folder))
+        case "openFolders":
+            self = .openFolders(try values.decode([String].self, forKey: .folders))
+        case "activate":
+            self = .activate(try values.decode(String.self, forKey: .repository))
+        case "openMenu":
+            self = .openMenu(try values.decode(HeaderMenu.self, forKey: .menu))
         case "selectFile":
             self = .selectFile(
                 FileSelection(

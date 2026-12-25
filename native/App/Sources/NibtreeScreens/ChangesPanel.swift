@@ -18,10 +18,16 @@ struct ChangesPanel: View {
             }
             if store.repositories.isEmpty {
                 NEmptyState(
-                    title: "No git repository", hint: "Scan again after adding one.", icon: .folderGit, variant: .pane,
-                    iconStyle: .circle, iconTone: .accent, strong: true
+                    title: "No git repository", hint: "Initialize one here, or scan again after adding one.",
+                    icon: .folderGit, variant: .pane, iconStyle: .circle, iconTone: .accent, strong: true
                 ) {
-                    NButton("Scan Again", size: .small, action: { refresh() })
+                    NStack(direction: .row, gap: .md, align: .center, justify: .center) {
+                        NButton(
+                            "Initialize Repository", variant: .primary, size: .small, disabled: store.busy != nil,
+                            action: { initialize() })
+                        NButton(
+                            "Scan Again", size: .small, disabled: store.busy != nil, action: { refresh() })
+                    }
                 }
             } else {
                 files
@@ -51,6 +57,16 @@ struct ChangesPanel: View {
     private func refresh() {
         Task {
             await store.refresh()
+        }
+    }
+
+    /// In the first folder, as the current app.
+    private func initialize() {
+        guard let folder = store.folders.first else {
+            return
+        }
+        Task {
+            await store.initializeRepository(in: folder.root)
         }
     }
 

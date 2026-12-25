@@ -7,7 +7,7 @@ Missing says what the native app does not do yet, or `none`.
 | Feature | Parts | State | Missing |
 |---|---|---|---|
 | `welcome-screen` | 13 | open | all |
-| `workspaces` | 4, 7, 8 | part done | several folders, workspace files, recent folders, Close Folder, the menus of the header, scan again, Initialize Repository (8); windows work, macOS run not read yet |
+| `workspaces` | 4, 7, 8 | part done | recent folders in the header's menu (13), picking a repository in the status bar and Auto (12), in Changes and Files (14, 28), the questions about unsaved text (17); the menus and dialogs of part 8 were not tried on macOS yet |
 | `files-panel` | 14 | open | all |
 | `file-operations` | 15 | open | all |
 | `file-icons` | 14 | open | all |

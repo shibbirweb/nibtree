@@ -27,6 +27,9 @@ describe("scenes", () => {
       { do: "selectFile", repository: "", path: "src/a.ts", area: "staged" },
       { do: "resize", width: 960, height: 600 },
       { do: "fold", repository: "apps/api", group: "unstaged" },
+      { do: "openFolders", folders: ["apps/web", "libs"] },
+      { do: "activate", repository: "packages/ui" },
+      { do: "openMenu", menu: "workspace" },
     ];
     expect(scene(steps).steps).toEqual(steps);
     expect(scene([{ do: "fold", group: "clean" }]).steps).toEqual([{ do: "fold", repository: null, group: "clean" }]);
@@ -44,6 +47,8 @@ describe("scenes", () => {
   it("names the scene and the step that is wrong", () => {
     expect(() => scene([{ do: "fly" }])).toThrow('Scene changes, step 1, has no step called "fly"');
     expect(() => scene([{ do: "fold", group: "other" }])).toThrow('has no "group" called "other"');
+    expect(() => scene([{ do: "openMenu", menu: "branch" }])).toThrow('has no "menu" called "branch"');
+    expect(() => scene([{ do: "openFolders", folders: [1] }])).toThrow("has no text folder");
     expect(() => scene([{ do: "openFolder", folder: "a", wait: 1 }])).toThrow("does not know wait");
     expect(() => parseScene("changes", { ...DATA, width: "wide" })).toThrow('needs a whole number "width"');
     expect(() => parseScene("changes", { ...DATA, waitFor: "" })).toThrow("waits for nothing");

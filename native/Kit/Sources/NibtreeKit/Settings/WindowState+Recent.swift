@@ -1,0 +1,23 @@
+extension WindowState {
+    /// Puts a folder that opened alone first among the recent ones (`addRecent` in `settings.svelte.ts`).
+    mutating func rememberFolder(_ folderPath: String) {
+        recentFolders = Self.putFirst(folderPath, of: recentFolders)
+    }
+
+    /// What is open now, to open it again at the next start. A workspace file and several folders are recent things
+    /// too. No folders (Close Folder) lets the next start show the welcome screen (`rememberSession`).
+    mutating func rememberSession(_ content: WindowContent) {
+        lastSession = content.folderPaths
+        lastSessionFile = content.workspaceFile
+        isSessionRecorded = true
+        if let file = content.workspaceFile {
+            recentWorkspaceFiles = Self.putFirst(file, of: recentWorkspaceFiles)
+        } else if content.folderPaths.count > 1 {
+            recentWorkspaces = Self.putFirst(content.folderPaths, of: recentWorkspaces)
+        }
+    }
+
+    private static func putFirst<Entry: Equatable>(_ entry: Entry, of entries: [Entry]) -> [Entry] {
+        Array(([entry] + entries.filter { $0 != entry }).prefix(mostRecent))
+    }
+}

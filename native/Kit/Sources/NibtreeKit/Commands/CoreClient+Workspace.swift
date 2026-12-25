@@ -19,4 +19,19 @@ extension CoreClient {
     public func unwatchWorkspace(workspaceRoot: String, window: String) async throws {
         try await call("unwatch_workspace", ["workspaceRoot": workspaceRoot], window: window)
     }
+
+    /// `git init` in a folder.
+    public func initRepository(folderPath: String) async throws -> RepoInfo {
+        try await call("init_repository", ["folderPath": folderPath])
+    }
+
+    /// Reads a workspace file, ours or VS Code's.
+    public func readWorkspaceFile(filePath: String) async throws -> WorkspaceFile {
+        try await call("read_workspace_file", ["filePath": filePath])
+    }
+
+    /// Writes the folders into a workspace file and keeps what else is in it.
+    public func writeWorkspaceFile(filePath: String, folders: [String]) async throws {
+        try await call("write_workspace_file", ["filePath": filePath, "folders": folders])
+    }
 }

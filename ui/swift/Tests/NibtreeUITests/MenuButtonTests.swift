@@ -31,6 +31,21 @@ struct MenuButtonTests {
         #expect(words.height == GMButtonTokens.height)
     }
 
+    @Test("a header's picker is a ghost button with a chevron, its views and its count")
+    func picker() {
+        let picker = natural(
+            NMenuButton(items: [], label: "Repository", icon: .folderGit, count: 3) { NText("web", truncate: true) })
+        let button = natural(
+            NButton(variant: .ghost, icon: .folderGit, trailingIcon: .chevronDown, count: 3) {
+            } label: {
+                NText("web", truncate: true)
+            })
+        #expect(picker == button)
+        let named = natural(
+            NMenuButton(items: [], label: "Repository", icon: .folderGit) { NText("a longer name", truncate: true) })
+        #expect(named.width > picker.width)
+    }
+
     @Test("a column stretches the button with words")
     func stretched() {
         let button = NMenuButton(items: [], label: "Branch", text: "main")

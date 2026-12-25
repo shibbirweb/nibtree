@@ -2,8 +2,14 @@
 public struct WorkspaceProblem: Identifiable, Hashable, Sendable {
     /// What failed. There is one problem for each.
     public enum Source: Hashable, Sendable {
-        case opening
+        case opening(path: String)
+        /// Folders of a workspace file that are gone; the others opened.
+        case missingFolders
         case newWindow
+        case adding
+        case workspaceFile
+        /// Work on a repository, by its label.
+        case action(String)
         case scanning
         case watching
         case events
@@ -14,12 +20,16 @@ public struct WorkspaceProblem: Identifiable, Hashable, Sendable {
         var rank: Int {
             switch self {
             case .opening: 0
-            case .newWindow: 1
-            case .scanning: 2
-            case .watching: 3
-            case .events: 4
-            case .branches: 5
-            case .status: 6
+            case .missingFolders: 1
+            case .newWindow: 2
+            case .adding: 3
+            case .workspaceFile: 4
+            case .action: 5
+            case .scanning: 6
+            case .watching: 7
+            case .events: 8
+            case .branches: 9
+            case .status: 10
             }
         }
     }
@@ -29,6 +39,14 @@ public struct WorkspaceProblem: Identifiable, Hashable, Sendable {
     public let detail: String
 
     public var id: Source { source }
+
+    /// About folders that were to open.
+    var isOfOpening: Bool {
+        switch source {
+        case .opening, .missingFolders: true
+        default: false
+        }
+    }
 }
 
 extension WorkspaceStore {
@@ -62,6 +80,13 @@ extension WorkspaceStore {
         // Asked after every read, so it must not write when there is nothing to take away.
         if problems.contains(where: { $0.source == source }) {
             problems.removeAll { $0.source == source }
+        }
+    }
+
+    /// Another folder is asked for: what went wrong with the one before says nothing anymore.
+    func forgetOpenings() {
+        if problems.contains(where: \.isOfOpening) {
+            problems.removeAll(where: \.isOfOpening)
         }
     }
 

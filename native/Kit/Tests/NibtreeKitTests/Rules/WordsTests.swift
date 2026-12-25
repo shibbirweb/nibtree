@@ -13,6 +13,15 @@ struct WordsTests {
         #expect(OpeningProgress.title(folderPaths: ["/a", "/b", "/c"]) == "Opening 3 folders")
     }
 
+    @Test("the card: what opens, and of several the one it is at")
+    func openingCard() {
+        let one = OpeningProgress.opening(folderPaths: ["/work/acme"], at: "/work/acme")
+        #expect(one == OpeningProgress.Card(title: "Opening acme", step: "Looking for repositories..."))
+        let two = OpeningProgress.opening(folderPaths: ["/a", "/b é"], at: "/b é")
+        #expect(two == OpeningProgress.Card(title: "Opening 2 folders", step: "Looking for repositories in b é..."))
+        #expect(OpeningProgress.adding(folderPath: "/work/acme/").title == "Adding acme")
+    }
+
     @Test("counts the repositories still loading")
     func loading() {
         #expect(OpeningProgress.loadingChanges(done: 0, total: 5) == "Reading changes 1 of 5")

@@ -9,24 +9,25 @@ public struct MainScreen: View {
     private let changes: ChangesStore
     private let settings: SettingsStore
     private let chrome: WindowChrome
-    private let openFolder: () -> Void
+    private let perform: @MainActor (HeaderMenuItem.Action) -> Void
 
-    /// `openFolder` asks for a folder and opens it.
+    /// `perform` does what the header's menus and the buttons of an empty window say.
     public init(
         store: WorkspaceStore, changes: ChangesStore = ChangesStore(), settings: SettingsStore,
-        chrome: WindowChrome = WindowChrome(), openFolder: @escaping () -> Void = {}
+        chrome: WindowChrome = WindowChrome(),
+        perform: @escaping @MainActor (HeaderMenuItem.Action) -> Void = { _ in }
     ) {
         self.store = store
         self.changes = changes
         self.settings = settings
         self.chrome = chrome
-        self.openFolder = openFolder
+        self.perform = perform
     }
 
     public var body: some View {
         let isOpen = !store.folders.isEmpty
         NAppShell(
-            header: { MainHeader(store: store, controlsInBar: chrome.controlsInBar, openFolder: openFolder) },
+            header: { MainHeader(store: store, chrome: chrome, perform: perform) },
             banners: {
                 if let problem = settings.problem {
                     ProblemBanner(title: problem.title, detail: problem.detail) { settings.dismissProblem() }
@@ -40,9 +41,11 @@ public struct MainScreen: View {
                     ChangesPanel(store: store, changes: changes)
                 }
             },
-            editor: { EditorArea(store: store, openFolder: openFolder) },
+            editor: { EditorArea(store: store) { perform(.openFolder) } },
             statusBar: { MainStatusBar(store: store) }
         )
+        .overlay { OpeningCard(card: store.openingCard) }
+        .nibtreePopovers()
         // The window's title bar is clear and lies over the shell, which draws up to the top edge.
         .ignoresSafeArea()
         .nibtreeTheme(
@@ -59,6 +62,9 @@ public final class WindowChrome {
     /// The window's own buttons are over the header; in full screen they are not.
     public internal(set) var controlsInBar = true
 
+    /// The menu of the header that is open.
+    public var openMenu: HeaderMenu?
+
     /// Nothing moves or fades: the window is drawn for a picture.
     let isStill: Bool
 
@@ -74,8 +80,35 @@ private struct ProblemBanner: View {
     let dismiss: () -> Void
 
     var body: some View {
-        NNotice("\(title): \(detail)", tone: .danger, variant: .banner) {
+        NNotice(detail.isEmpty ? title : "\(title): \(detail)", tone: .danger, variant: .banner) {
             NIconButton(icon: .x, label: "Close", iconSize: .normal, size: .compact, action: dismiss)
+        }
+    }
+}
+
+/// The card over the window while a folder opens (`src/lib/views/OpeningProgress.svelte`). A quick opening shows none.
+private struct OpeningCard: View {
+    let card: OpeningProgress.Card?
+    @State private var isVisible = false
+    @State private var isSlow = false
+
+    var body: some View {
+        // Always there, as an empty view would not run the task.
+        ZStack {
+            if let card, isVisible {
+                NLoadingOverlay(
+                    title: card.title, step: card.step, hint: isSlow ? OpeningProgress.slowHint : "")
+            }
+        }
+        .task(id: card != nil) {
+            (isVisible, isSlow) = (false, false)
+            guard card != nil else {
+                return
+            }
+            try? await Task.sleep(for: OpeningProgress.cardDelay)
+            isVisible = !Task.isCancelled
+            try? await Task.sleep(for: OpeningProgress.hintDelay - OpeningProgress.cardDelay)
+            isSlow = !Task.isCancelled
         }
     }
 }
@@ -93,11 +126,7 @@ private struct EditorArea: View {
 
     @ViewBuilder
     private var content: some View {
-        if let folderPath = store.openingFolder {
-            NEmptyState(
-                title: OpeningProgress.title(folderPaths: [folderPath]), hint: "Looking for repositories...",
-                delayed: true)
-        } else if store.folders.isEmpty {
+        if store.folders.isEmpty {
             NEmptyState(title: "Open a folder to start") {
                 NButton("Open Folder...", variant: .primary, action: openFolder)
             }

@@ -18,10 +18,11 @@ job L. A and L run on macOS, which this part did not wait for.
 - [x] An empty file is as good as none: real.
 - [x] A full disk is told once, and the change goes with the next save: fake.
 - [x] A slow core: a change made before it answers stays, and nothing is written before that: fake.
-- [ ] The window opens in its theme, follows another window, and saves when it closes at once: window.
-- [ ] A core that never answers: the window shows after a second with the defaults: window.
+- [x] The window opens in its theme, follows another window, and saves when it closes at once: window.
+- [x] A core that never answers: the window shows after a second with the defaults: window.
 - [ ] The code font and interface size reach everything on the screen: library, window.
-- [ ] Other themes and fonts beside the current app, light and dark: scenes `theme-other` and `fonts-other`.
+- [x] Other themes and fonts beside the current app, light and dark: scenes `theme-other` and `fonts-other`, looked at
+  in part 8 ("macOS run").
 - [ ] Lines at the edges, a hover and a selected row in High Contrast Dark: not checked. The row and the lines are in
   `theme-other-dark`; no scene can hover, so that is by hand.
 - [x] The current app itself with other themes and with a font size of 16: scenes, two of the four pictures looked at.
@@ -74,6 +75,23 @@ and library tests of this part have not run on macOS.**
 - So the main thread and the thread pool were blocked together, while the core started. It is no single test of this
   part. The cause is **not found**: the log has no stacks, and it may not happen each time (part 5's run passed).
 - L: cancelled, "not acquired by Runner". P: did not run, as it needs A.
+
+**Read in part 8:** the tests did not stand still for the core. One test waited without an end, and the log was cut off
+where the last block of lines ended (`part-08.md`). So "the main thread and the thread pool were blocked" was wrong.
+
+Part 7's run 51832739423 has this part's window tests (passed) and pictures. Looked at beside the current app's, both
+drawn on macOS:
+
+- `theme-other` (96.86% light, 95.69% dark): the colors of the background, panel, lines, words, letters of the changes,
+  counts, the active repository's mark and the selected row are the current app's, in Solarized Light and High
+  Contrast Dark. In High Contrast Dark every line is there, as thick and as bright.
+- `fonts-other` (95.97%, 93.35%): file and group names are larger and equally large in both, folders and counts stay
+  small in both, and the letters of the changes are in Courier New in both.
+- What differs is in the scenes' `missing`: the header's buttons, the branch and buttons in a repository's row, the
+  selected row's own buttons, the banner of the merge, the diff, and 2 to 6 points between the groups (G29).
+
+The library's own tests of this part (job L) have still not run on macOS. Part 8 changes `ui/swift`, so its run has
+them.
 
 Part 7 gave the step a limit of 15 minutes. After 5 minutes it prints where each thread stands (`sample`). The steps
 after it still run, so the pictures are drawn all the same.

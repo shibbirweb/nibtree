@@ -22,8 +22,8 @@ real windows in job A, which runs on macOS only and which this part did not wait
 - [x] A new empty window, and titles: the folder's name, else the app's, also with letters outside ASCII: rule, fake.
 - [x] Two folders asked for quickly: the last one opens: fake.
 - [x] Quitting while a folder opens: the window comes back with the folder it was made for: Rust.
-- [ ] The windows themselves: made in their places, shown, focused, closed, and an end in time without a core: window.
-- [ ] A window that still reads its settings leaves the fonts of the others alone (two windows, size 16): window.
+- [x] The windows themselves: made in their places, shown, focused, closed, and an end in time without a core: window.
+- [x] A window that still reads its settings leaves the fonts of the others alone (two windows, size 16): window.
 - [ ] A window that comes out of the Dock, a second screen, full screen, Quit from the Dock: not checked, by hand.
 - [ ] The Window menu lists the windows; Shift+Cmd+N, Shift+Cmd+W and the folder dialog: not checked, by hand.
 - [ ] Quitting with a git operation running: not checked, there is none before part 28.
@@ -90,6 +90,13 @@ run. The first one prints the stacks of its threads after 5 minutes.
 | 51826029017 | first push, draft | F, W | passed |
 | 51828882554 | third push, ready | K, R on Linux and Windows | passed |
 | 51828882554 | third push, ready | A, RM, P | cancelled: GitHub had no macOS runner |
+| 51832739423 | last push, ready | A, RM, P | passed (read in part 8) |
+
+**macOS run, read in part 8.** Job A: 146 kit tests, 13 window tests, all 16 pictures, and the packed app: signature
+valid, `--check` says ok, and it counts the changes of the messy demo's 11 repositories as `git status` does. RM: the
+Rust tests and clippy passed. P: every scene is between 91.11% (`changes-messy-small`, dark) and 98.67%
+(`no-repository`, dark); `theme-other` and `fonts-other` are described in `part-06.md`. Of the others only
+`changes-messy-small` was looked at, dark: nothing differs that is not in its `missing`.
 
 After them only this file, `part-06.md` and `native.yml` changed. The runs of the last commit, and
 macOS, are on pull request 280.

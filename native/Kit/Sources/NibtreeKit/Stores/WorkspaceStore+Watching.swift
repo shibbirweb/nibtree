@@ -12,7 +12,7 @@ extension WorkspaceStore {
         }
         if wasGone, !isGone {
             // The old watcher went with the folder.
-            await watch()
+            await watch(folders)
         }
         await refresh()
     }
@@ -30,21 +30,23 @@ extension WorkspaceStore {
         }
     }
 
-    /// Watches the open folders, instead of what was watched there before.
-    func watch() async {
-        let (session, repoRoots) = (self.session, repositories.map(\.root))
-        for folder in folders {
+    /// Watches these folders, instead of what was watched there before.
+    func watch(_ watched: [WorkspaceFolder]) async {
+        let session = self.session
+        var isWatching = true
+        for folder in watched where folders.contains(where: { $0.root == folder.root }) {
             do {
                 try await client.watchWorkspace(
-                    workspaceRoot: folder.root, repoRoots: repoRoots, window: windowLabel)
-                if session == self.session {
-                    resolve(.watching)
-                }
+                    workspaceRoot: folder.root, repoRoots: folder.repositoryRoots, window: windowLabel)
             } catch {
+                isWatching = false
                 if session == self.session {
                     report(.watching, title: "File watching is unavailable for \(folder.name)", error)
                 }
             }
+        }
+        if isWatching, session == self.session, watched.count == folders.count {
+            resolve(.watching)
         }
     }
 
@@ -75,6 +77,9 @@ extension WorkspaceStore {
         guard repositories.contains(where: { $0.root == event.repoPath }) else {
             return
         }
+        if RefreshPlan.treeChanged(event) {
+            treeChanged([event.repoPath])
+        }
         let plan = RefreshPlan.repository(event)
         if plan.status {
             Task {
@@ -101,9 +106,17 @@ extension WorkspaceStore {
             }
             // From here on it goes to its end: only the wait begins again with the next event.
             nextScan = nil
-            if await findRepositories() {
-                await readEverything()
+            let known = Set(repositories.map(\.root))
+            guard await findRepositories() else {
+                return
             }
+            let added = repositories.filter { !known.contains($0.root) }
+            if let first = added.first {
+                let title = added.count == 1
+                    ? "Found repository \(first.name)" : "Found \(added.count) new repositories"
+                tell(WorkspaceNote(.info, title))
+            }
+            await readEverything()
         }
     }
 }

@@ -82,7 +82,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             withTitle: "Open Folder in New Window...", action: #selector(openFolderInNewWindow(_:)),
             keyEquivalent: "")
         openInNewWindow.target = self
+        fileMenu.addItem(
+            withTitle: "Open Workspace from File...", action: #selector(MainWindow.chooseWorkspaceFile(_:)),
+            keyEquivalent: "")
         fileMenu.addItem(.separator())
+        fileMenu.addItem(
+            withTitle: "Add Folder to Workspace...", action: #selector(MainWindow.chooseFolderToAdd(_:)),
+            keyEquivalent: "")
+        fileMenu.addItem(
+            withTitle: "Save Workspace As...", action: #selector(MainWindow.saveWorkspaceAs(_:)), keyEquivalent: "")
+        fileMenu.addItem(.separator())
+        fileMenu.addItem(
+            withTitle: "Close Folder", action: #selector(MainWindow.closeFolder(_:)), keyEquivalent: "")
         let closeWindow = fileMenu.addItem(
             withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         closeWindow.keyEquivalentModifierMask = [.command, .shift]

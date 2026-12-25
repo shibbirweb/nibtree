@@ -8,14 +8,21 @@ export type Theme = (typeof THEMES)[number];
 
 const DEMOS = ["clean", "messy"] as const;
 const AREAS = ["staged", "unstaged"] as const;
+const MENUS = ["workspace", "repository"] as const;
 const GROUPS = ["clean", "conflicts", "staged", "unstaged"] as const;
 
 type Area = (typeof AREAS)[number];
+export type HeaderMenu = (typeof MENUS)[number];
 export type FoldGroup = (typeof GROUPS)[number];
 
 /** What is done before the picture. A repository is named by its path in the open folder. */
 export type SceneStep =
   | { do: "openFolder"; folder: string }
+  /** Several folders as one workspace. */
+  | { do: "openFolders"; folders: string[] }
+  | { do: "activate"; repository: string }
+  /** A menu of the header, which stays open in the picture. */
+  | { do: "openMenu"; menu: HeaderMenu }
   | { do: "selectFile"; repository: string; path: string; area: Area }
   /** `group` alone is `clean`, the repositories without changes; `repository` alone is all of it. */
   | { do: "fold"; repository: string | null; group: FoldGroup | null }
@@ -90,6 +97,18 @@ function parseStep(place: string, value: unknown): SceneStep {
   switch (data.do) {
     case "openFolder":
       return { do: "openFolder", folder: fields("folder").text("folder") };
+    case "openFolders": {
+      const step = fields("folders");
+      const folders = step.list("folders");
+      return {
+        do: "openFolders",
+        folders: folders.map((folder) => (typeof folder === "string" ? folder : step.fail("has no text folder"))),
+      };
+    }
+    case "activate":
+      return { do: "activate", repository: fields("repository").text("repository") };
+    case "openMenu":
+      return { do: "openMenu", menu: fields("menu").oneOf("menu", MENUS) };
     case "selectFile": {
       const step = fields("repository", "path", "area");
       return {

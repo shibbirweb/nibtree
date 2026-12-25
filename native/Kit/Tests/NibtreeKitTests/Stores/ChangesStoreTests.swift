@@ -105,6 +105,7 @@ struct ChangesStoreTests {
         #expect(words.contains("docs"))
         try changes.fold(.cleanRepositories, in: workspace)
         #expect(!changes.shownWords(in: workspace).contains("docs"))
+        #expect(changes.shownWords(in: workspace, openMenu: .repository).contains("docs"))
     }
 
     @Test("says what is still read: the folder, the statuses, one repository; nothing when it failed")
@@ -117,7 +118,7 @@ struct ChangesStoreTests {
         #expect(workspace.unfinished == nil)
         workspace.loadingChanges = LoadingChanges(done: 1, total: 3)
         #expect(workspace.unfinished == "Reading changes 2 of 3")
-        workspace.openingFolder = "/work"
+        workspace.openingCard = OpeningProgress.opening(folderPaths: ["/work"])
         #expect(workspace.unfinished == "Opening work")
     }
 

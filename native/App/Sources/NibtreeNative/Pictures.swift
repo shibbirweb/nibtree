@@ -89,6 +89,8 @@ final class Pictures: NSObject, NSApplicationDelegate {
 
     private func draw(_ scene: PictureScene, named name: String, appearance: NSAppearance.Name) async throws -> Data {
         try await client.saveConfig(configName: .settings, value: .object(scene.settings ?? [:]))
+        // Nor does it know the active repository of the scene before it.
+        try await client.saveConfig(configName: .state, value: .object([:]))
         let window = MainWindow(named: AppInfo.name, client: client, windowLabel: name, isPicture: true)
         defer { window.close() }
         await window.loadSettings(within: Self.limit)
@@ -100,28 +102,34 @@ final class Pictures: NSObject, NSApplicationDelegate {
         window.setContentSize(NSSize(width: scene.width, height: scene.height))
         window.orderFrontRegardless()
         let demo = "\(arguments.demosFolder)/\(scene.demo.folderName)"
-        try await open(scene.folder, of: demo, in: window)
+        try await open([scene.folder], of: demo, in: window)
         for step in scene.steps {
             switch step {
-            case .openFolder(let folder): try await open(folder, of: demo, in: window)
+            case .openFolder(let folder): try await open([folder], of: demo, in: window)
+            case .openFolders(let folders): try await open(folders, of: demo, in: window)
+            case .activate(let repository): try await window.store.activate(repository)
+            case .openMenu(let menu): window.openMenu = menu
             case .selectFile(let file): try window.changes.select(file, in: window.store)
             case .fold(let fold): try window.changes.fold(fold, in: window.store)
             case .resize(let width, let height): window.setContentSize(NSSize(width: width, height: height))
             }
         }
-        return try await pictureAtRest(of: window, showing: scene.waitFor)
+        let picture = try await pictureAtRest(of: window, showing: scene.waitFor)
+        // Before the next scene empties the files, not after it.
+        await window.saveAll()
+        return picture
     }
 
-    private func open(_ folder: String, of demo: String, in window: MainWindow) async throws {
+    private func open(_ folders: [String], of demo: String, in window: MainWindow) async throws {
         openings += 1
         let opening = openings
         // Not awaited: a core that never answers must end at the limit too.
         Task {
-            await window.store.open(folderPath: folder.isEmpty ? demo : "\(demo)/\(folder)")
+            await window.store.open(folderPaths: folders.map { $0.isEmpty ? demo : "\(demo)/\($0)" })
             opened = opening
         }
         try await SceneWait.untilDone(within: Self.limit) {
-            opened == opening ? nil : window.store.unfinished ?? "opening \"\(folder)\""
+            opened == opening ? nil : window.store.unfinished ?? "opening \(folders)"
         }
         if let problem = window.store.problem {
             throw SceneProblem("\(problem.title): \(problem.detail)")
@@ -136,7 +144,8 @@ final class Pictures: NSObject, NSApplicationDelegate {
                 last = nil
                 return unfinished
             }
-            guard window.changes.shownWords(in: window.store).contains(where: { $0.contains(text) }) else {
+            let words = window.changes.shownWords(in: window.store, openMenu: window.openMenu)
+            guard words.contains(where: { $0.contains(text) }) else {
                 return "\"\(text)\" is not on the screen"
             }
             let next = try WindowPicture.png(WindowPicture.draw(window))
