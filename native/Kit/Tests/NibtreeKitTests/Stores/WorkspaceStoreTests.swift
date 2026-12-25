@@ -28,6 +28,17 @@ struct WorkspaceStoreTests {
         return false
     }
 
+    /// Writes a file into a repository until the store shows one: from then on the watcher works.
+    private func followsFile(in repoPath: String, _ store: WorkspaceStore) async throws -> Bool {
+        var number = 0
+        return try await follows {
+            number += 1
+            try RealCore.write("\(number)", to: "\(repoPath)/written.txt")
+        } until: {
+            store.statuses[repoPath]?.files.isEmpty == false
+        }
+    }
+
     // MARK: The messy demo
 
     @Test(
@@ -136,11 +147,35 @@ struct WorkspaceStoreTests {
         defer { close(store) }
         let repoPath = try await RealCore.newRepository(store.client)
         await store.open(folderPath: repoPath)
+        // First a change that is noticed. The core drops the end of a folder whose making it was not told of before
+        // (`push_remove_event` in notify-debouncer-full), and macOS may tell of both at once.
+        #expect(try await followsFile(in: repoPath, store))
         try FileManager.default.removeItem(atPath: repoPath)
         #expect(await eventually { store.problem != nil })
         await store.refresh()
         #expect(store.problem?.title == "Could not scan for repositories")
         #expect(store.problem?.detail == "Folder does not exist: \(repoPath)")
+    }
+
+    @Test("a folder that is deleted unnoticed: a window that becomes active says so, and also when it is back")
+    func folderGoneUnnoticed() async throws {
+        let store = try makeStore()
+        defer { close(store) }
+        let repoPath = try await RealCore.newRepository(store.client)
+        await store.open(folderPath: repoPath)
+        await store.windowBecameActive()
+        #expect(store.problems.isEmpty)
+        // At once, so that the watcher may miss it.
+        try FileManager.default.removeItem(atPath: repoPath)
+        await store.windowBecameActive()
+        #expect(store.problem?.title == "Could not scan for repositories")
+        #expect(store.problem?.detail == "Folder does not exist: \(repoPath)")
+        try FileManager.default.createDirectory(atPath: repoPath, withIntermediateDirectories: true)
+        let _: RepoInfo = try await store.client.call("init_repository", ["folderPath": repoPath])
+        await store.windowBecameActive()
+        #expect(await eventually { store.problems.isEmpty })
+        // It is watched again.
+        #expect(try await followsFile(in: repoPath, store))
     }
 
     @Test("a folder that is not there, and a file")

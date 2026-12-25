@@ -13,8 +13,10 @@ public enum NListRegionRole: String, CaseIterable, Sendable {
 ///
 /// Its children stack with no gap, each as wide as the region, which takes the room its parent has left. They are one
 /// layout, in a scroll view only once they do not fit (a scroll view is an AppKit view and costs many times the rows).
-/// `lazy`, which the web does not have, is for lists that may be long: they always scroll, and a child is made when it
-/// comes into view. Give it flat children (a heading, then its rows beside it), as what is inside a child is not lazy.
+/// `lazy()`, which the web does not have, is for lists that may be long: they always scroll, and a child is made when
+/// it comes into view. Give it flat children (a heading, then its rows beside it): what is inside a child is not lazy.
+/// It is no prop of `init`, whose props the parity check must see in a picture: `ImageRenderer` cannot draw a scroll
+/// view. `ListRegionTests` checks it.
 ///
 /// Where the web passes DOM objects: give each selectable row `.id(...)` and pass the current one's as `activeId`;
 /// `focus()` and `reveal()` are on `NListRegionControl` (`control(_:)`); `onKeyDown` returns `.handled` for a key it
@@ -25,10 +27,10 @@ public struct NListRegion<Content: View>: View {
     private let busy: Bool
     private let activeId: String?
     private let paddingY: NSpacing
-    private let lazy: Bool
     private let onKeyDown: ((KeyPress) -> KeyPress.Result)?
     private let content: Content
     private var controller: NListRegionControl?
+    private var isLazy = false
     @State private var core = NListRegionCore()
     /// The rows did not fit once: they are in a scroll view from then on, so folding a group never rebuilds them.
     @State private var scrolls = false
@@ -36,7 +38,7 @@ public struct NListRegion<Content: View>: View {
 
     public init(
         label: String, role: NListRegionRole = .listbox, busy: Bool = false, activeId: String? = nil,
-        paddingY: NSpacing = .none, lazy: Bool = false, onKeyDown: ((KeyPress) -> KeyPress.Result)? = nil,
+        paddingY: NSpacing = .none, onKeyDown: ((KeyPress) -> KeyPress.Result)? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.label = label
@@ -44,7 +46,6 @@ public struct NListRegion<Content: View>: View {
         self.busy = busy
         self.activeId = activeId
         self.paddingY = paddingY
-        self.lazy = lazy
         self.onKeyDown = onKeyDown
         self.content = content()
     }
@@ -53,6 +54,13 @@ public struct NListRegion<Content: View>: View {
     public func control(_ control: NListRegionControl) -> Self {
         var region = self
         region.controller = control
+        return region
+    }
+
+    /// The region with a child made only when it comes into view.
+    public func lazy() -> Self {
+        var region = self
+        region.isLazy = true
         return region
     }
 
@@ -85,10 +93,10 @@ public struct NListRegion<Content: View>: View {
 
     @ViewBuilder
     private func region(_ core: NListRegionCore) -> some View {
-        if lazy || scrolls {
+        if isLazy || scrolls {
             ScrollViewReader { proxy in
                 ScrollView(.vertical) {
-                    if lazy {
+                    if isLazy {
                         LazyVStack(spacing: 0) { content }
                             .padding(.vertical, paddingY.points)
                     } else {

@@ -113,6 +113,7 @@ jobs:
 
       # Also prints the system libraries the core needs, which native/Kit/Package.swift lists.
       - name: Build the Rust core
+        id: core
         run: |
           flags="$(sh native/scripts/core.sh)"
           echo "CORE_FLAGS=$flags" | tee -a "$GITHUB_ENV"
@@ -129,11 +130,16 @@ jobs:
           swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
           swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
 
+      # From here on a step also runs when only a test before it failed, so that one failure hides no picture and no
+      # app. The job still fails.
       - name: Build
+        id: build
+        if: ${{ !cancelled() && steps.core.outcome == 'success' }}
         working-directory: native/App
         run: swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
 
       - name: Tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: native/App
         env:
           NIBTREE_PICTURES: ${{ runner.temp }}/pictures
@@ -150,10 +156,13 @@ jobs:
           if-no-files-found: ignore
 
       - name: Build the app
+        id: pack
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: sh native/scripts/build-app.sh
 
       # What a person does with the download: unpack it somewhere new and start it.
       - name: Check the packed app
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
         timeout-minutes: 5
         run: |
           folder="$(mktemp -d)"
@@ -186,6 +195,7 @@ jobs:
           df -h .
 
       - name: Keep the app
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: nibtree-native-app

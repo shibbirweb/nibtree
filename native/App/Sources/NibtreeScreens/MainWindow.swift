@@ -43,6 +43,8 @@ public final class MainWindow: NSWindow {
             NotificationCenter.default.addObserver(
                 self, selector: #selector(fullScreenChanged(_:)), name: name, object: self)
         }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(becameActive(_:)), name: NSWindow.didBecomeKeyNotification, object: self)
     }
 
     /// File > Open Folder...
@@ -71,6 +73,12 @@ public final class MainWindow: NSWindow {
         store.close()
         client.releaseWindow(windowLabel)
         super.close()
+    }
+
+    @objc private func becameActive(_ notification: Notification) {
+        Task {
+            await store.windowBecameActive()
+        }
     }
 
     @objc private func fullScreenChanged(_ notification: Notification) {

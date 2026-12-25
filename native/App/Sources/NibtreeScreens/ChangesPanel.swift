@@ -40,7 +40,7 @@ struct ChangesPanel: View {
         }
         let selectedId = selected.map { ChangeRow.id(of: $0) }
         return NListRegion(
-            label: "Changed files", activeId: selectedId, paddingY: .xs, lazy: true,
+            label: "Changed files", activeId: selectedId, paddingY: .xs,
             onKeyDown: { press in move(press, from: selected, in: selectable) }
         ) {
             ForEach(ChangeRow.rows(sections, layout: layout)) { row in
@@ -52,6 +52,7 @@ struct ChangesPanel: View {
                     activate: { activate($0) })
             }
         }
+        .lazy()
         .control(list)
     }
 
