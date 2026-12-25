@@ -58,9 +58,11 @@ struct NInputLook: Sendable {
             text: text, font: font, kerning: 0, tabular: false, truncate: false, line: line, tone: tone, strike: false)
     }
 
+    /// `value` is nil while a text field shows it.
     @MainActor
     func draw(
-        value: String, focused: Bool, origin: CGPoint, size: CGSize, palette: Palette, scale: CGFloat, in cg: CGContext
+        value: String?, focused: Bool, origin: CGPoint, size: CGSize, palette: Palette, scale: CGFloat,
+        in cg: CGContext
     ) {
         let radius = GMInputTokens.radius
         let box = CGRect(origin: .zero, size: size)
@@ -86,6 +88,9 @@ struct NInputLook: Sendable {
                 cornerHeight: radius - Self.border, transform: nil))
         cg.setFillColor(edge)
         cg.fillPath(using: .evenOdd)
+        guard let value else {
+            return
+        }
         let shown = value.isEmpty ? placeholder : value
         guard !shown.isEmpty else {
             return
@@ -102,16 +107,32 @@ struct NInputLook: Sendable {
     }
 }
 
-/// The input's box at rest: border, background, focus ring and text in one canvas.
+/// The input's box: border, background, focus ring and text in one canvas. `spoken` is the text for VoiceOver, until a
+/// text field speaks for itself.
 struct NInputFace: View {
     let look: NInputLook
-    let value: String
+    let value: String?
     let focused: Bool
+    let spoken: Binding<String>?
     let state = NTextState()
 
     var body: some View {
+        if let spoken {
+            canvas
+                .accessibilityRepresentation {
+                    TextField(look.label ?? look.placeholder, text: spoken).disabled(look.disabled)
+                }
+                .layoutValue(key: NInputOrigin.self, value: state)
+        } else {
+            canvas
+                .accessibilityHidden(true)
+                .layoutValue(key: NInputOrigin.self, value: state)
+        }
+    }
+
+    private var canvas: some View {
         let (look, value, focused, state) = (look, value, focused, state)
-        Canvas(opaque: false, rendersAsynchronously: false) { context, size in
+        return Canvas(opaque: false, rendersAsynchronously: false) { context, size in
             MainActor.assumeIsolated {
                 let palette = context.environment.nibtreePalette
                 let scale = max(1, context.environment.displayScale)
@@ -122,7 +143,6 @@ struct NInputFace: View {
                 }
             }
         }
-        .layoutValue(key: NInputOrigin.self, value: state)
     }
 }
 
@@ -132,7 +152,7 @@ struct NInputOrigin: LayoutValueKey {
 }
 
 /// The input's size: the token height, and its preset width, the parent's (`fill`, or a column stretching it) or
-/// WebKit's own; a text field while editing sits in the text's place.
+/// WebKit's own. A used input's text field covers all of it.
 struct NInputFrame: Layout {
     let look: NInputLook
 
@@ -145,15 +165,8 @@ struct NInputFrame: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         for subview in subviews {
-            if let state = subview[NInputOrigin.self] {
-                state.origin = bounds.origin
-                subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
-            } else {
-                let inset = NInputLook.border + GMInputTokens.paddingX
-                subview.place(
-                    at: CGPoint(x: bounds.minX + inset, y: bounds.midY), anchor: .leading,
-                    proposal: ProposedViewSize(width: bounds.width - 2 * inset, height: nil))
-            }
+            subview[NInputOrigin.self]?.origin = bounds.origin
+            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
         }
     }
 }

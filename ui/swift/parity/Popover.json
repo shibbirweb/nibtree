@@ -263,5 +263,32 @@
         "trigger": [{ "component": "IconButton", "props": { "icon": "bot", "label": "AI usage", "active": true } }]
       }
     }
+  },
+  {
+    "id": "popover-small-rows",
+    "width": 320,
+    "height": 190,
+    "node": {
+      "component": "Popover",
+      "props": { "open": true, "label": "Keep Awake", "width": "small", "textSize": "small" },
+      "children": [
+        {
+          "component": "PopupRow",
+          "props": { "label": "For 1 hour", "variant": "action", "icon": "bot" }
+        },
+        {
+          "component": "PopupRow",
+          "props": { "label": "Until agents stop", "hint": "2 running", "current": true, "chevron": true }
+        },
+        {
+          "component": "Stack",
+          "props": { "padding": "sm", "align": "start" },
+          "children": [{ "component": "Link", "props": { "tone": "accent" }, "text": "Open settings" }]
+        }
+      ],
+      "slots": {
+        "trigger": [{ "component": "IconButton", "props": { "icon": "bot", "label": "Keep Awake", "active": true } }]
+      }
+    }
   }
 ]

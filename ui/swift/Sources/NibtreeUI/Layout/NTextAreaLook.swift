@@ -68,8 +68,18 @@ struct NTextAreaLook: Sendable {
         }
     }
 
+    /// A press on the text area as one in its text's place, where the text view is.
+    func inText(_ start: NInputStart) -> NInputStart {
+        guard case .points(let from, let to) = start else {
+            return start
+        }
+        let (x, y) = (NInputLook.border + GMInputTokens.paddingX, NInputLook.border + GMInputTokens.paddingY)
+        return .points(from: CGPoint(x: from.x - x, y: from.y - y), to: CGPoint(x: to.x - x, y: to.y - y))
+    }
+
+    /// `value` is nil while a text view shows it.
     @MainActor
-    func draw(value: String, focused: Bool, size: CGSize, palette: Palette, scale: CGFloat, in cg: CGContext) {
+    func draw(value: String?, focused: Bool, size: CGSize, palette: Palette, scale: CGFloat, in cg: CGContext) {
         let radius = GMInputTokens.radius
         let box = CGRect(origin: .zero, size: size)
         let border = NInputLook.border
@@ -97,6 +107,9 @@ struct NTextAreaLook: Sendable {
         if resize == .vertical {
             let color = NWebKitColors.grip(dark: palette.isDark)
             Self.grip(corner: CGPoint(x: size.width, y: size.height), color: color, in: cg)
+        }
+        guard let value else {
+            return
         }
         let shown = value.isEmpty ? placeholder : value
         let origin = placed.origin
@@ -138,15 +151,25 @@ final class NTextAreaPlaced: @unchecked Sendable {
     var room: CGFloat = 0
 }
 
-/// The text area's box at rest: border, background, focus ring and text in one canvas.
+/// The text area's box: border, background, focus ring and text in one canvas. `spoken` is the text for VoiceOver,
+/// until a text view speaks for itself.
 struct NTextAreaFace: View {
     let look: NTextAreaLook
-    let value: String
+    let value: String?
     let focused: Bool
+    let spoken: Binding<String>?
 
     var body: some View {
+        if let spoken {
+            canvas.accessibilityRepresentation { TextEditor(text: spoken).disabled(look.disabled) }
+        } else {
+            canvas.accessibilityHidden(true)
+        }
+    }
+
+    private var canvas: some View {
         let (look, value, focused) = (look, value, focused)
-        Canvas(opaque: false, rendersAsynchronously: false) { context, size in
+        return Canvas(opaque: false, rendersAsynchronously: false) { context, size in
             MainActor.assumeIsolated {
                 let palette = context.environment.nibtreePalette
                 let scale = max(1, context.environment.displayScale)

@@ -7,9 +7,9 @@ import SwiftUI
 /// previous, next and close; `problem` (no match, a bad regex) tints it red.
 ///
 /// Put it in an overlay of the view: like the web's absolutely placed box it takes the whole room and draws the bar at
-/// the corner, inset by the tokens, so clicks beside it reach the view. One canvas draws all but the toggles; a click,
-/// typing or `NFindBarControl.focus` turns the field into SwiftUI's own text field until the keyboard goes elsewhere.
-/// The buttons never take it.
+/// the corner, inset by the tokens, so clicks beside it reach the view. One canvas draws all but the toggles; from the
+/// first press, Tab or `NFindBarControl.focus` on the field has an `NInputBox` for the text being typed. The buttons
+/// never take the keyboard.
 ///
 /// Return goes to the next match, Shift+Return the previous, Escape closes, unless the caller passes `onkeydown` to run
 /// its own keys (the terminal's): true keeps the key from the field, like the web's `preventDefault`. The web's
@@ -30,7 +30,7 @@ public struct NFloatingFindBar: View {
     private var controller: NFindBarControl?
     @State private var ownQuery = ""
     @State private var ownOptions = NSearchOptions()
-    @State private var editing = false
+    @State private var use = NInputUse()
     @State private var hovered: NFloatingFindBarButton?
     @State private var watch = NFindBarWatch()
 
@@ -69,14 +69,14 @@ public struct NFloatingFindBar: View {
     }
 
     private func bar(_ look: NFloatingFindBarLook) -> some View {
-        if editing {
+        if use.isLit {
             // The callbacks of this update, not of the one the field got the keyboard with.
             watch.onKey = { event, _ in press(event) }
         }
         return NFloatingFindBarFrame(look: look) {
             NFloatingFindBarFace(
-                look: look, editing: editing, hovered: hovered, point: { point(at: $0, look: look) },
-                press: { run($0, look: look) })
+                look: look, editing: use.isLit, typed: use.phase == .typing, hovered: hovered,
+                point: { point(at: $0, look: look) }, press: { run($0, look: look) })
             field(look)
             NSearchToggles(options: toggles, compact: true, titles: toggleTitles)
                 .layoutValue(key: NFloatingFindBarSlot.self, value: .toggles)
@@ -85,7 +85,7 @@ public struct NFloatingFindBar: View {
         .onDisappear {
             watch.stop()
             watch.onKey = nil
-            editing = false
+            use = NInputUse()
             controller?.detach()
             point(at: nil, look: look)
         }
@@ -95,21 +95,17 @@ public struct NFloatingFindBar: View {
 
     @ViewBuilder
     private func field(_ look: NFloatingFindBarLook) -> some View {
-        if editing {
+        NFindBarRest(
+            label: label, text: typed, isUsed: use.hand != nil, textLeft: NFloatingFindBarLook.textLeft,
+            take: { $use.take($0) }
+        )
+        .layoutValue(key: NFloatingFindBarSlot.self, value: .rest)
+        if let hand = use.hand {
             NFindBarInput(
-                field: .find, label: label, prompt: NFloatingFindBarLook.placeholder, text: typed, font: look.font,
-                watch: watch
-            ) {
-                editing = false
-                watch.onKey = nil
-            }
+                field: .find, hand: hand, label: label, placeholder: NFloatingFindBarLook.placeholder, text: typed,
+                font: look.font, line: look.line, watch: watch, onFocus: { use.heard(focus: $0) }
+            )
             .layoutValue(key: NFloatingFindBarSlot.self, value: .input)
-        } else {
-            NFindBarRest(label: label, text: typed, onKey: { press($0) }) {
-                watch.selects = false
-                editing = true
-            }
-            .layoutValue(key: NFloatingFindBarSlot.self, value: .rest)
         }
     }
 }
@@ -147,13 +143,10 @@ extension NFloatingFindBar {
             return
         }
         // Not `self`, which holds the control.
-        let (editing, watch) = ($editing, watch)
+        let use = $use
         controller.attach { _, select in
-            if !editing.wrappedValue {
-                watch.selects = select
-                editing.wrappedValue = true
-            } else if select {
-                NFindBarWatch.putCaret(selecting: true)
+            if select || !use.wrappedValue.isLit {
+                use.take(select ? .all : .end)
             }
         }
     }

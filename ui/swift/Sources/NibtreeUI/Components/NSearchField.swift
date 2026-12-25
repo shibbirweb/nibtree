@@ -9,17 +9,16 @@ public enum NSearchFieldSize: String, CaseIterable, Sendable {
 }
 
 /// A filter box with a magnifier and a clear button, like Settings' search: the Swift side of ui/web `SearchField`
-/// (docs/components/SearchField.md). Escape clears it, then leaves it. At rest one canvas draws the box, the
-/// magnifier and the text (or the placeholder); a click, typing or `autofocus` turns it into SwiftUI's own text field
-/// until focus leaves, as `NInput` does. `element` and `onkeydown` are web-only (the DOM element and raw key events).
+/// (docs/components/SearchField.md). Escape clears it, then leaves it. One canvas draws the box, the magnifier and the
+/// text (or the placeholder); from the first press, Tab or `autofocus` on it has an `NInputBox` for the text being
+/// typed, as `NInput` does. `element` and `onkeydown` are web-only (the DOM element and raw key events).
 public struct NSearchField: View {
     @Binding private var value: String
     private let look: NSearchFieldLook
     private let autofocus: Bool
     private let onInput: ((String) -> Void)?
     private let origin = NTextState()
-    @State private var editing = false
-    @FocusState private var typing: Bool
+    @State private var use = NInputUse()
 
     public init(
         value: Binding<String>, placeholder: String = "Search", label: String, autofocus: Bool = false,
@@ -31,33 +30,43 @@ public struct NSearchField: View {
         self.onInput = onInput
     }
 
+    /// The keyboard goes to the field, or stays there.
     private func clear() {
         value = ""
         onInput?("")
+        $use.take(.end)
     }
 
-    /// A key pressed while the field has the keyboard's focus at rest: printable text and Return start editing, Escape
-    /// clears, anything else goes on to the window.
-    private func start(typing press: KeyPress) -> KeyPress.Result {
-        if press.key == .escape, !value.isEmpty {
-            clear()
-            return .handled
+    /// The text, telling the caller what the user typed.
+    private var typed: Binding<String> {
+        let (value, onInput) = ($value, onInput)
+        return Binding(
+            get: { value.wrappedValue },
+            set: { now in
+                value.wrappedValue = now
+                onInput?(now)
+            })
+    }
+
+    /// Whether the field used the key.
+    private func press(_ key: NInputKey) -> Bool {
+        guard key == .escape else {
+            return false
         }
-        guard NInput.startsEditing(press.characters, isReturn: press.key == .return) else {
-            return .ignored
+        if value.isEmpty {
+            // The key goes on, as on the web: a panel around the field may close.
+            use.hand?.leave()
+            return false
         }
-        if press.key != .return {
-            value += press.characters
-            onInput?(value)
-        }
-        editing = true
-        return .handled
+        clear()
+        return true
     }
 
     public var body: some View {
         let (look, origin, value) = (look, origin, value)
+        let shown = use.drawn(value)
         // An autofocused field draws its focus at once; the text field takes over after the first frame.
-        let focused = editing || autofocus
+        let focused = use.isLit || (autofocus && use.hand == nil)
         NSearchFieldFrame(look: look, clearing: !value.isEmpty, origin: origin) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, size in
                 MainActor.assumeIsolated {
@@ -65,31 +74,18 @@ public struct NSearchField: View {
                     let scale = max(1, context.environment.displayScale)
                     context.withCGContext { cg in
                         look.draw(
-                            value: editing ? "" : value, focused: focused, origin: origin.origin, size: size,
-                            palette: palette, scale: scale, in: cg)
+                            value: shown, clearing: !value.isEmpty, focused: focused, origin: origin.origin,
+                            size: size, palette: palette, scale: scale, in: cg)
                     }
                 }
             }
+            .modifier(NSearchFieldSpoken(label: look.label, text: use.hand == nil ? $value : nil))
             .layoutValue(key: NSearchFieldPart.self, value: .face)
-            if editing {
-                TextField(look.label, text: $value, prompt: Text(look.placeholder))
-                    .textFieldStyle(.plain)
-                    .font(NTypography.font(look.font))
-                    .focused($typing)
-                    .onAppear { typing = true }
-                    .onChange(of: typing) { _, now in
-                        if !now {
-                            editing = false
-                        }
-                    }
-                    .onChange(of: self.value) { _, now in onInput?(now) }
-                    .onExitCommand {
-                        if self.value.isEmpty {
-                            typing = false
-                        } else {
-                            clear()
-                        }
-                    }
+            if let hand = use.hand {
+                NInputBox(
+                    hand: hand, text: typed, font: look.font, line: look.line, label: look.label,
+                    placeholder: look.placeholder, usesEscape: !value.isEmpty, onFocus: { use.heard(focus: $0) },
+                    onKey: { press($0) })
             }
             if !value.isEmpty {
                 NSearchFieldClear(side: look.clearSide, action: clear)
@@ -98,18 +94,21 @@ public struct NSearchField: View {
         }
         // `width: 100%` fills a column even where the column keeps its children at their own width.
         .layoutValue(key: NStackAlignSelf.self, value: look.width == .fill ? .stretch : nil)
-        .focusable(!editing, interactions: .edit)
-        .onKeyPress(phases: .down, action: start(typing:))
-        .onTapGesture { editing = true }
-        .onAppear {
-            if autofocus {
-                // After the first frame: a picture drawn at once (ImageRenderer cannot draw an AppKit field) keeps the
-                // canvas's look.
-                DispatchQueue.main.async { editing = true }
-            }
-        }
-        .accessibilityRepresentation {
-            TextField(look.label, text: $value)
+        .modifier(NInputRest(isUsed: use.hand != nil) { $use.take(look.inText($0)) })
+        .modifier(NInputAutofocus(isOn: autofocus) { $use.take(.all) })
+    }
+}
+
+/// The field for VoiceOver until its text field speaks for itself.
+private struct NSearchFieldSpoken: ViewModifier {
+    let label: String
+    let text: Binding<String>?
+
+    func body(content: Content) -> some View {
+        if let text {
+            content.accessibilityRepresentation { TextField(label, text: text) }
+        } else {
+            content.accessibilityHidden(true)
         }
     }
 }

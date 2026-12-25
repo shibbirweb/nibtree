@@ -4,7 +4,7 @@ import AppKit
 /// (Dialog.svelte's `onkeydown` and `strayKeys`), the view that had the keyboard before it (`focusInto`), and where
 /// its box is.
 @MainActor
-final class NDialogWatch {
+final class NDialogWatch: NLayer {
     var options = NDialogKey.Options()
     /// Keeps the app's shortcuts from the views behind it.
     var urgent = false
@@ -18,12 +18,13 @@ final class NDialogWatch {
     var onTitle = false
     private(set) var keyboard = NWindowLayerFocus()
     private weak var window: NSWindow?
-    private var monitor: Any?
     private var cursor: NSCursor?
     /// The dialog that opened last.
     private static weak var newest: NDialogWatch?
 
-    var isRunning: Bool { monitor != nil }
+    private(set) var isRunning = false
+    /// The dialog is on screen, or about to be.
+    var isShown = false
 
     /// Takes the keyboard from the views behind the dialog and listens. Without a window (a picture being drawn) there
     /// is nothing to do.
@@ -37,22 +38,14 @@ final class NDialogWatch {
         keyboard.remember(in: window)
         window.makeFirstResponder(nil)
         Self.newest = self
-        NOpenLayers.open(self, in: window, level: level)
-        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
-            guard let self else {
-                return event
-            }
-            return self.passes(event) ? event : nil
-        }
+        NLayers.open(self, in: window, level: level)
+        isRunning = true
     }
 
     func stop() {
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
-        }
-        monitor = nil
+        isRunning = false
         onAction = nil
-        NOpenLayers.close(self)
+        NLayers.close(self)
         onTitle = false
         point(nil)
     }
@@ -83,9 +76,12 @@ final class NDialogWatch {
         cursor = next
     }
 
+    /// It covers the window: a press beside its box is on the dim area, which closes it by itself.
+    func holds(_ spot: CGPoint) -> Bool { true }
+
     /// Whether `event` goes on to the app, after the dialog used it.
     func passes(_ event: NSEvent) -> Bool {
-        guard let window, event.window === window, NOpenLayers.isTop(self, in: window) else {
+        guard event.type == .keyDown, let window, event.window === window, NLayers.isTop(self, in: window) else {
             return true
         }
         let editor = window.firstResponder as? NSTextView
@@ -100,7 +96,12 @@ final class NDialogWatch {
         var options = options
         // A one-line field types through its window's shared editor; a text area is a text view of its own.
         options.inLineField = editor?.isFieldEditor ?? false
-        if let action = NDialogKey(code: event.keyCode)?.action(held: held, options: options) {
+        let key = NDialogKey(code: event.keyCode)
+        // A filter with text clears it first.
+        if key == .escape, NInputBoxField.typed(in: window)?.usesEscape ?? false {
+            return true
+        }
+        if let action = key?.action(held: held, options: options) {
             onAction?(action)
             return false
         }

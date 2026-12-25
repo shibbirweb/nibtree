@@ -24,6 +24,17 @@ struct PopupRowTests {
         #expect(abs(columns.name - (300 - fixed - hint)) < 0.01)
     }
 
+    @Test("in a popover with small text the name is small and the row lower; the hint keeps its own size")
+    func inherited() {
+        let row = look(hint: "2 ahead")
+        let small = row.sized(GMFontSize.small)
+        #expect(small.name.font.size == GMFontSize.small)
+        #expect(small.name.text == row.name.text)
+        #expect(small.hint?.font == row.hint?.font)
+        #expect(small.height <= row.height)
+        #expect(row.sized(nil).name.font == row.name.font)
+    }
+
     @Test("a long hint is capped at its max width")
     func capped() {
         let row = look(hint: String(repeating: "a long hint ", count: 30))

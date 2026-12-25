@@ -132,7 +132,7 @@ final class NSplitGridWatch {
             matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
         ) { [weak self] event in
             // A press while a menu, popover or dialog is open is that layer's: it may lie over the grid.
-            if let window = event.window, NOpenLayers.top(in: window) == nil {
+            if let window = event.window, NLayers.top(in: window) == nil {
                 self?.press?()
             }
             return event

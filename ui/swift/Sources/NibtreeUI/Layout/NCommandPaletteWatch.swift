@@ -3,7 +3,7 @@ import AppKit
 /// What an open command palette hears: the window's keys while its field has the keyboard or nothing has it, before
 /// the field takes them, and while no menu, popover or dialog is over it.
 @MainActor
-final class NCommandPaletteWatch {
+final class NCommandPaletteWatch: NLayer {
     /// Whether the palette's field has the keyboard.
     var typing = false
     /// Whether the palette used the key.
@@ -20,9 +20,8 @@ final class NCommandPaletteWatch {
     /// Escape or a click outside closed the palette, so the keyboard goes back to the view that had it.
     var dismissed = false
     private weak var window: NSWindow?
-    private var monitor: Any?
 
-    var isRunning: Bool { monitor != nil }
+    private(set) var isRunning = false
 
     /// Without a window (a picture being drawn) there is nothing to watch.
     func start(in window: NSWindow?) {
@@ -32,28 +31,23 @@ final class NCommandPaletteWatch {
         }
         self.window = window
         keyboard.remember(in: window)
-        NOpenLayers.open(self, in: window)
-        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
-            guard let self else {
-                return event
-            }
-            return self.passes(event) ? event : nil
-        }
+        NLayers.open(self, in: window)
+        isRunning = true
     }
 
     func stop() {
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
-        }
-        NOpenLayers.close(self)
-        monitor = nil
+        NLayers.close(self)
+        isRunning = false
         onKey = nil
         typing = false
     }
 
+    /// It covers the window: its backdrop closes it by itself.
+    func holds(_ spot: CGPoint) -> Bool { true }
+
     /// Whether `event` goes on to the app, after the palette used it.
     func passes(_ event: NSEvent) -> Bool {
-        guard let window, event.window === window, NOpenLayers.isTop(self, in: window) else {
+        guard event.type == .keyDown, let window, event.window === window, NLayers.isTop(self, in: window) else {
             return true
         }
         // Keys that compose text with an input method are the field's.

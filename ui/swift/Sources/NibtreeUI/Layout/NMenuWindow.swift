@@ -30,3 +30,19 @@ final class NMenuWindowView: NSView {
         }
     }
 }
+
+/// Tells a dialog or popover which window it opened in, once SwiftUI has put it there. A picture has no window.
+struct NLayerWindow: ViewModifier {
+    let opened: (NSWindow) -> Void
+
+    func body(content: Content) -> some View {
+        content.background {
+            NLiveOnly {
+                NMenuWindow { window in
+                    DispatchQueue.main.async { opened(window) }
+                }
+                .accessibilityHidden(true)
+            }
+        }
+    }
+}

@@ -8,10 +8,8 @@ import SwiftUI
 ///
 /// Escape and a click on the dim area close it unless `dismissible` is false; `onclose` hears that first and returns
 /// false to keep it open. Cmd+Return (Ctrl+Return) runs `onsubmit`, and with `enterSubmits` a plain Return in a
-/// one-line field does too. These keys work wherever the keyboard is, while no popover, menu or other dialog is over
-/// this one.
-///
-/// It takes the keyboard when it opens and gives it back when it goes. A view's children sit in a row, the others' in a
+/// one-line field does too. These keys work wherever the keyboard is, while nothing is open over the dialog. It takes
+/// the keyboard when it opens and gives it back when it goes. A view's children sit in a row, the others' in a
 /// column. The body scrolls once it does not fit; it starts over at that moment. `movable` works on the plain title and
 /// on `contentTitle`, as on the web: a head with an icon, a subtitle or a close button does not move the dialog.
 public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: View, Actions: View>: View {
@@ -143,21 +141,25 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isModal)
+        .modifier(NLayerWindow { opened(in: $0, level: look.layer) })
         .zIndex(look.layer)
-        .onAppear {
-            watch.start(in: NPopoverWatch.currentWindow, level: look.layer)
-            if watch.isRunning {
-                listen()
-                focused = true
-            }
-        }
+        .onAppear { watch.isShown = true }
         .onDisappear {
+            watch.isShown = false
             if watch.isRunning {
                 watch.stop()
                 watch.giveBackSoon()
             }
             move = nil
             scrolls = false
+        }
+    }
+
+    private func opened(in window: NSWindow, level: Double) {
+        if watch.isShown {
+            watch.start(in: window, level: level)
+            listen()
+            focused = true
         }
     }
 

@@ -2,86 +2,64 @@ import AppKit
 import NibtreeTokens
 import SwiftUI
 
-/// A find bar's field at rest: nothing to see (the bar's drawing has its box and text), but the keyboard reaches it
-/// with Tab, and typing starts editing.
+/// The box of a find bar's field: nothing to see (the bar's drawing has it), but a press in it, or Tab, starts typing.
 struct NFindBarRest: View {
     let label: String
-    @Binding var text: String
-    /// Whether the bar used the key.
-    let onKey: (NSEvent) -> Bool
-    let edit: () -> Void
+    let text: Binding<String>
+    let isUsed: Bool
+    /// The text's left edge in the box.
+    let textLeft: CGFloat
+    let take: (NInputStart) -> Void
 
     var body: some View {
-        Color.clear
-            .contentShape(Rectangle())
-            .focusable(interactions: .edit)
-            .onKeyPress(phases: .down, action: start(typing:))
-            .onTapGesture(perform: edit)
-            .accessibilityRepresentation { TextField(label, text: $text) }
+        spoken.modifier(
+            NInputRest(isUsed: isUsed) { start in
+                guard case .points(let from, let to) = start else {
+                    take(start)
+                    return
+                }
+                take(
+                    .points(
+                        from: CGPoint(x: from.x - textLeft, y: from.y), to: CGPoint(x: to.x - textLeft, y: to.y)))
+            })
     }
 
-    private func start(typing press: KeyPress) -> KeyPress.Result {
-        if let event = NSApp.currentEvent, event.type == .keyDown, onKey(event) {
-            return .handled
-        }
-        guard press.modifiers.isDisjoint(with: [.command, .control]),
-            NInput.startsEditing(press.characters, isReturn: false)
-        else {
-            return .ignored
-        }
-        text += press.characters
-        edit()
-        return .handled
+    /// The field for VoiceOver until its text field speaks for itself.
+    private var spoken: some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .overlay {
+                if !isUsed {
+                    Color.clear.accessibilityRepresentation { TextField(label, text: text) }
+                }
+            }
     }
 }
 
-/// A find bar's field while it has the keyboard: SwiftUI's own text field in the text's place.
+/// The text field of a find bar's used field, in the text's place. While it has the keyboard, `watch` hears its keys.
 struct NFindBarInput: View {
     let field: NFindField
+    let hand: NInputHand
     let label: String
-    /// The placeholder, when it is not the label.
-    let prompt: String?
-    @Binding var text: String
+    let placeholder: String
+    let text: Binding<String>
     let font: NTypography.FontKey
+    let line: NLineBox
     let watch: NFindBarWatch
-    /// The keyboard went elsewhere.
-    let ended: () -> Void
-    @FocusState private var typing: Bool
-    @Environment(\.nibtreePalette) private var palette
-
-    init(
-        field: NFindField, label: String, prompt: String? = nil, text: Binding<String>, font: NTypography.FontKey,
-        watch: NFindBarWatch, ended: @escaping () -> Void
-    ) {
-        self.field = field
-        self.label = label
-        self.prompt = prompt
-        _text = text
-        self.font = font
-        self.watch = watch
-        self.ended = ended
-    }
+    let onFocus: (Bool) -> Void
 
     var body: some View {
-        TextField(label, text: $text, prompt: Text(prompt ?? label).foregroundStyle(palette.color(.textFaint)))
-            .textFieldStyle(.plain)
-            .font(NTypography.font(font))
-            .foregroundStyle(palette.color(.text))
-            .autocorrectionDisabled()
-            .focused($typing)
-            .onAppear {
-                typing = true
-                let selecting = watch.selects
-                DispatchQueue.main.async { NFindBarWatch.putCaret(selecting: selecting) }
-            }
-            .onChange(of: typing) { _, now in
-                if now {
-                    watch.start(field, in: NPopoverWatch.currentWindow)
+        NInputBox(
+            hand: hand, text: text, font: font, line: line, label: label, placeholder: placeholder,
+            onFocus: { focus in
+                if focus {
+                    watch.start(field, in: hand.editor?.window)
                 } else {
                     watch.stop(field)
-                    ended()
                 }
+                onFocus(focus)
             }
-            .onDisappear { watch.stop(field) }
+        )
+        .onDisappear { watch.stop(field) }
     }
 }

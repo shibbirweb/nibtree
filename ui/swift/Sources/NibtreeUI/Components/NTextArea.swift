@@ -28,17 +28,16 @@ public enum NTextAreaResize: String, CaseIterable, Sendable {
 
 /// A multi-line text field, like the commit message box: the Swift side of ui/web `TextArea`
 /// (docs/components/TextArea.md). `tools` puts small buttons in its top right corner (Message History, Templates) and
-/// the text keeps clear of them. Like `NInput`, one canvas draws it at rest; a click, or typing or Return while it has
-/// the keyboard's focus, turns it into SwiftUI's own text editor until focus leaves. Unlike an input, a disabled text
-/// area is not faded, as the web's has no rule for it.
+/// the text keeps clear of them. Like `NInput`, one canvas draws it until it is used; from the first press or Tab on it
+/// has an AppKit text view that stays (`NTextAreaBox`). Unlike an input, a disabled text area is not faded, as the
+/// web's has no rule for it.
 public struct NTextArea<Tools: View>: View {
     @Binding private var value: String
     private let look: NTextAreaLook
     private let tools: Tools
-    @State private var editing = false
+    @State private var use = NInputUse()
     /// How far the user dragged the grip, added to the height.
     @State private var grown: CGFloat = 0
-    @FocusState private var typing: Bool
 
     public init(
         value: Binding<String>, rows: NTextAreaRows = .normal, height: NTextAreaHeight = .rows,
@@ -54,50 +53,23 @@ public struct NTextArea<Tools: View>: View {
 
     public var body: some View {
         let look = look
+        let hand = look.disabled ? nil : use.hand
         NTextAreaFrame(look: look, grown: grown) {
-            NTextAreaFace(look: look, value: editing ? "" : value, focused: editing)
-            if editing {
-                TextEditor(text: $value)
-                    .font(NTypography.font(look.font))
-                    .scrollContentBackground(.hidden)
-                    .focused($typing)
-                    .onAppear {
-                        typing = true
-                        DispatchQueue.main.async {
-                            (NSApp.keyWindow?.firstResponder as? NSTextView)?.moveToEndOfDocument(nil)
-                        }
-                    }
-                    .onChange(of: typing) { _, now in
-                        if !now {
-                            editing = false
-                        }
-                    }
-                    .layoutValue(key: NTextAreaPart.self, value: .editor)
+            NTextAreaFace(
+                look: look, value: hand != nil && !value.isEmpty ? nil : value, focused: hand != nil && use.isLit,
+                spoken: hand == nil ? $value : nil)
+            if let hand {
+                NTextAreaBox(
+                    hand: hand, text: $value, font: look.font, line: look.line, placeholder: look.placeholder,
+                    onFocus: { use.heard(focus: $0) })
+                .layoutValue(key: NTextAreaPart.self, value: .editor)
             }
             tools.layoutValue(key: NTextAreaPart.self, value: .tools)
             if look.resize == .vertical {
                 NTextAreaGrip(grown: $grown).layoutValue(key: NTextAreaPart.self, value: .grip)
             }
         }
-        .focusable(!look.disabled && !editing, interactions: .edit)
-        .onKeyPress(phases: .down) { press in
-            guard !look.disabled, NInput.startsEditing(press.characters, isReturn: press.key == .return) else {
-                return .ignored
-            }
-            if press.key != .return {
-                value += press.characters
-            }
-            editing = true
-            return .handled
-        }
-        .onTapGesture {
-            if !look.disabled {
-                editing = true
-            }
-        }
-        .accessibilityRepresentation {
-            TextEditor(text: $value).disabled(look.disabled)
-        }
+        .modifier(NInputRest(isUsed: hand != nil, isEnabled: !look.disabled) { $use.take(look.inText($0)) })
         .layoutValue(key: NExactHeight.self, value: look.boxHeight + grown)
     }
 }

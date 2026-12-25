@@ -20,6 +20,8 @@ final class NListCore: @unchecked Sendable {
     var centersHidden = false
     var press: (@MainActor (CGPoint) -> Void)?
     var fieldKey: (@MainActor (KeyPress) -> KeyPress.Result)?
+    /// The same for a key of the library's own fields; true when the list used it.
+    var fieldInput: (@MainActor (NListInput) -> Bool)?
     var takeFocus: (@MainActor () -> Void)?
     var onNearEnd: (() -> Void)?
     /// The view over the rows, once there is one.

@@ -8,8 +8,7 @@ import SwiftUI
 /// Return, Escape and leaving the field each end the rename, and only the first one counts: `onRename` gets the
 /// trimmed name, or nil for a cancel or an empty name. In a row it grows into the room left, like the web's `flex: 1`.
 /// One canvas draws the field's first look, the name all selected as the web's `select()` shows it; once the view is
-/// on screen SwiftUI's own text field takes the text's place (AppKit selects a field's whole text when it takes the
-/// focus). A text field in every first frame cost four times the web's.
+/// on screen an `NInputBox` takes the text's place. A text field in every first frame cost four times the web's.
 public struct NRenameField: View {
     private let look: NRenameFieldLook
     private let label: String
@@ -17,8 +16,7 @@ public struct NRenameField: View {
     private let onInput: ((String) -> Void)?
     @State private var text: String
     @State private var done = false
-    @State private var live = false
-    @FocusState private var focused: Bool
+    @State private var use = NInputUse()
 
     public init(
         value: String, label: String = "New name", invalid: Bool = false, onRename: @escaping (String?) -> Void,
@@ -41,6 +39,29 @@ public struct NRenameField: View {
         onInput = nil
     }
 
+    /// The name, telling the caller what the user typed.
+    private var typed: Binding<String> {
+        let (text, onInput) = ($text, onInput)
+        return Binding(
+            get: { text.wrappedValue },
+            set: { now in
+                text.wrappedValue = now
+                onInput?(now)
+            })
+    }
+
+    /// Whether the field used the key.
+    private func press(_ key: NInputKey) -> Bool {
+        if key == .escape {
+            finish(nil)
+        } else if key.isEnter {
+            finish(text)
+        } else {
+            return false
+        }
+        return true
+    }
+
     private func finish(_ name: String?) {
         guard !done else {
             return
@@ -57,6 +78,7 @@ public struct NRenameField: View {
 
     public var body: some View {
         let look = look
+        let live = use.phase == .typing
         NRenameFieldFrame(look: look) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, size in
                 MainActor.assumeIsolated {
@@ -68,34 +90,24 @@ public struct NRenameField: View {
                     }
                 }
             }
-            if live {
-                TextField(label, text: $text)
-                    .textFieldStyle(.plain)
-                    .font(NTypography.font(look.font))
-                    .focused($focused)
-                    .onAppear { focused = true }
-                    .onChange(of: text) { _, now in onInput?(now) }
-                    .onChange(of: focused) { _, now in
-                        if !now {
+            if let hand = use.hand {
+                NInputBox(
+                    hand: hand, text: typed, font: look.font, line: look.spec.line, label: label,
+                    onFocus: { focus in
+                        use.heard(focus: focus)
+                        if !focus {
                             finish(text)
                         }
-                    }
-                    .onSubmit { finish(text) }
-                    .onExitCommand { finish(nil) }
-                    .background {
-                        if let selected = look.selected {
-                            NRenameSelection(name: look.spec.text, length: selected)
-                        }
-                    }
+                    }, onKey: { press($0) })
             }
         }
         .layoutValue(key: NStackGrows.self, value: true)
         .onAppear {
             // After the first frame: a picture drawn at once (ImageRenderer cannot draw an AppKit field) keeps the
             // canvas's look.
-            DispatchQueue.main.async { live = true }
+            DispatchQueue.main.async { $use.take(look.selected.map(NInputStart.first) ?? .all) }
         }
-        .accessibilityElement(children: live ? .contain : .ignore)
+        .accessibilityElement(children: use.hand == nil ? .ignore : .contain)
         .accessibilityLabel(label)
         .accessibilityValue(text)
     }
