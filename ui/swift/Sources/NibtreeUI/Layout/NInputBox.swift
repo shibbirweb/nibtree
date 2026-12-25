@@ -65,7 +65,7 @@ struct NInputBox: NSViewRepresentable {
         field.setAccessibilityPlaceholderValue(placeholder)
         field.show(
             text.wrappedValue, font: NTypography.nsFont(font),
-            color: NSColor(cgColor: environment.nibtreePalette.cgColor(.text)) ?? .labelColor)
+            color: environment.nibtreePalette.cgColor(.text))
         view.show(hand: hand, line: line, inset: inset)
         hand.failed = { onFocus(false) }
     }

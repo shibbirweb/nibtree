@@ -97,6 +97,8 @@ extension Windowed {
             try await window.settle()
             #expect(model.text == "features/login")
             #expect(editor.undoManager !== window.undoManager)
+            #expect(editor.allowsUndo)
+            #expect(editor.undoManager?.canUndo == true)
             editor.undoManager?.undo()
             try await window.settle()
             #expect(model.text == "feature/login")

@@ -62,6 +62,8 @@ final class NInputBoxField: NSTextField, NSTextFieldDelegate {
     var isLeaving = false
     /// Its own, so that undoing in it never changes another field or the editor.
     private let undo = UndoManager()
+    /// The look it was given last: setting one again while the user types would take the undo away.
+    private var look: (font: NSFont, color: CGColor)?
 
     override class var cellClass: AnyClass? {
         get { NInputBoxCell.self }
@@ -99,16 +101,18 @@ final class NInputBoxField: NSTextField, NSTextFieldDelegate {
         onKey = nil
     }
 
-    func show(_ text: String, font: NSFont, color: NSColor) {
-        if font != self.font {
+    func show(_ text: String, font: NSFont, color: CGColor) {
+        let editor = currentEditor() as? NSTextView
+        if look?.font != font {
             self.font = font
             superview?.needsLayout = true
         }
-        let editor = currentEditor() as? NSTextView
-        if color != textColor {
-            textColor = color
-            editor?.textColor = color
+        if look?.color != color {
+            let ink = NSColor(cgColor: color) ?? .labelColor
+            textColor = ink
+            editor?.textColor = ink
         }
+        look = (font, color)
         guard let editor else {
             if stringValue != text {
                 stringValue = text
@@ -132,6 +136,7 @@ final class NInputBoxField: NSTextField, NSTextFieldDelegate {
             return false
         }
         if let editor = currentEditor() as? NSTextView {
+            editor.allowsUndo = true
             // Branch names and patterns stay as they are typed, as in the web's fields.
             editor.isAutomaticQuoteSubstitutionEnabled = false
             editor.isAutomaticDashSubstitutionEnabled = false
