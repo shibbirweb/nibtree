@@ -170,7 +170,7 @@ this order.
 - [x] Part 5 Pictures of both apps side by side
 - [x] Part 6 Settings store and color themes
 - [x] Part 7 Windows, titles and the session
-- [ ] Part 8 Workspaces in full
+- [x] Part 8 Workspaces in full
 - [ ] Part 9 Commands, shortcuts and the menu bar
 - [ ] Part 10 Header, activity bars and panels
 - [ ] Part 11 Fields, popovers and dialogs in real use
