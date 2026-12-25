@@ -6,7 +6,8 @@
 "fake" one against a core the test plays, "real" one on the Rust core (all in job K, on Linux). "Window" is a test with
 real windows in job A, which runs on macOS only and which this part did not wait for.
 
-- [x] Two windows, quit, start again: both come back, each with its folder and place: Rust; the plan read by Swift: real.
+- [x] Two windows, quit, start again: both come back, each with its folder and place: Rust; the plan read by Swift:
+  real.
 - [x] The last window closed comes back at the next start: Rust, real.
 - [x] One of two windows closed: only the other comes back: Rust, real.
 - [x] Every window open at Quit comes back, and nothing is saved after Quit: Rust.
@@ -31,10 +32,12 @@ real windows in job A, which runs on macOS only and which this part did not wait
 ## Done
 
 - `src-tauri/src/native/windows.rs`: eight calls around the window book, answered by the bridge only.
-- `native/Kit`: `WindowStart`, `StartStep`, `WindowTitle`, `WindowPlaces`, `CoreClient+Windows`, and `WindowOpener`. That
+- `native/Kit`: `WindowStart`, `StartStep`, `WindowTitle`, `WindowPlaces`, `CoreClient+Windows`, and `WindowOpener`.
+  That
   one opens folders for a window: it asks for the owner, writes the last session and tells the core and the title.
 - `native/App`: `WindowController` holds all windows; `AppDelegate` keeps the menu and the end of the app.
-- Menu: New Window (Shift+Cmd+N), Open Folder in New Window..., Close Window (Shift+Cmd+W), as in `menuSpec.ts`. The three
+- Menu: New Window (Shift+Cmd+N), Open Folder in New Window..., Close Window (Shift+Cmd+W), as in `menuSpec.ts`. The
+  three
   labels and the two keys were compared with its source; Cmd+W still closes the window (part 16).
 
 ## What moved in `src-tauri`
@@ -52,10 +55,17 @@ lines are the same, so the current app behaves as before; its own tests of `wind
 
 ## Left
 
-- Part 8: a window opens only the first folder of a saved window with several, and the folders of a workspace file without
+- Part 8: a window opens only the first folder of a saved window with several, and the folders of a workspace file
+  without
   the file. `WindowOpener.closeFolder` is there, but no menu item calls it. Recent folders are not written yet.
 - Parts 16, 17 and 49: reasons not to close go into `WindowController.mayClose`.
-- Read jobs A and RM of this part on macOS.
+- **First for part 8:** the kit seems to hang on macOS since part 6 (`part-06.md`, "macOS run"). This part has the same
+  code, so its job A will likely stop there too. Its log names the test that started and did not end.
+- Read jobs A, P and RM of this part on macOS, and the pictures of `theme-other` and `fonts-other`, which part 6 owes.
+
+## CI
+
+`native.yml`: "Build and test the kit" and "Tests" of job A end after 15 minutes each. The steps after them still run.
 
 ## Decisions
 
@@ -70,3 +80,13 @@ lines are the same, so the current app behaves as before; its own tests of `wind
 - Unplug a second screen with a window on it, then start: that window is in the middle of the first one.
 
 ## CI runs
+
+| Run | Commit | Job | Result |
+|---|---|---|---|
+| 51826029096 | first push, draft | R | passed on Linux and Windows, with the 7 tests of the window calls |
+| 51826029096 | first push, draft | K | failed: four tests did not use the new answer of `WorkspaceStore.open` |
+| 51827386428 | second push, draft | K, R on Linux | passed: 145 kit tests |
+| 51826029017 | first push, draft | F, W | passed |
+
+After them only this file, `part-06.md` and the two limits in `native.yml` changed. The runs of the last commit, and
+macOS, are on pull request 280.

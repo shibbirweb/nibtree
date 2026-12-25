@@ -61,7 +61,22 @@ buttons.", is right, and part 6's "interface scale" does not exist.
   `recentFileLists` (25) and `commitMessages` (29) are kept as they are in the file. Part 10 also moves an open panel
   to the side of its icon when a file says otherwise.
 - Size, line height, weight and ligatures of code are read and kept, and used from part 17 on.
-- Read jobs A, L and P on macOS.
+- Read jobs A, L and P on macOS: see "macOS run" below.
+
+## macOS run (looked at in part 7, 2026-12-25 at 18:17 UTC)
+
+Run 51824300748, still going. **Nothing of this part is proven on macOS yet, and no picture of `theme-other` or
+`fonts-other` from the native app exists to look at.**
+
+- A: the core and the demos were built. "Build and test the kit" had run for 20 minutes, where part 5's run took 70
+  seconds. So the kit of this part probably hangs on macOS, in its build or its tests; on Linux the same tests take
+  seconds. GitHub gives no log before the job ends, at the latest at 18:55 UTC by its limit of 60 minutes. The tests of
+  this part were read again without finding the cause.
+- L: cancelled by GitHub, "not acquired by Runner". It needs `gh run rerun 51824300748 --failed` once the run ended.
+- P: not started, as it needs A.
+
+Part 7 gave the kit's step and the app's tests a limit of 15 minutes each, so a hang shows its log sooner and the
+pictures are still drawn.
 
 ## Decisions
 

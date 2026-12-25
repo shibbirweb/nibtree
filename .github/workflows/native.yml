@@ -125,8 +125,10 @@ jobs:
           sh native/scripts/make-demos.sh "$RUNNER_TEMP/demos"
           echo "NIBTREE_MESSY_DEMO=$RUNNER_TEMP/demos/messy demo" | tee -a "$GITHUB_ENV"
 
-      # The kit again: on macOS the same code uses another Foundation.
+      # The kit again: on macOS the same code uses another Foundation. It takes about a minute; one that hangs ends
+      # here, so that its log can be read and the steps below still run.
       - name: Build and test the kit
+        timeout-minutes: 15
         working-directory: native/Kit
         run: |
           swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
@@ -141,6 +143,7 @@ jobs:
         run: swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
 
       - name: Tests
+        timeout-minutes: 15
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: native/App
         run: swift test -Xswiftc -warnings-as-errors $CORE_FLAGS

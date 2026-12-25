@@ -1,6 +1,5 @@
 import Foundation
 
-
 /// What a window shows: folders, or a workspace file and its folders. Neither: the welcome screen.
 public struct WindowContent: Codable, Hashable, Sendable {
     public let folderPaths: [String]
