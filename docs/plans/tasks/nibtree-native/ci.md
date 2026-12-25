@@ -26,6 +26,9 @@ macOS runners are scarce, so Linux and Windows gate a merge. macOS runs once the
 4. A push cancels the run before it, queued macOS jobs too, so put everything left into one push.
 5. When kit code needs more than one fix, turn the PR back into a draft (`gh pr ready --undo`) until Linux is green.
 
+Into a pipe the Swift tests write in blocks: the log of a run that is ended lacks its last lines. To see which test did
+not end, give them a terminal (`script`), as `native-core-hang.yml` in commit `cd6df96d` does.
+
 A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <run> --failed`), not fixed.
 
 ## Jobs of `.github/workflows/native.yml` (made in part 1)
@@ -73,6 +76,9 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
 - `{"do": "selectFile", "repository": "apps/web", "path": "src/render.ts", "area": "unstaged"}`.
 - `{"do": "fold", "group": "clean"}`, or with `repository`, or with `repository` and `group`.
 - `{"do": "resize", "width": 960, "height": 600}`.
+- `{"do": "openFolders", "folders": ["apps/web", "libs/shared"]}`, as one workspace.
+- `{"do": "activate", "repository": "packages/ui"}`, by its path in its workspace folder.
+- `{"do": "openMenu", "menu": "repository"}`, or `workspace`: the header's menu, open in the picture.
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
 `webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a

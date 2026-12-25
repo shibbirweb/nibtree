@@ -59,8 +59,7 @@ extension WorkspaceStore {
         guard let repoPath = repoRoot ?? activeRepository?.root else {
             return nil
         }
-        let outcome = await run(label, in: repoPath, failure: failure, work)
-        guard let outcome else {
+        guard let outcome = await run(label, in: repoPath, failure: failure, work) else {
             return nil
         }
         let source = name(of: repoPath)

@@ -89,6 +89,8 @@ final class Pictures: NSObject, NSApplicationDelegate {
 
     private func draw(_ scene: PictureScene, named name: String, appearance: NSAppearance.Name) async throws -> Data {
         try await client.saveConfig(configName: .settings, value: .object(scene.settings ?? [:]))
+        // Nor does it know the active repository of the scene before it.
+        try await client.saveConfig(configName: .state, value: .object([:]))
         let window = MainWindow(named: AppInfo.name, client: client, windowLabel: name, isPicture: true)
         defer { window.close() }
         await window.loadSettings(within: Self.limit)
@@ -112,7 +114,10 @@ final class Pictures: NSObject, NSApplicationDelegate {
             case .resize(let width, let height): window.setContentSize(NSSize(width: width, height: height))
             }
         }
-        return try await pictureAtRest(of: window, showing: scene.waitFor)
+        let picture = try await pictureAtRest(of: window, showing: scene.waitFor)
+        // Before the next scene empties the files, not after it.
+        await window.saveAll()
+        return picture
     }
 
     private func open(_ folders: [String], of demo: String, in window: MainWindow) async throws {

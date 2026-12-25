@@ -55,7 +55,7 @@ struct HeaderMenusTests {
         let lines = HeaderMenus.repositories(
             repos, activeRoot: "/w/apps/api",
             statuses: ["/w/web": two, "/w/apps/api": two, "/w/libs/ui": Samples.status([])])
-        #expect(words(lines) == ["web | 2", "api | apps/api  2", "ui | libs/ui", "-", "Scan for Repositories"])
+        #expect(words(lines) == ["web | 2", "api | apps/api 2", "ui | libs/ui", "-", "Scan for Repositories"])
         let checks = lines.compactMap { line -> Bool? in
             if case .item(let item) = line {
                 return item.isChecked

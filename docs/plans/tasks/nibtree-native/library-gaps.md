@@ -59,6 +59,8 @@ The brackets hold the state, the library part that reported it, and the part her
   so.
 - G29 (open; from part 4; closed in part 28): A lazy `NListRegion` (`lazy`, new in part 4) has no room between its
   sections (`NStackMargin` counts only in the plain one), where the current app has 2 to 6 points.
+- G30 (open; from part 8; closed in part 10): `NStack` has no `wrap`, so the two buttons of an empty Changes panel do
+  not go under each other in a narrow panel.
 
 ## Likely bugs in the web components, copied so both match
 

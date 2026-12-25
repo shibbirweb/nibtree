@@ -74,7 +74,7 @@ public enum HeaderMenus {
         let items = repositories.map { repository -> HeaderMenuLine in
             let count = statuses[repository.root]?.files.count ?? 0
             let path = repository.relativePath == repository.name ? "" : repository.relativePath
-            let hint = [path, count > 0 ? "\(count)" : ""].filter { !$0.isEmpty }.joined(separator: "  ")
+            let hint = [path, count > 0 ? "\(count)" : ""].filter { !$0.isEmpty }.joined(separator: " ")
             return .item(
                 HeaderMenuItem(
                     repository.name, hint: hint.nonEmpty, isChecked: repository.root == activeRoot,
