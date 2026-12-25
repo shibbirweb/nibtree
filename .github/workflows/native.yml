@@ -365,7 +365,22 @@ jobs:
         run: swift build -Xswiftc -warnings-as-errors
 
       - name: Tests
-        run: sh ui/swift/scripts/test.sh
+        timeout-minutes: 15
+        # `script` gives the tests a terminal, so that each line is written at once: into a pipe the last ones are lost.
+        # Tests that do not end (they and their build take two minutes) show where they are, and are stopped.
+        run: |
+          (
+            sleep 360
+            for pid in $(pgrep -f swiftpm-testing); do
+              sample "$pid" 3 -mayDie | head -n 250
+              kill -9 "$pid"
+            done
+          ) &
+          watchdog=$!
+          result=0
+          script -q "$RUNNER_TEMP/library-tests.log" sh ui/swift/scripts/test.sh || result=$?
+          kill "$watchdog" 2>/dev/null || true
+          exit "$result"
 
       - name: Every story renders
         working-directory: ui/swift
