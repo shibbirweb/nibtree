@@ -117,28 +117,16 @@ struct WorkspaceStoreTests {
         let store = try makeStore()
         defer { close(store) }
         let folder = try await RealCore.newFolder(store.client)
+        // There before the folder is watched: Linux watches a new folder a moment after it was made, and misses what
+        // is put into it until then. macOS watches everything below the open folder.
+        let repoPath = "\(folder)/repo é"
+        try FileManager.default.createDirectory(atPath: repoPath, withIntermediateDirectories: true)
         await store.open(folderPath: folder)
         #expect(store.repositories.isEmpty)
-        // The core's scan may take longer than the next try, so any of them counts.
-        var made: [String] = []
-        let appeared = try await follows {
-            let repoPath = "\(folder)/repo é \(made.count)"
-            made.append(repoPath)
-            for part in ["objects", "refs"] {
-                try FileManager.default.createDirectory(
-                    atPath: "\(repoPath)/.git/\(part)", withIntermediateDirectories: true)
-            }
-            try RealCore.write("ref: refs/heads/main\n", to: "\(repoPath)/.git/HEAD")
-        } until: {
-            !store.repositories.isEmpty
-        }
-        #expect(appeared)
-        #expect(await eventually { store.repositories.count == made.count })
-        #expect(await eventually { store.statuses.count == made.count })
-        #expect(store.repositories.allSatisfy { made.contains($0.root) })
-        for repoPath in made {
-            try FileManager.default.removeItem(atPath: repoPath)
-        }
+        let made: RepoInfo = try await store.client.call("init_repository", ["folderPath": repoPath])
+        #expect(await eventually { store.repositories.map(\.root) == [made.root] })
+        #expect(await eventually { store.statuses[made.root] != nil })
+        try FileManager.default.removeItem(atPath: repoPath)
         #expect(await eventually { store.repositories.isEmpty })
     }
 
