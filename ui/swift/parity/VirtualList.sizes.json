@@ -1,0 +1,127 @@
+[
+  {
+    "id": "virtual-list-compact",
+    "width": 280,
+    "node": {
+      "component": "VirtualList",
+      "props": {
+        "label": "Paths",
+        "rowHeight": "compact",
+        "height": "xsmall",
+        "items": [
+          {
+            "name": "src/main.ts"
+          },
+          {
+            "name": "src/app.css"
+          },
+          {
+            "name": "package.json"
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "padding": "xxs"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "size": "small"
+                },
+                "text": "$name"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "virtual-list-comfortable",
+    "width": 300,
+    "node": {
+      "component": "VirtualList",
+      "props": {
+        "label": "Remotes",
+        "rowHeight": "comfortable",
+        "height": "small",
+        "items": [
+          {
+            "name": "origin"
+          },
+          {
+            "name": "upstream"
+          },
+          {
+            "name": "backup"
+          }
+        ]
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "paddingX": "md",
+              "paddingY": "xs"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "virtual-list-empty",
+    "width": 280,
+    "node": {
+      "component": "VirtualList",
+      "props": {
+        "label": "Commits",
+        "height": "xsmall",
+        "items": []
+      },
+      "slots": {
+        "row": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "md",
+              "padding": "xs"
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "mono": true,
+                  "tone": "dim",
+                  "size": "small"
+                },
+                "text": "9e3779b"
+              },
+              {
+                "component": "Text",
+                "text": "$name"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,200 @@
+[
+  {
+    "id": "data-table-widths",
+    "width": 960,
+    "height": 100,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Files",
+        "columns": [
+          {
+            "id": "name",
+            "label": "Name",
+            "width": "fill"
+          },
+          {
+            "id": "status",
+            "label": "Status",
+            "width": "xsmall",
+            "tone": "success"
+          },
+          {
+            "id": "size",
+            "label": "Size",
+            "width": "small",
+            "tone": "warning",
+            "small": true
+          },
+          {
+            "id": "branch",
+            "label": "Branch",
+            "width": "side",
+            "tone": "accent",
+            "mono": true
+          },
+          {
+            "id": "date",
+            "label": "Date",
+            "width": "medium",
+            "tone": "danger"
+          },
+          {
+            "id": "author",
+            "label": "Last author",
+            "width": "large",
+            "tone": "default"
+          }
+        ],
+        "rows": [
+          {
+            "id": "1",
+            "name": "cart.ts",
+            "status": "Added",
+            "size": "12 KB",
+            "branch": "main",
+            "date": "12 March 2026",
+            "author": "Ada Lovelace"
+          },
+          {
+            "id": "2",
+            "name": "tax.ts",
+            "status": "Changed",
+            "size": "4 KB",
+            "branch": "develop",
+            "date": "2 April 2026",
+            "author": "Grace Hopper"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "data-table-long-names",
+    "width": 460,
+    "height": 100,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Commits",
+        "columns": [
+          {
+            "id": "subject",
+            "label": "Subject",
+            "width": "fill"
+          },
+          {
+            "id": "author",
+            "label": "Author",
+            "width": "medium",
+            "tone": "dim"
+          },
+          {
+            "id": "hash",
+            "label": "Hash",
+            "width": "xsmall",
+            "tone": "faint",
+            "mono": true,
+            "small": true
+          }
+        ],
+        "leadWidth": 24,
+        "rows": [
+          {
+            "id": "1",
+            "subject": "Keep the selection in view while the next page of commits loads below it",
+            "author": "Augusta Ada King, Countess of Lovelace",
+            "hash": "f0a1c2d9e3779b"
+          },
+          {
+            "id": "2",
+            "subject": "Short",
+            "author": "Alan Turing",
+            "hash": "9e3779b"
+          }
+        ]
+      },
+      "slots": {
+        "lead": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "gap": "none",
+              "justify": "center"
+            },
+            "children": [
+              {
+                "component": "Icon",
+                "props": {
+                  "name": "commit",
+                  "size": "normal"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "data-table-fills",
+    "width": 520,
+    "height": 180,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "grow": true,
+        "gap": "none"
+      },
+      "children": [
+        {
+          "component": "DataTable",
+          "props": {
+            "label": "Commits",
+            "columns": [
+              {
+                "id": "subject",
+                "label": "Subject",
+                "width": "fill"
+              },
+              {
+                "id": "author",
+                "label": "Author",
+                "width": "medium",
+                "tone": "dim"
+              }
+            ],
+            "rows": [
+              {
+                "id": "f0a1c2d",
+                "strong": "true",
+                "subject": "Round tax to cents",
+                "author": "Ada Lovelace",
+                "date": "28 Oct 2026",
+                "hash": "f0a1c2d"
+              },
+              {
+                "id": "9e3779b",
+                "subject": "Add the cart total",
+                "author": "Alan Turing",
+                "date": "27 Oct 2026",
+                "hash": "9e3779b"
+              }
+            ],
+            "field": true
+          }
+        },
+        {
+          "component": "Row",
+          "children": [
+            {
+              "component": "Text",
+              "text": "4 commits"
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

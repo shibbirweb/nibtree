@@ -1,0 +1,174 @@
+[
+  {
+    "id": "tab-strip-flat",
+    "width": 640,
+    "node": {
+      "component": "TabStrip",
+      "props": {
+        "label": "Editor tabs",
+        "active": "cart",
+        "focused": true,
+        "layout": "scroll",
+        "look": "flat",
+        "closable": true,
+        "addable": true,
+        "newLabel": "New terminal",
+        "tabs": [
+          { "id": "cart", "label": "cart.ts", "icon": "file", "dirty": true },
+          { "id": "readme", "label": "README.md", "icon": "file", "preview": true },
+          { "id": "diff", "label": "app.css", "icon": "git-compare", "hint": "Diff", "fixed": true },
+          { "id": "commit", "label": "a1b2c3d4", "icon": "commit", "mono": true },
+          { "id": "log", "label": "Log", "icon": "history", "pinned": true }
+        ]
+      }
+    }
+  },
+  {
+    "id": "tab-strip-rounded",
+    "width": 680,
+    "node": {
+      "component": "TabStrip",
+      "props": {
+        "label": "Editor tabs",
+        "active": "diff",
+        "look": "rounded",
+        "closable": true,
+        "addable": true,
+        "tabs": [
+          { "id": "cart", "label": "cart.ts", "icon": "file", "dirty": true },
+          { "id": "readme", "label": "README.md", "icon": "file", "preview": true },
+          { "id": "diff", "label": "app.css", "icon": "git-compare", "hint": "Diff", "fixed": true },
+          { "id": "commit", "label": "a1b2c3d4", "icon": "commit", "mono": true },
+          { "id": "log", "label": "Log", "icon": "history", "pinned": true }
+        ]
+      },
+      "slots": {
+        "trailing": [
+          { "component": "Spacer" },
+          {
+            "component": "IconButton",
+            "props": { "icon": "more", "label": "More", "size": "compact" }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "tab-strip-unfocused",
+    "width": 560,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "md" },
+      "children": [
+        {
+          "component": "TabStrip",
+          "props": {
+            "label": "Editor tabs",
+            "active": "lint",
+            "focused": false,
+            "look": "flat",
+            "tabs": [
+              { "id": "test", "label": "test", "icon": "play", "iconTone": "success" },
+              { "id": "lint", "label": "lint", "icon": "play", "iconTone": "danger" },
+              { "id": "dev", "label": "dev", "icon": "play", "iconTone": "dim" }
+            ]
+          }
+        },
+        {
+          "component": "TabStrip",
+          "props": {
+            "label": "Editor tabs",
+            "active": "lint",
+            "focused": false,
+            "look": "rounded",
+            "tabs": [
+              { "id": "test", "label": "test", "icon": "play", "iconTone": "success" },
+              { "id": "lint", "label": "lint", "icon": "play", "iconTone": "danger" },
+              { "id": "dev", "label": "dev", "icon": "play", "iconTone": "dim" }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "tab-strip-scrolled",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "md" },
+      "children": [
+        {
+          "component": "TabStrip",
+          "props": {
+            "label": "Editor tabs",
+            "active": "orders.ts",
+            "look": "flat",
+            "closable": true,
+            "addable": true,
+            "tabs": [
+              { "id": "cart", "label": "cart.ts", "icon": "file", "dirty": true },
+              { "id": "readme", "label": "README.md", "icon": "file", "preview": true },
+              { "id": "diff", "label": "app.css", "icon": "git-compare", "hint": "Diff", "fixed": true },
+              { "id": "commit", "label": "a1b2c3d4", "icon": "commit", "mono": true },
+              { "id": "log", "label": "Log", "icon": "history", "pinned": true },
+              { "id": "api.ts", "label": "api.ts", "icon": "file" },
+              { "id": "tax.ts", "label": "tax.ts", "icon": "file" },
+              { "id": "orders.ts", "label": "orders.ts", "icon": "file" },
+              { "id": "styles.css", "label": "styles.css", "icon": "file" },
+              { "id": "index.html", "label": "index.html", "icon": "file" },
+              { "id": "package.json", "label": "package.json", "icon": "file" }
+            ]
+          }
+        },
+        {
+          "component": "TabStrip",
+          "props": {
+            "label": "Editor tabs",
+            "active": "package.json",
+            "look": "rounded",
+            "closable": true,
+            "addable": true,
+            "tabs": [
+              { "id": "cart", "label": "cart.ts", "icon": "file", "dirty": true },
+              { "id": "readme", "label": "README.md", "icon": "file", "preview": true },
+              { "id": "diff", "label": "app.css", "icon": "git-compare", "hint": "Diff", "fixed": true },
+              { "id": "commit", "label": "a1b2c3d4", "icon": "commit", "mono": true },
+              { "id": "log", "label": "Log", "icon": "history", "pinned": true },
+              { "id": "api.ts", "label": "api.ts", "icon": "file" },
+              { "id": "tax.ts", "label": "tax.ts", "icon": "file" },
+              { "id": "orders.ts", "label": "orders.ts", "icon": "file" },
+              { "id": "styles.css", "label": "styles.css", "icon": "file" },
+              { "id": "index.html", "label": "index.html", "icon": "file" },
+              { "id": "package.json", "label": "package.json", "icon": "file" }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "tab-strip-long",
+    "width": 420,
+    "node": {
+      "component": "TabStrip",
+      "props": {
+        "label": "Editor tabs",
+        "active": "long",
+        "closable": true,
+        "addable": true,
+        "tabs": [
+          {
+            "id": "long",
+            "label": "a-very-long-file-name-that-does-not-fit-in-one-tab.component.ts",
+            "icon": "file",
+            "hint": "src/app"
+          },
+          { "id": "api.ts", "label": "api.ts", "icon": "file" },
+          { "id": "tax.ts", "label": "tax.ts", "icon": "file" },
+          { "id": "orders.ts", "label": "orders.ts", "icon": "file" }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,89 @@
+[
+  {
+    "id": "toast-host-stack",
+    "width": 520,
+    "height": 300,
+    "node": {
+      "component": "ToastHost",
+      "props": {
+        "items": [
+          {
+            "id": 1,
+            "kind": "success",
+            "title": "Pushed to origin",
+            "source": "kb_dashboard"
+          },
+          {
+            "id": 2,
+            "kind": "error",
+            "title": "Push failed",
+            "detail": "! [rejected] main -> main (fetch first)"
+          },
+          {
+            "id": 3,
+            "kind": "success",
+            "title": "Stashed changes",
+            "action": {
+              "label": "Undo"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "toast-host-one",
+    "width": 500,
+    "height": 120,
+    "node": {
+      "component": "ToastHost",
+      "props": {
+        "items": [
+          {
+            "id": 1,
+            "kind": "info",
+            "title": "Fetched 3 new commits"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "toast-host-long",
+    "width": 500,
+    "height": 300,
+    "node": {
+      "component": "ToastHost",
+      "props": {
+        "items": [
+          {
+            "id": 1,
+            "kind": "warning",
+            "title": "The branch is behind its upstream, so pull the new commits before the next push"
+          },
+          {
+            "id": 2,
+            "kind": "error",
+            "title": "Commit failed",
+            "source": "a-repository-with-a-rather-long-folder-name",
+            "detail": "The pre-commit hook exited with 1: nothing was committed.\nhint: fix it, then commit.",
+            "action": {
+              "label": "Show output"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "toast-host-empty",
+    "width": 480,
+    "height": 80,
+    "node": {
+      "component": "ToastHost",
+      "props": {
+        "items": []
+      }
+    }
+  }
+]

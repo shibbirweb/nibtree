@@ -1,0 +1,267 @@
+[
+  {
+    "id": "window-layer-merge",
+    "width": 640,
+    "height": 320,
+    "node": {
+      "component": "WindowLayer",
+      "props": {
+        "label": "Merge src/app.ts"
+      },
+      "children": [
+        {
+          "component": "Toolbar",
+          "props": {
+            "variant": "tab",
+            "label": "Merge"
+          },
+          "children": [
+            {
+              "component": "Icon",
+              "props": {
+                "name": "merge",
+                "size": "regular",
+                "tone": "dim"
+              }
+            },
+            {
+              "component": "Text",
+              "props": {
+                "weight": "semibold"
+              },
+              "text": "Merge Revisions for"
+            },
+            {
+              "component": "Text",
+              "props": {
+                "mono": true
+              },
+              "text": "src/app.ts"
+            }
+          ],
+          "slots": {
+            "end": [
+              {
+                "component": "IconButton",
+                "props": {
+                  "icon": "x",
+                  "iconSize": "regular",
+                  "label": "Close merge"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "component": "Stack",
+          "props": {
+            "gap": "none",
+            "grow": true
+          },
+          "children": [
+            {
+              "component": "EmptyState",
+              "props": {
+                "title": "The merge view goes here.",
+                "titleTone": "dim"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "window-layer-footer",
+    "width": 560,
+    "height": 300,
+    "node": {
+      "component": "WindowLayer",
+      "props": {
+        "label": "Merge src/app.ts"
+      },
+      "children": [
+        {
+          "component": "Toolbar",
+          "props": {
+            "variant": "tab",
+            "label": "Merge"
+          },
+          "children": [
+            {
+              "component": "Icon",
+              "props": {
+                "name": "merge",
+                "size": "regular",
+                "tone": "dim"
+              }
+            },
+            {
+              "component": "Text",
+              "props": {
+                "weight": "semibold"
+              },
+              "text": "Merge Revisions for"
+            },
+            {
+              "component": "Text",
+              "props": {
+                "mono": true
+              },
+              "text": "src/app.ts"
+            }
+          ],
+          "slots": {
+            "end": [
+              {
+                "component": "IconButton",
+                "props": {
+                  "icon": "x",
+                  "iconSize": "regular",
+                  "label": "Close merge"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "component": "Stack",
+          "props": {
+            "grow": true,
+            "surface": "editor",
+            "padding": "lg",
+            "gap": "sm"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "props": {
+                "mono": true
+              },
+              "text": "const total = 1;"
+            },
+            {
+              "component": "Text",
+              "props": {
+                "mono": true
+              },
+              "text": "const tax = 2;"
+            }
+          ]
+        },
+        {
+          "component": "Toolbar",
+          "props": {
+            "variant": "footer",
+            "label": "Merge actions"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "text": "3 conflicts left"
+            }
+          ],
+          "slots": {
+            "end": [
+              {
+                "component": "Button",
+                "props": {
+                  "size": "small"
+                },
+                "text": "Apply"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "window-layer-long",
+    "width": 420,
+    "height": 260,
+    "node": {
+      "component": "WindowLayer",
+      "props": {
+        "label": "Merge a file with a rather long path"
+      },
+      "children": [
+        {
+          "component": "Toolbar",
+          "props": {
+            "variant": "tab",
+            "label": "Merge"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "props": {
+                "weight": "semibold"
+              },
+              "text": "Merge a file with a rather long path"
+            }
+          ],
+          "slots": {
+            "end": [
+              {
+                "component": "IconButton",
+                "props": {
+                  "icon": "x",
+                  "iconSize": "regular",
+                  "label": "Close merge"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "component": "EmptyState",
+          "props": {
+            "title": "Could not read the three versions of this file",
+            "hint": "It changed outside the app. Close the merge tool, reload and open the file again.",
+            "icon": "alert",
+            "strong": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "window-layer-bar-only",
+    "width": 420,
+    "height": 120,
+    "node": {
+      "component": "WindowLayer",
+      "props": {
+        "label": "Merge"
+      },
+      "children": [
+        {
+          "component": "Toolbar",
+          "props": {
+            "variant": "tab",
+            "label": "Merge"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "text": "Loading"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "window-layer-empty",
+    "width": 420,
+    "height": 80,
+    "node": {
+      "component": "WindowLayer",
+      "props": {
+        "label": "Merge"
+      },
+      "children": []
+    }
+  }
+]

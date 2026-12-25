@@ -1,0 +1,280 @@
+[
+  {
+    "id": "merge-view-empty",
+    "width": 900,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "MergeView",
+          "props": {
+            "label": "empty.txt",
+            "height": "small",
+            "left": "",
+            "result": "",
+            "right": "",
+            "chunks": [],
+            "apply": true,
+            "ignore": true
+          }
+        },
+        {
+          "component": "MergeView",
+          "props": {
+            "label": "new.txt",
+            "height": "small",
+            "left": "",
+            "result": "",
+            "right": "a new file\nwith two lines\n",
+            "chunks": [{ "kind": "added", "left": [0, 0], "result": [0, 0], "right": [0, 2] }],
+            "apply": true,
+            "ignore": true
+          }
+        },
+        {
+          "component": "MergeView",
+          "props": {
+            "label": "same.txt",
+            "height": "small",
+            "left": "the same\n",
+            "result": "the same\n",
+            "right": "the same\n",
+            "chunks": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "merge-view-end",
+    "width": 900,
+    "height": 180,
+    "node": {
+      "component": "MergeView",
+      "props": {
+        "label": "settings.json",
+        "language": "json",
+        "left": ["{", "  \"theme\": \"dark\"", "}"],
+        "result": ["{", "  \"theme\": \"light\"", "}"],
+        "right": ["{", "  \"theme\": \"light\"", "}", "", "end"],
+        "chunks": [
+          { "kind": "modified", "left": [1, 2], "result": [1, 2], "right": [1, 2] },
+          { "kind": "added", "left": [3, 3], "result": [3, 3], "right": [3, 5] }
+        ],
+        "apply": true,
+        "ignore": true
+      }
+    }
+  },
+  {
+    "id": "merge-view-long",
+    "width": 900,
+    "height": 660,
+    "node": {
+      "component": "MergeView",
+      "props": {
+        "label": "Merge list.txt",
+        "left": [
+          "line 1",
+          "line 2 as yours has it",
+          "line 3",
+          "line 4",
+          "line 5",
+          "line 6",
+          "line 7",
+          "line 8 as yours has it",
+          "line 9",
+          "line 10",
+          "line 11",
+          "line 12",
+          "line 13",
+          "line 14 as yours has it",
+          "line 15",
+          "line 16",
+          "line 17",
+          "line 18",
+          "line 19",
+          "line 20 as yours has it",
+          "line 21",
+          "line 22",
+          "line 23",
+          "line 24",
+          "line 25",
+          "line 26 as yours has it",
+          "line 27",
+          "line 28",
+          "line 29",
+          "line 30",
+          "line 31",
+          "line 32 as yours has it",
+          "line 33",
+          "line 34",
+          "line 35",
+          "line 36"
+        ],
+        "result": [
+          "line 1",
+          "line 2",
+          "line 3",
+          "line 4",
+          "line 5",
+          "line 6",
+          "line 7",
+          "line 8",
+          "line 9",
+          "line 10",
+          "line 11",
+          "line 12",
+          "line 13",
+          "line 14",
+          "line 15",
+          "line 16",
+          "line 17",
+          "line 18",
+          "line 19",
+          "line 20",
+          "line 21",
+          "line 22",
+          "line 23",
+          "line 24",
+          "line 25",
+          "line 26",
+          "line 27",
+          "line 28",
+          "line 29",
+          "line 30",
+          "line 31",
+          "line 32",
+          "line 33",
+          "line 34",
+          "line 35",
+          "line 36"
+        ],
+        "right": [
+          "line 1",
+          "line 2",
+          "line 3",
+          "line 4",
+          "line 5 as theirs has it",
+          "line 6",
+          "line 7",
+          "line 8",
+          "line 9",
+          "line 10",
+          "line 11 as theirs has it",
+          "line 12",
+          "line 13",
+          "line 14",
+          "line 15",
+          "line 16",
+          "line 17 as theirs has it",
+          "line 18",
+          "line 19",
+          "line 20",
+          "line 21",
+          "line 22",
+          "line 23 as theirs has it",
+          "line 24",
+          "line 25",
+          "line 26",
+          "line 27",
+          "line 28",
+          "line 29 as theirs has it",
+          "line 30",
+          "line 31",
+          "line 32",
+          "line 33",
+          "line 34",
+          "line 35 as theirs has it",
+          "line 36"
+        ],
+        "chunks": [
+          { "kind": "modified", "left": [1, 2], "result": [1, 2], "right": [1, 1] },
+          { "kind": "added", "left": [4, 4], "result": [4, 5], "right": [4, 5] },
+          { "kind": "modified", "left": [7, 8], "result": [7, 8], "right": [7, 7] },
+          { "kind": "added", "left": [10, 10], "result": [10, 11], "right": [10, 11] },
+          { "kind": "modified", "left": [13, 14], "result": [13, 14], "right": [13, 13] },
+          { "kind": "added", "left": [16, 16], "result": [16, 17], "right": [16, 17] },
+          { "kind": "modified", "left": [19, 20], "result": [19, 20], "right": [19, 19] },
+          { "kind": "added", "left": [22, 22], "result": [22, 23], "right": [22, 23] },
+          { "kind": "modified", "left": [25, 26], "result": [25, 26], "right": [25, 25] },
+          { "kind": "added", "left": [28, 28], "result": [28, 29], "right": [28, 29] },
+          { "kind": "modified", "left": [31, 32], "result": [31, 32], "right": [31, 31] },
+          { "kind": "added", "left": [34, 34], "result": [34, 35], "right": [34, 35] }
+        ],
+        "apply": true,
+        "ignore": true
+      }
+    }
+  },
+  {
+    "id": "merge-view-wide",
+    "width": 1600,
+    "height": 160,
+    "node": {
+      "component": "MergeView",
+      "props": {
+        "label": "Merge words.txt",
+        "labels": {
+          "left": "Yours: a branch with a long name that goes on and on past the end of its title",
+          "result": "Result",
+          "right": "Theirs: another branch with a long name that does not fit in its title"
+        },
+        "fileName": "a/folder/with/a/long/name/words.txt",
+        "left": ["The quick brown fox jumps over the lazy dog, yours", "\tindented"],
+        "result": ["The quick brown fox jumps over the lazy dog, both", "\tindented"],
+        "right": ["The quick brown fox jumps over the lazy dog, theirs", "\tindented"],
+        "chunks": [{ "kind": "conflict", "left": [0, 1], "result": [0, 1], "right": [0, 1] }],
+        "apply": true,
+        "ignore": true
+      }
+    }
+  },
+  {
+    "id": "merge-view-heights",
+    "width": 900,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "MergeView",
+          "props": {
+            "label": "settings.yml",
+            "height": "medium",
+            "left": "title: Store\ncolor: blue\nitems: 12\nfooter: on\n",
+            "result": "title: Store\ncolor: ?\nitems: 12\nfooter: on\n",
+            "right": "title: Storefront\ncolor: green\nitems: 12\n",
+            "chunks": [
+              { "kind": "modified", "left": [0, 1], "result": [0, 1], "right": [0, 1] },
+              { "kind": "conflict", "left": [1, 2], "result": [1, 2], "right": [1, 2] },
+              { "kind": "deleted", "left": [3, 4], "result": [3, 4], "right": [3, 3] }
+            ]
+          }
+        },
+        {
+          "component": "MergeView",
+          "props": {
+            "label": "settings.yml",
+            "height": "large",
+            "left": "title: Store\ncolor: blue\nitems: 12\nfooter: on\n",
+            "result": "title: Store\ncolor: ?\nitems: 12\nfooter: on\n",
+            "right": "title: Storefront\ncolor: green\nitems: 12\n",
+            "chunks": [
+              { "kind": "modified", "left": [0, 1], "result": [0, 1], "right": [0, 1] },
+              { "kind": "conflict", "left": [1, 2], "result": [1, 2], "right": [1, 2] },
+              { "kind": "deleted", "left": [3, 4], "result": [3, 4], "right": [3, 3] }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,209 @@
+[
+  {
+    "id": "menu-button-icons",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "direction": "row",
+        "gap": "sm",
+        "align": "center",
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "MenuButton",
+          "props": {
+            "items": [
+              {
+                "label": "Fetch"
+              },
+              {
+                "label": "Pull"
+              },
+              {
+                "label": "Push"
+              }
+            ],
+            "label": "More actions"
+          }
+        },
+        {
+          "component": "MenuButton",
+          "props": {
+            "items": [
+              {
+                "label": "Fetch"
+              },
+              {
+                "label": "Pull"
+              },
+              {
+                "label": "Push"
+              }
+            ],
+            "label": "Repository settings",
+            "icon": "settings"
+          }
+        },
+        {
+          "component": "MenuButton",
+          "props": {
+            "items": [
+              {
+                "label": "Fetch"
+              },
+              {
+                "label": "Pull"
+              },
+              {
+                "label": "Push"
+              }
+            ],
+            "label": "New",
+            "icon": "plus",
+            "alignEnd": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "menu-button-text",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "direction": "row",
+        "gap": "sm",
+        "align": "center",
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "MenuButton",
+          "props": {
+            "items": [
+              {
+                "label": "Fetch"
+              },
+              {
+                "label": "Pull"
+              },
+              {
+                "label": "Push"
+              }
+            ],
+            "label": "Branch",
+            "text": "main",
+            "icon": "branch"
+          }
+        },
+        {
+          "component": "MenuButton",
+          "props": {
+            "items": [
+              {
+                "label": "Fetch"
+              },
+              {
+                "label": "Pull"
+              },
+              {
+                "label": "Push"
+              }
+            ],
+            "label": "More actions",
+            "text": "Actions"
+          }
+        },
+        {
+          "component": "MenuButton",
+          "props": {
+            "items": [
+              {
+                "label": "Fetch"
+              },
+              {
+                "label": "Pull"
+              },
+              {
+                "label": "Push"
+              }
+            ],
+            "label": "New",
+            "text": "New",
+            "icon": "plus",
+            "alignEnd": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "menu-button-long",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "sm",
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "MenuButton",
+          "props": {
+            "items": [
+              {
+                "label": "Fetch"
+              },
+              {
+                "label": "Pull"
+              },
+              {
+                "label": "Push"
+              }
+            ],
+            "label": "Branch",
+            "text": "feature/tax-rules-for-the-european-union",
+            "icon": "branch"
+          }
+        },
+        {
+          "component": "MenuButton",
+          "props": {
+            "items": [
+              {
+                "label": "Fetch"
+              },
+              {
+                "label": "Pull"
+              },
+              {
+                "label": "Push"
+              }
+            ],
+            "label": "Branch",
+            "text": "Дальше: naïve café",
+            "icon": "branch"
+          }
+        },
+        {
+          "component": "MenuButton",
+          "props": {
+            "items": [],
+            "label": "Nothing"
+          }
+        },
+        {
+          "component": "MenuButton",
+          "props": {
+            "items": [],
+            "label": "Nothing",
+            "text": "Empty"
+          }
+        }
+      ]
+    }
+  }
+]

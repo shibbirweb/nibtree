@@ -1,0 +1,249 @@
+[
+  {
+    "id": "pick-list-branches",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "PickList",
+          "props": {
+            "label": "Checkout branch",
+            "placeholder": "Branch name",
+            "items": [
+              {
+                "value": "new",
+                "label": "Create new branch...",
+                "pinned": true
+              },
+              {
+                "value": "main",
+                "label": "main",
+                "description": "current",
+                "group": "Local"
+              },
+              {
+                "value": "develop",
+                "label": "develop",
+                "group": "Local"
+              },
+              {
+                "value": "origin/main",
+                "label": "origin/main",
+                "group": "Remote"
+              },
+              {
+                "value": "origin/develop",
+                "label": "origin/develop",
+                "group": "Remote"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pick-list-filtered",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "PickList",
+          "props": {
+            "label": "Checkout branch",
+            "query": "MAIN cur",
+            "items": [
+              {
+                "value": "new",
+                "label": "Create new branch...",
+                "pinned": true
+              },
+              {
+                "value": "main",
+                "label": "main",
+                "description": "current",
+                "group": "Local"
+              },
+              {
+                "value": "develop",
+                "label": "develop",
+                "group": "Local"
+              },
+              {
+                "value": "origin/main",
+                "label": "origin/main",
+                "group": "Remote"
+              },
+              {
+                "value": "origin/develop",
+                "label": "origin/develop",
+                "group": "Remote"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pick-list-long",
+    "width": 220,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "PickList",
+          "props": {
+            "label": "Checkout branch",
+            "items": [
+              {
+                "value": "new",
+                "label": "Create new branch...",
+                "pinned": true,
+                "disabled": true
+              },
+              {
+                "value": "long",
+                "label": "feature/a-really-long-branch-name-that-does-not-fit",
+                "description": "3 commits ahead of origin",
+                "group": "Branches with a group name that wraps"
+              },
+              {
+                "value": "old",
+                "label": "old-work",
+                "description": "checked out elsewhere",
+                "group": "Branches with a group name that wraps",
+                "disabled": true
+              },
+              {
+                "value": "tag",
+                "label": "v1.4.0",
+                "description": "a1b2c3d"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pick-list-pinned-only",
+    "width": 320,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "PickList",
+          "props": {
+            "label": "Checkout branch",
+            "query": "no such branch",
+            "items": [
+              {
+                "value": "new",
+                "label": "Create new branch...",
+                "pinned": true
+              },
+              {
+                "value": "main",
+                "label": "main",
+                "description": "current",
+                "group": "Local"
+              },
+              {
+                "value": "develop",
+                "label": "develop",
+                "group": "Local"
+              },
+              {
+                "value": "origin/main",
+                "label": "origin/main",
+                "group": "Remote"
+              },
+              {
+                "value": "origin/develop",
+                "label": "origin/develop",
+                "group": "Remote"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pick-list-nothing",
+    "width": 320,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "PickList",
+          "props": {
+            "label": "Remote",
+            "query": "upstream",
+            "emptyText": "No remote matches",
+            "items": [
+              {
+                "value": "main",
+                "label": "main",
+                "description": "current",
+                "group": "Local"
+              },
+              {
+                "value": "develop",
+                "label": "develop",
+                "group": "Local"
+              },
+              {
+                "value": "origin/main",
+                "label": "origin/main",
+                "group": "Remote"
+              },
+              {
+                "value": "origin/develop",
+                "label": "origin/develop",
+                "group": "Remote"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "pick-list-empty",
+    "width": 320,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md"
+      },
+      "children": [
+        {
+          "component": "PickList",
+          "props": {
+            "label": "Remote",
+            "items": []
+          }
+        }
+      ]
+    }
+  }
+]

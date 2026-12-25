@@ -21,6 +21,10 @@ index, its new share of the whole width and the smallest share, for the app to s
 - `pane` (`Snippet<[P, index]>`, required): Draws a pane and its index.
 - `onresize` (`(index: number, share: number, minShare: number) => void`): A handle moved a split.
 
+## States
+
+Draws hover, dragging; scenarios force them with `state`.
+
 ## Example: Terminals
 
 ```svelte

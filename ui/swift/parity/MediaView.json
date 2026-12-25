@@ -1,0 +1,239 @@
+[
+  {
+    "id": "media-view-image",
+    "width": 480,
+    "height": 220,
+    "node": {
+      "component": "MediaView",
+      "props": {
+        "kind": "image",
+        "name": "hill.png",
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+          "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+        ],
+        "info": "18 KB",
+        "zoom": null
+      },
+      "slots": {
+        "actions": [
+          {
+            "component": "Button",
+            "props": {
+              "size": "tiny"
+            },
+            "text": "Reveal in Finder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "media-view-image-fitted",
+    "width": 332,
+    "height": 220,
+    "node": {
+      "component": "MediaView",
+      "props": {
+        "kind": "image",
+        "name": "long.png",
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAACWAgMAAACN/zb2AAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAGJJREFUeNrt2EENACAMBMEzWZOYBAU8aVIya2D+m6SeFwhkOFIFgUAgEA",
+          "gEAoFA+pF1CwKBQCAQCAQCgUAgkG8QswACgUAgEAgEAoFAIB3IbggCgUAgEAgEAoHMRhIIZDhyAGdpd9m/pAT/AAAA",
+          "AElFTkSuQmCC"
+        ]
+      }
+    }
+  },
+  {
+    "id": "media-view-image-actual",
+    "width": 400,
+    "height": 200,
+    "node": {
+      "component": "MediaView",
+      "props": {
+        "kind": "image",
+        "name": "hill.png",
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+          "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+        ],
+        "info": "18 KB",
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "media-view-image-zoomed",
+    "width": 400,
+    "height": 200,
+    "node": {
+      "component": "MediaView",
+      "props": {
+        "kind": "image",
+        "name": "hill.png",
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+          "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+        ],
+        "info": "PNG image, 18 KB",
+        "zoom": 1.5
+      }
+    }
+  },
+  {
+    "id": "media-view-image-narrow",
+    "width": 240,
+    "height": 260,
+    "node": {
+      "component": "MediaView",
+      "props": {
+        "kind": "image",
+        "name": "hill.png",
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+          "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+        ],
+        "zoom": 1,
+        "info": "PNG image with transparency, 18 KB, changed today"
+      },
+      "slots": {
+        "actions": [
+          {
+            "component": "Button",
+            "props": {
+              "size": "tiny"
+            },
+            "text": "Reveal in Finder"
+          },
+          {
+            "component": "Button",
+            "props": {
+              "size": "tiny"
+            },
+            "text": "Copy"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "media-view-image-unreadable",
+    "width": 400,
+    "height": 120,
+    "node": {
+      "component": "MediaView",
+      "props": {
+        "kind": "image",
+        "name": "broken.png",
+        "src": "data:image/png;base64,AAAA",
+        "info": "3 B"
+      },
+      "slots": {
+        "actions": [
+          {
+            "component": "Button",
+            "props": {
+              "size": "tiny"
+            },
+            "text": "Reveal in Finder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "media-view-image-loading",
+    "width": 400,
+    "height": 120,
+    "node": {
+      "component": "MediaView",
+      "props": {
+        "kind": "image",
+        "name": "hill.png",
+        "src": "",
+        "message": "Loading..."
+      }
+    }
+  },
+  {
+    "id": "media-view-pdf-message",
+    "width": 320,
+    "height": 160,
+    "node": {
+      "component": "MediaView",
+      "props": {
+        "kind": "pdf",
+        "name": "report.pdf",
+        "info": "64 MB",
+        "message": "This file is too large to preview here. Open it in another app to read all of its pages."
+      },
+      "slots": {
+        "actions": [
+          {
+            "component": "Button",
+            "props": {
+              "size": "tiny"
+            },
+            "text": "Reveal in Finder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "media-view-binary",
+    "width": 400,
+    "height": 200,
+    "node": {
+      "component": "MediaView",
+      "props": {
+        "kind": "binary",
+        "name": "storefront.sqlite",
+        "info": "SQLite database, 2.4 MB"
+      },
+      "slots": {
+        "actions": [
+          {
+            "component": "Button",
+            "props": {
+              "size": "tiny"
+            },
+            "text": "Reveal in Finder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "media-view-binary-long-name",
+    "width": 240,
+    "height": 200,
+    "node": {
+      "component": "MediaView",
+      "props": {
+        "kind": "binary",
+        "name": "A backup of the storefront database from before the big move to the new server"
+      }
+    }
+  },
+  {
+    "id": "media-view-binary-message",
+    "width": 320,
+    "height": 100,
+    "node": {
+      "component": "MediaView",
+      "props": {
+        "kind": "binary",
+        "name": "storefront.sqlite",
+        "info": "2.4 MB",
+        "message": "The file is not there any more."
+      }
+    }
+  }
+]

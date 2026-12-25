@@ -1,0 +1,173 @@
+[
+  {
+    "id": "tree-fills",
+    "width": 260,
+    "height": 220,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "grow": true,
+        "gap": "none"
+      },
+      "children": [
+        {
+          "component": "Tree",
+          "props": {
+            "label": "Docs",
+            "nodes": [
+              {
+                "id": "docs",
+                "label": "docs",
+                "children": [
+                  {
+                    "id": "docs/guide.md",
+                    "label": "guide.md"
+                  },
+                  {
+                    "id": "docs/release.notes.md",
+                    "label": "release.notes.md"
+                  }
+                ]
+              },
+              {
+                "id": "empty",
+                "label": "empty",
+                "children": []
+              },
+              {
+                "id": "LICENSE",
+                "label": "LICENSE"
+              }
+            ],
+            "expanded": ["docs"],
+            "height": "fill",
+            "selected": "LICENSE",
+            "dropRoot": true
+          }
+        },
+        {
+          "component": "Text",
+          "props": {
+            "tone": "dim"
+          },
+          "text": "3 changes"
+        }
+      ]
+    }
+  },
+  {
+    "id": "tree-content",
+    "width": 260,
+    "node": {
+      "component": "Tree",
+      "props": {
+        "label": "Docs",
+        "nodes": [
+          {
+            "id": "docs",
+            "label": "docs",
+            "children": [
+              {
+                "id": "docs/guide.md",
+                "label": "guide.md"
+              },
+              {
+                "id": "docs/release.notes.md",
+                "label": "release.notes.md"
+              }
+            ]
+          },
+          {
+            "id": "empty",
+            "label": "empty",
+            "children": []
+          },
+          {
+            "id": "LICENSE",
+            "label": "LICENSE"
+          }
+        ],
+        "expanded": []
+      }
+    }
+  },
+  {
+    "id": "tree-long",
+    "width": 220,
+    "node": {
+      "component": "Tree",
+      "props": {
+        "label": "Packages",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "packages",
+            "children": [
+              {
+                "id": "b",
+                "label": "storefront",
+                "children": [
+                  {
+                    "id": "c",
+                    "label": "components",
+                    "children": [
+                      {
+                        "id": "d",
+                        "label": "a-very-long-file-name-that-does-not-fit-in-the-panel.component.test.ts",
+                        "decoration": {
+                          "tone": "warning",
+                          "badge": "M"
+                        }
+                      },
+                      {
+                        "id": "e",
+                        "label": "a-very-long-file-name-that-does-not-fit-in-the-panel.component.test.ts",
+                        "decoration": {
+                          "tag": "LFS"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "g",
+            "label": "A folder with a long name, spaces and more words than there is room for",
+            "children": []
+          },
+          {
+            "id": "h",
+            "label": "h"
+          }
+        ],
+        "expanded": ["a", "b", "c"],
+        "selected": "d"
+      }
+    }
+  },
+  {
+    "id": "tree-no-rows",
+    "width": 240,
+    "node": {
+      "component": "Tree",
+      "props": {
+        "label": "Nothing",
+        "nodes": []
+      }
+    }
+  },
+  {
+    "id": "tree-empty-long",
+    "width": 200,
+    "node": {
+      "component": "Tree",
+      "props": {
+        "label": "Filtered",
+        "nodes": [],
+        "empty": "No files match the words you typed. Clear the filter to see all of them."
+      }
+    }
+  }
+]

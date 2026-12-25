@@ -1,0 +1,119 @@
+[
+  {
+    "id": "dialog-split",
+    "width": 840,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "Settings",
+        "variant": "split"
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "padding": "xl"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "props": {
+                "variant": "heading"
+              },
+              "text": "Editor"
+            }
+          ]
+        }
+      ],
+      "slots": {
+        "sidebar": [
+          {
+            "component": "SideNav",
+            "props": {
+              "items": [
+                {
+                  "id": "appearance",
+                  "label": "Appearance"
+                },
+                {
+                  "id": "editor",
+                  "label": "Editor"
+                },
+                {
+                  "id": "git",
+                  "label": "Git"
+                }
+              ],
+              "active": "editor",
+              "label": "Sections"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "dialog-split-head",
+    "width": 840,
+    "height": 800,
+    "node": {
+      "component": "Dialog",
+      "props": {
+        "open": true,
+        "title": "Settings",
+        "variant": "split",
+        "contentTitle": "Appearance",
+        "movable": true
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "paddingX": "xl",
+            "gap": "sm"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "text": "Color theme"
+            },
+            {
+              "component": "Text",
+              "props": {
+                "tone": "dim"
+              },
+              "text": "Follows the system."
+            }
+          ]
+        }
+      ],
+      "slots": {
+        "sidebar": [
+          {
+            "component": "SideNav",
+            "props": {
+              "items": [
+                {
+                  "id": "appearance",
+                  "label": "Appearance"
+                },
+                {
+                  "id": "editor",
+                  "label": "Editor"
+                },
+                {
+                  "id": "git",
+                  "label": "Git"
+                }
+              ],
+              "active": "appearance",
+              "label": "Sections"
+            }
+          }
+        ]
+      }
+    }
+  }
+]

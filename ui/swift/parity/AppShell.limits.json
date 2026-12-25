@@ -1,0 +1,165 @@
+[
+  {
+    "id": "app-shell-limits",
+    "width": 800,
+    "height": 320,
+    "node": {
+      "component": "AppShell",
+      "props": { "sidebarWidth": 900, "bottomHeight": 900 },
+      "slots": {
+        "sidebar": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Sidebar" }]
+          }
+        ],
+        "editor": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Editor" }]
+          }
+        ],
+        "bottom": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Terminal" }]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "app-shell-no-room",
+    "width": 520,
+    "height": 180,
+    "node": {
+      "component": "AppShell",
+      "props": { "look": "rounded", "sidebarWidth": 100, "rightWidth": 400, "bottomHeight": 20 },
+      "slots": {
+        "sidebar": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Sidebar" }]
+          }
+        ],
+        "editor": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Editor" }]
+          }
+        ],
+        "bottom": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Terminal" }]
+          }
+        ],
+        "right": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Right" }]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "app-shell-default-sizes",
+    "width": 1000,
+    "height": 440,
+    "node": {
+      "component": "AppShell",
+      "props": { "look": "flat" },
+      "slots": {
+        "sidebar": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Sidebar" }]
+          }
+        ],
+        "editor": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Editor" }]
+          }
+        ],
+        "bottom": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Terminal" }]
+          }
+        ],
+        "right": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Right" }]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "app-shell-long-text",
+    "width": 640,
+    "node": {
+      "component": "AppShell",
+      "props": { "height": "medium", "sidebarWidth": 200, "bottomHeight": 90 },
+      "slots": {
+        "sidebar": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "truncate": true },
+                "text": "src/lib/components/checkout/CartItemsSummary.svelte"
+              },
+              { "component": "Text", "text": "A panel keeps its width and wraps its words before its line." }
+            ]
+          }
+        ],
+        "editor": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "text": "src/lib/components/checkout/CartItemsSummary.svelte" },
+              {
+                "component": "Text",
+                "props": { "tone": "dim" },
+                "text": "src/lib/components/checkout/CartItemsSummary.svelte"
+              }
+            ]
+          }
+        ],
+        "bottom": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "text": "More lines than the panel has room for are cut at its edge." },
+              { "component": "Text", "text": "Line 1" },
+              { "component": "Text", "text": "Line 2" },
+              { "component": "Text", "text": "Line 3" },
+              { "component": "Text", "text": "Line 4" },
+              { "component": "Text", "text": "Line 5" },
+              { "component": "Text", "text": "Line 6" }
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

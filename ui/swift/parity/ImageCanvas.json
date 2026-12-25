@@ -1,0 +1,178 @@
+[
+  {
+    "id": "image-canvas-real-size",
+    "width": 320,
+    "height": 200,
+    "node": {
+      "component": "ImageCanvas",
+      "props": {
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+          "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+        ],
+        "alt": "A square on a hill",
+        "scale": 1
+      }
+    }
+  },
+  {
+    "id": "image-canvas-browser-size",
+    "width": 320,
+    "height": 200,
+    "node": {
+      "component": "ImageCanvas",
+      "props": {
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+          "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+        ],
+        "alt": "A square on a hill"
+      }
+    }
+  },
+  {
+    "id": "image-canvas-no-scale",
+    "width": 301,
+    "height": 161,
+    "node": {
+      "component": "ImageCanvas",
+      "props": {
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+          "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+        ],
+        "alt": "A square on a hill",
+        "scale": null
+      }
+    }
+  },
+  {
+    "id": "image-canvas-zoomed-out",
+    "width": 320,
+    "height": 160,
+    "node": {
+      "component": "ImageCanvas",
+      "props": {
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAACWAgMAAACN/zb2AAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAGJJREFUeNrt2EENACAMBMEzWZOYBAU8aVIya2D+m6SeFwhkOFIFgUAgEA",
+          "gEAoFA+pF1CwKBQCAQCAQCgUAgkG8QswACgUAgEAgEAoFAIB3IbggCgUAgEAgEAoHMRhIIZDhyAGdpd9m/pAT/AAAA",
+          "AElFTkSuQmCC"
+        ],
+        "alt": "A long image with a long description of everything there is to see in it",
+        "scale": 0.7
+      }
+    }
+  },
+  {
+    "id": "image-canvas-fitted",
+    "width": 240,
+    "height": 120,
+    "node": {
+      "component": "ImageCanvas",
+      "props": {
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAACWAgMAAACN/zb2AAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAGJJREFUeNrt2EENACAMBMEzWZOYBAU8aVIya2D+m6SeFwhkOFIFgUAgEA",
+          "gEAoFA+pF1CwKBQCAQCAQCgUAgkG8QswACgUAgEAgEAoFAIB3IbggCgUAgEAgEAoHMRhIIZDhyAGdpd9m/pAT/AAAA",
+          "AElFTkSuQmCC"
+        ],
+        "alt": "A long image",
+        "scale": 0.52
+      }
+    }
+  },
+  {
+    "id": "image-canvas-zoomed-in",
+    "width": 320,
+    "height": 240,
+    "node": {
+      "component": "ImageCanvas",
+      "props": {
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+          "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+        ],
+        "alt": "A square on a hill",
+        "scale": 2
+      }
+    }
+  },
+  {
+    "id": "image-canvas-tiny",
+    "width": 160,
+    "height": 80,
+    "node": {
+      "component": "ImageCanvas",
+      "props": {
+        "src": [
+          "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+          "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+          "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+        ],
+        "alt": "A square on a hill",
+        "scale": 0.001
+      }
+    }
+  },
+  {
+    "id": "image-canvas-svg",
+    "width": 320,
+    "height": 200,
+    "node": {
+      "component": "ImageCanvas",
+      "props": {
+        "src": [
+          "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIx",
+          "MjAiIGhlaWdodD0iODAiPjxyZWN0IHdpZHRoPSIxMjAiIGhlaWdodD0iODAiIGZpbGw9IiMzNTc0ZjAiLz48cmVjdC",
+          "B4PSIyMCIgeT0iMjAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgZmlsbD0iI2ZmZDM0ZSIvPjwvc3ZnPg=="
+        ],
+        "alt": "A drawing",
+        "scale": 1.5
+      }
+    }
+  },
+  {
+    "id": "image-canvas-pair",
+    "width": 480,
+    "height": 200,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "direction": "row",
+        "gap": "md",
+        "grow": true
+      },
+      "children": [
+        {
+          "component": "ImageCanvas",
+          "props": {
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+              "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+            ],
+            "alt": "Before",
+            "scale": 1
+          }
+        },
+        {
+          "component": "ImageCanvas",
+          "props": {
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAB4AgMAAADJZ5kVAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIhQMGGnJCQ0c5eDmrVq0a5Qw4ZzQlDjjnPxIY5eDmAM",
+              "tX2nEA9yPV8ePOqFkAAAAASUVORK5CYII="
+            ],
+            "alt": "After",
+            "scale": 1
+          }
+        }
+      ]
+    }
+  }
+]

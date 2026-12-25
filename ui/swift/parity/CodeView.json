@@ -1,0 +1,297 @@
+[
+  {
+    "id": "code-view-ts",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeView",
+          "props": {
+            "source": [
+              "import { repoStore } from \"$lib/stores/repo\";",
+              "",
+              "// How many files changed.",
+              "export function changedFiles(limit = 10): number {",
+              "  const files = repoStore.status?.files ?? [];",
+              "  return Math.min(files.length, limit);",
+              "}",
+              "",
+              "interface Change<T> extends Base {",
+              "  readonly path: string;",
+              "  kind?: \"added\" | T;",
+              "}",
+              "",
+              "type Names = Record<string, Change<null>[]>;",
+              ""
+            ],
+            "language": "ts",
+            "lineNumbers": true,
+            "copy": true,
+            "maxHeight": "large"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-view-js",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeView",
+          "props": {
+            "source": [
+              "class Counter extends Base {",
+              "  static total = 0;",
+              "  #step = 0x1f;",
+              "",
+              "  async add(amount, { twice = false } = {}) {",
+              "    for (const item of this.items) {",
+              "      if (item === null || !twice) continue;",
+              "    }",
+              "    return `added ${amount + this.#step} files`;",
+              "  }",
+              "}",
+              "",
+              "const sorted = names.map((name) => name.trim());",
+              "const found = /^v\\d+$/.test(tag) ? new Date() : {",
+              "  key: true,",
+              "  other: typeof tag,",
+              "};",
+              ""
+            ],
+            "language": "js",
+            "copy": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-view-markup",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeView",
+          "props": {
+            "source": [
+              "<!doctype html>",
+              "<!-- The page -->",
+              "<main id=\"app\" class=\"wide\">",
+              "  <h1>Fish &amp; chips</h1>",
+              "  <img src=\"logo.png\" alt=\"\" />",
+              "  <p>Two words</p>",
+              "</main>",
+              ""
+            ],
+            "language": "html"
+          }
+        },
+        {
+          "component": "CodeView",
+          "props": {
+            "source": [
+              "<script lang=\"ts\">",
+              "  let { name = \"you\" }: Props = $props();",
+              "</script>",
+              "",
+              "<h1 class=\"title\">Hello {name}</h1>",
+              "",
+              "<style>",
+              "  .title:hover,",
+              "  h1 > em {",
+              "    color: var(--accent);",
+              "    margin: 0 auto 4px;",
+              "    border: 1px solid #ff8800;",
+              "  }",
+              "</style>",
+              ""
+            ],
+            "language": "svelte"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-view-markdown",
+    "width": 460,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeView",
+          "props": {
+            "source": [
+              "# Release notes",
+              "",
+              "Some *quiet* and **loud** words, `code` and a",
+              "[link](https://nibtree.dev \"Home\").",
+              "",
+              "- first item",
+              "- second item with \\* a star",
+              "",
+              "> A quoted line",
+              "",
+              "```ts",
+              "const plain = 1;",
+              "```",
+              ""
+            ],
+            "language": "md"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-view-plain",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeView",
+          "props": {
+            "source": "$ git push\nEverything up-to-date",
+            "language": "plain"
+          }
+        },
+        {
+          "component": "CodeView",
+          "props": {
+            "source": "$ git push\nEverything up-to-date",
+            "lineNumbers": false,
+            "copy": false
+          }
+        },
+        {
+          "component": "CodeView",
+          "props": {
+            "source": "\tone tab\n\t\ttwo tabs\r\nend",
+            "lineNumbers": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-view-heights",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeView",
+          "props": {
+            "source": "one\ntwo\nthree",
+            "maxHeight": "none"
+          }
+        },
+        {
+          "component": "CodeView",
+          "props": {
+            "source": "one\ntwo\nthree",
+            "maxHeight": "small"
+          }
+        },
+        {
+          "component": "CodeView",
+          "props": {
+            "source": "one\ntwo\nthree",
+            "maxHeight": "medium"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-view-long",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeView",
+          "props": {
+            "source": [
+              "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8",
+              "line 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16",
+              "line 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24",
+              "line 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32",
+              "line 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40"
+            ],
+            "maxHeight": "none"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-view-empty",
+    "width": 300,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeView",
+          "props": {
+            "source": ""
+          }
+        },
+        {
+          "component": "CodeView",
+          "props": {
+            "source": "",
+            "lineNumbers": false,
+            "copy": false
+          }
+        },
+        {
+          "component": "CodeView",
+          "props": {
+            "source": "\n",
+            "copy": false
+          }
+        }
+      ]
+    }
+  }
+]

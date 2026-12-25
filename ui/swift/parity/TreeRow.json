@@ -1,0 +1,277 @@
+[
+  {
+    "id": "tree-row-tree",
+    "width": 280,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "src", "label": "src" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": true
+            },
+            "icon": "folder"
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "lib", "label": "lib" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": true,
+              "expanded": true
+            },
+            "icon": "folder"
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "components", "label": "components" },
+              "depth": 2,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder"
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "Tree.svelte", "label": "Tree.svelte" },
+              "depth": 2,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "selected": true,
+            "focused": true
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "treeModel.ts", "label": "treeModel.ts" },
+              "depth": 2,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "selected": true
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "main.ts", "label": "main.ts" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file"
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "empty", "label": "empty" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder"
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "no icon", "label": "no icon" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": null
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "empty", "label": "" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "tree-row-drop",
+    "width": 260,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "src", "label": "src" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": true
+            },
+            "icon": "folder",
+            "dropTarget": true
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "main.ts", "label": "main.ts" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "dropTarget": true
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "app.ts", "label": "app.ts" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "dropTarget": true,
+            "selected": true
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "README.md", "label": "README.md" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "tree-row-rename",
+    "width": 280,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "src", "label": "src" },
+              "depth": 0,
+              "parent": null,
+              "isFolder": true,
+              "expanded": true
+            },
+            "icon": "folder"
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "release.notes.md", "label": "release.notes.md" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "renaming": true
+          }
+        },
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "main.ts", "label": "main.ts" },
+              "depth": 1,
+              "parent": null,
+              "isFolder": false,
+              "expanded": false
+            },
+            "icon": "file",
+            "decoration": { "tone": "warning", "badge": "M" }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "tree-row-rename-folder",
+    "width": 240,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "TreeRow",
+          "props": {
+            "row": {
+              "node": { "id": "my.folder", "label": "my.folder" },
+              "depth": 2,
+              "parent": null,
+              "isFolder": true,
+              "expanded": false
+            },
+            "icon": "folder",
+            "renaming": true,
+            "decoration": { "tone": "success", "dot": true, "tag": "new" }
+          },
+          "slots": {
+            "detail": [{ "component": "Text", "props": { "tone": "faint", "size": "small" }, "text": "3 files" }]
+          }
+        }
+      ]
+    }
+  }
+]

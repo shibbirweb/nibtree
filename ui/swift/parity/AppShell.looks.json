@@ -1,0 +1,254 @@
+[
+  {
+    "id": "app-shell-bottom-hidden",
+    "width": 640,
+    "node": {
+      "component": "AppShell",
+      "props": { "look": "rounded", "height": "medium", "sidebarWidth": 200, "bottomHeight": 90, "bottomHidden": true },
+      "slots": {
+        "sidebar": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Sidebar" }]
+          }
+        ],
+        "editor": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Editor" }]
+          }
+        ],
+        "bottom": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Terminal" }]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "app-shell-banners",
+    "width": 420,
+    "node": {
+      "component": "AppShell",
+      "props": { "look": "rounded", "height": "medium" },
+      "slots": {
+        "banners": [
+          {
+            "component": "Notice",
+            "props": { "tone": "danger", "variant": "banner", "icon": "alert" },
+            "children": [
+              { "component": "Text", "props": { "weight": "semibold" }, "text": "Merging feature into main" }
+            ]
+          },
+          {
+            "component": "Notice",
+            "props": { "tone": "info", "variant": "banner" },
+            "children": [
+              { "component": "Text", "text": "Bisecting: 5 commits left to test, about 3 steps, on a second line" }
+            ]
+          }
+        ],
+        "editor": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [{ "component": "Text", "text": "Editor" }]
+          }
+        ],
+        "statusBar": [
+          {
+            "component": "StatusBar",
+            "props": { "look": "rounded" },
+            "slots": { "start": [{ "component": "StatusItem", "props": { "icon": "branch", "text": "main" } }] }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "app-shell-empty-slots",
+    "width": 640,
+    "node": {
+      "component": "AppShell",
+      "props": { "look": "rounded", "height": "small", "sidebarWidth": 200 },
+      "slots": { "banners": [], "sidebar": [], "editor": [], "right": [] }
+    }
+  },
+  {
+    "id": "app-shell-tints",
+    "width": 640,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "AppShell",
+          "props": { "look": "rounded", "tint": "none", "height": "small", "sidebarWidth": 200 },
+          "slots": {
+            "header": [
+              {
+                "component": "AppHeader",
+                "props": { "look": "rounded" },
+                "slots": { "start": [{ "component": "Text", "props": { "weight": "semibold" }, "text": "storefront" }] }
+              }
+            ],
+            "sidebar": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "none" }]
+              }
+            ],
+            "editor": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "Editor" }]
+              }
+            ]
+          }
+        },
+        {
+          "component": "AppShell",
+          "props": { "look": "rounded", "tint": "blue", "height": "small", "sidebarWidth": 200 },
+          "slots": {
+            "header": [
+              {
+                "component": "AppHeader",
+                "props": { "look": "rounded" },
+                "slots": { "start": [{ "component": "Text", "props": { "weight": "semibold" }, "text": "storefront" }] }
+              }
+            ],
+            "sidebar": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "blue" }]
+              }
+            ],
+            "editor": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "Editor" }]
+              }
+            ]
+          }
+        },
+        {
+          "component": "AppShell",
+          "props": { "look": "rounded", "tint": "green", "height": "small", "sidebarWidth": 200 },
+          "slots": {
+            "header": [
+              {
+                "component": "AppHeader",
+                "props": { "look": "rounded" },
+                "slots": { "start": [{ "component": "Text", "props": { "weight": "semibold" }, "text": "storefront" }] }
+              }
+            ],
+            "sidebar": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "green" }]
+              }
+            ],
+            "editor": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "Editor" }]
+              }
+            ]
+          }
+        },
+        {
+          "component": "AppShell",
+          "props": { "look": "rounded", "tint": "magenta", "height": "small", "sidebarWidth": 200 },
+          "slots": {
+            "header": [
+              {
+                "component": "AppHeader",
+                "props": { "look": "rounded" },
+                "slots": { "start": [{ "component": "Text", "props": { "weight": "semibold" }, "text": "storefront" }] }
+              }
+            ],
+            "sidebar": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "magenta" }]
+              }
+            ],
+            "editor": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "Editor" }]
+              }
+            ]
+          }
+        },
+        {
+          "component": "AppShell",
+          "props": { "look": "rounded", "tint": "cyan", "height": "small", "sidebarWidth": 200 },
+          "slots": {
+            "header": [
+              {
+                "component": "AppHeader",
+                "props": { "look": "rounded" },
+                "slots": { "start": [{ "component": "Text", "props": { "weight": "semibold" }, "text": "storefront" }] }
+              }
+            ],
+            "sidebar": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "cyan" }]
+              }
+            ],
+            "editor": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "Editor" }]
+              }
+            ]
+          }
+        },
+        {
+          "component": "AppShell",
+          "props": { "look": "rounded", "tint": "red", "height": "small", "sidebarWidth": 200 },
+          "slots": {
+            "header": [
+              {
+                "component": "AppHeader",
+                "props": { "look": "rounded" },
+                "slots": { "start": [{ "component": "Text", "props": { "weight": "semibold" }, "text": "storefront" }] }
+              }
+            ],
+            "sidebar": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "red" }]
+              }
+            ],
+            "editor": [
+              {
+                "component": "Stack",
+                "props": { "gap": "xs", "padding": "sm" },
+                "children": [{ "component": "Text", "text": "Editor" }]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

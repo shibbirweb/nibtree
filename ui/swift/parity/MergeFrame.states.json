@@ -1,0 +1,168 @@
+[
+  {
+    "id": "merge-frame-right-side",
+    "width": 900,
+    "height": 200,
+    "node": {
+      "component": "MergeFrame",
+      "props": {
+        "label": "Merge server.ts",
+        "labels": { "left": "Yours: main", "result": "Result", "right": "Theirs: feature" },
+        "fileName": "server.ts",
+        "leftRibbons": [
+          { "index": 0, "kind": "conflict", "aTop": 8, "aBottom": 26, "bTop": 8, "bBottom": 26 },
+          { "index": 1, "kind": "deleted", "aTop": 80, "aBottom": 116, "bTop": 96, "bBottom": 96 }
+        ],
+        "rightRibbons": [
+          { "index": 0, "kind": "conflict", "aTop": 8, "aBottom": 26, "bTop": 8, "bBottom": 26 },
+          { "index": 2, "kind": "added", "aTop": 52, "aBottom": 52, "bTop": 52, "bBottom": 70 },
+          { "index": 3, "kind": "modified", "aTop": 100, "aBottom": 118, "bTop": 120, "bBottom": 156 }
+        ],
+        "apply": true,
+        "ignore": true,
+        "actionSides": ["right"],
+        "split": [0.4, 0.6]
+      },
+      "slots": {
+        "left": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 3000;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" }
+            ]
+          }
+        ],
+        "result": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 8080;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" }
+            ]
+          }
+        ],
+        "right": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 8080;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "merge-frame-no-sides",
+    "width": 640,
+    "height": 120,
+    "node": { "component": "MergeFrame", "props": { "label": "Merge server.ts", "apply": true, "actionSides": [] } }
+  },
+  {
+    "id": "merge-frame-long-text",
+    "width": 640,
+    "height": 160,
+    "node": {
+      "component": "MergeFrame",
+      "props": {
+        "label": "Merge server.ts",
+        "labels": {
+          "left": "Yours: feature/GM-215-a-very-long-branch-name-that-does-not-fit",
+          "result": "Result",
+          "right": "Theirs: feature/another-very-long-branch-name-that-does-not-fit"
+        },
+        "fileName": "src/lib/a/very/long/path/to/the/server.ts",
+        "leftRibbons": [
+          { "index": 0, "kind": "conflict", "aTop": 8, "aBottom": 26, "bTop": 8, "bBottom": 26 },
+          { "index": 1, "kind": "deleted", "aTop": 80, "aBottom": 116, "bTop": 96, "bBottom": 96 }
+        ],
+        "rightRibbons": [
+          { "index": 0, "kind": "conflict", "aTop": 8, "aBottom": 26, "bTop": 8, "bBottom": 26 },
+          { "index": 2, "kind": "added", "aTop": 52, "aBottom": 52, "bTop": 52, "bBottom": 70 },
+          { "index": 3, "kind": "modified", "aTop": 100, "aBottom": 118, "bTop": 120, "bBottom": 156 }
+        ],
+        "apply": true
+      },
+      "slots": {
+        "left": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 3000;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" }
+            ]
+          }
+        ],
+        "result": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 8080;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" }
+            ]
+          }
+        ],
+        "right": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 8080;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "merge-frame-long-result",
+    "width": 480,
+    "height": 120,
+    "node": {
+      "component": "MergeFrame",
+      "props": {
+        "label": "Merge server.ts",
+        "labels": { "left": "Yours: main", "result": "The result of both sides together", "right": "Theirs: feature" },
+        "fileName": "server.ts"
+      }
+    }
+  },
+  {
+    "id": "merge-frame-empty",
+    "width": 640,
+    "height": 80,
+    "node": { "component": "MergeFrame", "props": { "label": "Merge" } }
+  },
+  {
+    "id": "merge-frame-empty-titles",
+    "width": 480,
+    "height": 80,
+    "node": {
+      "component": "MergeFrame",
+      "props": { "label": "Merge", "labels": { "left": "", "result": "", "right": "Theirs" }, "fileName": "server.ts" }
+    }
+  },
+  {
+    "id": "merge-frame-heights",
+    "width": 640,
+    "node": {
+      "component": "Stack",
+      "props": { "padding": "md", "gap": "md" },
+      "children": [
+        { "component": "MergeFrame", "props": { "label": "Merge a.txt", "fileName": "a.txt", "height": "small" } },
+        { "component": "MergeFrame", "props": { "label": "Merge a.txt", "fileName": "a.txt", "height": "medium" } },
+        { "component": "MergeFrame", "props": { "label": "Merge a.txt", "fileName": "a.txt", "height": "large" } }
+      ]
+    }
+  }
+]

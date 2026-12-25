@@ -1,0 +1,243 @@
+[
+  {
+    "id": "diff-frame-inline",
+    "width": 640,
+    "height": 200,
+    "node": {
+      "component": "DiffFrame",
+      "props": {
+        "label": "server.ts",
+        "layout": "inline",
+        "sideLabels": { "original": "Index", "modified": "Working tree" },
+        "ruler": true
+      },
+      "slots": {
+        "modified": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const port = Number(env.PORT ?? 3000);"
+              },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff-frame-find",
+    "width": 900,
+    "height": 200,
+    "node": {
+      "component": "DiffFrame",
+      "props": { "label": "server.ts", "sideLabels": { "original": "Index", "modified": "Working tree" } },
+      "slots": {
+        "original": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 3000;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" }
+            ]
+          }
+        ],
+        "modified": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const port = Number(env.PORT ?? 3000);"
+              },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ],
+        "findOriginal": [{ "component": "FindBar", "props": { "query": "port", "current": 1, "total": 2 } }],
+        "findModified": [{ "component": "FindBar", "props": { "query": "start", "current": 1, "total": 2 } }]
+      }
+    }
+  },
+  {
+    "id": "diff-frame-find-connected",
+    "width": 900,
+    "height": 200,
+    "node": {
+      "component": "DiffFrame",
+      "props": {
+        "label": "server.ts",
+        "sideLabels": { "original": "Index", "modified": "Working tree" },
+        "ribbons": [
+          { "index": 0, "kind": "modified", "aTop": 8, "aBottom": 26, "bTop": 8, "bBottom": 26 },
+          { "index": 1, "kind": "added", "aTop": 60, "aBottom": 60, "bTop": 60, "bBottom": 96 },
+          { "index": 2, "kind": "deleted", "aTop": 100, "aBottom": 136, "bTop": 124, "bBottom": 124 }
+        ],
+        "apply": true
+      },
+      "slots": {
+        "original": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              { "component": "Text", "props": { "variant": "code" }, "text": "const port = 3000;" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" }
+            ]
+          }
+        ],
+        "modified": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const port = Number(env.PORT ?? 3000);"
+              },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ],
+        "findModified": [{ "component": "FindBar", "props": { "query": "port", "current": 1, "total": 2 } }]
+      }
+    }
+  },
+  {
+    "id": "diff-frame-find-inline",
+    "width": 900,
+    "height": 200,
+    "node": {
+      "component": "DiffFrame",
+      "props": {
+        "label": "server.ts",
+        "layout": "inline",
+        "sideLabels": { "original": "Index", "modified": "Working tree" }
+      },
+      "slots": {
+        "modified": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const port = Number(env.PORT ?? 3000);"
+              },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ],
+        "findModified": [{ "component": "FindBar", "props": { "query": "port", "current": 1, "total": 2 } }]
+      }
+    }
+  },
+  {
+    "id": "diff-frame-long-text",
+    "width": 420,
+    "height": 120,
+    "node": {
+      "component": "DiffFrame",
+      "props": {
+        "label": "server.ts",
+        "sideLabels": {
+          "original": "src/features/checkout/summary/CartSummaryWithDiscounts.svelte at 4f1c2ab9",
+          "modified": "src/features/checkout/summary/CartSummaryWithDiscountsAndTaxes.svelte in the working tree"
+        },
+        "ratio": 0.3
+      },
+      "slots": {
+        "original": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const total = items.map((item) => item.price).reduce(add, 0);"
+              }
+            ]
+          }
+        ],
+        "modified": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const port = Number(env.PORT ?? 3000);"
+              },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff-frame-long-inline",
+    "width": 420,
+    "height": 120,
+    "node": {
+      "component": "DiffFrame",
+      "props": {
+        "label": "server.ts",
+        "layout": "inline",
+        "sideLabels": {
+          "original": "src/features/checkout/summary/CartSummaryWithDiscounts.svelte at 4f1c2ab9",
+          "modified": "src/features/checkout/summary/CartSummaryWithDiscountsAndTaxes.svelte in the working tree"
+        },
+        "ratio": 0.2
+      },
+      "slots": {
+        "modified": [
+          {
+            "component": "Stack",
+            "props": { "gap": "xs", "padding": "sm" },
+            "children": [
+              {
+                "component": "Text",
+                "props": { "variant": "code" },
+                "text": "const port = Number(env.PORT ?? 3000);"
+              },
+              { "component": "Text", "props": { "variant": "code" }, "text": "start(port);" },
+              { "component": "Text", "props": { "variant": "code" }, "text": "log('ready');" }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "diff-frame-empty",
+    "width": 320,
+    "height": 80,
+    "node": { "component": "DiffFrame", "props": { "label": "server.ts" } }
+  },
+  {
+    "id": "diff-frame-no-ribbons",
+    "width": 320,
+    "height": 80,
+    "node": {
+      "component": "DiffFrame",
+      "props": { "label": "server.ts", "ribbons": [], "sideLabels": { "original": "", "modified": "Working tree" } }
+    }
+  }
+]

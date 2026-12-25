@@ -1,0 +1,259 @@
+[
+  {
+    "id": "media-compare-images",
+    "width": 560,
+    "height": 240,
+    "node": {
+      "component": "MediaCompare",
+      "props": {
+        "sides": [
+          {
+            "label": "Old",
+            "kind": "image",
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+              "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+            ],
+            "info": "18 KB"
+          },
+          {
+            "label": "New",
+            "kind": "image",
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+              "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+            ],
+            "info": "21 KB"
+          }
+        ],
+        "zoom": null
+      }
+    }
+  },
+  {
+    "id": "media-compare-fitted",
+    "width": 480,
+    "height": 240,
+    "node": {
+      "component": "MediaCompare",
+      "props": {
+        "sides": [
+          {
+            "label": "Old",
+            "kind": "image",
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+              "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+            ],
+            "info": "18 KB"
+          },
+          {
+            "label": "New",
+            "kind": "image",
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAACWAgMAAACN/zb2AAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAGJJREFUeNrt2EENACAMBMEzWZOYBAU8aVIya2D+m6SeFwhkOFIFgUAgEA",
+              "gEAoFA+pF1CwKBQCAQCAQCgUAgkG8QswACgUAgEAgEAoFAIB3IbggCgUAgEAgEAoHMRhIIZDhyAGdpd9m/pAT/AAAA",
+              "AElFTkSuQmCC"
+            ],
+            "info": "42 KB"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "media-compare-actual",
+    "width": 560,
+    "height": 240,
+    "node": {
+      "component": "MediaCompare",
+      "props": {
+        "sides": [
+          {
+            "label": "Old",
+            "kind": "image",
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+              "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+            ],
+            "info": "18 KB"
+          },
+          {
+            "label": "New",
+            "kind": "image",
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+              "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+            ]
+          }
+        ],
+        "zoom": 1
+      }
+    }
+  },
+  {
+    "id": "media-compare-zoomed",
+    "width": 560,
+    "height": 240,
+    "node": {
+      "component": "MediaCompare",
+      "props": {
+        "sides": [
+          {
+            "label": "Old",
+            "kind": "image",
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+              "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+            ],
+            "info": "18 KB"
+          },
+          {
+            "label": "New",
+            "kind": "image",
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+              "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+            ],
+            "info": "18 KB"
+          }
+        ],
+        "zoom": 1.5
+      }
+    }
+  },
+  {
+    "id": "media-compare-added",
+    "width": 560,
+    "height": 220,
+    "node": {
+      "component": "MediaCompare",
+      "props": {
+        "sides": [
+          {
+            "label": "Old",
+            "kind": "none",
+            "message": "Added here"
+          },
+          {
+            "label": "New",
+            "kind": "image",
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+              "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+            ],
+            "info": "18 KB"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "media-compare-deleted",
+    "width": 560,
+    "height": 220,
+    "node": {
+      "component": "MediaCompare",
+      "props": {
+        "sides": [
+          {
+            "label": "Old",
+            "kind": "image",
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+              "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+            ],
+            "info": "18 KB"
+          },
+          {
+            "label": "New",
+            "kind": "none",
+            "message": "Deleted here"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "media-compare-long-text",
+    "width": 420,
+    "height": 220,
+    "node": {
+      "component": "MediaCompare",
+      "props": {
+        "sides": [
+          {
+            "label": "assets/pictures/a hill under the sun, before.png",
+            "kind": "image",
+            "src": [
+              "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABAAgMAAACYWpqdAAAADFBMVEUAAAA1dPD/004v",
+              "nlj1Eul8AAAABHRSTlMA////sy1AiAAAAC5JREFUeNpjYGAIxQoYhphEaOhwklgFBqMSg0Vi2Ce4ISPxHwcYHhLA8m",
+              "1oSQAAaXcHznESiTMAAAAASUVORK5CYII="
+            ],
+            "info": "18 KB"
+          },
+          {
+            "label": "assets/pictures/a hill under the sun, after.png",
+            "kind": "none",
+            "info": "64 MB",
+            "message": "This file is too large to preview here. Open it in another app to see all of it."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "media-compare-pdf-messages",
+    "width": 480,
+    "height": 160,
+    "node": {
+      "component": "MediaCompare",
+      "props": {
+        "sides": [
+          {
+            "label": "Old",
+            "kind": "pdf",
+            "info": "2.4 MB",
+            "message": "Loading..."
+          },
+          {
+            "label": "New",
+            "kind": "pdf",
+            "info": "2.6 MB",
+            "message": "This file could not be read."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "media-compare-empty",
+    "width": 400,
+    "height": 120,
+    "node": {
+      "component": "MediaCompare",
+      "props": {
+        "sides": [
+          {
+            "label": "",
+            "kind": "none"
+          },
+          {
+            "label": "",
+            "kind": "none"
+          }
+        ]
+      }
+    }
+  }
+]

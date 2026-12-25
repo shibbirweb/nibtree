@@ -1,0 +1,226 @@
+[
+  {
+    "id": "format-toolbar-app",
+    "width": 560,
+    "node": {
+      "component": "FormatToolbar",
+      "props": {
+        "label": "Format",
+        "items": [
+          { "id": "bold", "icon": "bold", "label": "Bold" },
+          { "id": "italic", "icon": "italic", "label": "Italic" },
+          { "id": "strikethrough", "icon": "strikethrough", "label": "Strikethrough" },
+          { "id": "code", "icon": "code", "label": "Inline code" },
+          { "id": "link", "icon": "link", "label": "Link" },
+          { "id": "heading", "icon": "heading", "label": "Heading", "menu": true },
+          null,
+          { "id": "list", "icon": "list", "label": "Bulleted list" },
+          { "id": "list-ordered", "icon": "list-ordered", "label": "Numbered list" },
+          { "id": "list-checks", "icon": "list-checks", "label": "Task list" },
+          { "id": "quote", "icon": "quote", "label": "Quote" },
+          { "id": "code-block", "icon": "code-block", "label": "Code block" },
+          { "id": "table", "icon": "table", "label": "Table" }
+        ]
+      }
+    }
+  },
+  {
+    "id": "format-toolbar-groups",
+    "width": 560,
+    "node": {
+      "component": "FormatToolbar",
+      "props": {
+        "label": "Format",
+        "items": [
+          { "id": "heading", "icon": "heading", "label": "Heading", "menu": true },
+          null,
+          { "id": "bold", "icon": "bold", "label": "Bold" },
+          { "id": "italic", "icon": "italic", "label": "Italic" },
+          { "id": "strikethrough", "icon": "strikethrough", "label": "Strikethrough" },
+          { "id": "code", "icon": "code", "label": "Inline code" },
+          { "id": "link", "icon": "link", "label": "Link" },
+          null,
+          { "id": "list", "icon": "list", "label": "Bulleted list" },
+          { "id": "list-ordered", "icon": "list-ordered", "label": "Numbered list" },
+          { "id": "list-checks", "icon": "list-checks", "label": "Task list" },
+          null,
+          { "id": "quote", "icon": "quote", "label": "Quote" },
+          { "id": "code-block", "icon": "code-block", "label": "Code block" },
+          { "id": "table", "icon": "table", "label": "Table", "disabled": true }
+        ]
+      }
+    }
+  },
+  {
+    "id": "format-toolbar-disabled",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "FormatToolbar",
+          "props": {
+            "label": "Format",
+            "items": [
+              { "id": "heading", "icon": "heading", "label": "Heading", "menu": true, "disabled": true },
+              null,
+              { "id": "bold", "icon": "bold", "label": "Bold", "disabled": true },
+              { "id": "italic", "icon": "italic", "label": "Italic", "disabled": true },
+              { "id": "strikethrough", "icon": "strikethrough", "label": "Strikethrough", "disabled": true },
+              { "id": "code", "icon": "code", "label": "Inline code", "disabled": true },
+              { "id": "link", "icon": "link", "label": "Link", "disabled": true }
+            ]
+          }
+        },
+        {
+          "component": "FormatToolbar",
+          "props": {
+            "label": "Some off",
+            "items": [
+              { "id": "bold", "icon": "bold", "label": "Bold", "disabled": true },
+              { "id": "italic", "icon": "italic", "label": "Italic" },
+              null,
+              { "id": "heading", "icon": "heading", "label": "Heading", "menu": true, "disabled": true }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "format-toolbar-menus",
+    "width": 420,
+    "node": {
+      "component": "FormatToolbar",
+      "props": {
+        "label": "Format",
+        "items": [
+          { "id": "heading", "icon": "heading", "label": "Heading", "menu": true },
+          { "id": "insert", "icon": "plus", "label": "Insert", "menu": true },
+          null,
+          { "id": "table", "icon": "table", "label": "Table", "menu": true },
+          {
+            "id": "more",
+            "icon": "more",
+            "label": "A tool with a name far too long to show anywhere but in its tooltip"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "format-toolbar-wrapped",
+    "width": 200,
+    "node": {
+      "component": "FormatToolbar",
+      "props": {
+        "label": "Format",
+        "items": [
+          { "id": "bold", "icon": "bold", "label": "Bold" },
+          { "id": "italic", "icon": "italic", "label": "Italic" },
+          { "id": "strikethrough", "icon": "strikethrough", "label": "Strikethrough" },
+          { "id": "code", "icon": "code", "label": "Inline code" },
+          { "id": "link", "icon": "link", "label": "Link" },
+          { "id": "heading", "icon": "heading", "label": "Heading", "menu": true },
+          null,
+          { "id": "list", "icon": "list", "label": "Bulleted list" },
+          { "id": "list-ordered", "icon": "list-ordered", "label": "Numbered list" },
+          { "id": "list-checks", "icon": "list-checks", "label": "Task list" },
+          { "id": "quote", "icon": "quote", "label": "Quote" },
+          { "id": "code-block", "icon": "code-block", "label": "Code block" },
+          { "id": "table", "icon": "table", "label": "Table" }
+        ]
+      }
+    }
+  },
+  {
+    "id": "format-toolbar-narrow",
+    "width": 110,
+    "node": {
+      "component": "FormatToolbar",
+      "props": {
+        "label": "Format",
+        "items": [
+          { "id": "heading", "icon": "heading", "label": "Heading", "menu": true },
+          null,
+          { "id": "bold", "icon": "bold", "label": "Bold" },
+          { "id": "italic", "icon": "italic", "label": "Italic" },
+          { "id": "strikethrough", "icon": "strikethrough", "label": "Strikethrough" },
+          { "id": "code", "icon": "code", "label": "Inline code" },
+          { "id": "link", "icon": "link", "label": "Link" },
+          null,
+          { "id": "list", "icon": "list", "label": "Bulleted list" },
+          { "id": "list-ordered", "icon": "list-ordered", "label": "Numbered list" },
+          { "id": "list-checks", "icon": "list-checks", "label": "Task list" },
+          { "id": "quote", "icon": "quote", "label": "Quote" },
+          { "id": "code-block", "icon": "code-block", "label": "Code block" },
+          { "id": "table", "icon": "table", "label": "Table" }
+        ]
+      }
+    }
+  },
+  {
+    "id": "format-toolbar-divider-edges",
+    "width": 320,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "FormatToolbar",
+          "props": {
+            "label": "Format",
+            "items": [
+              null,
+              { "id": "bold", "icon": "bold", "label": "Bold" },
+              { "id": "italic", "icon": "italic", "label": "Italic" },
+              null,
+              null,
+              { "id": "list", "icon": "list", "label": "Bulleted list" },
+              { "id": "list-ordered", "icon": "list-ordered", "label": "Numbered list" },
+              null
+            ]
+          }
+        },
+        {
+          "component": "FormatToolbar",
+          "props": {
+            "label": "Only a divider",
+            "items": [null]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "format-toolbar-empty",
+    "width": 320,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "FormatToolbar",
+          "props": {
+            "label": "No tools",
+            "items": []
+          }
+        },
+        {
+          "component": "FormatToolbar",
+          "props": {
+            "label": "One tool",
+            "items": [{ "id": "bold", "icon": "bold", "label": "Bold" }]
+          }
+        }
+      ]
+    }
+  }
+]

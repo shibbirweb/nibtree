@@ -1,0 +1,299 @@
+[
+  {
+    "id": "peek-panel-added",
+    "width": 640,
+    "node": {
+      "component": "PeekPanel",
+      "props": {
+        "label": "Change in cart.ts",
+        "title": "cart.ts",
+        "detail": "Working tree changes, 2 of 4 changes",
+        "tone": "added",
+        "height": "medium"
+      },
+      "slots": {
+        "actions": [
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "plus",
+              "label": "Stage this change",
+              "size": "compact"
+            }
+          },
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "discard",
+              "label": "Revert this change",
+              "size": "compact"
+            }
+          },
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "arrow-down",
+              "label": "Next change",
+              "size": "compact"
+            }
+          },
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "arrow-up",
+              "label": "Previous change",
+              "size": "compact"
+            }
+          },
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "x",
+              "label": "Close",
+              "size": "compact"
+            }
+          }
+        ]
+      },
+      "children": [
+        {
+          "component": "PatchView",
+          "props": {
+            "label": "cart.ts",
+            "patch": [
+              "@@ -10,3 +10,4 @@ export class Cart {",
+              "   add(item: Item): void {",
+              "     this.items.push(item);",
+              "+    Queue.dispatch(\"added\", item.id);",
+              "   }"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "peek-panel-modified",
+    "width": 560,
+    "node": {
+      "component": "PeekPanel",
+      "props": {
+        "label": "Change in cart.ts",
+        "title": "cart.ts",
+        "detail": "1 of 4 changes",
+        "tone": "modified",
+        "height": "small"
+      },
+      "slots": {
+        "actions": [
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "x",
+              "label": "Close",
+              "size": "compact"
+            }
+          }
+        ]
+      },
+      "children": [
+        {
+          "component": "PatchView",
+          "props": {
+            "label": "cart.ts",
+            "patch": [
+              "@@ -10,3 +10,4 @@ export class Cart {",
+              "   add(item: Item): void {",
+              "     this.items.push(item);",
+              "+    Queue.dispatch(\"added\", item.id);",
+              "   }"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "peek-panel-deleted",
+    "width": 480,
+    "node": {
+      "component": "PeekPanel",
+      "props": {
+        "label": "Change in cart.ts",
+        "title": "cart.ts",
+        "detail": "4 of 4 changes",
+        "tone": "deleted",
+        "height": "xsmall"
+      },
+      "slots": {
+        "actions": [
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "x",
+              "label": "Close",
+              "size": "compact"
+            }
+          }
+        ]
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "padding": "md"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "props": {
+                "tone": "dim"
+              },
+              "text": "3 lines were deleted here."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "peek-panel-neutral",
+    "width": 480,
+    "node": {
+      "component": "PeekPanel",
+      "props": {
+        "label": "Definition",
+        "title": "total.ts",
+        "tone": "neutral",
+        "height": "xlarge"
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "padding": "md"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "props": {
+                "mono": true
+              },
+              "text": "export function total(items: Item[]): number"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "peek-panel-bare",
+    "width": 400,
+    "node": {
+      "component": "PeekPanel",
+      "props": {
+        "label": "Notes",
+        "title": "Notes",
+        "detail": "",
+        "height": "large"
+      },
+      "children": []
+    }
+  },
+  {
+    "id": "peek-panel-long-detail",
+    "width": 360,
+    "node": {
+      "component": "PeekPanel",
+      "props": {
+        "label": "Change in cart.ts",
+        "title": "cart.ts",
+        "detail": "Working tree changes against the staged version, 12 of 148 changes",
+        "tone": "added",
+        "height": "xsmall"
+      },
+      "slots": {
+        "actions": [
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "arrow-up",
+              "label": "Previous change",
+              "size": "compact"
+            }
+          },
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "x",
+              "label": "Close",
+              "size": "compact"
+            }
+          }
+        ]
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "padding": "md"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "text": "The detail ends in an ellipsis."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "peek-panel-long-title",
+    "width": 320,
+    "node": {
+      "component": "PeekPanel",
+      "props": {
+        "label": "Change",
+        "title": "a-rather-long-file-name-for-a-peek-panel.test.ts",
+        "detail": "2 of 4 changes",
+        "tone": "modified",
+        "height": "xsmall"
+      },
+      "slots": {
+        "actions": [
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "arrow-up",
+              "label": "Previous change",
+              "size": "compact"
+            }
+          },
+          {
+            "component": "IconButton",
+            "props": {
+              "icon": "x",
+              "label": "Close",
+              "size": "compact"
+            }
+          }
+        ]
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "padding": "md"
+          },
+          "children": [
+            {
+              "component": "Text",
+              "text": "The title keeps its width."
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

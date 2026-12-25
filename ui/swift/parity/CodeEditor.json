@@ -1,0 +1,187 @@
+[
+  {
+    "id": "code-editor-plain",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "notes.txt",
+            "value": "one\n\ttab\nthree",
+            "language": "plain",
+            "readOnly": true
+          }
+        },
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "Notes",
+            "value": "no numbers\n  here",
+            "lineNumbers": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-wrap",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "Commit message",
+            "value": [
+              "Keep the caret in its column when a line above it is deleted, so that typing goes on where it was.",
+              "",
+              "  A second line with spaces before it that also needs more than one row in here.",
+              "short"
+            ],
+            "wrap": true
+          }
+        },
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "Token",
+            "value": ["token averyveryveryveryveryveryveryveryveryveryveryveryverylongwordwithoutanyspaces end"],
+            "wrap": true,
+            "lineNumbers": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-heights",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "a",
+            "value": "one",
+            "height": "xsmall"
+          }
+        },
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "b",
+            "value": "one\ntwo",
+            "height": "small"
+          }
+        },
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "c",
+            "value": "one\ntwo\nthree",
+            "height": "medium"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-long",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "long.txt",
+            "value": [
+              "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8",
+              "line 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16",
+              "line 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24",
+              "line 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32",
+              "line 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40",
+              "line 41\nline 42\nline 43\nline 44\nline 45\nline 46\nline 47\nline 48",
+              "line 49\nline 50\nline 51\nline 52\nline 53\nline 54\nline 55\nline 56",
+              "line 57\nline 58\nline 59\nline 60\nline 61\nline 62\nline 63\nline 64",
+              "line 65\nline 66\nline 67\nline 68\nline 69\nline 70\nline 71\nline 72",
+              "line 73\nline 74\nline 75\nline 76\nline 77\nline 78\nline 79\nline 80",
+              "line 81\nline 82\nline 83\nline 84\nline 85\nline 86\nline 87\nline 88",
+              "line 89\nline 90\nline 91\nline 92\nline 93\nline 94\nline 95\nline 96",
+              "line 97\nline 98\nline 99\nline 100\nline 101\nline 102\nline 103\nline 104",
+              "line 105\nline 106\nline 107\nline 108\nline 109\nline 110\nline 111\nline 112"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-empty",
+    "width": 300,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "Empty",
+            "value": ""
+          }
+        },
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "Bare",
+            "value": "",
+            "lineNumbers": false
+          }
+        },
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "One line end",
+            "value": "\n"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-fill",
+    "width": 420,
+    "height": 240,
+    "node": {
+      "component": "CodeEditor",
+      "props": {
+        "label": "Untitled",
+        "value": "only one line",
+        "language": "plain"
+      }
+    }
+  }
+]

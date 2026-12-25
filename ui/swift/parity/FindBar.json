@@ -1,0 +1,230 @@
+[
+  {
+    "id": "find-bar-states",
+    "width": 640,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "sm"
+      },
+      "children": [
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "total",
+            "current": 2,
+            "total": 5,
+            "options": {
+              "matchCase": true,
+              "wholeWords": false,
+              "regex": false
+            },
+            "selectAll": true
+          }
+        },
+        {
+          "component": "FindBar",
+          "props": {}
+        },
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "missing",
+            "options": {
+              "matchCase": false,
+              "wholeWords": true,
+              "regex": false
+            }
+          }
+        },
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "total",
+            "editable": false,
+            "counter": "Search wrapped",
+            "active": true,
+            "label": "Find in read-only file"
+          }
+        },
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "(",
+            "options": {
+              "matchCase": false,
+              "wholeWords": false,
+              "regex": true
+            },
+            "problem": "Bad regex"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "find-bar-replace",
+    "width": 640,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "sm"
+      },
+      "children": [
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "total",
+            "replacement": "sum",
+            "showReplace": true,
+            "editable": true,
+            "current": 1,
+            "total": 12,
+            "selectAll": true,
+            "exclude": true,
+            "titles": {
+              "next": "Next match",
+              "close": "Close the bar"
+            },
+            "toggleTitles": {
+              "matchCase": "Match Case, off"
+            }
+          }
+        },
+        {
+          "component": "FindBar",
+          "props": {
+            "showReplace": true,
+            "exclude": true
+          }
+        },
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "total",
+            "showReplace": true,
+            "editable": false,
+            "current": 1,
+            "total": 3
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "find-bar-wide",
+    "width": 900,
+    "node": {
+      "component": "FindBar",
+      "props": {
+        "query": "total",
+        "replacement": "sum",
+        "showReplace": true,
+        "current": 1,
+        "total": 12,
+        "selectAll": true,
+        "exclude": true
+      }
+    }
+  },
+  {
+    "id": "find-bar-narrow",
+    "width": 440,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "sm"
+      },
+      "children": [
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "total",
+            "replacement": "sum",
+            "showReplace": true,
+            "current": 2,
+            "total": 5,
+            "selectAll": true,
+            "exclude": true
+          }
+        },
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "a long query that does not fit in the find field of a narrow bar",
+            "current": 128,
+            "total": 4096
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "find-bar-shrink",
+    "width": 340,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "sm"
+      },
+      "children": [
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "total",
+            "replacement": "sum",
+            "showReplace": true,
+            "current": 2,
+            "total": 5
+          }
+        },
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "missing"
+          }
+        },
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "total",
+            "editable": false,
+            "current": 2,
+            "total": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "find-bar-tiny",
+    "width": 280,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "gap": "sm"
+      },
+      "children": [
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "total",
+            "current": 2,
+            "total": 5,
+            "selectAll": true
+          }
+        },
+        {
+          "component": "FindBar",
+          "props": {
+            "query": "total",
+            "replacement": "sum",
+            "showReplace": true,
+            "current": 2,
+            "total": 5
+          }
+        }
+      ]
+    }
+  }
+]

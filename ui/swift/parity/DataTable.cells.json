@@ -1,0 +1,187 @@
+[
+  {
+    "id": "data-table-cells",
+    "width": 640,
+    "height": 110,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Remotes",
+        "selected": "origin",
+        "columns": [
+          {
+            "id": "name",
+            "label": "Name",
+            "width": "fill"
+          },
+          {
+            "id": "url",
+            "label": "Address",
+            "width": "large",
+            "tone": "dim"
+          },
+          {
+            "id": "state",
+            "label": "State",
+            "width": "small"
+          }
+        ],
+        "rows": [
+          {
+            "id": "origin",
+            "name": "origin",
+            "url": "git@example.com:shop/web.git",
+            "state": "Connected"
+          },
+          {
+            "id": "backup",
+            "name": "backup",
+            "url": "https://git.example.com/backup/shop/web-application.git",
+            "state": "Offline"
+          }
+        ]
+      },
+      "slots": {
+        "cell-name": [
+          {
+            "component": "Icon",
+            "props": {
+              "name": "cloud",
+              "size": "normal"
+            }
+          },
+          {
+            "component": "Text",
+            "props": {
+              "weight": "semibold"
+            },
+            "text": "$value"
+          }
+        ],
+        "cell-url": [
+          {
+            "component": "Text",
+            "props": {
+              "tone": "dim",
+              "truncate": true
+            },
+            "text": "$value"
+          }
+        ],
+        "cell-state": [
+          {
+            "component": "Text",
+            "props": {
+              "size": "small",
+              "tone": "dim"
+            },
+            "text": "$value"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "data-table-cells-lead",
+    "width": 640,
+    "height": 140,
+    "node": {
+      "component": "DataTable",
+      "props": {
+        "label": "Commits",
+        "selected": "9e3779b",
+        "columns": [
+          {
+            "id": "subject",
+            "label": "Subject",
+            "width": "fill"
+          },
+          {
+            "id": "author",
+            "label": "Author",
+            "width": "medium",
+            "tone": "dim"
+          }
+        ],
+        "leadWidth": 28,
+        "rows": [
+          {
+            "id": "f0a1c2d",
+            "strong": "true",
+            "subject": "Round tax to cents",
+            "author": "Ada Lovelace",
+            "date": "28 Oct 2026",
+            "hash": "f0a1c2d"
+          },
+          {
+            "id": "9e3779b",
+            "subject": "Add the cart total",
+            "author": "Alan Turing",
+            "date": "27 Oct 2026",
+            "hash": "9e3779b"
+          },
+          {
+            "id": "3c6ef37",
+            "subject": "Merge branch 'feature/cart'",
+            "author": "Ada Lovelace",
+            "date": "25 Oct 2026",
+            "hash": "3c6ef37"
+          },
+          {
+            "id": "daa66d2",
+            "subject": "First commit",
+            "author": "Grace Hopper",
+            "date": "1 Oct 2026",
+            "hash": "daa66d2"
+          }
+        ]
+      },
+      "slots": {
+        "lead": [
+          {
+            "component": "Stack",
+            "props": {
+              "direction": "row",
+              "gap": "none",
+              "justify": "center"
+            },
+            "children": [
+              {
+                "component": "Icon",
+                "props": {
+                  "name": "commit",
+                  "size": "normal"
+                }
+              }
+            ]
+          }
+        ],
+        "cell-subject": [
+          {
+            "component": "RefLabel",
+            "props": {
+              "kind": "head",
+              "label": "main"
+            }
+          },
+          {
+            "component": "Text",
+            "props": {
+              "truncate": true
+            },
+            "text": "$value"
+          }
+        ],
+        "cell": [
+          {
+            "component": "Text",
+            "props": {
+              "tone": "dim"
+            },
+            "text": "$value"
+          }
+        ]
+      }
+    }
+  }
+]

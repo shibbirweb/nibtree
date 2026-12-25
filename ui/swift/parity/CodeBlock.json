@@ -1,0 +1,214 @@
+[
+  {
+    "id": "code-block-output",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "On branch main\nChanges to be committed:\n\tmodified: app.ts\n\nnothing else to report\n",
+            "variant": "output",
+            "maxHeight": "none",
+            "label": "Output"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "Already up to date."
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-block-boxes",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "git pull --rebase origin main",
+            "variant": "command",
+            "label": "Command"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "error: could not apply 4f1c2ab\nhint: Resolve all conflicts first",
+            "variant": "detail",
+            "label": "Error"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "The host key is not known yet.\nTrust it and connect?",
+            "variant": "prompt"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "function greet(name) {\n\treturn `Hello, ${name}!`;\n}",
+            "variant": "preview",
+            "label": "Gist content"
+          }
+        },
+        {
+          "component": "Stack",
+          "props": {
+            "direction": "row",
+            "gap": "md",
+            "align": "center"
+          },
+          "children": [
+            {
+              "component": "CodeBlock",
+              "props": {
+                "text": "~/.nibtree",
+                "variant": "value"
+              }
+            },
+            {
+              "component": "Text",
+              "text": "Settings folder"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-block-wraps",
+    "width": 300,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "git commit --message \"Keep the focus in the search field when the list of results gets shorter\"",
+            "variant": "command"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "The remote end closed the connection.\n\nTry again in a few minutes.",
+            "variant": "detail"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "Write a short summary of the change for the people who will read it later.",
+            "variant": "prompt"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6",
+            "variant": "value"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-block-heights",
+    "width": 360,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "small\nscrolls past 200",
+            "variant": "output",
+            "maxHeight": "small"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "medium\n  scrolls past 360",
+            "variant": "preview",
+            "maxHeight": "medium"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "large scrolls past 520",
+            "variant": "command",
+            "maxHeight": "large"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-block-empty",
+    "width": 300,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "",
+            "variant": "output"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "",
+            "variant": "command"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "\n",
+            "variant": "preview"
+          }
+        },
+        {
+          "component": "CodeBlock",
+          "props": {
+            "text": "",
+            "variant": "value"
+          }
+        }
+      ]
+    }
+  }
+]
