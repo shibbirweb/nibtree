@@ -9,4 +9,18 @@ extension CoreClient {
     public func updateConfig(configName: ConfigName, patch: ConfigPatch, window: String) async throws {
         try await call("update_config", ["configName": configName, "patch": patch], window: window)
     }
+
+    /// Replaces a whole file: only for one that could not be read, which `updateConfig` never writes to.
+    public func saveConfig(configName: ConfigName, value: JSONValue) async throws {
+        try await call("save_config", ["configName": configName, "value": value])
+    }
+
+    /// The path of the settings folder, which may not be there yet.
+    public func configDir() async throws -> String {
+        try await call("config_dir")
+    }
+
+    public func osInfo() async throws -> OsInfo {
+        try await call("os_info")
+    }
 }

@@ -1,0 +1,281 @@
+{
+  "about": "What both apps read from settings.json, checked by settingsCases.test.ts and SettingsDataTests.swift.",
+  "later": ["commitTemplates", "keybindings", "aiAgentCommands"],
+  "words": {
+    "theme": ["system", "light", "dark"], "fileIcons": ["off", "minimal", "material"],
+    "fileToolbar": ["top", "bottom", "none"],
+    "renderWhitespace": ["none", "boundary", "selection", "trailing", "all"],
+    "editorCursorStyle": ["line", "line-thin", "block", "block-outline", "underline", "underline-thin"],
+    "editorCursorBlinking": ["blink", "smooth", "phase", "expand", "solid"],
+    "autoSave": ["off", "afterDelay", "onFocusChange"], "updateChannel": ["auto", "stable", "beta"],
+    "diffLayout": ["sideBySide", "aligned", "inline"], "changesDiffPanes": ["two", "three"],
+    "mergeDiffPanes": ["two", "three"], "mergeLayout": ["columns", "stacked"], "updateMethod": ["merge", "rebase"],
+    "commitGpgSign": ["default", "sign", "noSign"], "commitBoxLayout": ["single", "perRepo"],
+    "terminalFontWeight": ["normal", "medium", "bold"], "terminalFontWeightBold": ["normal", "medium", "bold"],
+    "terminalCursorStyle": ["block", "bar", "underline"], "markdownViewMode": ["editor", "split", "preview"],
+    "aiPermissionMode": ["ask", "normal", "full"], "aiUsagePosition": ["left", "right", "hidden"],
+    "computerAwakeMode": ["on", "agent", "off"]
+  },
+  "themes": {
+    "light": [
+      "gm-light", "github-light", "one-light", "solarized-light", "quiet-light", "ayu-light", "catppuccin-latte",
+      "gruvbox-light", "tokyo-night-day", "rose-pine-dawn", "classic-light", "islet-light", "light-plus"
+    ],
+    "dark": [
+      "gm-dark", "dusk", "islet-dark", "dark-plus", "one-dark-pro", "dracula", "monokai", "monokai-pro",
+      "monokai-charcoal", "nord", "solarized-dark", "github-dark", "github-dark-dimmed", "gruvbox-dark",
+      "tokyo-night", "catppuccin-mocha", "catppuccin-macchiato", "ayu-dark", "ayu-mirage", "material-palenight",
+      "night-owl", "cobalt2", "rose-pine", "kanagawa"
+    ],
+    "high-contrast-dark": ["high-contrast-dark", "github-dark-high-contrast", "amber-high-contrast"],
+    "high-contrast-light": ["high-contrast-light", "github-light-high-contrast"]
+  },
+  "defaults": {
+    "theme": "system", "lightColorTheme": "gm-light", "darkColorTheme": "gm-dark", "uiFontSize": 13,
+    "fileIcons": "off", "roundedPanels": true, "projectColorHeader": true, "fileToolbar": "top",
+    "fileToolbarBreadcrumbs": true, "fileToolbarBadges": true, "fileToolbarChanges": true, "fileToolbarBlame": true,
+    "fileToolbarCopyPath": true, "fileToolbarMarkdownView": true, "fileToolbarMarkdownFormat": true,
+    "editorFontSize": 13, "editorLineHeight": 1.25,
+    "editorFontFamily": "'JetBrains Mono', Menlo, Monaco, 'Cascadia Mono', Consolas, 'Courier New', monospace",
+    "editorFontWeight": 400, "fontLigatures": false, "syntaxHighlighting": true, "tabSize": 4,
+    "detectIndentation": true, "wordWrap": false, "renderWhitespace": "selection", "editorCursorStyle": "line",
+    "editorCursorWidth": 2, "editorCursorBlinking": "blink", "editorCursorSmoothCaret": false,
+    "editorCaretExtraTop": 0, "editorCaretExtraBottom": 0, "editorAutoCloseBrackets": true, "editorCompletion": true,
+    "editorCompletionOnTyping": true, "editorFoldGutter": true, "editorIndentGuides": true,
+    "editorHighlightWord": true, "editorScrollPastEnd": true, "editorColumnSelection": true,
+    "editorStickyScroll": true, "editorMinimap": false, "editorBracketPairColors": true, "editorMatchBrackets": true,
+    "editorRulerColumn": 0, "reopenTabsOnStart": true, "recentFiles": true, "reopenWindows": true, "tabLimit": 0,
+    "unloadHiddenTabs": true, "unloadHiddenTabsMinutes": 15, "splitEditor": true, "wrapTabs": false,
+    "singleTabTitle": true, "autoSave": "off", "autoSaveDelayMs": 1000, "rememberUnsaved": true,
+    "trimTrailingWhitespace": false, "insertFinalNewline": false, "trimFinalNewlines": false,
+    "currentLineBlame": true, "blameGutter": false, "mouseWheelZoom": false, "checkForUpdates": true,
+    "updateChannel": "auto", "ignoreWhitespace": false, "diffLayout": "sideBySide", "changesDiffPanes": "two",
+    "mergeDiffPanes": "three", "mergeLayout": "columns", "logAllRefs": true, "autoFetch": true,
+    "autoFetchIntervalMinutes": 10, "updateMethod": "merge", "commitSignOff": false, "commitGpgSign": "default",
+    "commitMessageHistory": true, "commitSubjectGuide": true, "commitBoxLayout": "single", "gitConsole": false,
+    "terminalShell": null, "terminalFontFamily": "", "terminalFontSize": 13, "terminalLineHeight": 1.2,
+    "terminalLetterSpacing": 0, "terminalFontWeight": "normal", "terminalFontWeightBold": "bold",
+    "terminalLigatures": false, "terminalNerdFontIcons": true, "terminalCursorStyle": "block",
+    "terminalCursorBlink": true, "terminalScrollback": 5000, "terminalCopyOnSelect": false, "terminalFind": true,
+    "terminalFileLinks": true, "terminalGpuAcceleration": true, "terminalUnicode11": true,
+    "terminalOptionAsMeta": false, "terminalVisualBell": true, "terminalSmoothScrolling": false,
+    "terminalDropPaths": true, "markdownViewMode": "split", "confirmDragAndDrop": true, "mcpEnabled": false,
+    "cliEnabled": false, "mcpPort": 48731, "memoryLogEnabled": false, "memoryLogIntervalMs": 500,
+    "memoryLogThresholdMb": 5, "localHistoryEnabled": true, "localHistoryDays": 7, "localHistorySizeMb": 200,
+    "notificationsDoNotDisturb": false, "mcpTools": {}, "aiPermissionMode": "ask", "aiAgentArgs": {},
+    "aiDefaultAgent": "", "aiWorktreeLinks": ["node_modules"], "aiUsagePosition": "hidden", "aiUsageHidden": [],
+    "computerAwakeMode": "off"
+  },
+  "cases": [
+    {"what": "an empty file", "file": {}, "reads": {}}, {"what": "no object", "file": [1, 2], "reads": {}},
+    {
+      "what": "numbers below their range",
+      "file": {
+        "uiFontSize": 1, "editorFontSize": -4, "editorLineHeight": 0.5, "editorFontWeight": 20,
+        "editorCursorWidth": 0, "editorCaretExtraTop": -4, "unloadHiddenTabsMinutes": 1, "tabLimit": -2,
+        "autoSaveDelayMs": 5, "autoFetchIntervalMinutes": 0, "terminalFontSize": 2, "terminalLineHeight": 0.5,
+        "terminalLetterSpacing": -3, "terminalScrollback": 10, "mcpPort": 80, "memoryLogIntervalMs": 20,
+        "memoryLogThresholdMb": -1, "localHistoryDays": 0, "localHistorySizeMb": 1, "editorRulerColumn": -5,
+        "tabSize": 3
+      },
+      "reads": {
+        "uiFontSize": 11, "editorFontSize": 10, "editorLineHeight": 1, "editorFontWeight": 100,
+        "editorCursorWidth": 1, "autoSaveDelayMs": 100, "autoFetchIntervalMinutes": 1, "terminalFontSize": 9,
+        "terminalLineHeight": 1, "terminalScrollback": 1000, "memoryLogIntervalMs": 100, "memoryLogThresholdMb": 0,
+        "localHistoryDays": 1, "localHistorySizeMb": 10
+      }
+    },
+    {
+      "what": "numbers above it",
+      "file": {
+        "uiFontSize": 99, "editorFontSize": 99, "editorLineHeight": 9, "editorFontWeight": 1000,
+        "editorCursorWidth": 9, "editorCaretExtraTop": 1e+300, "editorCaretExtraBottom": 11,
+        "unloadHiddenTabsMinutes": 61, "tabLimit": 500, "autoSaveDelayMs": 1e+300, "autoFetchIntervalMinutes": 5000,
+        "terminalFontSize": 99, "terminalLineHeight": 9, "terminalLetterSpacing": 40,
+        "terminalScrollback": 1000000000.0, "mcpPort": 70000, "memoryLogIntervalMs": 20000,
+        "memoryLogThresholdMb": 9000, "localHistoryDays": 500, "localHistorySizeMb": 5000, "editorRulerColumn": 9999,
+        "tabSize": 16
+      },
+      "reads": {
+        "uiFontSize": 16, "editorFontSize": 20, "editorLineHeight": 2.5, "editorFontWeight": 900,
+        "editorCursorWidth": 6, "editorCaretExtraTop": 10, "editorCaretExtraBottom": 10, "tabLimit": 100,
+        "autoSaveDelayMs": 60000, "autoFetchIntervalMinutes": 1440, "terminalFontSize": 24, "terminalLineHeight": 2,
+        "terminalLetterSpacing": 5, "terminalScrollback": 100000, "memoryLogIntervalMs": 10000,
+        "memoryLogThresholdMb": 500, "localHistoryDays": 90, "localHistorySizeMb": 2000, "editorRulerColumn": 500
+      }
+    },
+    {
+      "what": "numbers between two steps",
+      "file": {
+        "uiFontSize": 12.5, "editorFontSize": 14.5, "editorLineHeight": 1.5499999, "editorFontWeight": 349,
+        "editorCursorWidth": 2.5, "editorCaretExtraTop": 2.6, "editorCaretExtraBottom": 0.5,
+        "unloadHiddenTabsMinutes": 60, "tabLimit": 2.5, "autoSaveDelayMs": 2500.4, "autoFetchIntervalMinutes": 2.6,
+        "terminalFontSize": 12.5, "terminalLineHeight": 1.26, "terminalLetterSpacing": 1.6,
+        "terminalScrollback": 12345.6, "mcpPort": 5000.5, "memoryLogIntervalMs": 250.5, "memoryLogThresholdMb": 7.25,
+        "localHistoryDays": 6.5, "localHistorySizeMb": 99.5, "editorRulerColumn": 80.4, "tabSize": 8
+      },
+      "reads": {
+        "uiFontSize": 12.5, "editorFontSize": 14.5, "editorLineHeight": 1.55, "editorFontWeight": 300,
+        "editorCursorWidth": 3, "editorCaretExtraTop": 3, "editorCaretExtraBottom": 1, "unloadHiddenTabsMinutes": 60,
+        "tabLimit": 3, "autoSaveDelayMs": 2500, "autoFetchIntervalMinutes": 3, "terminalFontSize": 12.5,
+        "terminalLineHeight": 1.3, "terminalLetterSpacing": 2, "terminalScrollback": 12346,
+        "memoryLogIntervalMs": 251, "memoryLogThresholdMb": 7.25, "localHistorySizeMb": 100, "editorRulerColumn": 80,
+        "tabSize": 8
+      }
+    },
+    {
+      "what": "every switch turned",
+      "file": {
+        "roundedPanels": false, "projectColorHeader": false, "fileToolbarBreadcrumbs": false,
+        "fileToolbarBadges": false, "fileToolbarChanges": false, "fileToolbarBlame": false,
+        "fileToolbarCopyPath": false, "fileToolbarMarkdownView": false, "fileToolbarMarkdownFormat": false,
+        "fontLigatures": true, "syntaxHighlighting": false, "detectIndentation": false, "wordWrap": true,
+        "editorCursorSmoothCaret": true, "editorAutoCloseBrackets": false, "editorCompletion": false,
+        "editorCompletionOnTyping": false, "editorFoldGutter": false, "editorIndentGuides": false,
+        "editorHighlightWord": false, "editorScrollPastEnd": false, "editorColumnSelection": false,
+        "editorStickyScroll": false, "editorMinimap": true, "editorBracketPairColors": false,
+        "editorMatchBrackets": false, "reopenTabsOnStart": false, "recentFiles": false, "reopenWindows": false,
+        "unloadHiddenTabs": false, "splitEditor": false, "wrapTabs": true, "singleTabTitle": false,
+        "rememberUnsaved": false, "trimTrailingWhitespace": true, "insertFinalNewline": true,
+        "trimFinalNewlines": true, "currentLineBlame": false, "blameGutter": true, "mouseWheelZoom": true,
+        "checkForUpdates": false, "ignoreWhitespace": true, "logAllRefs": false, "autoFetch": false,
+        "commitSignOff": true, "commitMessageHistory": false, "commitSubjectGuide": false, "gitConsole": true,
+        "terminalLigatures": true, "terminalNerdFontIcons": false, "terminalCursorBlink": false,
+        "terminalCopyOnSelect": true, "terminalFind": false, "terminalFileLinks": false,
+        "terminalGpuAcceleration": false, "terminalUnicode11": false, "terminalOptionAsMeta": true,
+        "terminalVisualBell": false, "terminalSmoothScrolling": true, "terminalDropPaths": false,
+        "confirmDragAndDrop": false, "mcpEnabled": true, "cliEnabled": true, "memoryLogEnabled": true,
+        "localHistoryEnabled": false, "notificationsDoNotDisturb": true
+      },
+      "reads": {
+        "roundedPanels": false, "projectColorHeader": false, "fileToolbarBreadcrumbs": false,
+        "fileToolbarBadges": false, "fileToolbarChanges": false, "fileToolbarBlame": false,
+        "fileToolbarCopyPath": false, "fileToolbarMarkdownView": false, "fileToolbarMarkdownFormat": false,
+        "fontLigatures": true, "syntaxHighlighting": false, "detectIndentation": false, "wordWrap": true,
+        "editorCursorSmoothCaret": true, "editorAutoCloseBrackets": false, "editorCompletion": false,
+        "editorCompletionOnTyping": false, "editorFoldGutter": false, "editorIndentGuides": false,
+        "editorHighlightWord": false, "editorScrollPastEnd": false, "editorColumnSelection": false,
+        "editorStickyScroll": false, "editorMinimap": true, "editorBracketPairColors": false,
+        "editorMatchBrackets": false, "reopenTabsOnStart": false, "recentFiles": false, "reopenWindows": false,
+        "unloadHiddenTabs": false, "splitEditor": false, "wrapTabs": true, "singleTabTitle": false,
+        "rememberUnsaved": false, "trimTrailingWhitespace": true, "insertFinalNewline": true,
+        "trimFinalNewlines": true, "currentLineBlame": false, "blameGutter": true, "mouseWheelZoom": true,
+        "checkForUpdates": false, "ignoreWhitespace": true, "logAllRefs": false, "autoFetch": false,
+        "commitSignOff": true, "commitMessageHistory": false, "commitSubjectGuide": false, "gitConsole": true,
+        "terminalLigatures": true, "terminalNerdFontIcons": false, "terminalCursorBlink": false,
+        "terminalCopyOnSelect": true, "terminalFind": false, "terminalFileLinks": false,
+        "terminalGpuAcceleration": false, "terminalUnicode11": false, "terminalOptionAsMeta": true,
+        "terminalVisualBell": false, "terminalSmoothScrolling": true, "terminalDropPaths": false,
+        "confirmDragAndDrop": false, "mcpEnabled": true, "cliEnabled": true, "memoryLogEnabled": true,
+        "localHistoryEnabled": false, "notificationsDoNotDisturb": true
+      }
+    },
+    {
+      "what": "values of the wrong type",
+      "file": {
+        "roundedPanels": "yes", "projectColorHeader": "yes", "fileToolbarBreadcrumbs": "yes",
+        "fileToolbarBadges": "yes", "fileToolbarChanges": "yes", "fileToolbarBlame": "yes",
+        "fileToolbarCopyPath": "yes", "fileToolbarMarkdownView": "yes", "fileToolbarMarkdownFormat": "yes",
+        "fontLigatures": "yes", "syntaxHighlighting": "yes", "detectIndentation": "yes", "wordWrap": 1,
+        "editorCursorSmoothCaret": 1, "editorAutoCloseBrackets": 1, "editorCompletion": 1,
+        "editorCompletionOnTyping": 1, "editorFoldGutter": 1, "editorIndentGuides": 1, "editorHighlightWord": 1,
+        "editorScrollPastEnd": 1, "editorColumnSelection": 1, "editorStickyScroll": 1, "editorMinimap": 1,
+        "editorBracketPairColors": 1, "editorMatchBrackets": 1, "reopenTabsOnStart": 1, "recentFiles": 1,
+        "reopenWindows": 1, "unloadHiddenTabs": 1, "splitEditor": 1, "wrapTabs": 1, "singleTabTitle": 1,
+        "rememberUnsaved": 1, "trimTrailingWhitespace": 1, "insertFinalNewline": 1, "trimFinalNewlines": 1,
+        "currentLineBlame": 1, "blameGutter": 1, "mouseWheelZoom": 1, "checkForUpdates": 1, "ignoreWhitespace": 1,
+        "logAllRefs": 1, "autoFetch": 1, "commitSignOff": 1, "commitMessageHistory": 1, "commitSubjectGuide": 1,
+        "gitConsole": 1, "terminalLigatures": 1, "terminalNerdFontIcons": 1, "terminalCursorBlink": 1,
+        "terminalCopyOnSelect": 1, "terminalFind": 1, "terminalFileLinks": 1, "terminalGpuAcceleration": 1,
+        "terminalUnicode11": 1, "terminalOptionAsMeta": 1, "terminalVisualBell": 1, "terminalSmoothScrolling": 1,
+        "terminalDropPaths": 1, "confirmDragAndDrop": 1, "mcpEnabled": 1, "cliEnabled": 1, "memoryLogEnabled": 1,
+        "localHistoryEnabled": 1, "notificationsDoNotDisturb": 1, "theme": 7, "fileIcons": 7, "fileToolbar": 7,
+        "renderWhitespace": 7, "editorCursorStyle": 7, "editorCursorBlinking": 7, "autoSave": 7, "updateChannel": 7,
+        "diffLayout": 7, "changesDiffPanes": 7, "mergeDiffPanes": 7, "mergeLayout": 7, "updateMethod": 7,
+        "commitGpgSign": 7, "commitBoxLayout": 7, "terminalFontWeight": 7, "terminalFontWeightBold": 7,
+        "terminalCursorStyle": 7, "markdownViewMode": 7, "aiPermissionMode": 7, "aiUsagePosition": 7,
+        "computerAwakeMode": 7, "uiFontSize": "13", "tabLimit": "3", "terminalShell": 7, "terminalFontFamily": 12,
+        "editorFontFamily": null, "mcpPort": "abc", "mcpTools": ["git_status"], "aiAgentArgs": "x",
+        "aiDefaultAgent": 3, "aiWorktreeLinks": "node_modules", "aiUsageHidden": "codex", "lightColorTheme": 42,
+        "darkColorTheme": null
+      },
+      "reads": {}
+    },
+    {
+      "what": "words nobody knows",
+      "file": {
+        "theme": "nope", "fileIcons": "nope", "fileToolbar": "nope", "renderWhitespace": "nope",
+        "editorCursorStyle": "nope", "editorCursorBlinking": "nope", "autoSave": "nope", "updateChannel": "nope",
+        "diffLayout": "nope", "changesDiffPanes": "nope", "mergeDiffPanes": "nope", "mergeLayout": "nope",
+        "updateMethod": "nope", "commitGpgSign": "nope", "commitBoxLayout": "nope", "terminalFontWeight": "nope",
+        "terminalFontWeightBold": "nope", "terminalCursorStyle": "nope", "markdownViewMode": "nope",
+        "aiPermissionMode": "nope", "aiUsagePosition": "nope", "computerAwakeMode": "nope"
+      },
+      "reads": {}
+    },
+    {
+      "what": "themes", "file": {"lightColorTheme": "solarized-light", "darkColorTheme": "high-contrast-dark"},
+      "reads": {"lightColorTheme": "solarized-light", "darkColorTheme": "high-contrast-dark"}
+    },
+    {
+      "what": "themes of the other mode",
+      "file": {"lightColorTheme": "dracula", "darkColorTheme": "github-light-high-contrast"}, "reads": {}
+    },
+    {
+      "what": "a theme that is not there", "file": {"theme": "dark", "lightColorTheme": "no-such-theme"},
+      "reads": {"theme": "dark"}
+    },
+    {
+      "what": "a font list typed by hand",
+      "file": {
+        "editorFontFamily": " 'Fira Code' ,Menlo,, menlo; color: red", "terminalFontFamily": " 'MesloLGS NF' ,Menlo"
+      },
+      "reads": {
+        "editorFontFamily": "'Fira Code', Menlo, menlo color: red, monospace",
+        "terminalFontFamily": "'MesloLGS NF', Menlo, monospace"
+      }
+    },
+    {
+      "what": "a family twice, and monospace in the middle",
+      "file": {"editorFontFamily": "Hack, \"Hack\", Monospace, 'hack', Monaco"},
+      "reads": {"editorFontFamily": "Hack, Monospace, Monaco"}
+    },
+    {
+      "what": "the default font of an earlier version, and a blank one",
+      "file": {
+        "editorFontFamily": "'JetBrains Mono', Menlo, Monaco, 'Courier New', monospace", "terminalFontFamily": "   "
+      },
+      "reads": {}
+    },
+    {"what": "a font list of nothing", "file": {"editorFontFamily": " ;{} "}, "reads": {}},
+    {
+      "what": "texts", "file": {"terminalShell": "  /opt/homebrew/bin/fish ", "aiDefaultAgent": "claude-code"},
+      "reads": {"terminalShell": "/opt/homebrew/bin/fish", "aiDefaultAgent": "claude-code"}
+    },
+    {"what": "texts that do not fit", "file": {"terminalShell": "  ", "aiDefaultAgent": "Claude"}, "reads": {}},
+    {"what": "a port typed as text", "file": {"mcpPort": " 50000 "}, "reads": {"mcpPort": 50000}},
+    {"what": "a single tab", "file": {"tabLimit": 1}, "reads": {"tabLimit": 1}},
+    {
+      "what": "lists and tables, what does not fit left out",
+      "file": {
+        "mcpTools": {"git_status": false, "send_terminal_text": true, "bad": "yes", "Not A Name": true, "n": null},
+        "aiAgentArgs": {"claude": "--model opus", "codex": "  ", "Bad Id": "x", "gemini": 3},
+        "aiWorktreeLinks": [" vendor ", "", "../up", 4, "node_modules"],
+        "aiUsageHidden": ["codex", "gemini", 3, "codex"]
+      },
+      "reads": {
+        "mcpTools": {"git_status": false, "send_terminal_text": true}, "aiAgentArgs": {"claude": "--model opus"},
+        "aiWorktreeLinks": ["vendor", "node_modules"], "aiUsageHidden": ["codex"]
+      }
+    },
+    {"what": "no folder to link", "file": {"aiWorktreeLinks": []}, "reads": {"aiWorktreeLinks": []}},
+    {
+      "what": "keys nobody knows, and keys of the other file",
+      "file": {
+        "theme": "light", "futureOption": {"a": [1, null]}, "ünïcode 日本": 1.5, "recentRepos": ["/a"],
+        "sidebarWidth": 300
+      },
+      "reads": {"theme": "light"}, "unknown": {"futureOption": {"a": [1, null]}, "ünïcode 日本": 1.5}
+    }
+  ]
+}

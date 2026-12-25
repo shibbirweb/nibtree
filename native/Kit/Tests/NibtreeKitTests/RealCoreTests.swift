@@ -52,6 +52,7 @@ struct RealCoreTests {
     @Test("settings go into the test's home, and the other windows hear of a change")
     func config() async throws {
         let client = try RealCore.client()
+        try RealCore.removeSettings()
         #expect(try await client.loadConfig(configName: .settings) == nil)
         let first = client.events(for: "first")
         let second = client.events(for: "second")

@@ -37,6 +37,16 @@ enum RealCore {
         return repository.root
     }
 
+    /// The folder the core keeps the settings in.
+    static let settingsFolder = home.appendingPathComponent(AppInfo.settingsFolderName, isDirectory: true)
+
+    /// As on the first start.
+    static func removeSettings() throws {
+        if FileManager.default.fileExists(atPath: settingsFolder.path) {
+            try FileManager.default.removeItem(at: settingsFolder)
+        }
+    }
+
     static func write(_ text: String, to path: String) throws {
         try Data(text.utf8).write(to: URL(fileURLWithPath: path))
     }
