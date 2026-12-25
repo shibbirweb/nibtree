@@ -25,7 +25,8 @@
   `no-repository`. How to write one is in `ci.md`.
 - `NibtreeNative --pictures <scenes> <demos> <out>`: real windows, drawn by their own views at two pixels for a point.
   Needs no permission to record the screen.
-- `native/scripts/pictures.ts`: `web` draws the current app, `compare` writes the page. `make-demos.sh` makes both demos.
+- `native/scripts/pictures.ts`: `web` draws the current app, `compare` writes the page. `make-demos.sh` makes both
+  demos.
 - Jobs S (new, not in the plan's list) and P; job A draws the scenes. Prettier, TypeScript and Vitest cover the scripts.
 - G08 for `NRow`. The Changes list uses it for a repository: folding, the mark of the active one, the count in a badge.
 - `ChangesStore` in the kit holds what is folded and selected, for the list and for the scenes.
@@ -33,7 +34,8 @@
 ## Part 4 on macOS
 
 - Run 51691272146: `folderGone` failed, and the library check stopped at the prop `lazy` of `NListRegion`.
-- Run 51693264881: the library job passed. `lazy()` is a modifier now, like `control(_:)`, as `ImageRenderer` cannot draw
+- Run 51693264881: the library job passed. `lazy()` is a modifier now, like `control(_:)`, as `ImageRenderer` cannot
+  draw
   a scroll view, the check wants every prop of `init` in a picture, and its script has no list of exceptions.
   `ListRegionTests` checks it. The app was built, listed the messy demo as git does, and its window tests passed.
   `folderGone` and `repositoryOnDisk` failed: a deleted folder was not noticed.
@@ -77,7 +79,8 @@ The six window pictures of that run, beside the current app's:
 
 ## Open questions
 
-- The fix for deleted folders reaches the current app with the next merge into `develop`. Send it earlier as its own pull
+- The fix for deleted folders reaches the current app with the next merge into `develop`. Send it earlier as its own
+  pull
   request? Recommended: only if a beta is planned before that.
 
 ## By hand
@@ -85,3 +88,13 @@ The six window pictures of that run, beside the current app's:
 - Open `index.html` of the artifact `native-screen-pictures` (`gh run download <run> -n native-screen-pictures`).
 - Click a repository's heading, and the button that shows on it under the pointer.
 - Delete a cloned repository in Finder while its folder is open.
+
+## CI runs
+
+| Run | Commit | Job | Result |
+|---|---|---|---|
+| 51693264881 | `c0279fe6`, ready | L, A | L passed; A: two kit tests failed, the rest passed |
+| 51695938025 | `5c058a8d`, draft | K, S | K: a wrong number in a new test; S: 9 of 12 pictures |
+| 51807241030 | draft | K, S, R | passed, 12 pictures |
+
+F and W passed on each push. The runs of the last commit are on pull request 276.
