@@ -111,13 +111,15 @@ export class WebSteps {
     await this.page.getByRole("menu").first().waitFor();
   }
 
-  /** By the page's menu bar, whose row the pictures hide: a hidden button takes only a click that is sent to it. */
+  /**
+   * By the page's menu bar, whose row the pictures hide with the menu it opens: something hidden is not found by its
+   * role, and takes only a click that is sent to it.
+   */
   private async openShortcuts(): Promise<void> {
-    await this.page
-      .locator('[role="menubar"] [role="menuitem"]')
-      .filter({ hasText: /^\s*Help\s*$/ })
-      .dispatchEvent("click");
-    await this.page.getByRole("menuitem", { name: /^Keyboard Shortcuts/ }).dispatchEvent("click");
+    const item = (place: string, words: RegExp) =>
+      this.page.locator(`[role="${place}"] [role="menuitem"]`).filter({ hasText: words });
+    await item("menubar", /^\s*Help\s*$/).dispatchEvent("click", { detail: 1 });
+    await item("menu", /^\s*Keyboard Shortcuts/).dispatchEvent("click", { detail: 1 });
     await this.page.getByRole("dialog", { name: "Keyboard Shortcuts" }).waitFor();
   }
 

@@ -22,12 +22,13 @@ macOS only, and this part did not wait for them. "Scenes" are the current app's 
 - [x] 50 repositories: four reads at once and a complete list: fake; opened for real too: real.
 - [x] Answers out of order: two scans, a folder added during a scan, two openings: fake.
 - [x] A window that comes back opens all of its folders, or its workspace file: fake, real.
-- [x] A folder of a window that nobody has opens where it was asked for: fake. In a new window: window, not run yet.
+- [x] A folder of a window that nobody has opens where it was asked for: fake. In a new window: window, passed in job A.
 - [x] The lines of both header menus, their order, hints and check mark, and when the repository's shows: rule. Compared
   with the current app's pictures `repository-menu` and `workspace-menu`: scenes, looked at.
 - [ ] The menus on the screen, opened with the mouse, the arrow keys and Escape: not checked, by hand.
-- [ ] The native pictures `repository-menu`, `workspace-menu` and `two-folders` beside the current app's: jobs A and P.
-- [ ] The File menu's four new items, and that three of them are off without a folder: window.
+- [x] The native pictures `repository-menu`, `workspace-menu` and `two-folders` beside the current app's: job P, match
+  94.7 to 98.3%; `repository-menu` looked at. A path too long for the menu stays on one line here; there it wraps.
+- [x] The File menu's four new items, and that three of them are off without a folder: window.
 - [ ] The four dialogs of macOS (open, add, open a workspace file, save as): not checked, by hand.
 - [ ] The card while a big folder opens, and its hint after four seconds: not checked. No scene can hold it still, as
   the current app's core always answers. `NLoadingOverlay` itself is matched in the library.
@@ -47,9 +48,8 @@ macOS only, and this part did not wait for them. "Scenes" are the current app's 
   neither the test's time limit nor cancelling.
 - The fix: the test waits for an event sent after the five, and afterwards answers everything. A read too many is a
   failure now. No limit and no retry.
-- **Not proven yet:** run 51835137679 was still waiting for a macOS runner. It runs part 7's code until it hangs, with
-  the names of the tests that did not end, then the fixed test 40 times. Read it: the first step must name
-  "changes while a status is read cause one more read after it...". If it names another test, the search goes on.
+- **Proven** (read in part 9): run 51835137679 hung in its third run of part 7's code and named this test, "changes
+  while a status is read cause one more read after it...". With the fix, 40 runs passed.
 - The workflow file is deleted. It is in `cd6df96d`, for the next time.
 
 ## Done
@@ -85,7 +85,7 @@ macOS only, and this part did not wait for them. "Scenes" are the current app's 
   conflicts list that `runOp` opens (39); the summary of git's output in its message (30, with `gitReport.ts`).
 - Read `readEverything` again for the tabs: `closeWorkspace` and `removeFolder` ask nobody yet (parts 16 and 17).
 - G30: `NStack` cannot wrap, so the two buttons of an empty Changes panel are cut in a narrow one (part 10).
-- Read on macOS: jobs A, L and P of this part, and run 51835137679.
+- Job L of this part: it was dropped, as no macOS runner took it, and was started again in part 9 (run 51837274355).
 
 ## Decisions
 
@@ -114,7 +114,8 @@ macOS only, and this part did not wait for them. "Scenes" are the current app's 
 | Run | Commit | Job | Result |
 |---|---|---|---|
 | 51834030753 | `native-core-hang.yml` | macOS | hung in run 21 of 40, as wanted; `--check` 20 times: passed |
-| 51835137679 | `cd6df96d` | macOS | waiting for a runner |
+| 51835137679 | `cd6df96d` | macOS | passed: hung without the fix, 40 times well with it |
+| 51837274355 | last commit | A, P | passed: 196 kit tests, 15 app tests, the pictures |
 | 51835867567 | first push of the code, draft | K, S | passed: 195 kit tests, 22 pictures of the current app |
 | 51835867616 | first push of the code, draft | F, W | passed |
 

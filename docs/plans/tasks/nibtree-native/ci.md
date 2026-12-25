@@ -79,6 +79,7 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
 - `{"do": "openFolders", "folders": ["apps/web", "libs/shared"]}`, as one workspace.
 - `{"do": "activate", "repository": "packages/ui"}`, by its path in its workspace folder.
 - `{"do": "openMenu", "menu": "repository"}`, or `workspace`: the header's menu, open in the picture.
+- `{"do": "openShortcuts"}`: Help > Keyboard Shortcuts.
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
 `webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a

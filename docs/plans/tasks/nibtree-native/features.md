@@ -7,7 +7,7 @@ Missing says what the native app does not do yet, or `none`.
 | Feature | Parts | State | Missing |
 |---|---|---|---|
 | `welcome-screen` | 13 | open | all |
-| `workspaces` | 4, 7, 8 | part done | recent folders in the header's menu (13), picking a repository in the status bar and Auto (12), in Changes and Files (14, 28), the questions about unsaved text (17); the menus and dialogs of part 8 were not tried on macOS yet |
+| `workspaces` | 4, 7, 8, 9 | part done | picking a repository in the status bar and Auto (12), in Changes and Files (14, 28), the questions about unsaved text (17); the dialogs of macOS were not tried by hand yet |
 | `files-panel` | 14 | open | all |
 | `file-operations` | 15 | open | all |
 | `file-icons` | 14 | open | all |
@@ -63,10 +63,10 @@ Missing says what the native app does not do yet, or `none`.
 | `navigation` | 27 | open | all |
 | `terminal` | 49, 50 | open | all |
 | `scripts` | 51 | open | all |
-| `menus` | 9 | open | all |
+| `menus` | 9 | part done | each grey item is brought by its own part (`CommandId.waiting`); the menu bar was not tried on macOS yet |
 | `settings` | 52, 53 | open | all |
 | `settings-search` | 52, 53 | open | all |
-| `color-themes` | 6, 52, 53 | part done | the two lists and Light, Dark, System to pick from (52, 53), the header's button (10), the menu (9); macOS run not read yet |
+| `color-themes` | 6, 52, 53 | part done | the two lists and Light, Dark, System to pick from (52, 53), the header's button (10); the menu's items (9) were not tried on macOS yet |
 | `activity-bar-positions` | 10 | open | all |
 | `rounded-panels` | 10 | open | all |
 | `updates` | 63 | open | all |
