@@ -66,9 +66,11 @@ struct MessyDemoWindowTests {
         let window = try await openWindow("\(demo)/zz plain folder", appearance: .aqua)
         defer { window.close() }
         #expect(window.store.repositories.isEmpty)
-        #expect(panelColors(try await picture(of: window), scale: 2) > 2)
+        let empty = try await picture(of: window)
+        #expect(panelColors(empty, scale: 2) > 2)
         await window.store.open(folderPath: "\(demo)/gone")
         #expect(window.store.problem?.title == "Could not open gone")
-        #expect(panelColors(try await picture(of: window), scale: 2) > 2)
+        let failed = try await picture(of: window)
+        #expect(panelColors(failed, scale: 2) > 2)
     }
 }

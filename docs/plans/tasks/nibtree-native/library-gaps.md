@@ -17,7 +17,9 @@ The brackets hold the state, the library part that reported it, and the part her
 - G06 (open; from part 25; closed in part 9): A menu opened by a right click in a window behind listens to the wrong
   window.
 - G07 (open; from part 12; closed in part 11): Toasts have no timers in Swift, and VoiceOver does not announce them.
-- G08 (open; from part 13, 23; closed in part 5): `NToolbar` and `NRow` do not shorten a long name.
+- G08 (part done; from part 13, 23; `NRow` closed in part 5, `NToolbar` in part 17): `NRow` shortens an
+  `NText(truncate:)` since part 5, each in proportion to its width. Left: `NToolbar`, whose first long name is a file's,
+  and the web's `giveWay` (a text that shortens before the others), for a repository's path in its row (part 28).
 - G09 (open; from the wiki; closed in part 10): `hideAt` and `dotAt` (narrow windows) are missing in `NStack`,
   `NToolbar` and `NDivider`.
 - G10 (open; from part 38; closed in part 4): `NAppHeader` is in a real window since part 4, and a test holds the window

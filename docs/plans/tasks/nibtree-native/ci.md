@@ -34,14 +34,17 @@ A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <r
 - **K**, Native kit: builds the core, makes the messy demo, builds and tests `native/Kit`. Runner: Linux. Runs:
   Always, on drafts too.
 - **A**, Native app: builds the core, the kit and the app (warnings are errors), tests the kit on the messy demo and
-  the app, pictures of the window (`nibtree-native-window`), the app as an artifact. Runner: macOS. Runs: Every part,
-  once ready.
+  the app, draws the scenes (`nibtree-native-window`), keeps the app as an artifact. A failed test does not stop the
+  steps after it. Runner: macOS. Runs: Every part, once ready.
+- **S**, Scenes of the current app: draws `native/scenes` with the browser version, to prove that steps and texts are
+  right before a Mac is needed. Runner: Linux. Runs: scenes, scripts, `src` or `ui/web` changed, on drafts too.
 - **L**, Swift UI library: build, tests, stories, and the match of the components touched. Runner: macOS. Runs: Ready,
   and `ui/swift` changed.
 - **R**, Rust: tests and clippy. Runner: Linux, Windows. Runs: `src-tauri` changed, on drafts too.
 - **RM**, Rust: tests and clippy. Runner: macOS. Runs: Ready, and `src-tauri` changed (made in part 2).
-- **P**, Screen pictures of the current app, beside the native ones. Runner: macOS. Runs: Label `native-pictures`; the
-  pictures are cached.
+- **P**, Screen pictures of both apps side by side: the page `index.html` in the artifact `native-screen-pictures`, and
+  the matches as a table in the run's summary. Runner: macOS, after A. Runs: Ready, with the label `native-pictures`.
+  The current app's pictures are cached. Give the label before `gh pr ready`: a label alone starts no run.
 - L and R stay out of PRs into `develop`, where `ci.yml` runs the same and the full match. L matches the scenarios of
   the components whose own files changed (`scripts/swift-touched.ts`). A changed file that several components share
   (theme, tokens) is only named in a warning on the run: the milestone's full match covers it.
@@ -58,6 +61,22 @@ So a normal part costs **one** macOS job per ready push, two when it also change
 
 The messy demo is `native/scripts/make-messy-demo.sh <empty folder>`. Its head lists what is in it. Jobs K and A pass
 its folder to the tests in `NIBTREE_MESSY_DEMO`; without it those tests are skipped, and in CI a test fails then.
+
+## Scenes
+
+A scene is `native/scenes/<name>.json`: `demo` (`clean` or `messy`), `folder` in it, `width`, `height`, `steps`,
+`waitFor` (a text that must be on the screen) and `missing` (what the native app does not have there yet, for the
+report). Each is drawn light and dark, two pixels for a point. Steps:
+
+- `{"do": "openFolder", "folder": "apps/web"}`, by its path in the demo.
+- `{"do": "selectFile", "repository": "apps/web", "path": "src/render.ts", "area": "unstaged"}`.
+- `{"do": "fold", "group": "clean"}`, or with `repository`, or with `repository` and `group`.
+- `{"do": "resize", "width": 960, "height": 600}`.
+
+A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
+`webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a
+screen gets something, take its words out of `missing` and its panel out of what `webPictures.ts` closes. The demos come
+from `native/scripts/make-demos.sh`, with one date for every commit.
 
 ## Milestones
 
