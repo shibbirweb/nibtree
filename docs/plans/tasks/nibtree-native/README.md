@@ -167,7 +167,7 @@ this order.
 - [x] Part 2 The Rust side of the bridge
 - [x] Part 3 The Swift client and the messy demo
 - [x] Part 4 A window that opens a real repository
-- [ ] Part 5 Pictures of both apps side by side
+- [x] Part 5 Pictures of both apps side by side
 - [ ] Part 6 Settings store and color themes
 - [ ] Part 7 Windows, titles and the session
 - [ ] Part 8 Workspaces in full
