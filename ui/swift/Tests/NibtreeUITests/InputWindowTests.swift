@@ -54,8 +54,6 @@ extension Windowed {
             try await window.settle()
             #expect(window.editor == nil)
             #expect(fields(window.contentView).count == 1)
-            try await window.press(CGPoint(x: left + width("feat") + 1, y: middle))
-            #expect(window.editor?.selectedRange() == NSRange(location: 4, length: 0))
         }
 
         @Test("a drag that starts with the first press selects")
@@ -100,8 +98,40 @@ extension Windowed {
             #expect(editor.allowsUndo)
             #expect(editor.undoManager?.canUndo == true)
             editor.undoManager?.undo()
+            #expect(editor.string == "feature/login")
             try await window.settle()
             #expect(model.text == "feature/login")
+        }
+
+        @Test("look: undo in a plain field, and in one with an undo of its own")
+        func undoLook() async throws {
+            let window = FrontWindow.showing(Color.clear)
+            defer { window.leave() }
+            let none = NSRange(location: NSNotFound, length: 0)
+            let plain = NSTextField(string: "feature/login")
+            let own = NInputBoxField(frame: .zero)
+            own.show("feature/login", font: .systemFont(ofSize: 13), color: .black)
+            for (name, field) in [("plain", plain), ("own", own)] {
+                for waits in [true, false] {
+                    field.frame = CGRect(x: 0, y: 0, width: 200, height: 24)
+                    window.contentView?.addSubview(field)
+                    window.makeFirstResponder(field)
+                    let editor = try #require(window.editor)
+                    editor.setSelectedRange(NSRange(location: 7, length: 0))
+                    editor.insertText("s", replacementRange: none)
+                    if waits {
+                        try await window.settle()
+                    }
+                    let manager = editor.undoManager
+                    print("LOOK", name, waits, editor.string, manager?.groupingLevel ?? -1, manager?.canUndo ?? false)
+                    manager?.undo()
+                    print("LOOK", name, waits, editor.string, manager?.canUndo ?? false, manager?.canRedo ?? false)
+                    manager?.undo()
+                    print("LOOK", name, waits, editor.string)
+                    window.makeFirstResponder(nil)
+                    field.stringValue = "feature/login"
+                }
+            }
         }
 
         @Test("pasted lines become one")

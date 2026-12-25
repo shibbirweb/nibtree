@@ -88,16 +88,8 @@ final class FrontWindow: NSWindow {
         guard let first = spots.first, let last = spots.last else {
             return
         }
-        if isOnText(first) {
-            // An AppKit text follows the pointer itself, in the app's own queue, and waits for the release there.
-            for spot in spots.dropFirst() {
-                postEvent(try mouse(.leftMouseDragged, spot.x, spot.y), atStart: false)
-            }
-            postEvent(try mouse(.leftMouseUp, last.x, last.y), atStart: false)
-            sendEvent(try mouse(.leftMouseDown, first.x, first.y))
-            try await settle()
-            return
-        }
+        // An AppKit text follows the pointer in an event loop of its own, which ends the tests' run loop.
+        try #require(!isOnText(first))
         for (index, spot) in spots.enumerated() {
             sendEvent(try mouse(index == 0 ? .leftMouseDown : .leftMouseDragged, spot.x, spot.y))
             try await settle()

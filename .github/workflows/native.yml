@@ -371,7 +371,7 @@ jobs:
             exit 0
           fi
           # Only while part 11 looks for a crash: every window test alone, as one that crashes hides the others.
-          for test in caret drag sameSpot undo lines tab autofocus pickList textArea; do
+          for test in caret undo undoLook; do
             echo "=== InputWindowTests/$test" || true
             sh ui/swift/scripts/test-ci.sh --skip-build --filter "InputWindowTests/$test" || true
           done
