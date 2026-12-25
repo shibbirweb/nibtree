@@ -41,7 +41,7 @@ struct NDataTableLook: Sendable {
         header = NDataTextStyle(size: GMFontSize.compact, tone: .textDim)
         cells = columns.map { column in
             NDataTextStyle(
-                size: column.small ? GMFontSize.compact : GMTextStyles.body.size, mono: column.mono,
+                size: column.small ? GMFontSize.compact : NTypography.uiSize, mono: column.mono,
                 tone: (column.tone ?? .default).token)
         }
     }

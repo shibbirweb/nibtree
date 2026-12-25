@@ -25,7 +25,7 @@ struct NSectionTitleLook: Sendable {
             case .group: (GMFontSize.xsmall, GMFontWeight.semibold, GMLetterSpacing.caps, true)
             case .band: (GMFontSize.compact, GMFontWeight.semibold, 0, false)
             case .picker: (GMFontSize.compact, GMFontWeight.semibold, 0, true)
-            case .divided: (GMTextStyles.body.size, GMFontWeight.regular, 0, false)
+            case .divided: (NTypography.uiSize, GMFontWeight.regular, 0, false)
             }
         font = NTypography.FontKey(GMTextStyles.body, size: size, weight: weight)
         countFont = NTypography.FontKey(GMTextStyles.body, size: size, weight: GMFontWeight.regular)
@@ -123,6 +123,12 @@ struct NSectionTitleLayout: Layout {
 
     /// Laid-out titles, shared: a list repeats the same headings.
     @MainActor private static var titles: [String: CTLine] = [:]
+
+    /// The fonts changed.
+    @MainActor
+    static func forget() {
+        titles = [:]
+    }
 
     @MainActor
     private func parts(_ subviews: Subviews) -> Parts {

@@ -38,7 +38,7 @@ struct NEmptyStateLook: Sendable {
         titleSize: NEmptyState.TitleSize, titleTone: NEmptyState.TitleTone
     ) {
         let small = variant == .panel || variant == .notice
-        let base = small ? GMFontSize.small : GMTextStyles.body.size
+        let base = small ? GMFontSize.small : NTypography.uiSize
         let titleWeight: Font.Weight = small ? .bold : strong || titleSize == .large ? .semibold : .regular
         let titleFont = NTypography.FontKey(
             GMTextStyles.body, size: titleSize == .large ? GMFontSize.title : base, weight: titleWeight)
