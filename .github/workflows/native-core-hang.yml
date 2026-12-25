@@ -16,7 +16,12 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
+      # Part 7's head, where the test still has its fixed wait.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - run: git checkout -q 51798be0
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -34,55 +39,48 @@ jobs:
           sh native/scripts/make-demos.sh "$RUNNER_TEMP/demos"
           echo "NIBTREE_MESSY_DEMO=$RUNNER_TEMP/demos/messy demo" | tee -a "$GITHUB_ENV"
 
-      - name: Build the kit's tests
-        working-directory: native/Kit
+      - name: The loop
         run: |
-          sysctl -n hw.ncpu
-          swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
-
-      # The run that hung was the first one after the build, so every second run starts with an empty disk cache.
-      - name: Test up to 40 times
-        working-directory: native/Kit
-        run: |
+          cat > "$RUNNER_TEMP/loop.sh" <<'LOOP'
+          # Runs the kit's tests up to 40 times and stops at the first that does not end in 60 seconds. `script` gives
+          # them a terminal, so each line is in the log at once: into a pipe they come in blocks, and the last is lost.
+          cd native/Kit
+          swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS | tail -n 3
           log="$RUNNER_TEMP/kit.log"
           for run in $(seq 1 40); do
             if [ $((run % 2)) -eq 1 ]; then sudo purge; fi
             started=$(date +%s)
-            swift test --skip-build -Xswiftc -warnings-as-errors $CORE_FLAGS > "$log" 2>&1 &
+            script -q "$log" swift test --skip-build -Xswiftc -warnings-as-errors $CORE_FLAGS \
+              > /dev/null 2>&1 < /dev/null &
             tests=$!
             while kill -0 "$tests" 2> /dev/null && [ $(($(date +%s) - started)) -lt 60 ]; do sleep 1; done
             if kill -0 "$tests" 2> /dev/null; then
-              echo "::error::run $run of 40 did not end in 60 seconds"
-              ps -axo pid,ppid,etime,stat,command | grep -i "swift\|git " | cut -c1-200
-              for pid in $(pgrep -f NibtreeKitPackageTests); do
-                echo "== stacks of $pid"
-                sudo sample "$pid" 3 -file /dev/stdout || true
-              done
-              echo "== its log"
-              tail -n 400 "$log"
+              echo "run $run did not end in 60 seconds; the tests that began and did not end:"
+              python3 - "$log" <<'PYTHON'
+          import re, sys
+          begun, ended = [], set()
+          for line in open(sys.argv[1], errors="replace"):
+              match = re.search(r'Test (".*?"|\S+)(?: with .*?)? (started|passed|failed)', line)
+              if match and match[2] == "started":
+                  begun.append(match[1])
+              elif match:
+                  ended.add(match[1])
+          print("\n".join("  " + name for name in begun if name not in ended))
+          PYTHON
+              pkill -f NibtreeKitPackageTests
               exit 1
             fi
-            if wait "$tests"; then result=passed; else result=failed; fi
-            echo "run $run: $result after $(($(date +%s) - started)) seconds"
-            if [ "$result" = failed ]; then grep -a "✘\|recorded an issue" "$log" | head -n 20; fi
+            result="$(grep -a "Test run with" "$log" | tail -n 1 | tr -d '\r')"
+            echo "run $run, $(($(date +%s) - started)) seconds: $result"
+            grep -a "recorded an issue" "$log" | head -n 5 || true
           done
+          LOOP
 
-      # The start of the core as the app does it.
-      - name: Start the app's check 20 times
-        if: ${{ !cancelled() }}
+      - name: Before the fix, until it hangs
         run: |
-          swift build --package-path native/App --product NibtreeNative -Xswiftc -warnings-as-errors $CORE_FLAGS
-          app="$(swift build --package-path native/App --show-bin-path $CORE_FLAGS)/NibtreeNative"
-          for run in $(seq 1 20); do
-            HOME="$(mktemp -d)" "$app" --check "$NIBTREE_MESSY_DEMO" > "$RUNNER_TEMP/check.log" 2>&1 &
-            check=$!
-            started=$(date +%s)
-            while kill -0 "$check" 2> /dev/null && [ $(($(date +%s) - started)) -lt 60 ]; do sleep 0.2; done
-            if kill -0 "$check" 2> /dev/null; then
-              echo "::error::check $run of 20 did not end in 60 seconds"
-              sudo sample "$check" 3 -file /dev/stdout || true
-              exit 1
-            fi
-            wait "$check"
-            echo "check $run: $(tail -n 1 "$RUNNER_TEMP/check.log")"
-          done
+          if bash "$RUNNER_TEMP/loop.sh"; then echo "::error::40 runs, and none hung"; fi
+
+      - name: With the fix, 40 times
+        run: |
+          git checkout -q "$GITHUB_SHA" -- native/Kit/Tests/NibtreeKitTests/Stores/WorkspaceStoreOrderTests.swift
+          bash "$RUNNER_TEMP/loop.sh"

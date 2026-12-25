@@ -143,14 +143,20 @@ struct WorkspaceStoreOrderTests {
         for _ in 0..<5 {
             try player.repoChanged(first)
         }
-        try await Task.sleep(for: .milliseconds(100))
+        // Events come in order, so all five are in once this one, which nobody can read, is told. A fixed wait is not
+        // enough on a busy machine: a late event asks for a third read, which this test would never answer.
+        player.core.send(RepoChangedEvent.name, to: .window("test"))
+        #expect(await eventually { player.store.problem != nil })
         #expect(player.held.count == 1)
         player.answerStatus(player.held.removeFirst(), files: 2)
         #expect(await eventually { player.held.count == 1 })
-        #expect(player.argument("knownHash", of: player.held[0]) == "2")
-        player.answer(player.held.removeFirst(), StatusSnapshot(hash: "2", status: nil))
+        let second = try #require(player.held.first)
+        #expect(player.argument("knownHash", of: second) == "2")
+        // One read too many is a failure below, not a wait without an end.
+        player.holds = false
+        player.answer(second, StatusSnapshot(hash: "2", status: nil))
         _ = await opening.value
-        #expect(player.held.isEmpty)
+        #expect(player.commands.filter { $0 == "get_status" }.count == 2)
         #expect(player.store.changeCount == 2)
     }
 
