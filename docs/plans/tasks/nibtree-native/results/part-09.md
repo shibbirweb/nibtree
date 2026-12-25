@@ -91,3 +91,14 @@ it to `working` in `WaitingCommandsTests`, and fill its fields of `MainWindow.me
 ## Open questions
 
 - None.
+
+## CI runs
+
+| Run | Commit | Job | Result |
+|---|---|---|---|
+| 51840382412 | first push, draft | F, W | failed as planned: it printed the five common files |
+| 51840928561 | `8498b088` | K, S | K passed: 237 tests; S failed: the step `openShortcuts` did not find the item |
+| 51841981518 | `60231e85` | K, S | passed; the pictures `shortcuts` and `shortcuts-small` looked at, light and dark |
+| 51841981601 | `60231e85` | F, W | passed |
+
+The runs of the last commit, and macOS, are on pull request 282.
