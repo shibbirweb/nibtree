@@ -29,7 +29,34 @@ All read 2026-12-25 at `1cc0235e` unless a line says otherwise.
 
 ## Code
 
-To be written just before this part starts.
+Read 2026-12-25 at part 4's end. Names are fixed; what is inside may change when the compiler says so.
+
+- Part 4 already draws a window for the messy demo in job A (`MessyDemoWindowTests`, artifact `nibtree-native-window`).
+  Turn that into scenes; do not keep two ways of taking pictures.
+- `native/scenes/<name>.json`: `demo` (`clean` or `messy`), `folder` in it, `width`, `height`, `steps`, and what must
+  be there before the picture (`waitFor`, a text). `clean` is `scripts/make-workspace-demo.sh`.
+- Steps are few and named, with the same meaning on both sides: `openFolder`, `selectFile`, `fold`, `resize`. Later
+  parts add their own. No step posts a system event.
+- Native side: `native/App/Sources/NibtreeNative/Pictures.swift`, `--pictures <scenes> <demos> <out>`. A step acts on
+  the
+  stores and the screen's state, not on pixels. It ends when nothing loads and the picture is the same twice; after 20
+  seconds it stops with the scene's name and what still loaded.
+- Web side: `native/scripts/pictures.ts` with pure parts in `native/scripts/pictures/*.ts`. Use again
+  `scripts/ui-test/workspace.ts` (the server; its folder must become a choice) and from `ui/swift/scripts/parity/`:
+  `compare`, `decodePng`, `sideBySidePng`. WebKit, device scale 2, the same size and theme.
+- Same on both sides: `HOME` (a new empty one each), the demo folder's path, the time zone and language, no animation,
+  no caret. The demos must use fixed commit dates so "2 days ago" agrees; if they do not, set them in the scripts by a
+  variable whose default leaves today's output as it is, since `src-tauri/src/git/tests.rs` checks it.
+- The current app shows things the native one lacks. Its other panels are closed by its settings file before the start,
+  as far as settings go; the rest is said in the scene (`missing`: words for the report), never cut out of the picture.
+- The report is one `index.html` with a line for each scene and theme: match, both pictures, their difference and
+  `missing`; and the same as a table in the job's summary.
+- Job P builds the web page and `nibtree-browser`, takes the native pictures from job A of the same run, and compares.
+  The web pictures are cached. As macOS runners are few, try the web side on a Linux job first (WebKit there too, only
+  to prove that scenes work, not to compare), so mistakes show without waiting for a Mac.
+- Prettier, `svelte-check` or plain TypeScript checks and Vitest must also cover `native/scripts`.
+- G08: `NRow` shortens a long name, with its story, test and scenario on both sides if the web's `Row` does it too;
+  then the Changes list goes back to it for a repository's heading, with folding and the mark of the active one.
 
 ## Steps
 
