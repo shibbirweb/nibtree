@@ -20,8 +20,16 @@ final class FrontWindow: NSWindow {
 
     static let size = CGSize(width: 400, height: 300)
 
+    /// AppKit gives a new window's first field the keyboard; the tests start with nothing focused.
+    private var isOpening = true
+
     override var canBecomeKey: Bool { true }
     override var isKeyWindow: Bool { true }
+
+    @discardableResult
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        isOpening ? false : super.makeFirstResponder(responder)
+    }
 
     static func showing(_ view: some View) -> FrontWindow {
         let window = FrontWindow(
@@ -31,8 +39,9 @@ final class FrontWindow: NSWindow {
         window.setFrameOrigin(CGPoint(x: -20000, y: -20000))
         window.contentView = Content(
             rootView: view.frame(width: size.width, height: size.height, alignment: .topLeading).nibtreePopovers())
-        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
         window.contentView?.layoutSubtreeIfNeeded()
+        window.isOpening = false
         return window
     }
 
@@ -75,13 +84,32 @@ final class FrontWindow: NSWindow {
 
     /// A press, a drag to each of the other spots, and the release.
     func press(_ spots: CGPoint...) async throws {
+        guard let first = spots.first, let last = spots.last else {
+            return
+        }
+        if isOnText(first) {
+            // An AppKit text follows the pointer itself, in the app's own queue, and waits for the release there.
+            for spot in spots.dropFirst() {
+                postEvent(try mouse(.leftMouseDragged, spot.x, spot.y), atStart: false)
+            }
+            postEvent(try mouse(.leftMouseUp, last.x, last.y), atStart: false)
+            sendEvent(try mouse(.leftMouseDown, first.x, first.y))
+            try await settle()
+            return
+        }
         for (index, spot) in spots.enumerated() {
             sendEvent(try mouse(index == 0 ? .leftMouseDown : .leftMouseDragged, spot.x, spot.y))
             try await settle()
         }
-        if let last = spots.last {
-            sendEvent(try mouse(.leftMouseUp, last.x, last.y))
-        }
+        sendEvent(try mouse(.leftMouseUp, last.x, last.y))
         try await settle()
+    }
+
+    private func isOnText(_ spot: CGPoint) -> Bool {
+        guard let content = contentView, let frame = content.superview else {
+            return false
+        }
+        let hit = content.hitTest(frame.convert(CGPoint(x: spot.x, y: Self.size.height - spot.y), from: nil))
+        return hit is NSText || hit is NSTextField
     }
 }

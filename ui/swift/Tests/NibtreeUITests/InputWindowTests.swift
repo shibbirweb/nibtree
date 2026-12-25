@@ -54,6 +54,8 @@ extension Windowed {
             try await window.settle()
             #expect(window.editor == nil)
             #expect(fields(window.contentView).count == 1)
+            try await window.press(CGPoint(x: left + width("feat") + 1, y: middle))
+            #expect(window.editor?.selectedRange() == NSRange(location: 4, length: 0))
         }
 
         @Test("a drag that starts with the first press selects")

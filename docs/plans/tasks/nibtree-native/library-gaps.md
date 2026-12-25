@@ -68,6 +68,9 @@ The brackets hold the state, the library part that reported it, and the part her
   has a pointer style from macOS 15 on; watching the pointer on every field costs time.
 - G33 (open; from part 11): `NList.onKeyDown` does not hear the keys of an `NInput` or `NSearchField` above the list,
   only a SwiftUI field's: `KeyPress` cannot be made from an AppKit event. The list's own keys work.
+- G34 (open; from part 11): macOS gives the first field of a new window the keyboard by itself, and a field that has
+  it is one being typed in now. The web focuses nothing. The first screen with a field that is always there (parts 13,
+  28) must open its window with nothing focused.
 
 ## Likely bugs in the web components, copied so both match
 
