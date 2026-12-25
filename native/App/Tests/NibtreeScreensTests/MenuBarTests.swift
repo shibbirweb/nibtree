@@ -39,7 +39,7 @@ struct MenuBarTests {
 
     /// As when a person opens the menu that has the item.
     private func opened(_ command: CommandId, in bar: MenuBar) throws -> NSMenuItem {
-        let item = try item(command, in: bar)
+        let item = try self.item(command, in: bar)
         bar.menuNeedsUpdate(try #require(item.menu))
         return item
     }

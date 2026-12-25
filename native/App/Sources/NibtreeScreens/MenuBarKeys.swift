@@ -112,7 +112,7 @@ extension SystemItem {
     /// Without a target: whatever has the keyboard answers, then the window, then the app.
     @MainActor
     func makeItem(_ text: String?) -> NSMenuItem {
-        let parts = parts
+        let parts = self.parts
         let item = NSMenuItem(title: text ?? parts.text, action: parts.action, keyEquivalent: parts.key)
         item.keyEquivalentModifierMask = parts.held
         return item
