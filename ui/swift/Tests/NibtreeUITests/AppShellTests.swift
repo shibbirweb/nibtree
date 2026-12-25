@@ -100,6 +100,55 @@ struct AppShellTests {
         #expect(rounded.handle(of: .bottom)?.minY == rounded.editor.maxY + inset)
     }
 
+    @Observable
+    final class Panel {
+        var isShown = false
+    }
+
+    private struct Shell: View {
+        let panel: Panel
+
+        var body: some View {
+            NAppShell(
+                sidebar: {
+                    if panel.isShown {
+                        Color.clear
+                    }
+                }, editor: { Color.clear }
+            )
+            .nibtreeTheme()
+        }
+    }
+
+    /// How bright the shell is at a point 150 points down.
+    private func brightness(_ host: NSView, x: CGFloat) throws -> CGFloat {
+        host.layoutSubtreeIfNeeded()
+        let picture = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: picture)
+        let scale = CGFloat(picture.pixelsWide) / host.bounds.width
+        let color = try #require(picture.colorAt(x: Int(x * scale), y: Int(150 * scale)))
+        return try #require(color.usingColorSpace(.sRGB)).brightnessComponent
+    }
+
+    @Test("a panel that comes later brings its line, though nothing changes its size")
+    func lineOfLaterPanel() async throws {
+        let panel = Panel()
+        let host = NSHostingView(rootView: Shell(panel: panel))
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 800, height: 300), styleMask: .borderless, backing: .buffered,
+            defer: false)
+        window.isReleasedWhenClosed = false
+        window.appearance = NSAppearance(named: .aqua)
+        window.contentView = host
+        defer { window.close() }
+        let line = CGFloat(NPanelPreset.sidebar.defaultSize) - 0.5
+        #expect(try brightness(host, x: line) > 0.97)
+        panel.isShown = true
+        try await Task.sleep(for: .milliseconds(200))
+        #expect(try brightness(host, x: line) < 0.95)
+        #expect(try brightness(host, x: line - 5) > 0.97)
+    }
+
     @Test("a slot is left out when it is not given or its `if` does not hold")
     func slots() {
         let missing: Text? = nil

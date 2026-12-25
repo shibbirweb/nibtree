@@ -179,15 +179,22 @@ public struct NAppShell<
         .layoutValue(key: NAppShellPartKey.self, value: .window)
     }
 
-    /// As big as the middle row, so it draws again when a banner comes or goes.
+    /// As big as the middle row, so it draws again when a banner comes or goes. A panel that comes or goes changes no
+    /// size, and this may draw before the layout has placed it: so it works the places out itself, from the plan.
     private var panels: some View {
-        let (look, measure) = (look, measure)
-        return Canvas(opaque: false, rendersAsynchronously: false) { context, _ in
+        let (look, measure, plan) = (look, measure, plan)
+        let (hasLeftBar, hasRightBar) = (!NSlot.isLeftOut(leftBar), !NSlot.isLeftOut(rightBar))
+        return Canvas(opaque: false, rendersAsynchronously: false) { context, size in
             MainActor.assumeIsolated {
                 let palette = context.environment.nibtreePalette
                 let scale = max(1, context.environment.displayScale)
                 context.withCGContext { cg in
-                    look.drawPanels(measure.places, palette: palette, scale: scale, in: cg)
+                    let last = measure.places
+                    // A bar that has just come was not measured yet.
+                    let places = plan.places(
+                        in: size, leftBar: hasLeftBar ? last.leftBar?.width ?? GMActivityBarTokens.width : nil,
+                        rightBar: hasRightBar ? last.rightBar?.width ?? GMActivityBarTokens.width : nil)
+                    look.drawPanels(places, palette: palette, scale: scale, in: cg)
                 }
             }
         }

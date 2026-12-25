@@ -78,6 +78,13 @@ private struct EditorArea: View {
     let openFolder: () -> Void
 
     var body: some View {
+        NStack(gap: .none, grow: true, surface: .editor) {
+            content
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if let folderPath = store.openingFolder {
             NEmptyState(
                 title: OpeningProgress.title(folderPaths: [folderPath]), hint: "Looking for repositories...",

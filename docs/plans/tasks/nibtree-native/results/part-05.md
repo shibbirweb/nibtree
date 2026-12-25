@@ -14,9 +14,9 @@
 - [x] The arrow keys stop at both ends, also beside folded repositories: kit.
 - [x] A deleted open folder, and a deleted repository in it, are noticed when the window becomes active: kit.
 - [ ] The native pictures, the page with both, and every match: macOS, see Left.
-- [ ] `NRow` shortens a long name like the web: macOS, scenario `row-long-names` and `RowTests`.
-- [ ] A folder made together with its `.git` in one step shows up: macOS, `repositoryInOneStep`.
-- [ ] A new folder that is deleted is told of at once: macOS, `watch_events` and the kit's tests.
+- [x] `NRow` shortens a long name like the web: job L, `row-long-names` matches 99.71%, 99.65% at the same spot.
+- [x] A folder made together with its `.git` in one step shows up: job A, `repositoryInOneStep`.
+- [x] A new folder that is deleted is told of at once: jobs A and RM, one run (see below).
 - [ ] A click on a repository's heading, its hover button and the tooltip: not checked, by hand.
 
 ## Done
@@ -43,6 +43,10 @@
   taken for nothing, and every event below the folder is dropped with them (`push_remove_event`). Assumed: that macOS
   sends both for a folder that is only seconds old. The Rust test `the_end_of_a_new_folder_is_told` prints every raw
   event with its bytes, what the library makes of them and what we make of them (lines `WATCH` in job RM).
+- What run 51808569646 showed: macOS did send "created", "removed" and "modified" together for a deleted file. It did so
+  for none of the four deleted folders, and the library alone told of all four. So the cause is likely, not proven: the
+  case that failed did not come up again. The paths have the same bytes when made and deleted, so accents are not it.
+  All tests of deleted folders passed in this run, where `folderGone` had failed in both runs before the fix.
 - Fix, also for the current app on macOS: `src-tauri/src/watch_events.rs` leaves out a "created" whose path is gone.
   Linux and Windows use the same watcher as before.
 - Besides, `windowBecameActive` looks whether folders and repositories are still there, for what no watcher tells.
@@ -52,8 +56,12 @@ The six window pictures of that run, beside the current app's:
 
 - Header, list, status bar, colors and long names in the header are right. The CI screen is smaller than the window,
   which shrank to 1024 points: picture windows keep their size now.
-- In `no-repository` the line at the right edge of the panel is missing, in `folder-gone` it is there. Not explained;
-  look at it in the settled picture of the scene.
+- In `no-repository` the line at the right edge of the panel was missing. The twelve pictures of run 51808569646 showed
+  it in every scene but the one that changes the window's size: `NAppShell` drew its lines from the places of the layout
+  before. It works them out from its plan now. Test: `lineOfLaterPanel`.
+- They also showed the editor area in the panel's color in dark. It has the editor's color now. The header, the panel
+  and
+  the status bar have exactly the current app's colors, light and dark.
 - The window buttons are in no picture, as they are not in the window's content.
 
 ## Left
@@ -95,6 +103,8 @@ The six window pictures of that run, beside the current app's:
 |---|---|---|---|
 | 51693264881 | `c0279fe6`, ready | L, A | L passed; A: two kit tests failed, the rest passed |
 | 51695938025 | `5c058a8d`, draft | K, S | K: a wrong number in a new test; S: 9 of 12 pictures |
+| 51808569646 | `87673b19`, ready | A, L, RM, K, S, R | passed, 12 native pictures at the right size |
+| 51808569646 | `87673b19`, ready | P | got no runner, started again |
 | 51807241030 | draft | K, S, R | passed, 12 pictures |
 
 F and W passed on each push. The runs of the last commit are on pull request 276.
