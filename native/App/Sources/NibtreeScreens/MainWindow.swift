@@ -60,6 +60,11 @@ public final class MainWindow: NSWindow {
         isPicture ? WindowPicture.scale : super.backingScaleFactor
     }
 
+    /// The screen of a CI machine is smaller than the window, which would shrink to fit it.
+    public override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
+        isPicture ? frameRect : super.constrainFrameRect(frameRect, to: screen)
+    }
+
     /// File > Open Folder...
     @objc public func chooseFolder(_ sender: Any?) {
         guard attachedSheet == nil else {

@@ -7,7 +7,10 @@ demo or a copy, not on work that matters: `native/scripts/make-messy-demo.sh <em
 
 What the owner finds wrong becomes the next part's first step, or a part of its own (`Nb`).
 
-## M1, after part 4: a window that opens a real repository (run: job A of pull request 275, not read yet)
+## M1, after part 4: a window that opens a real repository (run: 51693264881)
+
+The app of that run started and listed the messy demo as git does; its job failed only on two tests about deleted
+folders (part 5). Download: `gh run download 51693264881 -n nibtree-native-app`.
 
 - Open the app, then a real project with File > Open Folder. Repositories, branch and changed files are right.
 - Open the messy demo: the repository inside another one is there, long names end in "..." and nothing overlaps.

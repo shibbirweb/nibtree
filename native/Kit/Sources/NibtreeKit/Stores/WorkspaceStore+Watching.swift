@@ -1,15 +1,16 @@
 import Foundation
 
 extension WorkspaceStore {
-    /// A window that becomes active looks whether its folders are still there, as the watcher cannot tell of every
-    /// folder that goes: macOS may tell of a new one's making and end at once, and a disk may go without a word.
+    /// A window that becomes active looks whether its folders and repositories are still there. The watcher may
+    /// not tell of each one that goes, a disk that is unplugged for example.
     public func windowBecameActive() async {
-        let isGone = folders.contains { !FileManager.default.fileExists(atPath: $0.root) }
+        let isThere = { (path: String) in FileManager.default.fileExists(atPath: path) }
+        let isGone = !folders.allSatisfy { isThere($0.root) }
         let wasGone = problems.contains { $0.source == .scanning }
-        guard isGone || wasGone else {
+        guard isGone || wasGone || !repositories.allSatisfy({ isThere($0.root) }) else {
             return
         }
-        if !isGone {
+        if wasGone, !isGone {
             // The old watcher went with the folder.
             await watch()
         }

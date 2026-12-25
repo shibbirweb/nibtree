@@ -168,8 +168,6 @@ struct WorkspaceStoreTests {
         defer { close(store) }
         let repoPath = try await RealCore.newRepository(store.client)
         await store.open(folderPath: repoPath)
-        // First a change that is noticed. The core drops the end of a folder whose making it was not told of before
-        // (`push_remove_event` in notify-debouncer-full), and macOS may tell of both at once.
         #expect(try await followsFile(in: repoPath, store))
         try FileManager.default.removeItem(atPath: repoPath)
         #expect(await eventually { store.problem != nil })
@@ -197,6 +195,20 @@ struct WorkspaceStoreTests {
         #expect(await eventually { store.problems.isEmpty })
         // It is watched again.
         #expect(try await followsFile(in: repoPath, store))
+    }
+
+    @Test("a repository that is deleted unnoticed goes when the window becomes active")
+    func repositoryGoneUnnoticed() async throws {
+        let store = try makeStore()
+        defer { close(store) }
+        let folder = try await RealCore.newFolder(store.client)
+        let repoPath = "\(folder)/repo"
+        try runGit(["init", "-q", repoPath])
+        await store.open(folderPath: folder)
+        #expect(store.repositories.count == 1)
+        try FileManager.default.removeItem(atPath: repoPath)
+        await store.windowBecameActive()
+        #expect(await eventually { store.repositories.isEmpty && store.problems.isEmpty })
     }
 
     @Test("a folder that is not there, and a file")

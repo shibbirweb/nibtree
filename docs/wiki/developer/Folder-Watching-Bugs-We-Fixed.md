@@ -26,3 +26,8 @@ The bugs found in [folder watching](How-Folder-Watching-Works.md) and in the vie
 - **The issue:** in the Changes tab, Show Diff with Working Tree and Compare with Revision, the diff of a file that was already modified stayed as it was while another app kept changing the file.
 - **Why it happened:** these views reloaded only when the repository's status object changed, and an unchanged status keeps its object, so a second edit of a modified file did nothing.
 - **The fix and why we chose it:** they also follow `repoStore.fileVersions[repoRoot]`, which the watcher bumps on every work tree change, like the Changes sidebar diff already did.
+
+**On macOS, a deleted repository stayed in the window.**
+- **The issue:** a repository that was deleted soon after it was made or cloned stayed in the list, and a deleted open folder was not noticed.
+- **Why it happened:** macOS tells of a path with everything that happened to it lately, so "created" and "removed" arrive together. `notify-debouncer-full` takes that for something that never was and drops it, with every event below the folder.
+- **The fix and why we chose it:** `watch_events.rs` leaves out a "created" whose path is gone, so the "removed" comes through. It sits before the debouncer, and only on macOS, because the other systems tell of each step on its own.

@@ -86,9 +86,8 @@ final class Pictures: NSObject, NSApplicationDelegate {
         defer { window.close() }
         window.appearance = NSAppearance(named: appearance)
         window.colorSpace = .sRGB
-        window.orderFrontRegardless()
-        // After it is on the screen, which may have made it smaller.
         window.setContentSize(NSSize(width: scene.width, height: scene.height))
+        window.orderFrontRegardless()
         let demo = "\(arguments.demosFolder)/\(scene.demo.folderName)"
         try await open(scene.folder, of: demo, in: window)
         for step in scene.steps {
