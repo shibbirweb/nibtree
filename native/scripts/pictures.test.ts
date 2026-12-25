@@ -30,6 +30,7 @@ describe("scenes", () => {
       { do: "openFolders", folders: ["apps/web", "libs"] },
       { do: "activate", repository: "packages/ui" },
       { do: "openMenu", menu: "workspace" },
+      { do: "openShortcuts" },
     ];
     expect(scene(steps).steps).toEqual(steps);
     expect(scene([{ do: "fold", group: "clean" }]).steps).toEqual([{ do: "fold", repository: null, group: "clean" }]);

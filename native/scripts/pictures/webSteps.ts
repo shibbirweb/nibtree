@@ -71,6 +71,9 @@ export class WebSteps {
       case "openMenu":
         await this.openMenu(step.menu);
         break;
+      case "openShortcuts":
+        await this.openShortcuts();
+        break;
       case "selectFile": {
         const repoRoot = step.repository === "" ? this.openFolder : join(this.openFolder, step.repository);
         const rowId = rowElementId({ repoRoot, path: step.path, area: step.area });
@@ -106,6 +109,18 @@ export class WebSteps {
     }
     await button.dispatchEvent("click", { clientX: box.x, clientY: box.y + box.height + 2, detail: 1 });
     await this.page.getByRole("menu").first().waitFor();
+  }
+
+  /**
+   * By the page's menu bar, whose row the pictures hide with the menu it opens: something hidden is not found by its
+   * role, and takes only a click that is sent to it.
+   */
+  private async openShortcuts(): Promise<void> {
+    const item = (place: string, words: RegExp) =>
+      this.page.locator(`[role="${place}"] [role="menuitem"]`).filter({ hasText: words });
+    await item("menubar", /^\s*Help\s*$/).dispatchEvent("click", { detail: 1 });
+    await item("menu", /^\s*Keyboard Shortcuts/).dispatchEvent("click", { detail: 1 });
+    await this.page.getByRole("dialog", { name: "Keyboard Shortcuts" }).waitFor();
   }
 
   private async fold(repository: string | null, group: FoldGroup | null): Promise<void> {

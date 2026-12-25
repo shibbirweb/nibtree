@@ -27,7 +27,7 @@ public struct MainScreen: View {
     public var body: some View {
         let isOpen = !store.folders.isEmpty
         NAppShell(
-            header: { MainHeader(store: store, chrome: chrome, perform: perform) },
+            header: { MainHeader(store: store, settings: settings, chrome: chrome, perform: perform) },
             banners: {
                 if let problem = settings.problem {
                     ProblemBanner(title: problem.title, detail: problem.detail) { settings.dismissProblem() }
@@ -45,6 +45,12 @@ public struct MainScreen: View {
             statusBar: { MainStatusBar(store: store) }
         )
         .overlay { OpeningCard(card: store.openingCard) }
+        .overlay {
+            if chrome.isShortcutsOpen {
+                ShortcutsWindow(custom: settings.preferences[Preferences.keybindings], chrome: chrome)
+            }
+        }
+        .overlay { ContextMenuHost(chrome: chrome) }
         .nibtreePopovers()
         // The window's title bar is clear and lies over the shell, which draws up to the top edge.
         .ignoresSafeArea()
@@ -64,6 +70,12 @@ public final class WindowChrome {
 
     /// The menu of the header that is open.
     public var openMenu: HeaderMenu?
+
+    /// The menu that a right click opened.
+    public internal(set) var contextMenu: WindowContextMenu?
+
+    /// Help > Keyboard Shortcuts is open.
+    public var isShortcutsOpen = false
 
     /// Nothing moves or fades: the window is drawn for a picture.
     let isStill: Bool

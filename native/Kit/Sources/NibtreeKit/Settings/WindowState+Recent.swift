@@ -17,6 +17,17 @@ extension WindowState {
         }
     }
 
+    /// File > Open Recent > Clear Recent.
+    public mutating func clearRecent() {
+        recentFolders = []
+        recentWorkspaces = []
+        recentWorkspaceFiles = []
+    }
+
+    public var hasRecent: Bool {
+        !recentFolders.isEmpty || !recentWorkspaces.isEmpty || !recentWorkspaceFiles.isEmpty
+    }
+
     private static func putFirst<Entry: Equatable>(_ entry: Entry, of entries: [Entry]) -> [Entry] {
         Array(([entry] + entries.filter { $0 != entry }).prefix(mostRecent))
     }

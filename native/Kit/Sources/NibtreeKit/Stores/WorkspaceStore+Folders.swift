@@ -14,6 +14,15 @@ extension WorkspaceStore {
             folderPaths: folderPaths, workspaceFile: workspaceFile, missing: [], isOwn: isOwn, as: beginOpening())
     }
 
+    /// Opens something recent.
+    @discardableResult
+    public func open(_ content: WindowContent) async -> Bool {
+        if let filePath = content.workspaceFile {
+            return await openWorkspaceFile(filePath: filePath)
+        }
+        return await open(folderPaths: content.folderPaths)
+    }
+
     /// The number of a new opening, which ends the one before.
     func beginOpening() -> Int {
         openings += 1

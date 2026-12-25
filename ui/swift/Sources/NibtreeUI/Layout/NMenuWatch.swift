@@ -11,7 +11,7 @@ final class NMenuWatch: NSObject {
     var onKey: ((NMenuKey) -> Void)?
     /// A press outside every open menu, or another window or app came to the front.
     var onLeave: (() -> Void)?
-    private weak var window: NSWindow?
+    private(set) weak var window: NSWindow?
     private var monitor: Any?
 
     var isRunning: Bool { monitor != nil }
@@ -42,6 +42,18 @@ final class NMenuWatch: NSObject {
                 return event
             }
             return self.passes(event) ? event : nil
+        }
+    }
+
+    /// Brings the keyboard to a window behind, in which a right click opened the menu: its keys work the menu, and it
+    /// closes when another window takes the keyboard. Later, as SwiftUI is still putting the menu into the window.
+    func takeKeyboard() {
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                if let window = self.window, self.isRunning, window.isVisible, !window.isKeyWindow {
+                    window.makeKey()
+                }
+            }
         }
     }
 

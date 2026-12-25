@@ -10,6 +10,8 @@ public enum HeaderMenu: String, Decodable, Sendable {
 public enum HeaderMenuLine: Hashable, Sendable {
     case separator
     case item(HeaderMenuItem)
+    /// Opens more items beside it.
+    case submenu(String, [HeaderMenuItem])
 }
 
 public struct HeaderMenuItem: Hashable, Sendable {
@@ -19,6 +21,8 @@ public struct HeaderMenuItem: Hashable, Sendable {
         case removeFolder(root: String)
         case activate(repoRoot: String)
         case scan, close
+        case openRecent(WindowContent)
+        case openRecentInNewWindow(WindowContent)
     }
 
     public let label: String
@@ -36,10 +40,17 @@ public struct HeaderMenuItem: Hashable, Sendable {
 }
 
 public enum HeaderMenus {
-    /// The menu of the workspace's name. The recent workspaces above it come with part 13.
-    public static func workspace(_ workspace: OpenWorkspace) -> [HeaderMenuLine] {
+    /// The menu of the workspace's name, the recent things first.
+    public static func workspace(_ workspace: OpenWorkspace, recent: [RecentEntry] = []) -> [HeaderMenuLine] {
         let isLinked = workspace.file != nil
-        var lines: [HeaderMenuLine] = [
+        var lines = recent.map { entry -> HeaderMenuLine in
+            .item(HeaderMenuItem(entry.label, hint: entry.hint, .openRecent(entry.content)))
+        }
+        if !recent.isEmpty {
+            let items = recent.map { HeaderMenuItem($0.label, hint: $0.hint, .openRecentInNewWindow($0.content)) }
+            lines += [.submenu("Open Recent in New Window", items), .separator]
+        }
+        lines += [
             .item(HeaderMenuItem("New Window", .newWindow)),
             .item(HeaderMenuItem("Open Folder...", .openFolder)),
             .item(HeaderMenuItem("Open Folder in New Window...", .openFolderInNewWindow)),

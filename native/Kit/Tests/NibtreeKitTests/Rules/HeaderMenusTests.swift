@@ -14,6 +14,7 @@ struct HeaderMenusTests {
         lines.map { line in
             switch line {
             case .separator: "-"
+            case .submenu(let title, _): "\(title) >"
             case .item(let item): item.hint.map { "\(item.label) | \($0)" } ?? item.label
             }
         }

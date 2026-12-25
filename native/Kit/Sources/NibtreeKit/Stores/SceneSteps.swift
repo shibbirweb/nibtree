@@ -77,10 +77,15 @@ extension ChangesStore {
         select(picked, in: list)
     }
 
-    /// The words that the header, its open menu and the list show, to find a scene's `waitFor` in.
-    public func shownWords(in workspace: WorkspaceStore, openMenu: HeaderMenu? = nil) -> [String] {
+    /// The words that the header, its open menu, the Shortcuts window and the list show, to find a scene's `waitFor`.
+    public func shownWords(
+        in workspace: WorkspaceStore, openMenu: HeaderMenu? = nil, showsShortcuts: Bool = false
+    ) -> [String] {
         let list = list(of: workspace)
         var words = workspace.workspace.map { [$0.name] } ?? []
+        if showsShortcuts {
+            words += ShortcutHelp.sections([:]).flatMap(\.rows).map(\.label)
+        }
         for line in openMenu.map({ workspace.lines(of: $0) }) ?? [] {
             if case .item(let item) = line {
                 words += [item.label, item.hint].compactMap { $0 }

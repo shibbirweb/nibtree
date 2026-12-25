@@ -65,11 +65,11 @@ struct PreferencesTests {
 
     @Test("keeps what a later part checks as it is in the file")
     func later() {
-        let keys: JSONValue = .object(["git.push": .string("F5"), "made.up": .null])
-        let preferences = Preferences(reading: .object(["keybindings": keys]))
-        #expect(preferences[Preferences.keybindings] == keys)
-        #expect(preferences.json["keybindings"] == keys)
-        #expect(preferences[Preferences.commitTemplates] == .array([]))
+        let templates: JSONValue = .array([.string("fix: "), .null])
+        let preferences = Preferences(reading: .object(["commitTemplates": templates]))
+        #expect(preferences[Preferences.commitTemplates] == templates)
+        #expect(preferences.json["commitTemplates"] == templates)
+        #expect(preferences[Preferences.aiAgentCommands] == .object([:]))
     }
 
     @Test("caps the tool switches, and accepts only whole ports in the range")

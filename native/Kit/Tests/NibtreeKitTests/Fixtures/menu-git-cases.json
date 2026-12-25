@@ -1,0 +1,197 @@
+{
+  "cases": [
+    {"what": "a folder with changes", "inputs": [
+      "mode=\"app\"", "workspace.folderCount=1", "repo.busy=false", "repo.ahead=0", "repo.behind=0",
+      "repo.branch=\"main\"", "repo.unborn=false", "repo.op=\"none\"", "repo.conflicts=0", "repo.changes=2",
+      "repo.remotes=1", "repo.github=false", "repo.bisecting=false", "repo.remoteLinks=0", "gitFile=null",
+      "blameGutter=false", "shownView=\"none\"", "activeFile=null", "dirtyCount=0", "tabCount=0", "closedTabCount=0",
+      "activeTabPinned=false", "logShown=false", "editorGroups.enabled=true", "editorGroups.count=1",
+      "editorGroups.focusedIndex=0", "editorGroups.canSplit=false", "leftPanel=null", "shownPanels=[]",
+      "explorerOpen=false", "aiPanelOpen=false", "leftBarVisible=false", "rightBarVisible=false",
+      "terminalOpen=false", "gitConsoleOpen=false", "gitConsoleEnabled=true", "theme=\"system\"", "wordWrap=false",
+      "stickyScroll=false", "minimap=false", "fileIcons=\"off\"", "detectIndentation=false", "doNotDisturb=false",
+      "notificationsOpen=false", "diffLines=null", "editor.focused=false", "editor.inText=false",
+      "editor.writable=false", "hasRecent=true"
+    ], "items": [
+      "app.about: same", "app.checkForUpdates: same", "app.settings: same", "file.newFile: on",
+      "file.newWindow: same", "file.openFolder: same", "file.openFolderNewWindow: same", "file.openWorkspace: same",
+      "file.clearRecent: on", "file.addFolder: on", "file.saveWorkspace: on", "file.save: off", "file.saveAll: off",
+      "file.revert: off", "file.compareWithClipboard: off", "file.compareWith: off", "file.localHistory: off",
+      "file.recentlyDeleted: on", "file.closeTab: off", "file.reopenClosedTab: off",
+      "file.closeFolder: on, text Close Folder", "file.closeWindow: same", "edit.undo: same", "edit.redo: same",
+      "edit.delete: same", "edit.selectAll: same", "edit.find: off", "edit.replace: off", "edit.findNext: off",
+      "edit.findPrevious: off", "edit.selectAllOccurrences: off", "edit.findInFiles: on", "edit.replaceInFiles: on",
+      "edit.goToFile: on", "edit.recentFiles: on", "edit.navigationBar: on", "edit.goToClass: on",
+      "edit.goToSymbol: on", "edit.searchEverywhere: on", "view.commandPalette: same", "view.changes: on",
+      "view.branches: on", "view.scripts: on", "view.log: on", "view.filesPanel: on", "view.aiPanel: on",
+      "view.aiNewAgent: on", "view.aiNewTask: on", "view.sidebar: on", "view.leftActivityBar: on",
+      "view.rightActivityBar: on", "view.terminal: on", "view.gitConsole: on", "view.wordWrap: on",
+      "view.stickyScroll: on", "view.minimap: on", "view.fileIconsOff: on, checked", "view.fileIconsMinimal: on",
+      "view.fileIconsMaterial: on", "view.detectIndentation: on", "view.notifications: on", "view.doNotDisturb: on",
+      "view.clearCache: on", "view.markdownEditor: off", "view.markdownSplit: off", "view.markdownPreview: off",
+      "view.themeLight: on", "view.themeDark: on", "view.themeSystem: on, checked", "view.zoomIn: same",
+      "view.zoomOut: same", "view.zoomReset: same", "code.lineComment: off", "code.blockComment: off",
+      "code.duplicate: off", "code.deleteLine: off", "code.joinLines: off", "code.moveLineUp: off",
+      "code.moveLineDown: off", "code.indent: off", "code.unindent: off", "code.toggleCase: off",
+      "code.sortLines: off", "code.expand: off", "code.collapse: off", "code.expandAll: off", "code.collapseAll: off",
+      "code.goToLine: off", "code.selectNextOccurrence: off", "git.commit: on", "git.push: on, text Push...",
+      "git.updateProject: on", "git.pull: on, text Pull...", "git.fetchCurrent: on", "git.fetch: on", "git.merge: on",
+      "git.rebase: on", "git.interactiveRebase: on", "git.branches: on", "git.newBranch: on", "git.newTag: on",
+      "git.resetHead: on", "git.undoLast: on", "git.resolveConflicts: off, hidden",
+      "git.continueOp: off, hidden, text Continue", "git.abortOp: off, hidden, text Abort",
+      "git.skipCommit: on, hidden", "git.showLog: on", "git.showConsole: on", "git.showReflog: on",
+      "git.bisect.start: on", "git.bisect.good: off", "git.bisect.bad: off", "git.bisect.skip: off",
+      "git.bisect.reset: off", "git.patch.create: on", "git.patch.createFromCommit: on", "git.patch.apply: on",
+      "git.patch.applyClipboard: on", "git.stash: on", "git.unstash: on", "git.shelve: on", "git.showShelf: on",
+      "git.rollback: on", "git.showLocalChanges: on", "git.lines.stage: off", "git.lines.unstage: off",
+      "git.lines.discard: off", "git.file.commit: off", "git.file.add: off", "git.file.annotate: off",
+      "git.file.showDiff: off", "git.file.compareRevision: off", "git.file.compareBranch: off",
+      "git.file.history: off", "git.file.historySelection: off", "git.file.rollback: off", "git.worktree.new: on",
+      "git.worktree.show: on", "git.worktree.prune: on", "git.submodule.init: on", "git.submodule.update: on",
+      "git.submodule.updateRemote: on", "git.submodule.sync: on", "git.submodule.add: on", "git.submodule.remove: on",
+      "git.submodule.open: on", "git.lfs.track: on", "git.lfs.untrack: on", "git.lfs.pull: on", "git.lfs.fetch: on",
+      "git.lfs.prune: on", "git.lfs.install: on", "git.manageRemotes: on", "git.openRemote: off", "git.clone: on",
+      "git.github.open: off", "git.github.createPullRequest: off", "git.github.pullRequests: off",
+      "git.github.copyLink: off", "git.github.share: on", "git.github.syncFork: off", "git.github.createGist: off",
+      "git.cherryPick: on", "git.forcePush: on", "window.nextTab: off", "window.previousTab: off",
+      "window.pinTab: off, text Pin Tab", "window.splitRight: off", "window.splitDown: off",
+      "window.moveTabToOtherGroup: off", "window.focusLeftGroup: off", "window.focusRightGroup: off",
+      "window.focusNextGroup: off", "window.focusPreviousGroup: off", "window.closeGroup: off", "help.docs: same",
+      "help.shortcuts: same", "help.whatsNew: same", "help.releaseNotes: same", "help.mcpTools: on",
+      "help.reportBug: same", "help.requestFeature: same", "help.star: same"
+    ]},
+    {"what": "a git command runs", "inputs": [
+      "repo.busy=true", "repo.ahead=2", "repo.behind=1", "repo.op=\"merge\"", "repo.conflicts=1", "repo.github=true",
+      "repo.remoteLinks=1", "gitFile.busy=true", "gitFile.changed=true", "gitFile.untracked=false",
+      "gitFile.unstaged=true", "gitFile.conflicted=false", "gitFile.hasEditor=true", "shownView=\"diff\"",
+      "diffLines=\"unstaged\""
+    ], "items": [
+      "file.closeTab: on", "git.commit: off", "git.push: off, text Push (2 ahead)...", "git.updateProject: off",
+      "git.pull: off, text Pull (1 behind)...", "git.fetchCurrent: off", "git.fetch: off", "git.merge: off",
+      "git.rebase: off", "git.interactiveRebase: off", "git.branches: off", "git.newBranch: off", "git.newTag: off",
+      "git.resetHead: off", "git.undoLast: off", "git.resolveConflicts: off",
+      "git.continueOp: off, text Continue Merge", "git.abortOp: off, text Abort Merge", "git.skipCommit: off, hidden",
+      "git.bisect.start: off", "git.patch.create: off", "git.patch.createFromCommit: off", "git.patch.apply: off",
+      "git.patch.applyClipboard: off", "git.stash: off", "git.unstash: off", "git.shelve: off", "git.rollback: off",
+      "git.file.annotate: on", "git.file.showDiff: on", "git.file.compareRevision: on", "git.file.compareBranch: on",
+      "git.file.history: on", "git.file.historySelection: on", "git.worktree.new: off", "git.worktree.prune: off",
+      "git.submodule.init: off", "git.submodule.update: off", "git.submodule.updateRemote: off",
+      "git.submodule.sync: off", "git.submodule.add: off", "git.submodule.remove: off", "git.lfs.track: off",
+      "git.lfs.untrack: off", "git.lfs.pull: off", "git.lfs.fetch: off", "git.lfs.prune: off", "git.lfs.install: off",
+      "git.manageRemotes: off", "git.openRemote: on", "git.github.open: on", "git.github.createPullRequest: on",
+      "git.github.pullRequests: on", "git.github.copyLink: on", "git.github.share: off", "git.cherryPick: off",
+      "git.forcePush: off"
+    ]},
+    {"what": "commits to push and to pull", "inputs": [
+      "repo.ahead=2", "repo.behind=1"
+    ], "items": [
+      "git.push: on, text Push (2 ahead)...", "git.pull: on, text Pull (1 behind)..."
+    ]},
+    {"what": "no changes", "inputs": [
+      "repo.changes=0"
+    ], "items": [
+      "git.patch.create: off", "git.stash: off", "git.shelve: off", "git.rollback: off"
+    ]},
+    {"what": "a rebase with conflicts", "inputs": [
+      "repo.branch=null", "repo.op=\"rebase\"", "repo.conflicts=2"
+    ], "items": [
+      "git.push: off, text Push...", "git.pull: off, text Pull...", "git.merge: off", "git.rebase: off",
+      "git.interactiveRebase: off", "git.resetHead: off", "git.undoLast: off", "git.resolveConflicts: on",
+      "git.continueOp: off, text Continue Rebase", "git.abortOp: on, text Abort Rebase", "git.skipCommit: on",
+      "git.bisect.start: off", "git.worktree.new: off", "git.worktree.prune: off", "git.submodule.init: off",
+      "git.submodule.update: off", "git.submodule.updateRemote: off", "git.submodule.sync: off",
+      "git.submodule.add: off", "git.submodule.remove: off", "git.lfs.track: off", "git.lfs.untrack: off",
+      "git.lfs.pull: off", "git.lfs.fetch: off", "git.lfs.prune: off", "git.lfs.install: off", "git.cherryPick: off",
+      "git.forcePush: off"
+    ]},
+    {"what": "a merge without conflicts", "inputs": [
+      "repo.op=\"merge\""
+    ], "items": [
+      "git.push: off, text Push...", "git.pull: off, text Pull...", "git.merge: off", "git.rebase: off",
+      "git.interactiveRebase: off", "git.resetHead: off", "git.undoLast: off",
+      "git.continueOp: on, text Continue Merge", "git.abortOp: on, text Abort Merge", "git.bisect.start: off",
+      "git.worktree.new: off", "git.worktree.prune: off", "git.submodule.init: off", "git.submodule.update: off",
+      "git.submodule.updateRemote: off", "git.submodule.sync: off", "git.submodule.add: off",
+      "git.submodule.remove: off", "git.lfs.track: off", "git.lfs.untrack: off", "git.lfs.pull: off",
+      "git.lfs.fetch: off", "git.lfs.prune: off", "git.lfs.install: off", "git.cherryPick: off", "git.forcePush: off"
+    ]},
+    {"what": "a cherry-pick", "inputs": [
+      "repo.op=\"cherryPick\""
+    ], "items": [
+      "git.push: off, text Push...", "git.pull: off, text Pull...", "git.merge: off", "git.rebase: off",
+      "git.interactiveRebase: off", "git.resetHead: off", "git.undoLast: off",
+      "git.continueOp: on, text Continue Cherry-Pick", "git.abortOp: on, text Abort Cherry-Pick",
+      "git.bisect.start: off", "git.worktree.new: off", "git.worktree.prune: off", "git.submodule.init: off",
+      "git.submodule.update: off", "git.submodule.updateRemote: off", "git.submodule.sync: off",
+      "git.submodule.add: off", "git.submodule.remove: off", "git.lfs.track: off", "git.lfs.untrack: off",
+      "git.lfs.pull: off", "git.lfs.fetch: off", "git.lfs.prune: off", "git.lfs.install: off", "git.cherryPick: off",
+      "git.forcePush: off"
+    ]},
+    {"what": "a revert", "inputs": [
+      "repo.op=\"revert\""
+    ], "items": [
+      "git.push: off, text Push...", "git.pull: off, text Pull...", "git.merge: off", "git.rebase: off",
+      "git.interactiveRebase: off", "git.resetHead: off", "git.undoLast: off",
+      "git.continueOp: on, text Continue Revert", "git.abortOp: on, text Abort Revert", "git.bisect.start: off",
+      "git.worktree.new: off", "git.worktree.prune: off", "git.submodule.init: off", "git.submodule.update: off",
+      "git.submodule.updateRemote: off", "git.submodule.sync: off", "git.submodule.add: off",
+      "git.submodule.remove: off", "git.lfs.track: off", "git.lfs.untrack: off", "git.lfs.pull: off",
+      "git.lfs.fetch: off", "git.lfs.prune: off", "git.lfs.install: off", "git.cherryPick: off", "git.forcePush: off"
+    ]},
+    {"what": "another operation", "inputs": [
+      "repo.op=\"other\""
+    ], "items": [
+      "git.push: off, text Push...", "git.pull: off, text Pull...", "git.merge: off", "git.rebase: off",
+      "git.interactiveRebase: off", "git.resetHead: off", "git.undoLast: off", "git.bisect.start: off",
+      "git.worktree.new: off", "git.worktree.prune: off", "git.submodule.init: off", "git.submodule.update: off",
+      "git.submodule.updateRemote: off", "git.submodule.sync: off", "git.submodule.add: off",
+      "git.submodule.remove: off", "git.lfs.track: off", "git.lfs.untrack: off", "git.lfs.pull: off",
+      "git.lfs.fetch: off", "git.lfs.prune: off", "git.lfs.install: off", "git.cherryPick: off", "git.forcePush: off"
+    ]},
+    {"what": "conflicts of a stash", "inputs": [
+      "repo.conflicts=1"
+    ], "items": [
+      "git.resolveConflicts: on"
+    ]},
+    {"what": "no branch", "inputs": [
+      "repo.branch=null", "repo.github=true"
+    ], "items": [
+      "git.push: off, text Push...", "git.pull: off, text Pull...", "git.rebase: off", "git.interactiveRebase: off",
+      "git.github.open: on", "git.github.pullRequests: on", "git.github.share: off", "git.github.syncFork: on",
+      "git.forcePush: off"
+    ]},
+    {"what": "no commit yet", "inputs": [
+      "repo.unborn=true"
+    ], "items": [
+      "git.push: off, text Push...", "git.pull: off, text Pull...", "git.merge: off", "git.rebase: off",
+      "git.interactiveRebase: off", "git.newBranch: off", "git.newTag: off", "git.resetHead: off",
+      "git.showReflog: off", "git.bisect.start: off", "git.patch.create: off", "git.patch.createFromCommit: off",
+      "git.stash: off", "git.cherryPick: off", "git.forcePush: off"
+    ]},
+    {"what": "no remote", "inputs": [
+      "repo.remotes=0"
+    ], "items": [
+      "git.push: off, text Push...", "git.pull: off, text Pull...", "git.fetchCurrent: off", "git.fetch: off",
+      "git.forcePush: off"
+    ]},
+    {"what": "a bisect", "inputs": [
+      "repo.bisecting=true"
+    ], "items": [
+      "git.undoLast: off", "git.bisect.start: off", "git.bisect.good: on", "git.bisect.bad: on",
+      "git.bisect.skip: on", "git.bisect.reset: on"
+    ]},
+    {"what": "a repository on GitHub", "inputs": [
+      "repo.github=true", "repo.remoteLinks=2", "gitFile.busy=false", "gitFile.changed=true",
+      "gitFile.untracked=false", "gitFile.unstaged=true", "gitFile.conflicted=false", "gitFile.hasEditor=true",
+      "activeFile.dirty=false", "activeFile.editable=true", "activeFile.markdownMode=null",
+      "activeFile.untitled=false"
+    ], "items": [
+      "file.revert: on", "file.compareWithClipboard: on", "file.compareWith: on", "file.localHistory: on",
+      "git.file.commit: on", "git.file.add: on", "git.file.annotate: on", "git.file.showDiff: on",
+      "git.file.compareRevision: on", "git.file.compareBranch: on", "git.file.history: on",
+      "git.file.historySelection: on", "git.file.rollback: on", "git.openRemote: on", "git.github.open: on",
+      "git.github.createPullRequest: on", "git.github.pullRequests: on", "git.github.copyLink: on",
+      "git.github.share: off", "git.github.syncFork: on", "git.github.createGist: on"
+    ]}
+  ]
+}

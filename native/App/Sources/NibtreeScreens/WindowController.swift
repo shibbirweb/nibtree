@@ -75,6 +75,14 @@ public final class WindowController: NSObject, NSWindowDelegate {
         window.opener.focus = { [weak self] in self?.focus($0) ?? false }
         window.openNewWindow = { [weak self, weak window] in self?.openEmptyWindow(from: window) }
         window.openFolderInNewWindow = { [weak self, weak window] in self?.chooseFolderForNewWindow(from: window) }
+        window.openContentInNewWindow = { [weak self, weak window] content in
+            guard let self, let window else {
+                return
+            }
+            Task {
+                await self.open(content, from: window)
+            }
+        }
         window.delegate = self
         windows.append(window)
         tellPlace(of: window)
@@ -110,10 +118,22 @@ public final class WindowController: NSObject, NSWindowDelegate {
 
     // MARK: The menu
 
-    /// The window a menu item is about; one in the Dock when there is no other.
-    private var current: MainWindow? {
+    /// The window the menu bar is about: the one in front, also under a dialog of macOS. Nil when all are in the Dock.
+    public var frontWindow: MainWindow? {
         let application = NSApplication.shared
-        return application.keyWindow as? MainWindow ?? application.mainWindow as? MainWindow ?? windows.last
+        let key = application.keyWindow
+        return key as? MainWindow ?? key?.sheetParent as? MainWindow ?? application.mainWindow as? MainWindow
+    }
+
+    /// Where a new window is asked for; one in the Dock when there is no other.
+    private var current: MainWindow? { frontWindow ?? windows.last }
+
+    /// What works without a window in front.
+    public var appCommands: [CommandId: @MainActor () -> Void] {
+        var commands = HelpLink.commands
+        commands[.fileNewWindow] = { [weak self] in self?.openEmptyWindow() }
+        commands[.fileOpenFolderNewWindow] = { [weak self] in self?.chooseFolderForNewWindow() }
+        return commands
     }
 
     /// File > New Window, also from the menu in a window's header.

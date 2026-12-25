@@ -6,6 +6,7 @@ import SwiftUI
 /// menus, and its branch. The branch's menu, and the buttons at both ends, come with later parts.
 struct MainHeader: View {
     let store: WorkspaceStore
+    let settings: SettingsStore
     let chrome: WindowChrome
     let perform: @MainActor (HeaderMenuItem.Action) -> Void
 
@@ -58,17 +59,24 @@ struct MainHeader: View {
     }
 
     private func items(_ menu: HeaderMenu) -> [NMenuItem] {
-        store.lines(of: menu).map { line -> NMenuItem in
+        let recent = menu == .workspace ? RecentEntry.all(settings.state, besides: store.workspace) : []
+        return store.lines(of: menu, recent: recent).map { line -> NMenuItem in
             switch line {
             case .separator:
                 return .separator
             case .item(let item):
-                return .command(
-                    NMenuCommand(label: item.label, hint: item.hint, checked: item.isChecked) { [perform] in
-                        perform(item.action)
-                    })
+                return command(item)
+            case .submenu(let label, let items):
+                return .submenu(NMenuSubmenu(label: label, submenu: items.map { command($0) }))
             }
         }
+    }
+
+    private func command(_ item: HeaderMenuItem) -> NMenuItem {
+        .command(
+            NMenuCommand(label: item.label, hint: item.hint, checked: item.isChecked) { [perform] in
+                perform(item.action)
+            })
     }
 
     @ViewBuilder

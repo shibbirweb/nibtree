@@ -14,8 +14,8 @@ The brackets hold the state, the library part that reported it, and the part her
   instead of submitting.
 - G04 (open; from part 24; closed in part 11): `NPopover(textSize: .small)` does not reach `NPopupRow` and `NLink`.
 - G05 (open; from part 24; closed in part 11): A press in a popover inside a popover closes the outer one.
-- G06 (open; from part 25; closed in part 9): A menu opened by a right click in a window behind listens to the wrong
-  window.
+- G06 (closed in part 9, its test not run on macOS yet; from part 25): A menu opened by a right click in a window behind
+  listens to the wrong window.
 - G07 (open; from part 12; closed in part 11): Toasts have no timers in Swift, and VoiceOver does not announce them.
 - G08 (part done; from part 13, 23; `NRow` closed in part 5, `NToolbar` in part 17): `NRow` shortens an
   `NText(truncate:)` since part 5, each in proportion to its width. Left: `NToolbar`, whose first long name is a file's,

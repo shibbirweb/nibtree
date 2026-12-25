@@ -28,6 +28,8 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         /// Makes a repository the active one, by its path in its workspace folder.
         case activate(String)
         case openMenu(HeaderMenu)
+        /// Help > Keyboard Shortcuts.
+        case openShortcuts
         case selectFile(FileSelection)
         case fold(Fold)
         case resize(width: Int, height: Int)
@@ -66,6 +68,8 @@ extension PictureScene.Step: Decodable {
             self = .activate(try values.decode(String.self, forKey: .repository))
         case "openMenu":
             self = .openMenu(try values.decode(HeaderMenu.self, forKey: .menu))
+        case "openShortcuts":
+            self = .openShortcuts
         case "selectFile":
             self = .selectFile(
                 FileSelection(

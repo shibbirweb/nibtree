@@ -33,8 +33,9 @@ extension Preferences {
     public static let mcpTools = SettingKey<[String: Bool]>(
         name: "mcpTools", fallback: [:], read: SettingValues.toolStates,
         write: { .object($0.mapValues(JSONValue.bool)) })
-    /// Checked in part 9, which has the list of commands.
-    public static let keybindings = SettingKey("keybindings", unchecked: .object([:]))
+    /// The keys someone gave to commands.
+    public static let keybindings = SettingKey<CustomKeys>(
+        name: "keybindings", fallback: [:], read: ShortcutSettings.pick, write: ShortcutSettings.json)
     public static let memoryLogEnabled = SettingKey("memoryLogEnabled", false)
     public static let memoryLogIntervalMs = SettingKey("memoryLogIntervalMs", 500, in: 100...10_000)
     /// A reading is logged when the total changed by this much.
