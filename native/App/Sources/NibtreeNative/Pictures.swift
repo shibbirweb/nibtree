@@ -113,6 +113,11 @@ final class Pictures: NSObject, NSApplicationDelegate {
             case .selectFile(let file): try window.changes.select(file, in: window.store)
             case .fold(let fold): try window.changes.fold(fold, in: window.store)
             case .resize(let width, let height): window.setContentSize(NSSize(width: width, height: height))
+            case .notify(let note): window.show(note)
+            // Not awaited: the question stays open until the window closes.
+            case .confirm(let confirm): Task { await window.dialogs.confirm(confirm.question) }
+            case .prompt(let prompt): Task { await window.dialogs.prompt(prompt.question) }
+            case .pickRepository: Task { await window.pickRepository() }
             }
         }
         let picture = try await pictureAtRest(of: window, showing: scene.waitFor)
@@ -145,7 +150,7 @@ final class Pictures: NSObject, NSApplicationDelegate {
                 last = nil
                 return unfinished
             }
-            let words = window.changes.shownWords(
+            let words = window.wordsOverShell + window.changes.shownWords(
                 in: window.store, openMenu: window.openMenu, showsShortcuts: window.isShortcutsOpen)
             guard words.contains(where: { $0.contains(text) }) else {
                 return "\"\(text)\" is not on the screen"

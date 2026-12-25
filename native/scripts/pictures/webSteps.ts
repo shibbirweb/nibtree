@@ -6,6 +6,7 @@ import type { Locator, Page } from "playwright";
 import { tabUrl } from "../../../src/lib/browser/tabs";
 import { rowElementId } from "../../../src/lib/views/changes/fileStatus";
 import type { FoldGroup, HeaderMenu, Scene, SceneStep } from "./scenes";
+import { askOnPage, notifyOnPage } from "./webMessages";
 
 const GROUP_TITLES: Record<FoldGroup, string> = {
   clean: "No Changes",
@@ -85,6 +86,18 @@ export class WebSteps {
         break;
       case "resize":
         await this.page.setViewportSize({ width: step.width, height: step.height });
+        break;
+      case "notify":
+        await notifyOnPage(this.page, step);
+        break;
+      case "confirm":
+      case "prompt":
+        await askOnPage(this.page, step);
+        await this.page.getByRole("dialog", { name: step.title }).waitFor();
+        break;
+      case "pickRepository":
+        await this.page.getByTitle(/^Repository .* Click to select a repository\.$/).click();
+        await this.page.getByRole("dialog", { name: "Select a Repository" }).waitFor();
         break;
     }
   }

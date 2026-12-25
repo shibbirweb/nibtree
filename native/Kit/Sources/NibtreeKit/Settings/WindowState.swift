@@ -48,7 +48,8 @@ public struct WindowState: Equatable, Sendable {
     public var skippedVersion: String?
     /// The active repository by the folder it is in.
     public var activeRepositories: [String: String]
-    /// The active repository follows the open tab. The current app reads it but never writes it.
+    /// Auto: the active repository follows the open tab. The current app reads it but never writes it, so it forgets a
+    /// change at its next start. Here it is written, for this window.
     public var followsOpenTab: Bool
     /// The Node version for the scripts of each `package.json`: a folder, or "default".
     public var scriptNodeVersions: [String: String]
@@ -103,8 +104,9 @@ extension WindowState {
     /// The keys each window keeps for itself: another window that changes them does not move this one's layout. The
     /// core alone writes `windows`.
     static let ownKeys: Set<String> = [
-        "lastSession", "lastSessionFile", "explorerOpen", "rightPanel", "leftBarVisible", "rightBarVisible",
-        "diffSplitRatio", "threePaneSplit", "mergeStackHeight", "mergeStackRatio", "leftPanel", "sidebarWidth",
-        "explorerWidth", "commitInfoHeight", "terminalHeight", "terminalListWidth", "markdownPreviewRatio", "windows",
+        "activeRepoAuto", "lastSession", "lastSessionFile", "explorerOpen", "rightPanel", "leftBarVisible",
+        "rightBarVisible", "diffSplitRatio", "threePaneSplit", "mergeStackHeight", "mergeStackRatio", "leftPanel",
+        "sidebarWidth", "explorerWidth", "commitInfoHeight", "terminalHeight", "terminalListWidth",
+        "markdownPreviewRatio", "windows",
     ]
 }

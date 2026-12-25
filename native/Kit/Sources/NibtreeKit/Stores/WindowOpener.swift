@@ -78,8 +78,6 @@ public final class WindowOpener {
     }
 
     private func openSession() async {
-        // A workspace file that is gone is still told when its folders open instead.
-        var failures: [WorkspaceProblem] = []
         for step in settings.state.sessionSteps {
             let openings = store.openings
             let isOpen =
@@ -91,13 +89,10 @@ public final class WindowOpener {
             if isClosed || store.openings != openings + 1 {
                 return
             }
-            for failure in failures {
-                store.report(failure)
-            }
+            // A workspace file that is gone was told, also when its folders open instead.
             if isOpen {
                 return
             }
-            failures = store.problems.filter(\.isOfOpening)
         }
     }
 

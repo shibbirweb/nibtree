@@ -23,6 +23,7 @@ struct WindowOpenerTests {
         /// Whether the windows of `owners` are really there.
         var hasWindows = true
         var titles: [String] = []
+        var notes: [WorkspaceNote] = []
         private var playing: Task<Void, Never>?
 
         init() throws {
@@ -36,6 +37,7 @@ struct WindowOpenerTests {
                 return self?.hasWindows ?? false
             }
             opener.showTitle = { [weak self] in self?.titles.append($0) }
+            store.onNote = { [weak self] in self?.notes.append($0) }
             playing = Task { [weak self] in
                 while let call = await core.nextCall() {
                     self?.play(call)
@@ -259,7 +261,9 @@ struct WindowOpenerTests {
         }
         await player.opener.begin(.usual, launchPath: nil, loading: loaded)
         #expect(player.opener.content == WindowContent(folderPaths: ["/a", "/b"]))
-        #expect(player.store.problems.map(\.title) == ["Could not open gone.nibtree-workspace"])
+        // Once, although its folders opened after it.
+        #expect(player.notes.map(\.title) == ["Could not open gone.nibtree-workspace"])
+        #expect(player.store.problems.isEmpty)
     }
 
     @Test("a workspace file on the command line")

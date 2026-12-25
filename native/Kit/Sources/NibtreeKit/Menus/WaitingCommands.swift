@@ -4,7 +4,6 @@ extension CommandId {
     /// is in neither place.
     public static let waiting: [CommandId: Int] = {
         let parts: [(Int, [CommandId])] = [
-            (12, [.viewNotifications, .viewDoNotDisturb]),
             (14, [.viewFilesPanel, .viewFileIconsOff, .viewFileIconsMinimal, .viewFileIconsMaterial]),
             (16, [.fileCloseTab, .fileReopenClosedTab, .windowNextTab, .windowPreviousTab, .windowPinTab]),
             (17, [.fileNewFile, .fileSave, .fileSaveAll, .fileRevert]),
@@ -76,7 +75,7 @@ extension CommandId {
                 .gitGithubCreatePullRequest, .gitGithubPullRequests, .gitGithubCopyLink,
             ]),
             (61, [.helpMcpTools]),
-            (63, [.appCheckForUpdates, .helpWhatsNew, .helpReportBug, .helpRequestFeature]),
+            (63, [.appCheckForUpdates, .helpWhatsNew]),
         ]
         var waiting: [CommandId: Int] = [:]
         for (part, commands) in parts {

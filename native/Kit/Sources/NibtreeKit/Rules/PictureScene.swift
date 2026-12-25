@@ -33,6 +33,12 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         case selectFile(FileSelection)
         case fold(Fold)
         case resize(width: Int, height: Int)
+        /// A message, as a toast that stays or in the Notifications panel.
+        case notify(SceneNote)
+        case confirm(SceneConfirm)
+        case prompt(ScenePrompt)
+        /// The status bar's list of repositories.
+        case pickRepository
     }
 
     public let demo: Demo
@@ -89,6 +95,14 @@ extension PictureScene.Step: Decodable {
             self = .resize(
                 width: try values.decode(Int.self, forKey: .width),
                 height: try values.decode(Int.self, forKey: .height))
+        case "notify":
+            self = .notify(try SceneNote(from: decoder))
+        case "confirm":
+            self = .confirm(try SceneConfirm(from: decoder))
+        case "prompt":
+            self = .prompt(try ScenePrompt(from: decoder))
+        case "pickRepository":
+            self = .pickRepository
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .action, in: values, debugDescription: "There is no step \"\(action)\"")

@@ -98,7 +98,9 @@ struct WindowStateTests {
     @Test("has every key of the current app with its default")
     func defaults() throws {
         let cases = try CaseFile.state.get()
-        #expect(WindowState().json == cases.defaults)
+        // The current app reads this one but never writes it.
+        let auto = ["activeRepoAuto": JSONValue.bool(true)]
+        #expect(WindowState().json == cases.defaults.merging(auto) { $1 })
         #expect(Set(cases.later) == WindowState.laterKeys)
         #expect(Set(cases.defaults.keys).isSubset(of: WindowState.keys))
     }
@@ -109,19 +111,21 @@ struct WindowStateTests {
         #expect(cases.cases.count > 10)
         for one in cases.cases {
             let state = WindowState(reading: one.file)
-            let known = state.json.filter { WindowState.keys.contains($0.key) }
+            let known = state.json.filter { WindowState.keys.contains($0.key) && $0.key != "activeRepoAuto" }
             #expect(cases.changed(known) == one.reads, "\(one.what)")
             #expect(state.unknown == one.unknown ?? [:], "\(one.what)")
             #expect(WindowState(reading: .object(state.json)).json == state.json, "\(one.what)")
         }
     }
 
-    @Test("notes whether a session was recorded, and reads that the active repository stays")
-    func notWritten() {
+    @Test("notes whether a session was recorded, and keeps that the active repository stays")
+    func session() {
         #expect(!WindowState().isSessionRecorded)
         #expect(WindowState(reading: .object(["lastSession": .array([])])).isSessionRecorded)
         #expect(WindowState().followsOpenTab)
-        #expect(!WindowState(reading: .object(["activeRepoAuto": .bool(false)])).followsOpenTab)
+        let stays = WindowState(reading: .object(["activeRepoAuto": .bool(false)]))
+        #expect(!stays.followsOpenTab)
+        #expect(stays.json["activeRepoAuto"] == .bool(false))
     }
 
     @Test("gives back what a later part checks, and the session of the core")

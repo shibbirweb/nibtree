@@ -13,6 +13,10 @@ public final class MainWindow: NSWindow {
     public let changes = ChangesStore()
     public let settings: SettingsStore
     public let opener: WindowOpener
+    /// What it asks, and what it tells.
+    public let dialogs = WindowDialogs()
+    public let messages: WindowMessages
+    var screenFollower = ScreenFollower()
     /// What the header's menu asks of whoever makes the windows.
     var openNewWindow: () -> Void = {}
     var openFolderInNewWindow: () -> Void = {}
@@ -40,6 +44,7 @@ public final class MainWindow: NSWindow {
         store = WorkspaceStore(client: client, windowLabel: windowLabel)
         settings = SettingsStore(client: client, windowLabel: windowLabel)
         opener = WindowOpener(client: client, windowLabel: windowLabel, store: store, settings: settings)
+        messages = WindowMessages(store: store, settings: settings)
         super.init(
             contentRect: NSRect(origin: .zero, size: Self.defaultSize),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -50,8 +55,14 @@ public final class MainWindow: NSWindow {
         // Swift owns the window: AppKit must not release it a second time when it closes.
         isReleasedWhenClosed = false
         let screen = MainScreen(
-            store: store, changes: changes, settings: settings, chrome: chrome,
-            perform: { [weak self] in self?.perform($0) })
+            store: store, changes: changes, settings: settings, chrome: chrome, dialogs: dialogs,
+            messages: messages, perform: { [weak self] in self?.perform($0) },
+            pickRepository: { [weak self] in
+                Task { [weak self] in
+                    await self?.pickRepository()
+                }
+            },
+            openLink: { [weak self] in self?.open($0) })
         let hostingView = NSHostingView(rootView: screen)
         // The window sets its own sizes; by default the hosting view would replace them with the content's.
         hostingView.sizingOptions = []
@@ -68,6 +79,7 @@ public final class MainWindow: NSWindow {
             self, selector: #selector(becameActive(_:)), name: NSWindow.didBecomeKeyNotification, object: self)
         opener.showTitle = { [weak self] in self?.showTitle($0) }
         followSettings()
+        followScreen()
     }
 
     /// Shows the window once it has the settings, so that it never opens in the colors of others.
@@ -203,7 +215,7 @@ public final class MainWindow: NSWindow {
 
     /// Something in front of the window asks for an answer.
     var isDialogOpen: Bool {
-        attachedSheet != nil || chrome.isShortcutsOpen
+        attachedSheet != nil || chrome.isShortcutsOpen || dialogs.active != nil
     }
 
     /// What the menu bar's state is worked out from.
@@ -217,6 +229,7 @@ public final class MainWindow: NSWindow {
 
     public override func close() {
         opener.close()
+        dialogs.close()
         if closing == nil {
             closing = Task { [settings, client, windowLabel] in
                 await TimeLimit.wait(.seconds(2), for: Task { await settings.close() })

@@ -9,12 +9,15 @@ struct PanelContent: View {
     let store: WorkspaceStore
     let changes: ChangesStore
     let settings: SettingsStore
+    let messages: WindowMessages
 
     var body: some View {
         switch panel {
         case .changes:
             ChangesPanel(store: store, changes: changes, settings: settings)
-        case .branches, .scripts, .files, .ai, .notifications:
+        case .notifications:
+            NotificationsPanel(messages: messages, settings: settings)
+        case .branches, .scripts, .files, .ai:
             NStack(gap: .none, grow: true) {
                 NPanelHeader(title: panel.heading(workspaceName: store.workspace?.name)) {
                     HidePanelButton(panel: panel, settings: settings)

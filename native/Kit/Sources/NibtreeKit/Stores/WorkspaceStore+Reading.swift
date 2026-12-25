@@ -126,12 +126,14 @@ extension WorkspaceStore {
         statuses = statuses.filter { roots.contains($0.key) }
         statusHashes = statusHashes.filter { roots.contains($0.key) }
         treeVersions = treeVersions.filter { roots.contains($0.key) }
-        problems.removeAll { problem in
-            if case .status(let repoRoot) = problem.source {
+        let isGone = { (source: WorkspaceProblem.Source) in
+            if case .status(let repoRoot) = source {
                 return !roots.contains(repoRoot)
             }
             return false
         }
+        problems.removeAll { isGone($0.source) }
+        told = told.filter { !isGone($0) }
         if let active = found.first(where: { $0.root == activeRepository?.root }) {
             activeRepository = active
             return false

@@ -2,53 +2,153 @@ import NibtreeKit
 import NibtreeUI
 import SwiftUI
 
-/// The bar at the bottom of the window (`src/lib/views/StatusBar.svelte`): the active repository's state, and how many
-/// statuses are read while a folder opens.
+/// The bar at the bottom of the window (`src/lib/views/StatusBar.svelte`): the repository on the screen with its state,
+/// then what runs, the notifications and the project's links. What a click on the branch, sync, changes and conflicts
+/// does comes with parts 38, 30, 37 and 39.
 struct MainStatusBar: View {
     let store: WorkspaceStore
+    let changes: ChangesStore
+    let settings: SettingsStore
+    let notifications: NotificationStore
+    let chrome: WindowChrome
     var look = NStatusBarLook.flat
+    let pickRepository: @MainActor () -> Void
+    let openLink: @MainActor (HelpLink) -> Void
+    /// Where the bug button is in the window, for its menu.
+    @State private var bugBox = CGRect.zero
 
     var body: some View {
         NStatusBar(
             look: look,
             start: {
-                if let repository = store.activeRepository {
-                    NStatusItem(text: repository.name, icon: .folderGit)
-                        .help("Repository \(repository.root)")
-                    if let status = store.activeStatus {
-                        state(status, of: repository)
+                switch store.shownRepository(changes, isAuto: isAuto) {
+                case .repository(let repository): state(of: repository)
+                case .outside: outside
+                case .nothing:
+                    if let workspace = store.workspace {
+                        NStatusItem(text: workspace.name, icon: .folder)
                     }
-                } else if let folder = store.folders.first {
-                    NStatusItem(text: folder.name, icon: .folder)
                 }
             },
             end: {
-                if let loading = store.loadingChanges {
-                    NStatusItem(
-                        text: OpeningProgress.loadingChanges(done: loading.done, total: loading.total),
-                        leading: { NSpinner(label: "Reading changes", size: .small) }, trailing: { EmptyView() }
-                    )
-                    .help("Reading the changes of each repository; you can already work")
-                }
+                work
+                bell
+                NStatusItem(icon: .star, label: "Star on GitHub", action: { openLink(.star) })
+                    .help("Star Nibtree on GitHub")
+                NStatusItem(icon: .bug, label: "Report an issue", action: { openFeedbackMenu() })
+                    .help("Report a bug or request a feature")
+                    .onGeometryChange(for: CGRect.self) { proxy in
+                        proxy.frame(in: .global)
+                    } action: { box in
+                        bugBox = box
+                    }
             })
     }
 
+    private var isAuto: Bool { settings.state.followsOpenTab }
+
+    // MARK: The repository
+
     @ViewBuilder
-    private func state(_ status: RepoStatus, of repository: RepoInfo) -> some View {
-        let conflicts = status.files.filter(\.conflicted).count
-        if let branch = ChangeWords.statusBranch(status.head) {
-            NStatusItem(text: branch, icon: .branch, limit: .branch)
-                .help("Branch \(branch) of \(repository.name)")
+    private func state(of repository: RepoInfo) -> some View {
+        NStatusItem(text: repository.name, icon: .folderGit, action: { pickRepository() })
+            .help("Repository \(repository.root)\(isAuto ? " (Auto)" : ""). Click to select a repository.")
+        if let status = store.statuses[repository.root] {
+            if let branch = ChangeWords.statusBranch(status.head) {
+                NStatusItem(text: branch, icon: .branch, limit: .branch)
+                    .help("Branch \(branch) of \(repository.name). Click to check out another branch.")
+            }
+            sync(RowSync(status.head))
+            files(status.files, of: repository)
+            if status.op.kind != .none {
+                NStatusItem(text: status.op.description, limit: .operation)
+            }
         }
-        if !status.files.isEmpty {
-            NStatusItem(text: ChangeWords.count(status.files.count, "change", "changes"), icon: .gitCompare)
-                .help("Changed files in \(repository.name)")
+    }
+
+    @ViewBuilder
+    private func sync(_ sync: RowSync) -> some View {
+        switch sync {
+        case .hidden:
+            EmptyView()
+        case .publish:
+            NStatusItem(icon: .cloudUpload, label: "Publish Branch").help(sync.tooltip)
+        case .sync:
+            NStatusItem(text: sync.badge, icon: .sync, label: "Synchronize Changes").help(sync.tooltip)
+        }
+    }
+
+    @ViewBuilder
+    private func files(_ files: [FileStatus], of repository: RepoInfo) -> some View {
+        let conflicts = files.filter(\.conflicted).count
+        if !files.isEmpty {
+            NStatusItem(text: ChangeWords.count(files.count, "change", "changes"), icon: .gitCompare)
+                .help("Changed files in \(repository.name). Click to see them in a tab.")
         }
         if conflicts > 0 {
             NStatusItem(text: ChangeWords.count(conflicts, "conflict", "conflicts"), icon: .alert, tone: .danger)
+                .help("Resolve conflicts in \(repository.name)")
         }
-        if status.op.kind != .none {
-            NStatusItem(text: status.op.description, limit: .operation)
+    }
+
+    /// A file that is in no repository.
+    @ViewBuilder
+    private var outside: some View {
+        if store.repositories.isEmpty {
+            NStatusItem(text: "No repository", icon: .folder)
+                .help("This file is not inside a git repository")
+        } else {
+            NStatusItem(text: "No repository", icon: .folder, action: { pickRepository() })
+                .help("This file is not inside a git repository. Click to select a repository.")
         }
+    }
+
+    // MARK: The window
+
+    @ViewBuilder
+    private var work: some View {
+        if let busy = store.busy {
+            NStatusItem(
+                text: "\(busy)...", leading: { NSpinner(label: busy, size: .small) }, trailing: { EmptyView() })
+        } else if let loading = store.loadingChanges {
+            NStatusItem(
+                text: OpeningProgress.loadingChanges(done: loading.done, total: loading.total),
+                leading: { NSpinner(label: "Reading changes", size: .small) }, trailing: { EmptyView() }
+            )
+            .help("Reading the changes of each repository; you can already work")
+        }
+    }
+
+    private var bell: some View {
+        let unread = notifications.list.unreadAlerts
+        let isQuiet = settings.preferences[Preferences.notificationsDoNotDisturb]
+        return NStatusItem(
+            icon: isQuiet ? .bellOff : .bell, label: "Notifications",
+            open: settings.state.panels.shown.contains(.notifications),
+            action: { settings.update { $0.togglePanel(.notifications) } },
+            leading: { EmptyView() },
+            trailing: {
+                if unread > 0 {
+                    NBadge(
+                        count: unread, tone: notifications.list.hasUnreadError ? .danger : .warning, size: .small)
+                }
+            }
+        )
+        .help(
+            NotificationList.bellTitle(
+                unread: unread, total: notifications.list.entries.count, doNotDisturb: isQuiet))
+    }
+
+    /// Bug report or feature request, above the button, where the current app has it.
+    private func openFeedbackMenu() {
+        chrome.openContextMenu(
+            Self.feedbackItems(openLink), at: CGPoint(x: bugBox.maxX - 200, y: bugBox.minY - 76))
+    }
+
+    static func feedbackItems(_ openLink: @escaping @MainActor (HelpLink) -> Void) -> [NMenuItem] {
+        [
+            .command(NMenuCommand(label: "Report a Bug", hint: "GitHub issue") { openLink(.reportBug) }),
+            .command(NMenuCommand(label: "Request a Feature", hint: "GitHub issue") { openLink(.requestFeature) }),
+        ]
     }
 }

@@ -31,12 +31,33 @@ describe("scenes", () => {
       { do: "activate", repository: "packages/ui" },
       { do: "openMenu", menu: "workspace" },
       { do: "openShortcuts" },
+      { do: "pickRepository" },
+      { do: "notify", kind: "error", title: "Could not push", detail: "rejected", source: "web", minutesAgo: 2 },
+      { do: "confirm", title: "Discard?", message: "Gone", confirmLabel: "Discard", danger: true },
+      {
+        do: "prompt",
+        title: "New Tag",
+        label: "Name",
+        initial: "v1",
+        confirmLabel: "Create",
+        secondLabel: "Message",
+        checkbox: "Push",
+      },
     ];
     expect(scene(steps).steps).toEqual(steps);
     expect(scene([{ do: "fold", group: "clean" }]).steps).toEqual([{ do: "fold", repository: null, group: "clean" }]);
     expect(scene([{ do: "fold", repository: "apps/api" }]).steps).toEqual([
       { do: "fold", repository: "apps/api", group: null },
     ]);
+  });
+
+  it("fills in what a message leaves out, and refuses a kind nobody knows", () => {
+    const told = { do: "notify", kind: "info", title: "Fetched" };
+    expect(scene([told]).steps).toEqual([{ ...told, detail: null, source: null, minutesAgo: 0 }]);
+    expect(() => scene([{ ...told, kind: "loud" }])).toThrow('has no "kind" called "loud"');
+    expect(() => scene([{ do: "confirm", title: "a", message: "b", confirmLabel: "c", danger: 1 }])).toThrow(
+      'needs true or false for "danger"',
+    );
   });
 
   it("reads the settings, and none is an empty object", () => {

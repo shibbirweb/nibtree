@@ -5,11 +5,13 @@ import SwiftUI
 /// Help > Keyboard Shortcuts: every shortcut, those of the menu bar first (`src/lib/help/ShortcutsDialog.svelte`).
 struct ShortcutsWindow: View {
     let chrome: WindowChrome
+    private let openLink: @MainActor (HelpLink) -> Void
     private let sections: [ShortcutHelpSection]
     @State private var query = ""
 
-    init(custom: CustomKeys, chrome: WindowChrome) {
+    init(custom: CustomKeys, chrome: WindowChrome, openLink: @escaping @MainActor (HelpLink) -> Void) {
         self.chrome = chrome
+        self.openLink = openLink
         sections = ShortcutHelp.sections(ShortcutSettings.usable(custom))
     }
 
@@ -40,7 +42,7 @@ struct ShortcutsWindow: View {
         } actions: {
             // It opens the settings, which come with part 53.
             NButton("Change Shortcuts", size: .small, disabled: true) {}
-            NButton("Open Online Version", size: .small) { HelpLink.shortcuts.open() }
+            NButton("Open Online Version", size: .small) { openLink(.shortcuts) }
         }
     }
 

@@ -37,7 +37,7 @@ extension WorkspaceStore {
             }
         } catch {
             result = nil
-            report(.action(label), title: failure ?? "\(label) failed", error)
+            report(.action(label), title: failure ?? "\(label) failed", error, in: name(of: repoPath))
         }
         running.removeAll { $0.id == id }
         if refresh != .nothing {

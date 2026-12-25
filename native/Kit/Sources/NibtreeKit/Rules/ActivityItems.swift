@@ -114,17 +114,8 @@ extension ActivityInputs {
             title: command.words(after: title ?? label, custom) + (isOn ? ", click to hide" : ""), isActive: isOn)
     }
 
-    /// `bellTitle` in `src/lib/notifications/notificationModel.ts`.
     private var bellTitle: String {
-        let summary =
-            if unread > 0 {
-                "\(unread) unread \(unread == 1 ? "problem" : "problems")"
-            } else if notifications > 0 {
-                ChangeWords.count(notifications, "notification", "notifications")
-            } else {
-                "No notifications"
-            }
-        return doNotDisturb ? "\(summary). Do Not Disturb is on" : summary
+        NotificationList.bellTitle(unread: unread, total: notifications, doNotDisturb: doNotDisturb)
     }
 }
 
