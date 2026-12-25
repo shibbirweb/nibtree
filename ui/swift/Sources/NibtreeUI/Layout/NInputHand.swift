@@ -149,6 +149,7 @@ final class NInputHand {
         }
         // A field's only line takes a press anywhere in its height.
         let spot = editor.isFieldEditor ? CGPoint(x: point.x, y: box.bounds.midY) : point
-        return editor.characterIndexForInsertion(at: editor.convert(spot, from: box))
+        let index = editor.characterIndexForInsertion(at: editor.convert(spot, from: box))
+        return min(index, (editor.string as NSString).length)
     }
 }
