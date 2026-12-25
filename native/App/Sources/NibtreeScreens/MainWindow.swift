@@ -1,5 +1,6 @@
 import AppKit
 import NibtreeKit
+import NibtreeUI
 import SwiftUI
 
 /// A main window with a workspace of its own: the shell fills it, also under its clear title bar.
@@ -10,11 +11,13 @@ public final class MainWindow: NSWindow {
 
     public let store: WorkspaceStore
     public let changes = ChangesStore()
+    public let settings: SettingsStore
     private let client: CoreClient
     private let windowLabel: String
     private let chrome: WindowChrome
     private let isPicture: Bool
     private var buttons: WindowButtons?
+    private var closing: Task<Void, Never>?
 
     /// `windowLabel` is the window's name in the core. `isPicture` is for a window that is drawn into a picture: two
     /// pixels for each point whatever the screen has, and nothing moves in it.
@@ -27,6 +30,7 @@ public final class MainWindow: NSWindow {
         self.isPicture = isPicture
         chrome = WindowChrome(isStill: isPicture)
         store = WorkspaceStore(client: client, windowLabel: windowLabel)
+        settings = SettingsStore(client: client, windowLabel: windowLabel)
         super.init(
             contentRect: NSRect(origin: .zero, size: Self.defaultSize),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -36,7 +40,7 @@ public final class MainWindow: NSWindow {
         titlebarAppearsTransparent = true
         // Swift owns the window: AppKit must not release it a second time when it closes.
         isReleasedWhenClosed = false
-        let screen = MainScreen(store: store, changes: changes, chrome: chrome) { [weak self] in
+        let screen = MainScreen(store: store, changes: changes, settings: settings, chrome: chrome) { [weak self] in
             self?.chooseFolder(nil)
         }
         let hostingView = NSHostingView(rootView: screen)
@@ -53,6 +57,62 @@ public final class MainWindow: NSWindow {
         }
         NotificationCenter.default.addObserver(
             self, selector: #selector(becameActive(_:)), name: NSWindow.didBecomeKeyNotification, object: self)
+        followSettings()
+    }
+
+    /// Shows the window once it has the settings, so that it never opens in the colors of others.
+    public func show() async {
+        await loadSettings(within: .seconds(1))
+        makeKeyAndOrderFront(nil)
+    }
+
+    /// Reads the settings and applies them. When the time is up it goes on with the defaults; they still apply when
+    /// they come.
+    public func loadSettings(within limit: Duration) async {
+        await TimeLimit.wait(limit, for: Task { await settings.load() })
+        apply(settings.preferences)
+    }
+
+    /// Applies the settings now and after every change.
+    private func followSettings() {
+        let preferences = withObservationTracking {
+            settings.preferences
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.followSettings()
+            }
+        }
+        apply(preferences)
+    }
+
+    /// What SwiftUI cannot do for the whole window: light or dark, which its menus and sheets follow too, and the
+    /// fonts, which all windows share. The screen takes the color themes itself.
+    private func apply(_ preferences: Preferences) {
+        NTypography.use(
+            codeFont: preferences[Preferences.editorFontFamily],
+            uiSize: CGFloat(preferences[Preferences.uiFontSize]))
+        // A picture is drawn in both.
+        guard !isPicture else {
+            return
+        }
+        let name: NSAppearance.Name? =
+            switch preferences[Preferences.theme] {
+            case .system: nil
+            case .light: .aqua
+            case .dark: .darkAqua
+            }
+        if appearance?.name != name {
+            appearance = name.flatMap { NSAppearance(named: $0) }
+        }
+    }
+
+    /// Waits until the settings are written, but not for a core that does not answer.
+    public func saveSettings() async {
+        if let closing {
+            await closing.value
+        } else {
+            await TimeLimit.wait(.seconds(2), for: Task { await settings.flush() })
+        }
     }
 
     /// A CI machine's screen has one pixel for each point, and views draw as sharply as their window says.
@@ -89,7 +149,12 @@ public final class MainWindow: NSWindow {
 
     public override func close() {
         store.close()
-        client.releaseWindow(windowLabel)
+        if closing == nil {
+            closing = Task { [settings, client, windowLabel] in
+                await TimeLimit.wait(.seconds(2), for: Task { await settings.close() })
+                client.releaseWindow(windowLabel)
+            }
+        }
         super.close()
     }
 

@@ -20,8 +20,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let window = MainWindow(named: AppInfo.name, client: client)
         mainWindow = window
-        window.makeKeyAndOrderFront(nil)
-        NSApplication.shared.activate()
+        Task {
+            await window.show()
+            NSApplication.shared.activate()
+        }
         if let folderPath = StartArguments.folderPath(
             CommandLine.arguments, workingFolder: FileManager.default.currentDirectoryPath) {
             window.open(folderPath: folderPath)
@@ -35,11 +37,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Ending the core may take seconds, so it happens off the main thread, and the app ends after it.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        DispatchQueue.global(qos: .userInitiated).async { [client] in
-            _ = client.shutdown()
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    NSApplication.shared.reply(toApplicationShouldTerminate: true)
+        Task { [client, mainWindow] in
+            await mainWindow?.saveSettings()
+            DispatchQueue.global(qos: .userInitiated).async {
+                _ = client.shutdown()
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated {
+                        NSApplication.shared.reply(toApplicationShouldTerminate: true)
+                    }
                 }
             }
         }

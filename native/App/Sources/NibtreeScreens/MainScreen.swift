@@ -7,16 +7,18 @@ import SwiftUI
 public struct MainScreen: View {
     private let store: WorkspaceStore
     private let changes: ChangesStore
+    private let settings: SettingsStore
     private let chrome: WindowChrome
     private let openFolder: () -> Void
 
     /// `openFolder` asks for a folder and opens it.
     public init(
-        store: WorkspaceStore, changes: ChangesStore = ChangesStore(), chrome: WindowChrome = WindowChrome(),
-        openFolder: @escaping () -> Void = {}
+        store: WorkspaceStore, changes: ChangesStore = ChangesStore(), settings: SettingsStore,
+        chrome: WindowChrome = WindowChrome(), openFolder: @escaping () -> Void = {}
     ) {
         self.store = store
         self.changes = changes
+        self.settings = settings
         self.chrome = chrome
         self.openFolder = openFolder
     }
@@ -26,8 +28,11 @@ public struct MainScreen: View {
         NAppShell(
             header: { MainHeader(store: store, controlsInBar: chrome.controlsInBar, openFolder: openFolder) },
             banners: {
+                if let problem = settings.problem {
+                    ProblemBanner(title: problem.title, detail: problem.detail) { settings.dismissProblem() }
+                }
                 if let problem = store.problem {
-                    ProblemBanner(problem: problem) { store.dismiss(problem) }
+                    ProblemBanner(title: problem.title, detail: problem.detail) { store.dismiss(problem) }
                 }
             },
             sidebar: {
@@ -40,7 +45,9 @@ public struct MainScreen: View {
         )
         // The window's title bar is clear and lies over the shell, which draws up to the top edge.
         .ignoresSafeArea()
-        .nibtreeTheme()
+        .nibtreeTheme(
+            light: settings.preferences[Preferences.lightColorTheme],
+            dark: settings.preferences[Preferences.darkColorTheme])
         .environment(\.nibtreeStill, chrome.isStill)
     }
 }
@@ -62,11 +69,12 @@ public final class WindowChrome {
 
 /// Something that went wrong, over the panels until it works again or is closed.
 private struct ProblemBanner: View {
-    let problem: WorkspaceProblem
+    let title: String
+    let detail: String
     let dismiss: () -> Void
 
     var body: some View {
-        NNotice("\(problem.title): \(problem.detail)", tone: .danger, variant: .banner) {
+        NNotice("\(title): \(detail)", tone: .danger, variant: .banner) {
             NIconButton(icon: .x, label: "Close", iconSize: .normal, size: .compact, action: dismiss)
         }
     }

@@ -43,6 +43,15 @@ struct PictureSceneTests {
         }
     }
 
+    @Test("reads the settings, which a scene may leave out")
+    func settings() throws {
+        #expect(try scene("").settings == nil)
+        let json = #"{"demo":"clean","folder":"","width":1,"height":1,"steps":[],"settings":{"uiFontSize":16},"#
+            + #""waitFor":"a","missing":[]}"#
+        let scene = try CoreJSON.decode(PictureScene.self, from: Data(json.utf8))
+        #expect(scene.settings == ["uiFontSize": .number(16)])
+    }
+
     @Test("reads the scenes of the repository")
     func files() throws {
         let native = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

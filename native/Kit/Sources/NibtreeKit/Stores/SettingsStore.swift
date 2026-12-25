@@ -29,7 +29,9 @@ public final class SettingsStore {
     /// Nothing is written before both files were read once.
     @ObservationIgnored private var isLoaded = false
     @ObservationIgnored private var hasSaveFailed = false
+    /// The wait before the next save, and the last write.
     @ObservationIgnored private var saving: Task<Void, Never>?
+    @ObservationIgnored private var writing: Task<Void, Never>?
     @ObservationIgnored private var listening: Task<Void, Never>?
 
     public convenience init(client: CoreClient, windowLabel: String = CoreClient.mainWindow) {
@@ -122,7 +124,7 @@ public final class SettingsStore {
     // MARK: Changing
 
     /// Changes a preference. It applies at once and is saved a moment later.
-    public func set<Value: Sendable>(_ key: PreferenceKey<Value>, to value: Value) {
+    public func set<Value: Sendable>(_ key: SettingKey<Value>, to value: Value) {
         preferences[key] = value
         save()
     }
@@ -174,8 +176,18 @@ public final class SettingsStore {
         }
     }
 
-    /// Writes now what this window changed.
+    /// Writes now what this window changed, and returns when nothing is on its way to the files.
     public func flush() async {
+        // A task of its own, as a newer change cancels the wait before a save but never the save.
+        let next = Task { [before = writing] in
+            await before?.value
+            await writeFiles()
+        }
+        writing = next
+        await next.value
+    }
+
+    private func writeFiles() async {
         guard isLoaded else {
             return
         }
@@ -202,12 +214,8 @@ public final class SettingsStore {
             return
         }
         synced[file] = next
-        // Not a part of the caller's task: a newer change cancels the wait before a save, never the save.
-        let writing = Task { [client, windowLabel] in
-            try await client.updateConfig(configName: file, patch: patch, window: windowLabel)
-        }
         do {
-            try await writing.value
+            try await client.updateConfig(configName: file, patch: patch, window: windowLabel)
         } catch {
             // Sent again with the next save.
             if synced[file] == next {

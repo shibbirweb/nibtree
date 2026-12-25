@@ -29,30 +29,30 @@ public enum CommitGpgSign: String, SettingWord {
 
 /// Settings > Git: blame, diffs, merges, fetching and commits.
 extension Preferences {
-    public static let currentLineBlame = PreferenceKey("currentLineBlame", true)
-    public static let blameGutter = PreferenceKey("blameGutter", false)
-    public static let ignoreWhitespace = PreferenceKey("ignoreWhitespace", false)
-    public static let diffLayout = PreferenceKey<DiffLayout>("diffLayout", .sideBySide)
-    public static let changesDiffPanes = PreferenceKey<DiffPanes>("changesDiffPanes", .two)
+    public static let currentLineBlame = SettingKey("currentLineBlame", true)
+    public static let blameGutter = SettingKey("blameGutter", false)
+    public static let ignoreWhitespace = SettingKey("ignoreWhitespace", false)
+    public static let diffLayout = SettingKey<DiffLayout>("diffLayout", .sideBySide)
+    public static let changesDiffPanes = SettingKey<DiffPanes>("changesDiffPanes", .two)
     /// For a merge commit's file that both sides changed.
-    public static let mergeDiffPanes = PreferenceKey<DiffPanes>("mergeDiffPanes", .three)
-    public static let mergeLayout = PreferenceKey<MergeLayout>("mergeLayout", .columns)
+    public static let mergeDiffPanes = SettingKey<DiffPanes>("mergeDiffPanes", .three)
+    public static let mergeLayout = SettingKey<MergeLayout>("mergeLayout", .columns)
     /// The log shows every branch.
-    public static let logAllRefs = PreferenceKey("logAllRefs", true)
-    public static let autoFetch = PreferenceKey("autoFetch", true)
-    public static let autoFetchIntervalMinutes = PreferenceKey("autoFetchIntervalMinutes", 10, in: 1...1440)
-    public static let updateMethod = PreferenceKey<UpdateMethod>("updateMethod", .merge)
-    public static let commitSignOff = PreferenceKey("commitSignOff", false)
-    public static let commitGpgSign = PreferenceKey<CommitGpgSign>("commitGpgSign", .default)
-    public static let commitMessageHistory = PreferenceKey("commitMessageHistory", true)
+    public static let logAllRefs = SettingKey("logAllRefs", true)
+    public static let autoFetch = SettingKey("autoFetch", true)
+    public static let autoFetchIntervalMinutes = SettingKey("autoFetchIntervalMinutes", 10, in: 1...1440)
+    public static let updateMethod = SettingKey<UpdateMethod>("updateMethod", .merge)
+    public static let commitSignOff = SettingKey("commitSignOff", false)
+    public static let commitGpgSign = SettingKey<CommitGpgSign>("commitGpgSign", .default)
+    public static let commitMessageHistory = SettingKey("commitMessageHistory", true)
     /// A warning under a subject longer than 72 characters.
-    public static let commitSubjectGuide = PreferenceKey("commitSubjectGuide", true)
-    public static let commitBoxLayout = PreferenceKey<CommitBoxLayout>("commitBoxLayout", .single)
+    public static let commitSubjectGuide = SettingKey("commitSubjectGuide", true)
+    public static let commitBoxLayout = SettingKey<CommitBoxLayout>("commitBoxLayout", .single)
     /// Checked in part 29.
-    public static let commitTemplates = PreferenceKey("commitTemplates", unchecked: .array([]))
-    public static let gitConsole = PreferenceKey("gitConsole", false)
+    public static let commitTemplates = SettingKey("commitTemplates", unchecked: .array([]))
+    public static let gitConsole = SettingKey("gitConsole", false)
 
-    static let gitKeys: [any PreferenceEntry] = [
+    static let gitKeys: [any SettingEntry] = [
         currentLineBlame, blameGutter, ignoreWhitespace, diffLayout, changesDiffPanes, mergeDiffPanes, mergeLayout,
         logAllRefs, autoFetch, autoFetchIntervalMinutes, updateMethod, commitSignOff, commitGpgSign,
         commitMessageHistory, commitSubjectGuide, commitBoxLayout, commitTemplates, gitConsole,

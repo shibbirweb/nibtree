@@ -24,49 +24,49 @@ public enum ComputerAwakeMode: String, SettingWord {
 
 /// Updates, the server for AI tools, the memory log, notifications, AI agents and keyboard shortcuts.
 extension Preferences {
-    public static let checkForUpdates = PreferenceKey("checkForUpdates", true)
-    public static let updateChannel = PreferenceKey<UpdateChannel>("updateChannel", .auto)
-    public static let mcpEnabled = PreferenceKey("mcpEnabled", false)
-    public static let cliEnabled = PreferenceKey("cliEnabled", false)
-    public static let mcpPort = PreferenceKey("mcpPort", 48731, read: SettingValues.port)
+    public static let checkForUpdates = SettingKey("checkForUpdates", true)
+    public static let updateChannel = SettingKey<UpdateChannel>("updateChannel", .auto)
+    public static let mcpEnabled = SettingKey("mcpEnabled", false)
+    public static let cliEnabled = SettingKey("cliEnabled", false)
+    public static let mcpPort = SettingKey("mcpPort", 48731, read: SettingValues.port)
     /// Tools switched away from their default, by name.
-    public static let mcpTools = PreferenceKey<[String: Bool]>(
+    public static let mcpTools = SettingKey<[String: Bool]>(
         name: "mcpTools", fallback: [:], read: SettingValues.toolStates,
         write: { .object($0.mapValues(JSONValue.bool)) })
     /// Checked in part 9, which has the list of commands.
-    public static let keybindings = PreferenceKey("keybindings", unchecked: .object([:]))
-    public static let memoryLogEnabled = PreferenceKey("memoryLogEnabled", false)
-    public static let memoryLogIntervalMs = PreferenceKey("memoryLogIntervalMs", 500, in: 100...10_000)
+    public static let keybindings = SettingKey("keybindings", unchecked: .object([:]))
+    public static let memoryLogEnabled = SettingKey("memoryLogEnabled", false)
+    public static let memoryLogIntervalMs = SettingKey("memoryLogIntervalMs", 500, in: 100...10_000)
     /// A reading is logged when the total changed by this much.
-    public static let memoryLogThresholdMb = PreferenceKey<Double>("memoryLogThresholdMb", 5, in: 0...500)
+    public static let memoryLogThresholdMb = SettingKey<Double>("memoryLogThresholdMb", 5, in: 0...500)
     /// Only errors pop up.
-    public static let notificationsDoNotDisturb = PreferenceKey("notificationsDoNotDisturb", false)
-    public static let aiPermissionMode = PreferenceKey<AiPermissionMode>("aiPermissionMode", .ask)
+    public static let notificationsDoNotDisturb = SettingKey("notificationsDoNotDisturb", false)
+    public static let aiPermissionMode = SettingKey<AiPermissionMode>("aiPermissionMode", .ask)
     /// Extra arguments by agent id.
-    public static let aiAgentArgs = PreferenceKey<[String: String]>(
+    public static let aiAgentArgs = SettingKey<[String: String]>(
         name: "aiAgentArgs", fallback: [:], read: SettingValues.agentArguments,
         write: { .object($0.mapValues(JSONValue.string)) })
     /// The agent started last; empty before any.
-    public static let aiDefaultAgent = PreferenceKey("aiDefaultAgent", "") { json in
+    public static let aiDefaultAgent = SettingKey("aiDefaultAgent", "") { json in
         json.text.flatMap { SettingValues.isAgentId($0) ? $0 : nil }
     }
     /// Folders of the main checkout that a new worktree links to.
-    public static let aiWorktreeLinks = PreferenceKey<[String]>(
+    public static let aiWorktreeLinks = SettingKey<[String]>(
         name: "aiWorktreeLinks", fallback: ["node_modules"], read: SettingValues.worktreeLinks,
         write: { .texts($0) })
-    public static let aiUsagePosition = PreferenceKey<AiUsagePosition>("aiUsagePosition", .hidden)
-    public static let aiUsageHidden = PreferenceKey<[AiUsageProvider]>(
+    public static let aiUsagePosition = SettingKey<AiUsagePosition>("aiUsagePosition", .hidden)
+    public static let aiUsageHidden = SettingKey<[AiUsageProvider]>(
         name: "aiUsageHidden", fallback: [],
         read: { json in
             let hidden = json.texts
             return AiUsageProvider.allCases.filter { hidden.contains($0.rawValue) }
         },
         write: { .texts($0.map(\.rawValue)) })
-    public static let computerAwakeMode = PreferenceKey<ComputerAwakeMode>("computerAwakeMode", .off)
+    public static let computerAwakeMode = SettingKey<ComputerAwakeMode>("computerAwakeMode", .off)
     /// Checked in part 58, which has the agents.
-    public static let aiAgentCommands = PreferenceKey("aiAgentCommands", unchecked: .object([:]))
+    public static let aiAgentCommands = SettingKey("aiAgentCommands", unchecked: .object([:]))
 
-    static let toolsKeys: [any PreferenceEntry] = [
+    static let toolsKeys: [any SettingEntry] = [
         checkForUpdates, updateChannel, mcpEnabled, cliEnabled, mcpPort, mcpTools, keybindings, memoryLogEnabled,
         memoryLogIntervalMs, memoryLogThresholdMb, notificationsDoNotDisturb, aiPermissionMode, aiAgentArgs,
         aiDefaultAgent, aiWorktreeLinks, aiUsagePosition, aiUsageHidden, computerAwakeMode, aiAgentCommands,

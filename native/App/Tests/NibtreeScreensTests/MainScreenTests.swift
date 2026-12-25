@@ -53,8 +53,27 @@ struct MainScreenTests {
 
     /// How bright the screen's top left corner is, from 0 to 1.
     private func brightness(in colorScheme: ColorScheme) throws -> CGFloat {
-        let store = WorkspaceStore(client: CoreClient(transport: SilentCore()))
-        let screen = MainScreen(store: store)
+        try corner(in: colorScheme).brightnessComponent
+    }
+
+    @Test("draws in the color themes of the settings, the one for light and the one for dark")
+    func otherThemes() throws {
+        let light = try corner(in: .light)
+        let dark = try corner(in: .dark)
+        let change = { (settings: SettingsStore) in
+            settings.set(Preferences.lightColorTheme, to: "solarized-light")
+            settings.set(Preferences.darkColorTheme, to: "high-contrast-dark")
+        }
+        #expect(try corner(in: .light, change) != light)
+        #expect(try corner(in: .dark, change) != dark)
+    }
+
+    /// The color of the screen's top left corner.
+    private func corner(in colorScheme: ColorScheme, _ change: (SettingsStore) -> Void = { _ in }) throws -> NSColor {
+        let client = CoreClient(transport: SilentCore())
+        let settings = SettingsStore(client: client)
+        change(settings)
+        let screen = MainScreen(store: WorkspaceStore(client: client), settings: settings)
             .frame(width: MainWindow.smallestSize.width, height: MainWindow.smallestSize.height)
             .environment(\.colorScheme, colorScheme)
         let image = try #require(ImageRenderer(content: screen).cgImage)
@@ -62,6 +81,6 @@ struct MainScreenTests {
         #expect(image.height == 600)
         let pixel = try #require(NSBitmapImageRep(cgImage: image).colorAt(x: 4, y: 4))
         #expect(pixel.alphaComponent == 1)
-        return try #require(pixel.usingColorSpace(.sRGB)).brightnessComponent
+        return try #require(pixel.usingColorSpace(.sRGB))
     }
 }

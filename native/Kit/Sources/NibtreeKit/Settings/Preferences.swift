@@ -20,7 +20,7 @@ public struct Preferences: Equatable, Sendable {
     }
 
     /// A value that does not fit is set as it would be read from the file.
-    public subscript<Value: Sendable>(key: PreferenceKey<Value>) -> Value {
+    public subscript<Value: Sendable>(key: SettingKey<Value>) -> Value {
         get { key.value(of: values[key.name]) }
         set { values[key.name] = key.checked(key.write(newValue)) }
     }
@@ -36,7 +36,7 @@ public struct Preferences: Equatable, Sendable {
         return Set(values.keys.filter { values[$0] != usual[$0] })
     }
 
-    static let all: [any PreferenceEntry] =
+    static let all: [any SettingEntry] =
         appearanceKeys + editorKeys + filesKeys + gitKeys + terminalKeys + toolsKeys
     static let names = Set(all.map(\.name))
 }
@@ -57,29 +57,29 @@ public enum FileToolbarPlacement: String, SettingWord {
 
 /// Settings > Appearance.
 extension Preferences {
-    public static let theme = PreferenceKey<ThemeSetting>("theme", .system)
+    public static let theme = SettingKey<ThemeSetting>("theme", .system)
     /// The id of the color theme in light and in dark.
-    public static let lightColorTheme = PreferenceKey("lightColorTheme", ColorTheme.usualLight) {
+    public static let lightColorTheme = SettingKey("lightColorTheme", ColorTheme.usualLight) {
         ColorTheme.pick($0.text, dark: false)
     }
-    public static let darkColorTheme = PreferenceKey("darkColorTheme", ColorTheme.usualDark) {
+    public static let darkColorTheme = SettingKey("darkColorTheme", ColorTheme.usualDark) {
         ColorTheme.pick($0.text, dark: true)
     }
-    public static let uiFontSize = PreferenceKey<Double>("uiFontSize", 13, in: 11...16)
-    public static let fileIcons = PreferenceKey<FileIconMode>("fileIcons", .off)
-    public static let roundedPanels = PreferenceKey("roundedPanels", true)
+    public static let uiFontSize = SettingKey<Double>("uiFontSize", 13, in: 11...16)
+    public static let fileIcons = SettingKey<FileIconMode>("fileIcons", .off)
+    public static let roundedPanels = SettingKey("roundedPanels", true)
     /// The project's color at the left of the header.
-    public static let projectColorHeader = PreferenceKey("projectColorHeader", true)
-    public static let fileToolbar = PreferenceKey<FileToolbarPlacement>("fileToolbar", .top)
-    public static let fileToolbarBreadcrumbs = PreferenceKey("fileToolbarBreadcrumbs", true)
-    public static let fileToolbarBadges = PreferenceKey("fileToolbarBadges", true)
-    public static let fileToolbarChanges = PreferenceKey("fileToolbarChanges", true)
-    public static let fileToolbarBlame = PreferenceKey("fileToolbarBlame", true)
-    public static let fileToolbarCopyPath = PreferenceKey("fileToolbarCopyPath", true)
-    public static let fileToolbarMarkdownView = PreferenceKey("fileToolbarMarkdownView", true)
-    public static let fileToolbarMarkdownFormat = PreferenceKey("fileToolbarMarkdownFormat", true)
+    public static let projectColorHeader = SettingKey("projectColorHeader", true)
+    public static let fileToolbar = SettingKey<FileToolbarPlacement>("fileToolbar", .top)
+    public static let fileToolbarBreadcrumbs = SettingKey("fileToolbarBreadcrumbs", true)
+    public static let fileToolbarBadges = SettingKey("fileToolbarBadges", true)
+    public static let fileToolbarChanges = SettingKey("fileToolbarChanges", true)
+    public static let fileToolbarBlame = SettingKey("fileToolbarBlame", true)
+    public static let fileToolbarCopyPath = SettingKey("fileToolbarCopyPath", true)
+    public static let fileToolbarMarkdownView = SettingKey("fileToolbarMarkdownView", true)
+    public static let fileToolbarMarkdownFormat = SettingKey("fileToolbarMarkdownFormat", true)
 
-    static let appearanceKeys: [any PreferenceEntry] = [
+    static let appearanceKeys: [any SettingEntry] = [
         theme, lightColorTheme, darkColorTheme, uiFontSize, fileIcons, roundedPanels, projectColorHeader, fileToolbar,
         fileToolbarBreadcrumbs, fileToolbarBadges, fileToolbarChanges, fileToolbarBlame, fileToolbarCopyPath,
         fileToolbarMarkdownView, fileToolbarMarkdownFormat,

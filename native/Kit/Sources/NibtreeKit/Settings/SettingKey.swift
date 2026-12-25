@@ -1,6 +1,6 @@
 /// One key of `settings.json`: its default, and how the value in the file is checked. Read and set it with
-/// `preferences[Preferences.wordWrap]`.
-public struct PreferenceKey<Value: Sendable>: PreferenceEntry {
+/// `preferences[Preferences.wordWrap]`. (Not `PreferenceKey`: SwiftUI has one.)
+public struct SettingKey<Value: Sendable>: SettingEntry {
     public let name: String
     public let fallback: Value
     /// The value a file's one stands for, or nil when it does not fit.
@@ -17,19 +17,19 @@ public struct PreferenceKey<Value: Sendable>: PreferenceEntry {
 }
 
 /// A key of any type, for the list of all.
-protocol PreferenceEntry: Sendable {
+protocol SettingEntry: Sendable {
     var name: String { get }
     /// What is kept for the value in a file; the default for nil.
     func checked(_ json: JSONValue?) -> JSONValue
 }
 
-extension PreferenceKey where Value == Bool {
+extension SettingKey where Value == Bool {
     init(_ name: String, _ fallback: Bool) {
         self.init(name: name, fallback: fallback, read: { $0.bool }, write: { .bool($0) })
     }
 }
 
-extension PreferenceKey where Value: SettingWord {
+extension SettingKey where Value: SettingWord {
     init(_ name: String, _ fallback: Value) {
         self.init(
             name: name, fallback: fallback, read: { $0.text.flatMap { Value(rawValue: $0) } },
@@ -37,7 +37,7 @@ extension PreferenceKey where Value: SettingWord {
     }
 }
 
-extension PreferenceKey where Value == Double {
+extension SettingKey where Value == Double {
     /// `step` is what a value is rounded to.
     init(_ name: String, _ fallback: Double, in range: ClosedRange<Double>, step: Double? = nil) {
         self.init(
@@ -52,7 +52,7 @@ extension PreferenceKey where Value == Double {
     }
 }
 
-extension PreferenceKey where Value == Int {
+extension SettingKey where Value == Int {
     init(_ name: String, _ fallback: Int, read: @escaping @Sendable (JSONValue) -> Int?) {
         self.init(name: name, fallback: fallback, read: read, write: { .number(Double($0)) })
     }
@@ -68,13 +68,13 @@ extension PreferenceKey where Value == Int {
     }
 }
 
-extension PreferenceKey where Value == String {
+extension SettingKey where Value == String {
     init(_ name: String, _ fallback: String, read: @escaping @Sendable (JSONValue) -> String?) {
         self.init(name: name, fallback: fallback, read: read, write: { .string($0) })
     }
 }
 
-extension PreferenceKey where Value == JSONValue {
+extension SettingKey where Value == JSONValue {
     /// Kept as it is in the file until the part of the plan that owns it checks it.
     init(_ name: String, unchecked fallback: JSONValue) {
         self.init(name: name, fallback: fallback, read: { $0 }, write: { $0 })

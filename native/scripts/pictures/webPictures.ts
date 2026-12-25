@@ -47,11 +47,11 @@ function addStyle(css: string): void {
   });
 }
 
-function makeHome(theme: Theme): string {
+function makeHome(scene: Scene, theme: Theme): string {
   const home = realpathSync(mkdtempSync(join(tmpdir(), "nibtree-pictures-")));
   const settings = join(home, ".nibtree-browser");
   mkdirSync(settings);
-  writeFileSync(join(settings, "settings.json"), JSON.stringify(preferences(theme)));
+  writeFileSync(join(settings, "settings.json"), JSON.stringify({ ...preferences(theme), ...scene.settings }));
   writeFileSync(join(settings, "state.json"), JSON.stringify(LAYOUT));
   return home;
 }
@@ -75,7 +75,7 @@ async function drawScene(
   scene: Scene,
   theme: Theme,
 ): Promise<Uint8Array> {
-  const home = makeHome(theme);
+  const home = makeHome(scene, theme);
   const folder = realpathSync(sceneFolder(demoFolder, scene.folder));
   const env = {
     ...process.env,
