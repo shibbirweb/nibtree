@@ -29,7 +29,48 @@ All read 2026-12-25 at `1cc0235e` unless a line says otherwise.
 
 ## Code
 
-To be written just before this part starts.
+Read 2026-12-26 at part 8's end. Names are fixed; what is inside may change when the compiler says so.
+
+- **First:** read the macOS runs part 8 left (its PR 281: jobs A, L, P; and run 51835137679, the loop on the test that
+  waited without an end). Write what they say into `results/part-08.md`. If the loop hung in another test than the one
+  that was fixed, find that one before anything else.
+- `native/Kit/Sources/NibtreeKit/Commands/` holds the core's commands already, so the app's own go to a new folder
+  `Menus/`: `CommandId.swift` (an enum with the words of `menuIds.ts` and `APP_COMMAND_IDS`), `MenuSpec.swift` with
+  `+File`, `+Edit`, `+View`, `+Git` and so on as `menuSpec.ts` for macOS, `MenuInputs.swift`, `MenuState.swift` with
+  `+Git`, `CommandRegistry.swift`, `Keybinding.swift`, `ShortcutSettings.swift`. Pure, no file over 300 lines. The
+  palette's list (`paletteList`, `fuzzy.ts`) is part 25: leave it.
+- One file keeps both apps equal, as for the settings in part 6: `Fixtures/menu-cases.json`, made and checked by a
+  Vitest test, with the whole macOS menu (ids, words, keys, check marks, order, submenus, `visibleWith`), the registry,
+  and pairs of inputs and states, enough that every id is seen both enabled and disabled. The kit test reads the same
+  file. The app's name is the one word that differs: "Nibtree Native".
+- What an item does: `CommandRunner` in `NibtreeScreens`, one dictionary from id to a closure for a window. Items
+  without one are disabled whatever the state says, and `waitingCommands` (id to the part that brings it) must name each
+  of them, or the test fails. Later parts take their line out. Do not write "coming soon" anywhere.
+- `keybindings` was kept unchecked in part 6: `Preferences.keybindings` now reads it by `pickKeybindings`. Take it off
+  the `later` list of `settings-cases.json`.
+- `NSMenu`: one menu bar for the app, built once. `MenuBar` (an `NSMenuDelegate` and `NSMenuItemValidation`) asks the
+  window in front for its `MenuInputs` when a menu opens or a key equivalent is looked up: no copy to keep in
+  step and no timer. Items that come and go use `isHidden`. No window (the last one closes the app, but one may be in
+  the Dock): only what needs none.
+- **Keys.** AppKit asks the menu before the view, the web the other way around. For now: a text field keeps its own
+  editing keys (Cmd+A, C, V, X, Z and the arrows with Cmd and Option), and a sheet or dialog keeps the menu from running
+  anything but them and Quit. Editors and the terminal add their keys in parts 21 and 49 through one function,
+  `ownsKey`, of the view that has the keyboard: build that door now, test it with a fake view.
+- Match by key code as `keybinding.ts` does. `keyEquivalent` is a character of the present layout: get it from the key
+  code with `UCKeyTranslate`, and again when the layout changes (`NSTextInputContext` tells). Test with a German and a
+  French layout as data. F keys, arrows, Delete and Return have their own characters.
+- Cmd+W closes the window until part 16, Cmd+O is Go to Class as in the current app from now on: tell it in the results
+  file under By hand, as the owner used Cmd+O for Open Folder in the first builds.
+- System items (`Services`, `Hide`, `Minimize`, `Zoom`, `Enter Full Screen`, `Bring All to Front`) use AppKit's
+  selectors, `servicesMenu`, `windowsMenu` and `helpMenu`. The three theme items and the zoom items work through the
+  `SettingsStore`: they are the first to prove a check mark that follows a setting in two windows.
+- Open Recent: `recentEntries.ts` is part 13's; build the submenu from data and leave it to that part to fill, unless it
+  is as small as it looks. Then also take the header's missing recent lines in.
+- G06: `NMenu` opened by a right click in a window behind. The list says it listens to the wrong window; the menu's
+  watcher must take the window of its own view. A test with two windows.
+- The Shortcuts window: find it in the current app first (`src/lib/help/`), and use its groups and words.
+- No scene can show the menu bar. The fixture is the proof, with an app test that walks the real `NSMenu` and compares
+  it with the kit's data: order, words, keys, targets.
 
 ## Steps
 
