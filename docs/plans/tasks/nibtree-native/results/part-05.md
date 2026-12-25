@@ -2,28 +2,86 @@
 
 ## Check list
 
-- [ ] CI draws a scene of the native app and of the current app and pairs them with a match figure.
-- [ ] A clean and a messy scene, light and dark, and at the smallest window size.
-- [ ] A long repository name in the list and in the header; a folder without a repository.
-- [ ] A repository's heading folds, marks the active one and shortens a long name (G08).
-- [ ] A scene that never settles stops with an error that says what still loaded.
-- [ ] Times such as "2 days ago" are the same on both sides.
-- [ ] A missing picture is an error.
-- [ ] A folder made together with its `.git` in one step shows up (macOS only).
+"Kit" is a test of `native/Kit` in job K, "Vitest" one in job F, "scenes" job S on Linux. macOS is jobs A, L, P and RM.
 
-## Part 4 on macOS (run 51691272146)
+- [x] Six scenes of the current app, light and dark, clean and messy, large and at the smallest size: scenes.
+- [x] A scene that never settles stops with an error that says what still loaded: kit and Vitest, on both sides.
+- [x] A missing picture, and one that no scene asked for, is an error: Vitest.
+- [x] Every scene file is read by both sides; an unknown step or word is an error: kit and Vitest.
+- [x] Every commit of both demos has one date, so "2 days ago" agrees: `make-demos.sh` stops when one has another.
+- [ ] The same words for a time in both apps: not checked, no native screen shows a time yet.
+- [x] A repository folds, its files cannot be selected then, one alone never folds: kit.
+- [x] The arrow keys stop at both ends, also beside folded repositories: kit.
+- [x] A deleted open folder, and a deleted repository in it, are noticed when the window becomes active: kit.
+- [ ] The native pictures, the page with both, and every match: macOS, see Left.
+- [ ] `NRow` shortens a long name like the web: macOS, scenario `row-long-names` and `RowTests`.
+- [ ] A folder made together with its `.git` in one step shows up: macOS, `repositoryInOneStep`.
+- [ ] A new folder that is deleted is told of at once: macOS, `watch_events` and the kit's tests.
+- [ ] A click on a repository's heading, its hover button and the tooltip: not checked, by hand.
 
-Both failures are fixed in a commit of their own.
+## Done
 
-- Job A, `folderGone`: the open folder was deleted and nobody was told. Read in the code: when `notify` hands over
-  "created" and "removed" for one folder close together, `push_remove_event` of `notify-debouncer-full` 0.7.0 drops what
-  is inside it and then the folder itself, so the core hears nothing. Assumed, not seen: that macOS told of both at once
-  here, because the test deleted a folder that was milliseconds old. The test of a deleted repository, which sees the
-  folder first, passed in the same run.
-  - `WorkspaceStore.windowBecameActive()` now looks whether the open folders are still there, says so when one is not,
-    and watches it again when it is back. `MainWindow` calls it. Test: `folderGoneUnnoticed`, deleted at once.
-  - `folderGone` still asks that the store says it by itself, after the watcher told of one file.
-- Job L: the parity check wants every prop of `init` in a picture. `ImageRenderer` cannot draw the scroll view of a lazy
-  list, and the script has no list of exceptions. `lazy` is now a modifier, `lazy()`, like `control(_:)`, which is
-  Swift's own too. The reason is written at the component, and `ListRegionTests` checks it.
-- Job A goes on after a failed test, so the pictures and the app are kept; the job still fails.
+- `native/scenes`: `changes-clean`, `changes-messy`, `changes-messy-small`, `changes-selected`, `long-repository-name`,
+  `no-repository`. How to write one is in `ci.md`.
+- `NibtreeNative --pictures <scenes> <demos> <out>`: real windows, drawn by their own views at two pixels for a point.
+  Needs no permission to record the screen.
+- `native/scripts/pictures.ts`: `web` draws the current app, `compare` writes the page. `make-demos.sh` makes both demos.
+- Jobs S (new, not in the plan's list) and P; job A draws the scenes. Prettier, TypeScript and Vitest cover the scripts.
+- G08 for `NRow`. The Changes list uses it for a repository: folding, the mark of the active one, the count in a badge.
+- `ChangesStore` in the kit holds what is folded and selected, for the list and for the scenes.
+
+## Part 4 on macOS
+
+- Run 51691272146: `folderGone` failed, and the library check stopped at the prop `lazy` of `NListRegion`.
+- Run 51693264881: the library job passed. `lazy()` is a modifier now, like `control(_:)`, as `ImageRenderer` cannot draw
+  a scroll view, the check wants every prop of `init` in a picture, and its script has no list of exceptions.
+  `ListRegionTests` checks it. The app was built, listed the messy demo as git does, and its window tests passed.
+  `folderGone` and `repositoryOnDisk` failed: a deleted folder was not noticed.
+- Cause, read in the code of `notify-debouncer-full` 0.7.0: "created" and "removed" for one folder close together are
+  taken for nothing, and every event below the folder is dropped with them (`push_remove_event`). Assumed: that macOS
+  sends both for a folder that is only seconds old. The Rust test `the_end_of_a_new_folder_is_told` prints every raw
+  event with its bytes, what the library makes of them and what we make of them (lines `WATCH` in job RM).
+- Fix, also for the current app on macOS: `src-tauri/src/watch_events.rs` leaves out a "created" whose path is gone.
+  Linux and Windows use the same watcher as before.
+- Besides, `windowBecameActive` looks whether folders and repositories are still there, for what no watcher tells.
+- A failed test in job A no longer hides the pictures and the app; the job still fails.
+
+The six window pictures of that run, beside the current app's:
+
+- Header, list, status bar, colors and long names in the header are right. The CI screen is smaller than the window,
+  which shrank to 1024 points: picture windows keep their size now.
+- In `no-repository` the line at the right edge of the panel is missing, in `folder-gone` it is there. Not explained;
+  look at it in the settled picture of the scene.
+- The window buttons are in no picture, as they are not in the window's content.
+
+## Left
+
+- Read jobs A, L, P and RM, and write a line here for each scene under 99%: what differs and why.
+- What the native app does not have in a scene is in its `missing`, and is shown on the page.
+- Only macOS can prove: the size and sharpness of the pictures (the window claims two pixels for a point), and that
+  colors are the same in both.
+
+## Decisions
+
+- The current app is its browser version with the desktop app's header: the row of menus is hidden and there is room for
+  the window buttons. Else everything would sit lower than in the native app. Said on the page.
+- Rounded panels and the project color are off, as the native app has neither yet (parts 6, 10).
+- `waitFor` is looked for in the words the stores show (`shownWords`), not on the pixels.
+- The pictures' label must be there before `gh pr ready`; a label alone starts no run, as that would cancel one.
+
+## Files
+
+`native/scenes/`, `native/scripts/`, `native/App/Sources/`, `native/Kit/Sources/NibtreeKit/{Rules,Stores}/`,
+`ui/swift/Sources/NibtreeUI/Layout/NRowLayout.swift`, `src-tauri/src/watch_events.rs`, `scripts/ui-test/server.ts`,
+`.github/workflows/native.yml`.
+
+## Open questions
+
+- The fix for deleted folders reaches the current app with the next merge into `develop`. Send it earlier as its own pull
+  request? Recommended: only if a beta is planned before that.
+
+## By hand
+
+- Open `index.html` of the artifact `native-screen-pictures` (`gh run download <run> -n native-screen-pictures`).
+- Click a repository's heading, and the button that shows on it under the pointer.
+- Delete a cloned repository in Finder while its folder is open.

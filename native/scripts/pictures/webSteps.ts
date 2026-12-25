@@ -37,7 +37,8 @@ export class WebSteps {
   /** What is still loading, or null. */
   async unfinished(): Promise<string | null> {
     const loading = this.page.getByText(/^(Opening |Reading changes|reading status$|Looking for repositories)/);
-    return (await loading.count()) > 0 ? await loading.first().innerText() : null;
+    // All at once: a text that is counted first may be gone when it is read.
+    return (await loading.allInnerTexts())[0] ?? null;
   }
 
   /** A step needs every row, so it waits for the statuses. */
@@ -80,8 +81,12 @@ export class WebSteps {
       const name = basename(repository === "" ? this.openFolder : repository);
       place = list.getByRole("group", { name, exact: true });
       if (group === null) {
-        // On its name, as the row's buttons keep their clicks.
-        await place.getByText(name, { exact: true }).first().click();
+        // The heading is the first with a tooltip. On its arrow: its buttons keep their clicks, and its name may have
+        // no room at all.
+        await place
+          .locator("[title]")
+          .first()
+          .click({ position: { x: 12, y: 12 } });
         return;
       }
     }
