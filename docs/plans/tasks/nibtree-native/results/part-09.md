@@ -59,6 +59,11 @@ it to `working` in `WaitingCommandsTests`, and fill its fields of `MainWindow.me
 - Change Shortcuts in the Shortcuts window is grey until part 53.
 - The app's name in the Shortcuts window's first group and in Help is "Nibtree Native".
 
+## Put right in part 10
+
+- `WindowChrome` named a type `WindowContextMenu` that was declared as `ContextMenu`, so the app could not compile. Found
+  by reading, as job A never ran for this part.
+
 ## Left
 
 - Recent folders on the welcome screen (part 13). Which remotes are on GitHub or have a page (parts 30, 60).
