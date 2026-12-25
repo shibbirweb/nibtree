@@ -71,6 +71,24 @@ The six window pictures of that run, beside the current app's:
 - Only macOS can prove: the size and sharpness of the pictures (the window claims two pixels for a point), and that
   colors are the same in both.
 
+## The first comparison on macOS (run 51813434464, `757b4ebe`, read by the advisor)
+
+| Scene | Light | Dark |
+|---|---|---|
+| `changes-clean` | 96.36% | 93.73% |
+| `changes-messy` | 96.40% | 93.78% |
+| `changes-messy-small` | 93.85% | 91.11% |
+| `changes-selected` | 96.67% | 96.39% |
+| `long-repository-name` | 96.26% | 96.71% |
+| `no-repository` | 98.59% | 98.67% |
+
+- Looked at three of the twelve: `changes-messy-small` dark, `changes-selected` and `long-repository-name` light. What
+  both apps show at the same place has no difference. The rest is in each scene's `missing`, or moved by it.
+- Jobs A, K, S, P, R on Linux and Windows passed on that commit. L and RM had no runner yet; both passed on `87673b19`,
+  but `NAppShell` changed after it, so L is still to be read.
+- Seen in the current app, not fixed: in a narrow Changes panel the name of a repository that is merging shrinks to one
+  letter beside its buttons, and the "Commit to" pick runs over the panel's edge.
+
 ## Decisions
 
 - The current app is its browser version with the desktop app's header: the row of menus is hidden and there is room for
