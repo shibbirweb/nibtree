@@ -74,7 +74,11 @@ final class FakeCore: CoreTransport {
     }
 
     func send(_ name: String, to target: CoreTarget) {
-        receiver?.receiveEvent(CoreEvent(name: name, json: Data("null".utf8)), for: target)
+        send(CoreEvent(name: name, json: Data("null".utf8)), to: target)
+    }
+
+    func send(_ event: CoreEvent, to target: CoreTarget) {
+        receiver?.receiveEvent(event, for: target)
     }
 
     func send(_ message: CoreMessage, channelId: UInt32) {

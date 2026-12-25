@@ -20,8 +20,9 @@ The brackets hold the state, the library part that reported it, and the part her
 - G08 (open; from part 13, 23; closed in part 5): `NToolbar` and `NRow` do not shorten a long name.
 - G09 (open; from the wiki; closed in part 10): `hideAt` and `dotAt` (narrow windows) are missing in `NStack`,
   `NToolbar` and `NDivider`.
-- G10 (open; from part 38; closed in part 4): Moving the window by `NAppHeader`, and its double click, never tried in
-  a window.
+- G10 (open; from part 38; closed in part 4): `NAppHeader` is in a real window since part 4, and a test holds the window
+  buttons in place. Left, by hand for the owner (milestone 1): moving the window by the header, its double click (once,
+  not twice: AppKit's own title bar lies over the header), and full screen.
 - G11 (open; from part 39; closed in part 10): `NAppShell`: a banner that is not an `NNotice` must round its own
   corners.
 - G12 (open; from part 20; closed in part 15): The drag ghost of `NTree` is cut off by the side panel.
@@ -54,6 +55,8 @@ The brackets hold the state, the library part that reported it, and the part her
   stack's gap.
 - G28 (open; from part 58; closed in part 68): Text a canvas draws is read by VoiceOver only where the component says
   so.
+- G29 (open; from part 4; closed in part 28): A lazy `NListRegion` (`lazy`, new in part 4) has no room between its
+  sections (`NStackMargin` counts only in the plain one), where the current app has 2 to 6 points.
 
 ## Likely bugs in the web components, copied so both match
 

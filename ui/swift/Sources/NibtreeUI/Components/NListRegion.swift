@@ -13,6 +13,8 @@ public enum NListRegionRole: String, CaseIterable, Sendable {
 ///
 /// Its children stack with no gap, each as wide as the region, which takes the room its parent has left. They are one
 /// layout, in a scroll view only once they do not fit (a scroll view is an AppKit view and costs many times the rows).
+/// `lazy`, which the web does not have, is for lists that may be long: they always scroll, and a child is made when it
+/// comes into view. Give it flat children (a heading, then its rows beside it), as what is inside a child is not lazy.
 ///
 /// Where the web passes DOM objects: give each selectable row `.id(...)` and pass the current one's as `activeId`;
 /// `focus()` and `reveal()` are on `NListRegionControl` (`control(_:)`); `onKeyDown` returns `.handled` for a key it
@@ -23,6 +25,7 @@ public struct NListRegion<Content: View>: View {
     private let busy: Bool
     private let activeId: String?
     private let paddingY: NSpacing
+    private let lazy: Bool
     private let onKeyDown: ((KeyPress) -> KeyPress.Result)?
     private let content: Content
     private var controller: NListRegionControl?
@@ -33,7 +36,7 @@ public struct NListRegion<Content: View>: View {
 
     public init(
         label: String, role: NListRegionRole = .listbox, busy: Bool = false, activeId: String? = nil,
-        paddingY: NSpacing = .none, onKeyDown: ((KeyPress) -> KeyPress.Result)? = nil,
+        paddingY: NSpacing = .none, lazy: Bool = false, onKeyDown: ((KeyPress) -> KeyPress.Result)? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.label = label
@@ -41,6 +44,7 @@ public struct NListRegion<Content: View>: View {
         self.busy = busy
         self.activeId = activeId
         self.paddingY = paddingY
+        self.lazy = lazy
         self.onKeyDown = onKeyDown
         self.content = content()
     }
@@ -81,9 +85,16 @@ public struct NListRegion<Content: View>: View {
 
     @ViewBuilder
     private func region(_ core: NListRegionCore) -> some View {
-        if scrolls {
+        if lazy || scrolls {
             ScrollViewReader { proxy in
-                ScrollView(.vertical) { rows(overflow: nil) }
+                ScrollView(.vertical) {
+                    if lazy {
+                        LazyVStack(spacing: 0) { content }
+                            .padding(.vertical, paddingY.points)
+                    } else {
+                        rows(overflow: nil)
+                    }
+                }
                     .onAppear { core.show = { rowId in proxy.scrollTo(rowId) } }
             }
         } else {

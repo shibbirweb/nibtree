@@ -9,8 +9,9 @@ import Testing
 @Suite("ListRegion")
 @MainActor
 struct ListRegionTests {
-    /// What the region's callbacks were given.
+    /// What the region's callbacks were given, and the rows it made.
     private final class Log: @unchecked Sendable {
+        var made: Set<Int> = []
         var shown: [String] = []
         var focused = 0
     }
@@ -44,6 +45,23 @@ struct ListRegionTests {
     func fills() {
         #expect(size(region(rows: 2), room: 200).height == 200)
         #expect(size(region(rows: 40), room: 200).height == 200)
+    }
+
+    @Test("a lazy region takes the height on offer and makes only the rows near it")
+    func lazy() {
+        let log = Log()
+        let region = NListRegion(label: "Rows", paddingY: .xs, lazy: true) {
+            ForEach(0..<2000, id: \.self) { index in
+                let _ = log.made.insert(index)
+                NRow { NText("row \(index)") }
+            }
+        }
+        #expect(size(region, room: 200).height == 200)
+        let host = NSHostingView(rootView: region)
+        host.frame = CGRect(x: 0, y: 0, width: 300, height: 200)
+        host.layoutSubtreeIfNeeded()
+        #expect(log.made.contains(0))
+        #expect(log.made.count < 200)
     }
 
     @Test("in a stack it gives way to what stands below it")
