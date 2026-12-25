@@ -125,6 +125,7 @@ final class NTextAreaText: NSTextView {
         isAutomaticDashSubstitutionEnabled = false
         isAutomaticTextReplacementEnabled = false
         isAutomaticSpellingCorrectionEnabled = false
+        history.tells(self, #selector(undone))
     }
 
     @available(*, unavailable)
@@ -163,6 +164,11 @@ final class NTextAreaText: NSTextView {
             string = text
             history.removeAllActions()
         }
+    }
+
+    /// As in a text field: an undo may come without `didChangeText`.
+    @objc private func undone() {
+        onInput?(string)
     }
 
     override func didChangeText() {

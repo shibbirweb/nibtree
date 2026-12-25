@@ -365,21 +365,7 @@ jobs:
         run: swift build -Xswiftc -warnings-as-errors
 
       - name: Tests
-        timeout-minutes: 25
-        run: |
-          if sh ui/swift/scripts/test-ci.sh; then
-            exit 0
-          fi
-          # Only while part 11 looks for a crash: every window test alone, as one that crashes hides the others.
-          for test in caret undo undoLook; do
-            echo "=== InputWindowTests/$test" || true
-            sh ui/swift/scripts/test-ci.sh --skip-build --filter "InputWindowTests/$test" || true
-          done
-          for test in presses escape underDialog nested dialog composing filter; do
-            echo "=== LayersTests/$test" || true
-            sh ui/swift/scripts/test-ci.sh --skip-build --filter "LayersTests/$test" || true
-          done
-          exit 1
+        run: sh ui/swift/scripts/test-ci.sh
 
       - name: Every story renders
         working-directory: ui/swift

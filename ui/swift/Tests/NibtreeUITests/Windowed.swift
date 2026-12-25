@@ -32,7 +32,6 @@ final class FrontWindow: NSWindow {
     }
 
     static func showing(_ view: some View) -> FrontWindow {
-        LastWords.listen()
         let window = FrontWindow(
             contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false

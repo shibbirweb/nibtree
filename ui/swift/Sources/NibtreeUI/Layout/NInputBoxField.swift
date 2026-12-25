@@ -83,6 +83,7 @@ final class NInputBoxField: NSTextField, NSTextFieldDelegate {
         cell?.wraps = false
         cell?.isScrollable = true
         delegate = self
+        undo.tells(self, #selector(undone))
     }
 
     @available(*, unavailable)
@@ -170,6 +171,13 @@ final class NInputBoxField: NSTextField, NSTextFieldDelegate {
         onInput?(editor.string)
     }
 
+    /// AppKit changes the text back without a word to the field.
+    @objc private func undone() {
+        if let editor = currentEditor() {
+            onInput?(editor.string)
+        }
+    }
+
     static func oneLine(_ text: String) -> String {
         String(text.map { $0.isNewline ? " " : $0 })
     }
@@ -191,6 +199,15 @@ final class NInputBoxField: NSTextField, NSTextFieldDelegate {
             return true
         }
         return key.isEnter
+    }
+}
+
+extension UndoManager {
+    /// Tells `observer` after each undo and redo.
+    func tells(_ observer: AnyObject, _ selector: Selector) {
+        for name in [Notification.Name.NSUndoManagerDidUndoChange, .NSUndoManagerDidRedoChange] {
+            NotificationCenter.default.addObserver(observer, selector: selector, name: name, object: self)
+        }
     }
 }
 
