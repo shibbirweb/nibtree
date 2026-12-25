@@ -100,5 +100,7 @@ it to `working` in `WaitingCommandsTests`, and fill its fields of `MainWindow.me
 | 51840928561 | `8498b088` | K, S | K passed: 237 tests; S failed: the step `openShortcuts` did not find the item |
 | 51841981518 | `60231e85` | K, S | passed; the pictures `shortcuts` and `shortcuts-small` looked at, light and dark |
 | 51841981601 | `60231e85` | F, W | passed |
+| 51843233794 | last commit | L | passed on macOS, G06's test too |
+| 51843233794 | last commit | A | cancelled before it ran; part 10's job A is the first to compile this part's app code |
 
-The runs of the last commit, and macOS, are on pull request 282.
+The other runs of the last commit are on pull request 282.

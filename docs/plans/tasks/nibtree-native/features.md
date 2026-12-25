@@ -66,9 +66,9 @@ Missing says what the native app does not do yet, or `none`.
 | `menus` | 9 | part done | each grey item is brought by its own part (`CommandId.waiting`); the menu bar was not tried on macOS yet |
 | `settings` | 52, 53 | open | all |
 | `settings-search` | 52, 53 | open | all |
-| `color-themes` | 6, 52, 53 | part done | the two lists and Light, Dark, System to pick from (52, 53), the header's button (10); the menu's items (9) were not tried on macOS yet |
-| `activity-bar-positions` | 10 | open | all |
-| `rounded-panels` | 10 | open | all |
+| `color-themes` | 6, 52, 53 | part done | the two lists and Light, Dark, System to pick from (52, 53); the menu's items (9) and the header's button (10) were not tried on macOS yet |
+| `activity-bar-positions` | 10 | part done | the Log (35) and the terminal (49) behind their icons, the panels of Branches, Scripts, Files, AI Agents and Notifications (37, 51, 14, 58, 12), Left sidebar in the settings (52); dragging was not tried on macOS yet |
+| `rounded-panels` | 10 | part done | the switch in the settings (52), rounded tabs (16), split editors (18) and the terminal panel (49); not looked at on macOS yet |
 | `updates` | 63 | open | all |
 | `status-bar` | 12 | open | all |
 | `notifications` | 12 | open | all |

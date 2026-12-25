@@ -125,7 +125,8 @@ struct SidePanelsTests {
         #expect(state.leftPanel == nil)
         state.resetActivityLayout()
         #expect(state.activityLayout == .usual)
-        #expect(state.panels.shown == [.files])
+        // Changes went to the right with its icon, in place of Files, and comes back alone.
+        #expect(state.panels.shown == [.changes])
         state.toggleActivityBar(.left)
         #expect(!state.isLeftBarVisible && state.isRightBarVisible)
     }
