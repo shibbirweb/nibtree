@@ -23,7 +23,7 @@
     "build": "bun --bun vite build",
     "preview": "bun --bun vite preview",
     "prepare": "bun --bun svelte-kit sync || echo ''",
-    "check": "bun --bun svelte-kit sync && bun --bun svelte-check --tsconfig ./tsconfig.json && bun --bun svelte-check --tsconfig ./ui/web/tsconfig.json",
+    "check": "bun --bun svelte-kit sync && bun --bun svelte-check --tsconfig ./tsconfig.json && bun --bun svelte-check --tsconfig ./ui/web/tsconfig.json && bun --bun tsc -p ./native/scripts/tsconfig.json",
     "test": "bun --bun vitest run",
     "test:watch": "bun --bun vitest",
     "tauri": "bunx --bun tauri",
@@ -39,8 +39,8 @@
     "ui:swift:coverage": "bun ui/swift/scripts/coverage.ts",
     "ui:swift:compare": "bun --bun ui/swift/scripts/compare.ts",
     "ui:swift:parity": "bun --bun ui/swift/scripts/parity.ts",
-    "format": "bun --bun prettier --write \"src/**/*.{ts,svelte,css}\" \"ui/**/*.{ts,svelte,css,json}\" \"scripts/**/*.ts\" \"npm/**/*.{mjs,json}\"",
-    "format:check": "bun --bun prettier --check \"src/**/*.{ts,svelte,css}\" \"ui/**/*.{ts,svelte,css,json}\" \"scripts/**/*.ts\" \"npm/**/*.{mjs,json}\""
+    "format": "bun --bun prettier --write \"src/**/*.{ts,svelte,css}\" \"ui/**/*.{ts,svelte,css,json}\" \"scripts/**/*.ts\" \"native/scripts/**/*.{ts,json}\" \"native/scenes/*.json\" \"npm/**/*.{mjs,json}\"",
+    "format:check": "bun --bun prettier --check \"src/**/*.{ts,svelte,css}\" \"ui/**/*.{ts,svelte,css,json}\" \"scripts/**/*.ts\" \"native/scripts/**/*.{ts,json}\" \"native/scenes/*.json\" \"npm/**/*.{mjs,json}\""
   },
   "license": "MIT",
   "dependencies": {

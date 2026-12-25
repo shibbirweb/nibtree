@@ -141,6 +141,27 @@ struct WorkspaceStoreTests {
         #expect(await eventually { store.repositories.isEmpty })
     }
 
+    #if os(macOS)
+    /// Linux watches a new folder a moment after it was made, so it can miss the `.git` in it (`repositoryOnDisk`).
+    @Test("a folder made together with its .git in one step, as a clone does, shows up")
+    func repositoryInOneStep() async throws {
+        let store = try makeStore()
+        defer { close(store) }
+        let folder = try await RealCore.newFolder(store.client)
+        let first = "\(folder)/first"
+        try runGit(["init", "-q", first])
+        await store.open(folderPath: folder)
+        #expect(store.repositories.map(\.name) == ["first"])
+        // The watcher is at work before the step that it must not miss.
+        #expect(try await followsFile(in: first, store))
+        try runGit(["init", "-q", "\(folder)/second é"])
+        #expect(await eventually { store.repositories.count == 2 })
+        let second = try #require(store.repositories.last)
+        #expect(second.relativePath.hasPrefix("second"))
+        #expect(await eventually { store.statuses[second.root] != nil })
+    }
+    #endif
+
     @Test("a folder that is deleted while it is open: the store says so by itself")
     func folderGone() async throws {
         let store = try makeStore()

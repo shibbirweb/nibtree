@@ -1,0 +1,17 @@
+{
+  "demo": "clean",
+  "folder": "",
+  "width": 1400,
+  "height": 880,
+  "steps": [
+    { "do": "openFolder", "folder": "apps/web" },
+    { "do": "selectFile", "repository": "", "path": "src/render.ts", "area": "unstaged" }
+  ],
+  "waitFor": "analytics.ts",
+  "missing": [
+    "the buttons at both ends of the header, and the menus of its folder, repository and branch (parts 8, 10, 27)",
+    "Hide and the commit box layout in the panel's title (parts 10, 29), the commit box under the list (part 29)",
+    "the status bar's sync, notifications, links and memory (parts 12, 30, 63, 64)",
+    "the diff of the selected file (part 31)"
+  ]
+}

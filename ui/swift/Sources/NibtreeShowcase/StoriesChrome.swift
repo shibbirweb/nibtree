@@ -67,6 +67,11 @@ extension Stories {
                     NText("2 days", tone: .dim, size: .small)
                 }
                 NRow(disabled: true) { NText("gone") }
+                NRow(size: .section, expanded: .open, mark: true) {
+                    NText("a-repository-with-a-name-longer-than-its-row", weight: .semibold, truncate: true)
+                    NBadge(count: 12, tone: .quiet, size: .large)
+                    NSpacer()
+                }
             }
             .frame(width: 300)
         },

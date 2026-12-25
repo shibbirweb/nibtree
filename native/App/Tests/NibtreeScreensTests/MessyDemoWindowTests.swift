@@ -4,7 +4,7 @@ import Testing
 
 @testable import NibtreeScreens
 
-/// A real window with the messy demo open. Its pictures are kept by CI, as `ImageRenderer` cannot draw a scroll view.
+/// A real window with the messy demo open. The pictures that CI keeps are the scenes of `native/scenes`.
 @MainActor
 @Suite(
     "Main window on the messy demo", .serialized, .timeLimit(.minutes(5)),
@@ -12,26 +12,18 @@ import Testing
 struct MessyDemoWindowTests {
     private func openWindow(_ folderPath: String, appearance: NSAppearance.Name) async throws -> MainWindow {
         let label = "demo \(UUID().uuidString)"
-        let window = MainWindow(named: "Demo", client: try AppCore.client(), windowLabel: label)
+        let window = MainWindow(
+            named: "Demo", client: try AppCore.client(), windowLabel: label, isPicture: true)
         window.appearance = NSAppearance(named: appearance)
         window.orderFrontRegardless()
         await window.store.open(folderPath: folderPath)
         return window
     }
 
-    /// Draws the window's content as it is once SwiftUI has caught up, and keeps it as a PNG file.
-    private func picture(of window: MainWindow, named name: String) async throws -> NSBitmapImageRep {
+    /// Draws the window's content as it is once SwiftUI has caught up.
+    private func picture(of window: MainWindow) async throws -> NSBitmapImageRep {
         try await Task.sleep(for: .milliseconds(700))
-        window.layoutIfNeeded()
-        let content = try #require(window.contentView)
-        let picture = try #require(content.bitmapImageRepForCachingDisplay(in: content.bounds))
-        content.cacheDisplay(in: content.bounds, to: picture)
-        if let folder = AppCore.pictures {
-            try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
-            let png = try #require(picture.representation(using: .png, properties: [:]))
-            try png.write(to: URL(fileURLWithPath: "\(folder)/\(name).png"))
-        }
-        return picture
+        return try WindowPicture.draw(window)
     }
 
     /// How many different colors the side panel shows: letters and words make many, an empty panel one or two.
@@ -54,16 +46,18 @@ struct MessyDemoWindowTests {
         defer { window.close() }
         #expect(window.store.repositories.count == 11)
         #expect(window.store.problem == nil)
-        let name = appearance == .aqua ? "light" : "dark"
-        let large = try await picture(of: window, named: "messy-demo-\(name)")
-        let scale = large.pixelsWide / Int(MainWindow.defaultSize.width)
-        #expect(panelColors(large, scale: max(1, scale)) > 10)
+        let large = try await picture(of: window)
+        #expect(large.pixelsWide == 2800)
+        #expect(large.pixelsHigh == 1760)
+        #expect(panelColors(large, scale: 2) > 10)
 
         // The longest names in the header, in the smallest window.
         let long = try #require(window.store.repositories.first { $0.name.hasPrefix("a-repository-with") })
         await window.store.setActiveRepository(root: long.root)
         window.setContentSize(MainWindow.smallestSize)
-        _ = try await picture(of: window, named: "messy-demo-\(name)-small-long-name")
+        let small = try await picture(of: window)
+        #expect(small.pixelsWide == 1920)
+        #expect(panelColors(small, scale: 2) > 10)
     }
 
     @Test("a folder without a repository, and one that is gone")
@@ -72,9 +66,9 @@ struct MessyDemoWindowTests {
         let window = try await openWindow("\(demo)/zz plain folder", appearance: .aqua)
         defer { window.close() }
         #expect(window.store.repositories.isEmpty)
-        _ = try await picture(of: window, named: "no-repository")
+        #expect(panelColors(try await picture(of: window), scale: 2) > 2)
         await window.store.open(folderPath: "\(demo)/gone")
         #expect(window.store.problem?.title == "Could not open gone")
-        _ = try await picture(of: window, named: "folder-gone")
+        #expect(panelColors(try await picture(of: window), scale: 2) > 2)
     }
 }

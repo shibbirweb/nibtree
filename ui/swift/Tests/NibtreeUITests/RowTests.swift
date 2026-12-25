@@ -39,4 +39,25 @@ struct RowTests {
         #expect(look(.section, line: true).height(content: 0, lineOutside: true) == GMRowTokens.sectionHeight + 1)
         #expect(look(.list).height(content: 16, lineOutside: true) == GMRowTokens.listHeight)
     }
+
+    private func widths(_ natural: [CGFloat], grows: [Bool], shortens: [Bool], room: CGFloat) -> [CGFloat] {
+        NRowLayout.widths(natural: natural, grows: grows, shortens: shortens, room: room)
+    }
+
+    @Test("a long name gives way to the rest of the row, two of them in proportion to their widths")
+    func shortens() {
+        #expect(widths([200, 20, 0], grows: [false, false, true], shortens: [true, false, false], room: 120)
+            == [100, 20, 0])
+        #expect(widths([200, 100], grows: [false, false], shortens: [true, true], room: 150) == [100, 50])
+        #expect(widths([200, 20], grows: [false, false], shortens: [true, false], room: 10) == [0, 20])
+    }
+
+    @Test("with room for everything only growing content gets wider, and whole words never get narrower")
+    func keepsWidths() {
+        #expect(widths([50, 20, 0], grows: [false, false, true], shortens: [true, false, false], room: 100)
+            == [50, 20, 30])
+        #expect(widths([50, 20], grows: [false, false], shortens: [true, false], room: 100) == [50, 20])
+        #expect(widths([200, 20], grows: [false, false], shortens: [false, false], room: 100) == [200, 20])
+        #expect(widths([], grows: [], shortens: [], room: 100).isEmpty)
+    }
 }

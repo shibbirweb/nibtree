@@ -9,15 +9,23 @@ public final class MainWindow: NSWindow {
     public static let smallestSize = NSSize(width: 960, height: 600)
 
     public let store: WorkspaceStore
+    public let changes = ChangesStore()
     private let client: CoreClient
     private let windowLabel: String
-    private let chrome = WindowChrome()
+    private let chrome: WindowChrome
+    private let isPicture: Bool
     private var buttons: WindowButtons?
 
-    /// `windowLabel` is the window's name in the core.
-    public init(named windowTitle: String, client: CoreClient, windowLabel: String = CoreClient.mainWindow) {
+    /// `windowLabel` is the window's name in the core. `isPicture` is for a window that is drawn into a picture: two
+    /// pixels for each point whatever the screen has, and nothing moves in it.
+    public init(
+        named windowTitle: String, client: CoreClient, windowLabel: String = CoreClient.mainWindow,
+        isPicture: Bool = false
+    ) {
         self.client = client
         self.windowLabel = windowLabel
+        self.isPicture = isPicture
+        chrome = WindowChrome(isStill: isPicture)
         store = WorkspaceStore(client: client, windowLabel: windowLabel)
         super.init(
             contentRect: NSRect(origin: .zero, size: Self.defaultSize),
@@ -28,7 +36,7 @@ public final class MainWindow: NSWindow {
         titlebarAppearsTransparent = true
         // Swift owns the window: AppKit must not release it a second time when it closes.
         isReleasedWhenClosed = false
-        let screen = MainScreen(store: store, chrome: chrome) { [weak self] in
+        let screen = MainScreen(store: store, changes: changes, chrome: chrome) { [weak self] in
             self?.chooseFolder(nil)
         }
         let hostingView = NSHostingView(rootView: screen)
@@ -45,6 +53,11 @@ public final class MainWindow: NSWindow {
         }
         NotificationCenter.default.addObserver(
             self, selector: #selector(becameActive(_:)), name: NSWindow.didBecomeKeyNotification, object: self)
+    }
+
+    /// A CI machine's screen has one pixel for each point, and views draw as sharply as their window says.
+    public override var backingScaleFactor: CGFloat {
+        isPicture ? WindowPicture.scale : super.backingScaleFactor
     }
 
     /// File > Open Folder...

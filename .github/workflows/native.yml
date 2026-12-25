@@ -26,6 +26,7 @@ jobs:
     outputs:
       library: ${{ steps.folders.outputs.library }}
       rust: ${{ steps.folders.outputs.rust }}
+      pictures: ${{ steps.folders.outputs.pictures }}
     steps:
       # A pull request is checked out as its merge commit, whose first parent is the base branch.
       - uses: actions/checkout@v4
@@ -41,11 +42,12 @@ jobs:
           echo "$files"
           # A run started by hand checks everything.
           touched() {
-            if [ "$EVENT" != "pull_request" ] || grep -q "^$1/" <<< "$files"; then echo true; else echo false; fi
+            if [ "$EVENT" != "pull_request" ] || grep -qE "^($1)/" <<< "$files"; then echo true; else echo false; fi
           }
           {
             echo "library=$(touched ui/swift)"
             echo "rust=$(touched src-tauri)"
+            echo "pictures=$(touched 'native/scenes|native/scripts|scripts|src|ui/web')"
           } | tee -a "$GITHUB_OUTPUT"
 
   kit:
@@ -118,10 +120,10 @@ jobs:
           flags="$(sh native/scripts/core.sh)"
           echo "CORE_FLAGS=$flags" | tee -a "$GITHUB_ENV"
 
-      - name: Make the messy demo
+      - name: Make the demos
         run: |
-          sh native/scripts/make-messy-demo.sh "$RUNNER_TEMP/messy demo"
-          echo "NIBTREE_MESSY_DEMO=$RUNNER_TEMP/messy demo" | tee -a "$GITHUB_ENV"
+          sh native/scripts/make-demos.sh "$RUNNER_TEMP/demos"
+          echo "NIBTREE_MESSY_DEMO=$RUNNER_TEMP/demos/messy demo" | tee -a "$GITHUB_ENV"
 
       # The kit again: on macOS the same code uses another Foundation.
       - name: Build and test the kit
@@ -141,11 +143,20 @@ jobs:
       - name: Tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         working-directory: native/App
-        env:
-          NIBTREE_PICTURES: ${{ runner.temp }}/pictures
         run: swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
 
-      # The main window with the messy demo, light and dark, drawn by the tests.
+      # Every scene of native/scenes, light and dark, by the app itself. Job P puts the current app beside them.
+      - name: Draw the scenes
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 10
+        env:
+          TZ: UTC
+          GIT_CONFIG_NOSYSTEM: 1
+        run: |
+          bin="$(swift build --package-path native/App --show-bin-path $CORE_FLAGS)"
+          HOME="$(mktemp -d)" "$bin/NibtreeNative" --pictures native/scenes "$RUNNER_TEMP/demos" \
+            "$RUNNER_TEMP/pictures"
+
       - name: Keep the window pictures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -202,6 +213,122 @@ jobs:
           path: native/build/nibtree-native.zip
           retention-days: 14
           if-no-files-found: error
+
+  # The scenes in the current app, on Linux: it proves that their steps and texts are right, on drafts too, without a
+  # macOS runner. Its fonts are others, so these pictures are not compared with the native ones.
+  scenes:
+    name: Scenes of the current app
+    needs: changes
+    if: needs.changes.outputs.pictures == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Linux libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev pkg-config
+
+      - name: Build the current app for a browser
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+          cargo build --locked --manifest-path src-tauri/Cargo.toml -p nibtree-browser
+
+      - name: Draw the scenes
+        run: |
+          bunx --bun playwright install --with-deps webkit
+          sh native/scripts/make-demos.sh "$RUNNER_TEMP/demos"
+          bun native/scripts/pictures.ts web "$RUNNER_TEMP/demos" "$RUNNER_TEMP/web"
+
+      # With itself, so every match is 100%: the report is tried here too.
+      - name: Make the report
+        run: bun native/scripts/pictures.ts compare "$RUNNER_TEMP/web" "$RUNNER_TEMP/web" "$RUNNER_TEMP/report"
+
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: current-app-scenes-linux
+          path: ${{ runner.temp }}/web
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Both apps side by side. Give the pull request the label before it is marked ready: a label alone starts no run.
+  pictures:
+    name: Screen pictures (both apps)
+    needs: app
+    if: >-
+      !cancelled() && github.event.pull_request.draft == false
+      && contains(github.event.pull_request.labels.*.name, 'native-pictures')
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: The native pictures of this run
+        uses: actions/download-artifact@v4
+        with:
+          name: nibtree-native-window
+          path: ${{ runner.temp }}/native
+
+      # They change only with the current app, the demos, the scenes and the scripts that draw them.
+      - name: The current app's pictures, when they were drawn before
+        id: web
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/web
+          key: >-
+            native-web-pictures-${{ hashFiles('src/**', 'ui/web/src/**', 'native/scenes/**', 'native/scripts/**',
+            'scripts/make-*.sh', 'scripts/ui-test/server.ts', 'bun.lock') }}
+
+      - name: Install
+        run: |
+          bun install --frozen-lockfile
+          bunx --bun playwright install webkit
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.web.outputs.cache-hit != 'true'
+
+      - uses: Swatinem/rust-cache@v2
+        if: steps.web.outputs.cache-hit != 'true'
+        with:
+          workspaces: src-tauri
+
+      - name: Draw the current app
+        if: steps.web.outputs.cache-hit != 'true'
+        run: |
+          bun run build
+          cargo build --locked --manifest-path src-tauri/Cargo.toml -p nibtree-browser
+          sh native/scripts/make-demos.sh "$RUNNER_TEMP/demos"
+          bun native/scripts/pictures.ts web "$RUNNER_TEMP/demos" "$RUNNER_TEMP/web"
+
+      - name: Compare
+        run: bun native/scripts/pictures.ts compare "$RUNNER_TEMP/native" "$RUNNER_TEMP/web" "$RUNNER_TEMP/report"
+
+      - name: Keep the page
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-screen-pictures
+          path: ${{ runner.temp }}/report
+          retention-days: 14
+          if-no-files-found: ignore
 
   # A pull request into develop runs the library and the Rust core in ci.yml, with the full match.
   library:
