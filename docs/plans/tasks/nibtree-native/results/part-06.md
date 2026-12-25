@@ -24,6 +24,7 @@ job L. A and L run on macOS, which this part did not wait for.
 - [ ] Other themes and fonts beside the current app, light and dark: scenes `theme-other` and `fonts-other`.
 - [ ] Lines at the edges, a hover and a selected row in High Contrast Dark: not checked. The row and the lines are in
   `theme-other-dark`; no scene can hover, so that is by hand.
+- [x] The current app itself with other themes and with a font size of 16: scenes, two of the four pictures looked at.
 - [ ] macOS changes between light and dark while the app runs: not checked, by hand.
 
 ## Done
@@ -85,4 +86,11 @@ buttons.", is right, and part 6's "interface scale" does not exist.
 
 ## CI runs
 
-See the end of this file's history and pull request.
+| Run | Commit | Job | Result |
+|---|---|---|---|
+| 51823328700 | `53ae7fb5`, draft | K, S | passed: 129 kit tests, 16 pictures of the current app |
+| 51823328750 | `53ae7fb5`, draft | F, W | passed |
+| 51813434464 | part 5, `757b4ebe` | L | passed: its change of `NAppShell` broke nothing. RM had no runner yet |
+
+After it only the scene `theme-other` changed, so that its selected row is on the screen. The runs of the last commit,
+and macOS, are on pull request 279.
