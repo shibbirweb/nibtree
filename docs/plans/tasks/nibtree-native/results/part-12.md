@@ -38,8 +38,12 @@ Status bar:
 - [ ] Order, words, colors and room of the items: not checked, scenes (all).
 
 For every screen: long text (scenes `toasts`, `dialog-confirm`), empty (`notifications-empty`), several repositories
-(`repository-picker`), light and dark (every scene), non-ASCII text (kit): drawn by the current app; the native side is
-not drawn yet. A small window with a question open: not checked, by hand.
+(`repository-picker`), light and dark (every scene), non-ASCII text (kit, `repository-picker`): drawn by the current
+app on Linux (job S) and looked at; the native side is not drawn yet, so nothing is compared. A small window with a
+question open: not checked, by hand.
+
+Compared with the current app's source: the labels Do Not Disturb, Clear All and Select a Repository are the same, and
+so are the keys Escape (cancels), Return (confirms) and Cmd+Return (submits).
 
 ## Done
 
@@ -71,6 +75,8 @@ not drawn yet. A small window with a question open: not checked, by hand.
 - With Auto, a repository picked in the header stays until the screen shows another one. There it also goes back when
   the list of repositories changes.
 - "Could not open the browser" shows the address, as macOS gives no reason.
+- The current app writes two spaces between the parts of a repository's line in the picker, and its page shows one. One
+  is written here, as the native text would show both.
 - Buttons take no keyboard focus, so Return confirms wherever Tab went, and Space does nothing. In the web, Return on a
   focused Cancel cancels.
 
@@ -85,6 +91,8 @@ not drawn yet. A small window with a question open: not checked, by hand.
 
 - `WindowDialogs` is in the kit, not in the app as the Code section has it: it needs no SwiftUI, and there Linux tests
   the line and that every question is answered. Its name is the same.
+- The status bar's sync is dimmed while git works or a merge is stopped, as the current app's picture shows. The other
+  items without an action are not dimmed.
 - `ScreenContent` has the kinds of tabs as cases. The web reads them from a tab's path; part 16 gives them.
 - The current app's messages and questions in a scene come from its own stores, found among the modules that the page
   has loaded (`webMessages.ts`): `src/` has no door for it, and a real failed push would have other words each time.
@@ -100,3 +108,14 @@ not drawn yet. A small window with a question open: not checked, by hand.
 ## Open questions
 
 - None.
+
+## CI runs
+
+| Run | Commit | Job | Result |
+|---|---|---|---|
+| 51866487266 | `feat` commit | K | a test did not compile, fixed |
+| 51866487266 | `feat` commit | S | passed: the current app draws the six new scenes too |
+| 51867403120 | `fix` commit | K | passed: 309 tests in 50 suites |
+
+The run of the last commit is on pull request 285. Nothing of `native/App` and `ui/swift` has been compiled when this
+part ended: jobs A, L and P wait for a macOS runner. Whoever reads them starts with the window and library lines above.

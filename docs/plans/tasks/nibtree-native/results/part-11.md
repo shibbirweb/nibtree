@@ -94,6 +94,7 @@ From the showcase (`bun run ui:swift`), stories Input, Popover, Dialog, PickList
 | 51854793873 | `f49cef2b` | L | shown as passed, but its tests had crashed; the 155 scenarios did match |
 | 51859630170 | `8adb786b` | L | 756 of 758 passed; undo did not reach the binding, a real bug, fixed |
 
-The run of the last commit (`41682ad7`) is on pull request 284, run 51861558887: C, K, F, W and L passed. Its job A was
-still waiting for a runner when the part was merged, and still was during part 12, so P had not started either. Both
-passed on `f49cef2b`; whoever reads that run next writes here what it says.
+The run of the last commit (`41682ad7`) is on pull request 284, run 51861558887: C, K, F, W and L passed. Job A was
+dropped with "not acquired by Runner" on 2026-12-25 at 23:45 UTC, so it never ran on that commit. GitHub does not restart
+it while job P of the same run still waits: `gh run rerun 51861558887 --failed` once P has ended. Both had passed on
+`f49cef2b`, and job A of part 12's pull request 285 builds and tests the same code.

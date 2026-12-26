@@ -82,7 +82,8 @@ struct WindowMessagesTests {
         messages.runAction(second)
         #expect(heard.runs == 2)
         #expect(messages.toasts.items.isEmpty)
-        #expect(messages.notifications.list.entries.allSatisfy { !messages.notifications.offersAction($0) })
+        let offered = messages.notifications.list.entries.filter { messages.notifications.offersAction($0) }
+        #expect(offered.isEmpty)
     }
 
     @Test("Do Not Disturb lets only errors pop up, and the menu checks it")
