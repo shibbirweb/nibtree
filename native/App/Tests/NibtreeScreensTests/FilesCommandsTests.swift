@@ -140,8 +140,8 @@ struct FilesCommandsTests {
         let copy = #selector(NSText.copy(_:))
         try await wait { target(of: copy, in: window) != nil }
         for (action, mode) in [(copy, FileClipboard.Mode.copy), (#selector(NSText.cut(_:)), .cut)] {
-            let target = try #require(target(of: action, in: window))
-            _ = target.perform(action, with: nil)
+            let hearer = try #require(target(of: action, in: window))
+            _ = hearer.perform(action, with: nil)
             try await wait { files.clipboard.mode == mode }
         }
         #expect(target(of: #selector(NSText.paste(_:)), in: window) != nil)

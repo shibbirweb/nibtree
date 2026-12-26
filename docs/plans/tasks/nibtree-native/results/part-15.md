@@ -5,7 +5,7 @@
 "Kit" is a test of `native/Kit` (job K, Linux), "real core" one of them with the Rust core in a folder of its own or on a
 copy of the messy demo, "Rust" one of `src-tauri` (job R). "Window" is a test with a real window in `native/App` (job A),
 "library" one of `ui/swift` (job L) and "scene" a picture of both apps (jobs A, S and P). **Every line that says window,
-library or scene waits for macOS**: see "Not checked on macOS yet".
+library or scene waits for macOS** unless it is ticked: see "Not checked on macOS yet".
 
 Names and new entries:
 
@@ -65,8 +65,8 @@ Edge cases:
 - [x] 3000 rows cut, moved and forgotten: kit.
 - [x] Names in every script, emoji, quotes, a repository in a repository: real core, on a copy of the messy demo.
 - [x] After a write everything is read once, by the watcher or, without it, after a moment: kit.
-- [ ] A file that Finder wrote with "é" as two characters has its color, untracked and staged: real core, a test that only
-  macOS runs. The rule is tested in the kit on Linux.
+- [x] A file that Finder wrote with "é" as two characters has its color, untracked and staged: real core on macOS, and
+  the rule in the kit on Linux.
 - [ ] A small window, light and dark: scenes, not checked on macOS.
 
 Compared with the current app's source: the labels "New File...", "Move to Trash" and "Remove Folder from Workspace", and
@@ -141,19 +141,19 @@ the keys Cmd+D, F2 and Cmd+Backspace, are the same.
 | 51952060852 | `8c5a356d` | F | the page `Commands-App-and-Tools.md` had more than 1200 words, fixed |
 | 51953008053 | `0ca837bc` | F, W | passed |
 | 51953008019 | `0ca837bc` | K, R (Linux, Windows), S | passed; pictures of `files-menu` and `files-cut` looked at again |
+| 51954527250 | `22c552fc` | F, W | passed |
+| 51954528776 | `22c552fc` | K, R (Linux, Windows), S | passed |
+| 51954528776 | `22c552fc` | A | on macOS the 437 kit tests passed, and the app and the library compiled; one line of `FilesCommandsTests` did not, fixed, so the window tests and scenes did not run |
 
-The commit after `0ca837bc` changes only this file and a helper of a window test, which only macOS compiles.
+The commit after `22c552fc` changes only this file and that test.
 
 ## Not checked on macOS yet
 
-No macOS job has compiled this part. Its run is queued with the last commit. Only it can prove:
+The kit is proven there, with `finderNames`, the real Trash and part 14's corrected test `links()`. The run of the last
+commit is queued. Only it can prove:
 
-- That `native/App` and `ui/swift` compile. The riskiest places: `FinderDrop` (a `DropDelegate`), the long call of `NTree`
-  in `FilesPanel`, and `NTreeGhostMark`.
 - `FilesCommandsTests`: the menus in a window, and Edit > Cut, Copy and Paste reaching the tree through `onCommand`. If
   that test finds no target, SwiftUI gave the tree no keyboard in a window that is not in front; try it by hand first.
-- `TreeGhostTests`: the label of a drag beside a panel that clips (G12).
-- `finderNames` in `RealFileOpsTests`: a decomposed name has its color. `trash` uses the real Trash of the runner.
-- The five new scenes beside the current app's, light and dark (job P), and that `NTree` still matches (job L).
-- From part 14: the corrected kit test `links()`. Its last commit `c5f71f49` got no macOS run, as all its macOS jobs were
-  skipped or cancelled.
+- `TreeGhostTests`: the label of a drag beside a panel that clips (G12), and that `NTree` still matches (job L).
+- The five new scenes beside the current app's, light and dark (jobs A and P).
+- The Rust tests on macOS (job RM), with the one of `file_copy_in`.
