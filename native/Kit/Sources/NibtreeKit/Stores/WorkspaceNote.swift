@@ -1,8 +1,6 @@
-/// Something that went well, or that is good to know: a toast in the current app.
+/// Something to tell: a toast and a line in the Notifications panel.
 public struct WorkspaceNote: Hashable, Sendable {
-    public enum Kind: Sendable {
-        case info, success
-    }
+    public typealias Kind = NotificationKind
 
     public let kind: Kind
     public let title: String
@@ -19,7 +17,7 @@ public struct WorkspaceNote: Hashable, Sendable {
 }
 
 extension WorkspaceStore {
-    /// The one place for what only informs. Nothing shows it until there are toasts (part 12): `onNote` is theirs.
+    /// The one place for what is told. `onNote` is the window's.
     func tell(_ note: WorkspaceNote) {
         onNote(note)
     }

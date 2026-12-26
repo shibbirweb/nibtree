@@ -81,6 +81,11 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
 - `{"do": "activate", "repository": "packages/ui"}`, by its path in its workspace folder.
 - `{"do": "openMenu", "menu": "repository"}`, or `workspace`: the header's menu, open in the picture.
 - `{"do": "openShortcuts"}`: Help > Keyboard Shortcuts.
+- `{"do": "notify", "kind": "error", "title": "Could not push main", "detail": "...", "source": "web",
+  "minutesAgo": 2}`: a message; a toast stays in the picture. `detail`, `source` and `minutesAgo` may be left out.
+- `{"do": "confirm", "title": "...", "message": "...", "confirmLabel": "Discard", "danger": true}`: a question, open in
+  the picture; `prompt` is one with a text to type (`ScenePrompt`).
+- `{"do": "pickRepository"}`: the status bar's list of repositories.
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
 `webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a

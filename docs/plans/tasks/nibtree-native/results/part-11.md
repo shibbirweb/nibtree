@@ -26,8 +26,8 @@
 - [ ] VoiceOver reads a new toast: rule for the words and for when; hearing it: by hand.
 - [ ] Accents by holding a key, and the emoji panel at the caret: by hand, no test can hold a key.
 - [ ] Double click selects the word: by hand.
-- [x] The scenes of the app are drawn on both sides: job P, 90 to 99 % as they are not finished; the numbers of before
-  this part were not at hand to compare.
+- [x] The scenes of the app are drawn on both sides: job P, 90 to 99 % as they are not finished. Compared with the
+  numbers of before this part: 33 of 34 are equal, one is 0.01 points better (corrected in part 12).
 - [ ] A click in a field that was used and left: by hand. AppKit follows the pointer in a loop of its own then, which no
   test can run without an app.
 
@@ -94,4 +94,7 @@ From the showcase (`bun run ui:swift`), stories Input, Popover, Dialog, PickList
 | 51854793873 | `f49cef2b` | L | shown as passed, but its tests had crashed; the 155 scenarios did match |
 | 51859630170 | `8adb786b` | L | 756 of 758 passed; undo did not reach the binding, a real bug, fixed |
 
-The run of the last commit is on pull request 284.
+The run of the last commit (`41682ad7`) is on pull request 284, run 51861558887: C, K, F, W and L passed. Job A was
+dropped with "not acquired by Runner" on 2026-12-25 at 23:45 UTC, so it never ran on that commit. GitHub does not restart
+it while job P of the same run still waits: `gh run rerun 51861558887 --failed` once P has ended. Both had passed on
+`f49cef2b`, and job A of part 12's pull request 285 builds and tests the same code.

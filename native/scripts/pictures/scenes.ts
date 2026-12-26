@@ -10,6 +10,7 @@ const DEMOS = ["clean", "messy"] as const;
 const AREAS = ["staged", "unstaged"] as const;
 const MENUS = ["workspace", "repository"] as const;
 const GROUPS = ["clean", "conflicts", "staged", "unstaged"] as const;
+const KINDS = ["info", "success", "warning", "error"] as const;
 
 type Area = (typeof AREAS)[number];
 export type HeaderMenu = (typeof MENUS)[number];
@@ -28,7 +29,43 @@ export type SceneStep =
   | { do: "selectFile"; repository: string; path: string; area: Area }
   /** `group` alone is `clean`, the repositories without changes; `repository` alone is all of it. */
   | { do: "fold"; repository: string | null; group: FoldGroup | null }
-  | { do: "resize"; width: number; height: number };
+  | { do: "resize"; width: number; height: number }
+  | NotifyStep
+  | ConfirmStep
+  | PromptStep
+  /** The status bar's list of repositories, which stays open in the picture. */
+  | { do: "pickRepository" };
+
+/** A message, as a toast that stays or in the Notifications panel. */
+export interface NotifyStep {
+  do: "notify";
+  kind: (typeof KINDS)[number];
+  title: string;
+  detail: string | null;
+  source: string | null;
+  /** How long ago it came. */
+  minutesAgo: number;
+}
+
+/** A question that stays open in the picture. */
+export interface ConfirmStep {
+  do: "confirm";
+  title: string;
+  message: string;
+  confirmLabel: string;
+  danger: boolean;
+}
+
+export interface PromptStep {
+  do: "prompt";
+  title: string;
+  label: string;
+  initial: string;
+  confirmLabel: string;
+  /** The label of the second field and of the box, which is checked. */
+  secondLabel: string;
+  checkbox: string;
+}
 
 export interface Scene {
   name: string;
@@ -78,6 +115,15 @@ class Fields {
     return typeof value === "number" && Number.isInteger(value) && value > 0
       ? value
       : this.fail(`needs a whole number "${key}"`);
+  }
+
+  optionalText(key: string): string | null {
+    return this.data[key] === undefined ? null : this.text(key);
+  }
+
+  flag(key: string): boolean {
+    const value = this.data[key];
+    return typeof value === "boolean" ? value : this.fail(`needs true or false for "${key}"`);
   }
 
   list(key: string): unknown[] {
@@ -134,6 +180,42 @@ function parseStep(place: string, value: unknown): SceneStep {
       const step = fields("width", "height");
       return { do: "resize", width: step.size("width"), height: step.size("height") };
     }
+    case "notify": {
+      const step = fields("kind", "title", "detail", "source", "minutesAgo");
+      return {
+        do: "notify",
+        kind: step.oneOf("kind", KINDS),
+        title: step.text("title"),
+        detail: step.optionalText("detail"),
+        source: step.optionalText("source"),
+        minutesAgo: data.minutesAgo === undefined ? 0 : step.size("minutesAgo"),
+      };
+    }
+    case "confirm": {
+      const step = fields("title", "message", "confirmLabel", "danger");
+      return {
+        do: "confirm",
+        title: step.text("title"),
+        message: step.text("message"),
+        confirmLabel: step.text("confirmLabel"),
+        danger: step.flag("danger"),
+      };
+    }
+    case "prompt": {
+      const step = fields("title", "label", "initial", "confirmLabel", "secondLabel", "checkbox");
+      return {
+        do: "prompt",
+        title: step.text("title"),
+        label: step.text("label"),
+        initial: step.text("initial"),
+        confirmLabel: step.text("confirmLabel"),
+        secondLabel: step.text("secondLabel"),
+        checkbox: step.text("checkbox"),
+      };
+    }
+    case "pickRepository":
+      fields();
+      return { do: "pickRepository" };
     default:
       throw new Error(`${place} has no step called "${String(data.do)}"`);
   }

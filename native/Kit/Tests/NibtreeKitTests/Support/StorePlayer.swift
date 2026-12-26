@@ -20,6 +20,8 @@ final class StorePlayer {
     /// What each `write_workspace_file` wrote: the file, then its folders.
     var written: [[String]] = []
     var canWrite = true
+    /// What `get_status` fails with; nil answers it.
+    var statusFailure: String?
     private var playing: Task<Void, Never>?
 
     init(holds: Bool = true) throws {
@@ -83,6 +85,9 @@ final class StorePlayer {
             answer(call, Refs(local: [], remote: [], tags: [], remotes: [argument("repoPath", of: call)]))
         case "get_status" where holds:
             held.append(call)
+        case "get_status" where statusFailure != nil:
+            let reason = statusFailure ?? ""
+            core.fail(call, #"{"kind":"command","message":"\#(reason)"}"#)
         case "get_status":
             answerStatus(call, files: 0)
         default:

@@ -14,6 +14,8 @@ public struct NInput: View {
     private let look: NInputLook
     private let autofocus: Bool
     private var onKey: ((NInputKey) -> Bool)?
+    /// What is selected when it first gets the keyboard without a press.
+    private var start = NInputStart.all
     @State private var use = NInputUse()
 
     public init(
@@ -30,6 +32,14 @@ public struct NInput: View {
     func keys(_ onKey: @escaping (NInputKey) -> Bool) -> NInput {
         var input = self
         input.onKey = onKey
+        return input
+    }
+
+    /// Selects a part of the text (UTF-16 units), not all of it, when a dialog or Tab first gives it the keyboard: a
+    /// file's name without its extension.
+    public func selecting(_ part: Range<Int>?) -> NInput {
+        var input = self
+        input.start = part.map { .range($0) } ?? .all
         return input
     }
 
@@ -52,7 +62,7 @@ public struct NInput: View {
         // `width: 100%` fills a column even where the column keeps its children at their own width.
         .layoutValue(key: NStackAlignSelf.self, value: look.width == .fill ? .stretch : nil)
         .opacity(look.disabled ? NInputLook.disabledOpacity : 1)
-        .modifier(NInputRest(isUsed: hand != nil, isEnabled: !look.disabled) { $use.take($0) })
-        .modifier(NInputAutofocus(isOn: autofocus && !look.disabled) { $use.take(.all) })
+        .modifier(NInputRest(isUsed: hand != nil, isEnabled: !look.disabled) { $use.take($0 == .all ? start : $0) })
+        .modifier(NInputAutofocus(isOn: autofocus && !look.disabled) { $use.take(start) })
     }
 }

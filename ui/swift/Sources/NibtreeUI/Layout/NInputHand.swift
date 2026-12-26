@@ -7,6 +7,8 @@ enum NInputStart: Equatable {
     case end
     /// The first UTF-16 units selected: a file's name up to its extension.
     case first(Int)
+    /// These UTF-16 units selected.
+    case range(Range<Int>)
     /// A press and where the pointer is now, from the top left of the field's box: the caret is at the pointer, and a
     /// drag selects.
     case points(from: CGPoint, to: CGPoint)
@@ -136,6 +138,9 @@ final class NInputHand {
             editor.scrollRangeToVisible(NSRange(location: length, length: 0))
         case .first(let count):
             editor.setSelectedRange(NSRange(location: 0, length: min(count, length)))
+        case .range(let range):
+            let part = range.clamped(to: 0..<length)
+            editor.setSelectedRange(NSRange(location: part.lowerBound, length: part.count))
         case .points(let from, let to):
             let (one, other) = (index(at: from, in: editor), index(at: to, in: editor))
             editor.setSelectedRange(NSRange(location: min(one, other), length: abs(other - one)))

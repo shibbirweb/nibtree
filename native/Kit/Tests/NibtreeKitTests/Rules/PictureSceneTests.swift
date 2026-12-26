@@ -23,7 +23,7 @@ struct PictureSceneTests {
             {"do": "fold", "repository": "apps/api", "group": "unstaged"},
             {"do": "resize", "width": 960, "height": 600},
             {"do": "openFolders", "folders": ["apps", ""]}, {"do": "activate", "repository": "apps/api"},
-            {"do": "openMenu", "menu": "repository"}, {"do": "openShortcuts"}
+            {"do": "openMenu", "menu": "repository"}, {"do": "openShortcuts"}, {"do": "pickRepository"}
             """)
         #expect(
             scene.steps == [
@@ -32,10 +32,34 @@ struct PictureSceneTests {
                 .fold(.cleanRepositories), .fold(.repository("apps/api")),
                 .fold(.group(.unstaged, repository: "apps/api")), .resize(width: 960, height: 600),
                 .openFolders(["apps", ""]), .activate("apps/api"), .openMenu(.repository),
-                .openShortcuts,
+                .openShortcuts, .pickRepository,
             ])
         #expect(scene.demo.folderName == "messy demo")
         #expect(scene.missing == ["the log"])
+    }
+
+    @Test("reads messages and questions")
+    func messages() throws {
+        let scene = try scene(
+            """
+            {"do": "notify", "kind": "error", "title": "Could not push main", "source": "web", "minutesAgo": 2},
+            {"do": "confirm", "title": "Discard?", "message": "Gone", "confirmLabel": "Discard", "danger": true},
+            {"do": "prompt", "title": "New Tag", "label": "Name", "initial": "v1", "confirmLabel": "Create",
+             "secondLabel": "Message", "checkbox": "Push"}
+            """)
+        guard scene.steps.count == 3, case .notify(let note) = scene.steps[0],
+            case .confirm(let confirm) = scene.steps[1], case .prompt(let prompt) = scene.steps[2]
+        else {
+            Issue.record("Other steps: \(scene.steps)")
+            return
+        }
+        #expect(note.kind == .error)
+        #expect(note.source == "web")
+        #expect(note.detail == nil)
+        #expect(note.minutesAgo == 2)
+        #expect(confirm.question.isDanger)
+        #expect(confirm.question.confirmLabel == "Discard")
+        #expect(prompt.question.draft == PromptAnswer(text: "v1", isChecked: true))
     }
 
     @Test(

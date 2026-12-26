@@ -16,17 +16,19 @@ extension WorkspaceStore {
             return false
         }
         guard !file.folders.isEmpty else {
+            if !file.missing.isEmpty {
+                report(Self.missingProblem(file.missing))
+            }
             report(
                 WorkspaceProblem(
                     source: .opening(path: filePath), title: "The workspace file lists no folders that exist",
-                    detail: file.missing.joined(separator: "\n")))
+                    detail: ""))
             return false
         }
         return await open(
             folderPaths: file.folders, workspaceFile: filePath, missing: file.missing, isOwn: isOwn, as: opening)
     }
 
-    /// In the banner for now: nobody would hear of it before there are toasts (part 12).
     static func missingProblem(_ missing: [String]) -> WorkspaceProblem {
         let title = missing.count == 1 ? "1 folder was not found" : "\(missing.count) folders were not found"
         return WorkspaceProblem(source: .missingFolders, title: title, detail: missing.joined(separator: "\n"))

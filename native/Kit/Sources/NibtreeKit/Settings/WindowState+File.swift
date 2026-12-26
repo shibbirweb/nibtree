@@ -72,6 +72,7 @@ extension WindowState {
             "lastRunVersion": Self.text(lastRunVersion),
             "skippedVersion": Self.text(skippedVersion),
             "activeRepos": .object(activeRepositories.mapValues(JSONValue.string)),
+            "activeRepoAuto": .bool(followsOpenTab),
             "scriptNodeVersions": .object(scriptNodeVersions.mapValues(JSONValue.string)),
             "recentCommands": .texts(recentCommands),
         ]

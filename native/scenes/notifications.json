@@ -1,0 +1,52 @@
+{
+  "demo": "messy",
+  "folder": "",
+  "width": 1400,
+  "height": 880,
+  "layout": {
+    "explorerOpen": true,
+    "rightPanel": "notifications"
+  },
+  "steps": [
+    {
+      "do": "notify",
+      "kind": "info",
+      "title": "Fetched origin: nothing new",
+      "source": "web",
+      "minutesAgo": 190
+    },
+    {
+      "do": "notify",
+      "kind": "success",
+      "title": "Pulled origin/main into main",
+      "detail": "origin/main: 7eba1a2..fc63817\nFast-forward\n1 file changed, 1 insertion(+)",
+      "source": "api",
+      "minutesAgo": 25
+    },
+    {
+      "do": "notify",
+      "kind": "warning",
+      "title": "Could not keep unsaved changes",
+      "detail": "The disk is full",
+      "minutesAgo": 7
+    },
+    {
+      "do": "notify",
+      "kind": "error",
+      "title": "Could not push main",
+      "detail": "To github.com:acme/storefront.git\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to 'github.com:acme/storefront.git'\nhint: line 1 of what git says about the refs of the remote\nhint: line 2 of what git says about the refs of the remote\nhint: line 3 of what git says about the refs of the remote\nhint: line 4 of what git says about the refs of the remote\nhint: line 5 of what git says about the refs of the remote\nhint: line 6 of what git says about the refs of the remote\nhint: line 7 of what git says about the refs of the remote\nhint: line 8 of what git says about the refs of the remote\nhint: line 9 of what git says about the refs of the remote\nhint: line 10 of what git says about the refs of the remote\nhint: line 11 of what git says about the refs of the remote\nhint: line 12 of what git says about the refs of the remote\nhint: line 13 of what git says about the refs of the remote\nhint: line 14 of what git says about the refs of the remote\nhint: line 15 of what git says about the refs of the remote\nhint: line 16 of what git says about the refs of the remote\nhint: line 17 of what git says about the refs of the remote\nhint: line 18 of what git says about the refs of the remote\nhint: line 19 of what git says about the refs of the remote\nhint: line 20 of what git says about the refs of the remote\nhint: line 21 of what git says about the refs of the remote\nhint: line 22 of what git says about the refs of the remote\nhint: line 23 of what git says about the refs of the remote\nhint: line 24 of what git says about the refs of the remote\nhint: line 25 of what git says about the refs of the remote\nhint: line 26 of what git says about the refs of the remote\nhint: line 27 of what git says about the refs of the remote\nhint: line 28 of what git says about the refs of the remote\nhint: line 29 of what git says about the refs of the remote\nhint: line 30 of what git says about the refs of the remote\nhint: line 31 of what git says about the refs of the remote\nhint: line 32 of what git says about the refs of the remote\nhint: line 33 of what git says about the refs of the remote\nhint: line 34 of what git says about the refs of the remote\nhint: line 35 of what git says about the refs of the remote\nhint: line 36 of what git says about the refs of the remote\nhint: line 37 of what git says about the refs of the remote\nhint: line 38 of what git says about the refs of the remote\nhint: line 39 of what git says about the refs of the remote\nhint: line 40 of what git says about the refs of the remote",
+      "source": "web",
+      "minutesAgo": 2
+    }
+  ],
+  "waitFor": "Could not push main",
+  "missing": [
+    "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
+    "the commit box layout in the panel's title, and the commit box under the list (part 29)",
+    "the status bar's Keep Awake and memory (parts 59, 64)",
+    "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
+    "the room between the parts of the list (G29, part 28)",
+    "the Navigation Bar over the editor and the empty editor's list of actions (parts 16, 27)",
+    "the banner of the merge that is stopped (part 39)"
+  ]
+}

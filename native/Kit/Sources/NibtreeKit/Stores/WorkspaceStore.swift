@@ -36,7 +36,9 @@ public final class WorkspaceStore {
     public internal(set) var treeVersions: [String: Int] = [:]
     var running: [RunningWork] = []
 
-    /// Hears what only informs (`tell`).
+    /// The background problems that were told and did not work again since.
+    @ObservationIgnored var told: Set<WorkspaceProblem.Source> = []
+    /// Hears what is told: what went well or wrong, and what is good to know.
     @ObservationIgnored public var onNote: (WorkspaceNote) -> Void = { _ in }
     /// Called when other folders or another file are open, before their statuses are read.
     @ObservationIgnored var didChangeFolders: (FolderChange) -> Void = { _ in }
@@ -162,6 +164,7 @@ public final class WorkspaceStore {
         loadingChanges = nil
         treeVersions = [:]
         problems = []
+        told = []
     }
 
     /// The one that was active in this workspace, else a repository that is a folder of it, else the first one.

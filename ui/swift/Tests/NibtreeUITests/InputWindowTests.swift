@@ -56,6 +56,18 @@ extension Windowed {
             #expect(fields(window.contentView).count == 1)
         }
 
+        @Test("it opens with the part selected that its owner names, also one past the end")
+        func selecting() async throws {
+            let found = NSRange(location: 8, length: 5)
+            for part in [8..<13, 8..<99] {
+                let input = NInput(value: .constant("feature/login"), label: "Branch", autofocus: true).selecting(part)
+                let window = FrontWindow.showing(input)
+                defer { window.leave() }
+                try await window.wait { window.editor?.selectedRange() == found }
+                #expect(window.editor?.selectedRange() == found)
+            }
+        }
+
         @Test("a drag that starts with the first press selects")
         func drag() async throws {
             let window = FrontWindow.showing(Form(model: Model()))

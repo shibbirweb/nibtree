@@ -96,6 +96,7 @@ final class NDialogWatch: NLayer {
         var options = options
         // A one-line field types through its window's shared editor; a text area is a text view of its own.
         options.inLineField = editor?.isFieldEditor ?? false
+        options.inText = window.firstResponder is NSText
         let key = NDialogKey(code: event.keyCode)
         // A filter with text clears it first.
         if key == .escape, NInputBoxField.typed(in: window)?.usesEscape ?? false {
@@ -107,6 +108,16 @@ final class NDialogWatch: NLayer {
         }
         let typed = event.charactersIgnoringModifiers ?? ""
         return !(urgent && NDialogKey.isShortcut(typed: typed, command: command, control: control))
+    }
+}
+
+extension NDialog {
+    /// A question whose main button has the keyboard on the web (`autofocus`): a plain Return runs `onsubmit` while no
+    /// text has the keyboard.
+    public func submitsOnReturn() -> Self {
+        var dialog = self
+        dialog.returnSubmits = true
+        return dialog
     }
 }
 

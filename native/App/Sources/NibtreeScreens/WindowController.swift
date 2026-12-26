@@ -130,7 +130,10 @@ public final class WindowController: NSObject, NSWindowDelegate {
 
     /// What works without a window in front.
     public var appCommands: [CommandId: @MainActor () -> Void] {
-        var commands = HelpLink.commands
+        var commands: [CommandId: @MainActor () -> Void] = [:]
+        for (command, link) in HelpLink.commands {
+            commands[command] = { link.open() }
+        }
         commands[.fileNewWindow] = { [weak self] in self?.openEmptyWindow() }
         commands[.fileOpenFolderNewWindow] = { [weak self] in self?.chooseFolderForNewWindow() }
         return commands

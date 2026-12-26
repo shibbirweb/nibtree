@@ -9,14 +9,25 @@ public struct MainScreen: View {
     private let changes: ChangesStore
     private let settings: SettingsStore
     private let chrome: WindowChrome
+    private let dialogs: WindowDialogs
+    private let messages: WindowMessages
     private let perform: @MainActor (HeaderMenuItem.Action) -> Void
+    private let pickRepository: @MainActor () -> Void
+    private let openLink: @MainActor (HelpLink) -> Void
 
     /// `perform` does what the header's menus and the buttons of an empty window say.
-    public init(
+    init(
         store: WorkspaceStore, changes: ChangesStore = ChangesStore(), settings: SettingsStore,
-        chrome: WindowChrome = WindowChrome(),
-        perform: @escaping @MainActor (HeaderMenuItem.Action) -> Void = { _ in }
+        chrome: WindowChrome = WindowChrome(), dialogs: WindowDialogs = WindowDialogs(),
+        messages: WindowMessages? = nil,
+        perform: @escaping @MainActor (HeaderMenuItem.Action) -> Void = { _ in },
+        pickRepository: @escaping @MainActor () -> Void = {},
+        openLink: @escaping @MainActor (HelpLink) -> Void = { _ in }
     ) {
+        self.dialogs = dialogs
+        self.messages = messages ?? WindowMessages(store: store, settings: settings)
+        self.pickRepository = pickRepository
+        self.openLink = openLink
         self.store = store
         self.changes = changes
         self.settings = settings
@@ -29,9 +40,12 @@ public struct MainScreen: View {
         .overlay { OpeningCard(card: store.openingCard) }
         .overlay {
             if chrome.isShortcutsOpen {
-                ShortcutsWindow(custom: settings.preferences[Preferences.keybindings], chrome: chrome)
+                ShortcutsWindow(
+                    custom: settings.preferences[Preferences.keybindings], chrome: chrome, openLink: openLink)
             }
         }
+        .overlay { DialogHost(dialogs: dialogs, isStill: chrome.isStill) }
+        .overlay { MessageToasts(messages: messages) }
         .overlay { ContextMenuHost(chrome: chrome) }
         .nibtreePopovers()
         // The window's title bar is clear and lies over the shell, which draws up to the top edge.
@@ -72,8 +86,14 @@ public struct MainScreen: View {
             editor: { EditorArea(store: store) { perform(.openFolder) } },
             right: { panel(.right) },
             rightBar: { bar(.right, isShown: settings.state.isRightBarVisible) },
-            statusBar: { MainStatusBar(store: store, look: isRounded ? .rounded : .flat) }
+            statusBar: { statusBar }
         )
+    }
+
+    private var statusBar: some View {
+        MainStatusBar(
+            store: store, changes: changes, settings: settings, notifications: messages.notifications,
+            chrome: chrome, look: isRounded ? .rounded : .flat, pickRepository: pickRepository, openLink: openLink)
     }
 
     /// A panel's size: a drag changes it on the screen, and saves it once at its end.
@@ -90,7 +110,7 @@ public struct MainScreen: View {
         if let problem = settings.problem {
             ProblemBanner(title: problem.title, detail: problem.detail) { settings.dismissProblem() }
         }
-        if let problem = store.problem {
+        if let problem = store.banner {
             ProblemBanner(title: problem.title, detail: problem.detail) { store.dismiss(problem) }
         }
     }
@@ -99,7 +119,7 @@ public struct MainScreen: View {
     @ViewBuilder
     private func panel(_ side: WindowSide) -> some View {
         if isOpen, let panel = settings.state.panels[side] {
-            PanelContent(panel: panel, store: store, changes: changes, settings: settings)
+            PanelContent(panel: panel, store: store, changes: changes, settings: settings, messages: messages)
         }
     }
 
@@ -116,6 +136,9 @@ public struct MainScreen: View {
         inputs.shownPanels = settings.state.panels.shown
         inputs.changes = store.changeCount
         inputs.conflicts = store.conflictCount
+        inputs.notifications = messages.notifications.list.entries.count
+        inputs.unread = messages.notifications.list.unreadAlerts
+        inputs.hasUnreadError = messages.notifications.list.hasUnreadError
         inputs.doNotDisturb = settings.preferences[Preferences.notificationsDoNotDisturb]
         inputs.custom = settings.customKeys
         return inputs

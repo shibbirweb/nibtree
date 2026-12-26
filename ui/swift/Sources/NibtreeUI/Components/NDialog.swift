@@ -13,8 +13,7 @@ import SwiftUI
 /// column. The body scrolls once it does not fit; it starts over at that moment. `movable` works on the plain title and
 /// on `contentTitle`, as on the web: a head with an icon, a subtitle or a close button does not move the dialog.
 public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: View, Actions: View>: View {
-    private let open: Binding<Bool>
-    private let title: String
+    private let open: Binding<Bool>, title: String
     private let variant: NDialogVariant
     private let subtitle: String
     private let icon: GMIconName?
@@ -27,6 +26,7 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
     private let enterSubmits: Bool
     private let onclose: (() -> Bool)?
     private let onsubmit: (() -> Void)?
+    var returnSubmits = false
     private let content: () -> Content
     private let toolbar: () -> Toolbar
     private let sidebar: () -> Sidebar
@@ -101,7 +101,8 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
     private func listen() {
         watch.urgent = urgent
         watch.options = NDialogKey.Options(
-            dismissible: dismissible, canSubmit: onsubmit != nil, enterSubmits: enterSubmits)
+            dismissible: dismissible, canSubmit: onsubmit != nil, enterSubmits: enterSubmits,
+            returnSubmits: returnSubmits)
         watch.onAction = { action in
             switch action {
             case .close: close()

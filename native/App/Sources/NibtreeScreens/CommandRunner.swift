@@ -10,7 +10,10 @@ public final class CommandRunner {
     private static let standIns: [CommandId: CommandId] = [.fileCloseTab: .fileCloseWindow]
 
     init(window: MainWindow) {
-        actions = Self.typing.merging(HelpLink.commands) { _, link in link }
+        actions = Self.typing
+        for (command, link) in HelpLink.commands {
+            actions[command] = { [weak window] in window?.open(link) }
+        }
         addFolders(window)
         addLooks(window.settings)
         addPanels(window.settings)
@@ -58,10 +61,12 @@ public final class CommandRunner {
             (.viewSidebar, { $0.toggleLeftSide() }),
             (.viewLeftActivityBar, { $0.toggleActivityBar(.left) }),
             (.viewRightActivityBar, { $0.toggleActivityBar(.right) }),
+            (.viewNotifications, { $0.togglePanel(.notifications) }),
         ]
         for (command, change) in changes {
             actions[command] = { [weak settings] in settings?.update(change) }
         }
+        actions[.viewDoNotDisturb] = { [weak settings] in settings?.toggleDoNotDisturb() }
     }
 
     /// Whatever has the keyboard does these: a field, or later an editor with a history of its own.
@@ -87,28 +92,5 @@ public final class CommandRunner {
     /// What the key of a command that does not work yet runs meanwhile, if anything.
     func standIn(for command: CommandId) -> CommandId? {
         has(command) ? nil : Self.standIns[command]
-    }
-}
-
-/// Pages of the project that a command opens in the browser (`src/lib/update/releases.ts`).
-enum HelpLink: String {
-    case star = "https://github.com/shibbirweb/nibtree"
-    case releaseNotes = "https://github.com/shibbirweb/nibtree/releases"
-    case docs = "https://github.com/shibbirweb/nibtree/wiki"
-    case shortcuts = "https://github.com/shibbirweb/nibtree/wiki/Keyboard-Shortcuts"
-
-    @MainActor
-    func open() {
-        if let url = URL(string: rawValue) {
-            NSWorkspace.shared.open(url)
-        }
-    }
-
-    static var commands: [CommandId: @MainActor () -> Void] {
-        [
-            .helpDocs: { HelpLink.docs.open() },
-            .helpReleaseNotes: { HelpLink.releaseNotes.open() },
-            .helpStar: { HelpLink.star.open() },
-        ]
     }
 }

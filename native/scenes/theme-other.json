@@ -19,7 +19,7 @@
   "missing": [
     "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
     "the commit box layout in the panel's title, and the commit box under the list (part 29)",
-    "the status bar's sync, notifications, links and memory (parts 12, 30, 63, 64)",
+    "the status bar's Keep Awake and memory (parts 59, 64)",
     "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
     "the room between the parts of the list (G29, part 28)",
     "the diff of the selected file (part 31)"
