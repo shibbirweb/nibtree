@@ -18,6 +18,8 @@ struct NCodeRust {
     let sheet: NCodeSheet
     let end: Int
     var spot: Int
+    /// In the condition of an `if let`.
+    var isChain = false
     /// How many expressions, types and patterns are being read, one in the other.
     var depth = 0
 

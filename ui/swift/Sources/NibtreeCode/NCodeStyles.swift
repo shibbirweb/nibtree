@@ -95,9 +95,7 @@ struct NCodeStyles {
 
     /// Whether the piece at hand is `name: value`. Without both the web reads names as the tags of a selector.
     private func hasValue(before stop: Int) -> Bool {
-        guard let colon = sheet.find(":", in: spot..<stop) else {
-            return false
-        }
+        let colon = sheet.find(":", in: spot..<stop) ?? stop
         return sheet.skip(from: colon + 1, to: stop) { $0.isSpace } < stop
     }
 
