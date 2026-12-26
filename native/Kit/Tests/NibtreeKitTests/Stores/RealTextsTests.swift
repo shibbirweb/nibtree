@@ -7,6 +7,7 @@ import Testing
 @MainActor
 @Suite("Texts on the real core", .timeLimit(.minutes(5)))
 struct RealTextsTests {
+    @MainActor
     private struct Window {
         let store: WorkspaceStore
         let tabs: TabsStore
