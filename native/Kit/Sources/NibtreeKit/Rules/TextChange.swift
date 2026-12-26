@@ -105,3 +105,10 @@ public enum EditorLines {
         return (isSame ?? nil) ?? first.utf8.elementsEqual(second.utf8)
     }
 }
+
+extension UInt16 {
+    /// The unit of an ASCII character, as `UInt8` has it.
+    init(ascii character: Unicode.Scalar) {
+        self.init(UInt8(ascii: character))
+    }
+}

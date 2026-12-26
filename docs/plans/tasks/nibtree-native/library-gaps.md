@@ -18,9 +18,9 @@ The brackets hold the state, the library part that reported it, and the part her
 - G06 (closed in part 9; from part 25): A menu opened by a right click in a window behind
   listens to the wrong window.
 - G07 (closed in part 11; from part 12): `NToastStore` has the timers, and VoiceOver reads a new toast.
-- G08 (part done; from part 13, 23; `NRow` closed in part 5, `NToolbar` in part 17): `NRow` shortens an
-  `NText(truncate:)` since part 5, each in proportion to its width. Left: `NToolbar`, whose first long name is a file's,
-  and the web's `giveWay` (a text that shortens before the others), for a repository's path in its row (part 28).
+- G08 (part done; from part 13, 23; `NRow` closed in part 5, `NToolbar` in part 17): `NRow` and `NToolbar` shorten an
+  `NText(truncate:)`, and a toolbar its `NBreadcrumbs`, each in proportion to its width. Left: the web's `giveWay` (a
+  text that shortens before the others), for a repository's path in its row (part 28).
 - G09 (closed in part 10; from the wiki): `responsive` in `NStack` and `NToolbar`, with
   `hideAt` in `NStack`, `NText`, `NBadge` and `NDivider` and `dotAt` in `NBadge` and `NPill`. `ImageRenderer` draws only
   the first frame, before a bar knows its width, so the scenarios show wide bars and a test shows a narrow one.
@@ -81,6 +81,8 @@ The brackets hold the state, the library part that reported it, and the part her
 - G36 (open; from part 15): `NTree` rows cannot be dragged out to Finder. Its drag is a SwiftUI gesture that no other app
   sees; a system drag needs an AppKit drag source under the rows, with the tree as the target of its own drag. The
   current app cannot do it either.
+- G37 (closed in part 17): `NCodeEditor` lost its caret, view and undo with its view, and gave its whole text after each
+  key. An `NCodeDocument` holds them now, says only that the text is another one, and compares it without a copy.
 
 ## Likely bugs in the web components, copied so both match
 

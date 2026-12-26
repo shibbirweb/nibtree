@@ -100,6 +100,9 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
   stay, in this order, by their paths in the demo; then the pinned ones, then a single click, which opens the preview
   tab and shows it. `pinned` and `preview` may be left out.
 - `{"do": "typeText", "text": "theme.ts"}`: a text in the question that is open.
+- `{"do": "newFile"}`: File > New File, an Untitled tab.
+- `{"do": "editText", "text": "one\ntwo\n"}`: this text in the editor that shows, in place of its own, not saved. Set
+  `rememberUnsaved` to false in the scene's `settings`, or later scenes get the text back.
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
 `webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a
