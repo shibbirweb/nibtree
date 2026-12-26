@@ -38,10 +38,11 @@ extension WindowSettingsTests {
     /// Turns the server on by the settings of a window, on a port that is free. Never the current app's.
     private func turnOn(_ window: MainWindow, _ server: McpServer) async throws -> McpStatus {
         window.settings.set(Preferences.mcpTools, to: ["clone_repository": true])
-        window.settings.set(Preferences.mcpEnabled, to: true)
         for _ in 0..<10 {
             let port = Int.random(in: 20_000...40_000)
+            // Before the switch, so that the usual port is never asked for.
             window.settings.set(Preferences.mcpPort, to: port)
+            window.settings.set(Preferences.mcpEnabled, to: true)
             _ = await eventually { server.status?.port == port }
             if let status = server.status, status.running {
                 return status
