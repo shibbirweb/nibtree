@@ -1,0 +1,116 @@
+import Foundation
+import NibtreeCode
+import Testing
+
+/// A sample of code, and the inks that the current app gives it, written by `bun run ui:swift:inks`.
+struct Sample: Sendable, CustomTestStringConvertible {
+    let ending: String
+    let language: NCodeLanguage
+    /// The lines of broken code that the web's parser repairs in a way of its own.
+    var known: Set<Int> = []
+
+    var testDescription: String { ending }
+
+    static let all = [
+        Sample(ending: "ts", language: .ts), Sample(ending: "js", language: .js),
+        Sample(ending: "html", language: .html), Sample(ending: "svelte", language: .svelte),
+        Sample(ending: "css", language: .css),
+        Sample(ending: "json", language: .json), Sample(ending: "md", language: .md),
+        Sample(ending: "py", language: .python), Sample(ending: "rs", language: .rust, known: [31]),
+        Sample(ending: "php", language: .php), Sample(ending: "yaml", language: .yaml),
+        Sample(ending: "sql", language: .sql), Sample(ending: "go", language: .go),
+        Sample(ending: "java", language: .java, known: [90, 94]), Sample(ending: "xml", language: .xml),
+        Sample(ending: "cpp", language: .cpp, known: [108]),
+    ]
+
+    /// The web colors tags in a script; `ts` and `js` do not here.
+    static let withTags = [Sample(ending: "tsx", language: .ts), Sample(ending: "jsx", language: .js)]
+
+    struct Inks: Decodable {
+        let inks: [String]
+        let styles: [String]?
+    }
+
+    private static let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        .appendingPathComponent("Samples")
+
+    func source() throws -> String {
+        try String(contentsOf: Self.folder.appendingPathComponent("sample.\(ending)"), encoding: .utf8)
+    }
+
+    /// The code before its first mistake, to repeat for a long file.
+    func soundSource() throws -> String {
+        let lines = try source().components(separatedBy: "\n")
+        let sound = lines.prefix { line in
+            !["never", "broken", "wrong", "@bad", "bad:"].contains { line.lowercased().contains($0) }
+        }
+        return sound.joined(separator: "\n") + "\n"
+    }
+
+    func webInks() throws -> Inks {
+        let file = Self.folder.appendingPathComponent("sample.\(ending).inks.json")
+        return try JSONDecoder().decode(Inks.self, from: Data(contentsOf: file))
+    }
+
+    /// The lines that differ from the web, with both colors under them. A space has no color to see unless it is
+    /// underlined.
+    func differences() throws -> [(line: Int, text: String)] {
+        let lines = try source().components(separatedBy: "\n")
+        let web = try webInks()
+        let inks = NCodeHighlight.inks(try source(), of: language)
+        var found: [(line: Int, text: String)] = []
+        var start = 0
+        for (number, line) in lines.enumerated() {
+            let units = Array(line.utf16)
+            let own = inks[start..<start + units.count]
+            start += units.count + 1
+            let letters = Self.padded(web.inks[number], to: units.count)
+            let styles = Self.padded(web.styles?[number] ?? "", to: units.count)
+            let isSame = zip(units.indices, own).allSatisfy { index, ink in
+                let style = web.styles == nil && letters[index] == "m" ? "2" : styles[index]
+                if units[index] == 32 || units[index] == 9 {
+                    return ink.underline == "4567".contains(style)
+                }
+                return ink.letter == letters[index] && ink.style == style
+            }
+            if !isSame {
+                let ours = String(own.map(\.letter))
+                let text = "\(ending):\(number + 1)\n  code \(line)\n  web  \(String(letters))\n  here \(ours)"
+                found.append((number + 1, text))
+            }
+        }
+        return found
+    }
+
+    private static func padded(_ marks: String, to count: Int) -> [Character] {
+        let marks = Array(marks)
+        return marks + Array(repeating: " ", count: max(0, count - marks.count))
+    }
+}
+
+extension NCodeInk {
+    /// Its letter in the files of `code-inks.ts`.
+    var letter: Character {
+        switch tone {
+        case .plain: " "
+        case .keyword: "k"
+        case .constant: "c"
+        case .symbol: "o"
+        case .string: "s"
+        case .number: "n"
+        case .comment: "m"
+        case .type: "t"
+        case .function: "f"
+        case .property: "p"
+        case .meta: "a"
+        case .invalid: "i"
+        case .tag: "g"
+        case .attribute: "r"
+        }
+    }
+
+    var style: Character {
+        let sum = (bold ? 1 : 0) + (italic ? 2 : 0) + (underline ? 4 : 0)
+        return sum == 0 ? " " : Character(String(sum))
+    }
+}

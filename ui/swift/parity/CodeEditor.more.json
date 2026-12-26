@@ -1,0 +1,194 @@
+[
+  {
+    "id": "code-editor-php",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "order.php",
+            "value": [
+              "<!DOCTYPE html>",
+              "<html>",
+              "<?php include \"head.php\"; ?>",
+              "<body class=\"<?= $class ?>\">",
+              "<?php",
+              "",
+              "namespace App\\Models;",
+              "",
+              "/** An order. */",
+              "#[Entity(table: \"orders\")]",
+              "final class Order extends Model implements Store, \\Countable",
+              "{",
+              "    use HasFactory;",
+              "",
+              "    public const LIMIT = 10;",
+              "    private ?string $name = null;",
+              "    protected static int|float $total = 0x1F;",
+              "    public readonly array $items;",
+              "",
+              "    public function __construct(",
+              "        private readonly Store $store,",
+              "        int &$count = 5,",
+              "        string ...$names",
+              "    )",
+              "    {",
+              "        $this->name = \"Hello {$store->name}, $count\\n\\x41\";",
+              "        $this->name .= \"$names[0] or $this->name\";",
+              "        self::$total += 1.5e3;",
+              "    }",
+              "}",
+              "$broken = [1, 2;"
+            ],
+            "language": "php"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-yaml",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "ci.yaml",
+            "value": [
+              "# A comment",
+              "name: Build & test   # after a value",
+              "\"quoted key\": \"a \\\"text\\\"\\n\"",
+              "'single': 'it''s'",
+              "version: 1.5",
+              "on:",
+              "  push:",
+              "    branches: [main, \"release/*\", 'x', a: 1]",
+              "  pull_request: {types: [opened], draft: false, \"k\": v, alone}",
+              "env: &defaults",
+              "  EMPTY:",
+              "  NULL: ~",
+              "  URL: http://example.com:80/a#b",
+              "jobs:",
+              "  - name: One",
+              "    <<: *defaults",
+              "    run: |",
+              "      echo \"hello: world\"",
+              "        # not a comment",
+              "      exit 1",
+              "",
+              "    if: ${{ a && b }}",
+              "- { broken: [1, 2 }"
+            ],
+            "language": "yaml"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-sql",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "orders.sql",
+            "value": [
+              "-- Orders of a year",
+              "CREATE TABLE orders (",
+              "  id INTEGER PRIMARY KEY,",
+              "  name VARCHAR(255) NOT NULL DEFAULT 'it''s',",
+              "  total DECIMAL(10, 2),",
+              "  \"from\" timestamp",
+              ");",
+              "/* A comment /* in a comment */ goes on */",
+              "SELECT o.id, count(*) AS n, o.total * 1.5e-3 + .5,",
+              "  o.name || ' (' || c.city || ')'",
+              "FROM orders o",
+              "LEFT JOIN customers AS c",
+              "  ON c.id = o.customer_id AND c.active = TRUE",
+              "WHERE o.total >= 100 AND o.name LIKE '%a\\' OR c.city IS NULL",
+              "  AND o.key IN (?, ?name, ?'a b', :other, @var, $1)",
+              "  AND flags = 0x1F AND bits = b'0101'",
+              "  AND hex = X'2F' AND text = E'it\\'s'",
+              "INSERT INTO \"odd table\"",
+              "  VALUES (1, 'a', NULL, unknown, current_date);",
+              "select größe, _private, x1y from public.orders",
+              "  where a.select = b.date;",
+              "SELECT 'never ends"
+            ],
+            "language": "sql"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-go",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "order.go",
+            "value": [
+              "// Package orders keeps orders.",
+              "package orders",
+              "",
+              "/* A block",
+              "   comment */",
+              "const Limit = 10",
+              "type ID string",
+              "",
+              "type Order struct {",
+              "\tName, Note string `json:\"name\"`",
+              "\tTotal      float64",
+              "\t*Base",
+              "\tctx.Context",
+              "\titems [4]int",
+              "\tdone  chan<- struct{}",
+              "\tnext  func(a int, b ...string) error",
+              "}",
+              "func (o *Order) Add(name string, count, size int) (",
+              "\ttotal int, err error,",
+              ") {",
+              "\tdefer func() { recover() }()",
+              "\to.Total += 1.5e-3 * float64(count)",
+              "\tpoint := Point{X: 1, Y: -2}",
+              "\tothers := []*Order{{Name: \"a\"}, &Order{Name: `raw \\n`}}",
+              "outer:",
+              "\treturn *o.count, &point",
+              "}",
+              "func broken( {"
+            ],
+            "language": "go"
+          }
+        }
+      ]
+    }
+  }
+]

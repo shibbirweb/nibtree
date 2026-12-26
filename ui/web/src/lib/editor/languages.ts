@@ -2,7 +2,24 @@
 // end up in memory. The app passes its own language support through the editors' `extensions` instead.
 import type { Extension } from "@codemirror/state";
 
-export type CodeLanguage = "plain" | "ts" | "js" | "svelte" | "html" | "css" | "json" | "md" | "python" | "rust";
+export type CodeLanguage =
+  | "plain"
+  | "ts"
+  | "js"
+  | "svelte"
+  | "html"
+  | "css"
+  | "json"
+  | "md"
+  | "python"
+  | "rust"
+  | "php"
+  | "yaml"
+  | "sql"
+  | "go"
+  | "java"
+  | "xml"
+  | "cpp";
 
 export async function languageSupport(language: CodeLanguage): Promise<Extension> {
   switch (language) {
@@ -22,6 +39,20 @@ export async function languageSupport(language: CodeLanguage): Promise<Extension
       return (await import("@codemirror/lang-python")).python();
     case "rust":
       return (await import("@codemirror/lang-rust")).rust();
+    case "php":
+      return (await import("@codemirror/lang-php")).php();
+    case "yaml":
+      return (await import("@codemirror/lang-yaml")).yaml();
+    case "sql":
+      return (await import("@codemirror/lang-sql")).sql();
+    case "go":
+      return (await import("@codemirror/lang-go")).go();
+    case "java":
+      return (await import("@codemirror/lang-java")).java();
+    case "xml":
+      return (await import("@codemirror/lang-xml")).xml();
+    case "cpp":
+      return (await import("@codemirror/lang-cpp")).cpp();
     default:
       return [];
   }

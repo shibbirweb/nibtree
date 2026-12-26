@@ -29,6 +29,7 @@ extension NCodeEditorText {
 
     /// Without font smoothing, like the resting canvas and the web.
     override func draw(_ dirtyRect: NSRect) {
+        layOut(downTo: dirtyRect.maxY)
         NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
         super.draw(dirtyRect)
     }
@@ -66,6 +67,9 @@ extension NCodeEditorText {
 
     /// The row that has the character at `index`, in the view.
     private func row(at index: Int) -> CGRect {
+        if !wraps {
+            return lineBox(line(at: index))
+        }
         guard let layoutManager else {
             return .zero
         }
@@ -76,6 +80,13 @@ extension NCodeEditorText {
 
     /// All rows of a line.
     func lineBox(_ line: Int) -> CGRect {
+        if !wraps {
+            // Rows are all as tall, so this needs no layout.
+            let height = NCodeEditorLook.line.height
+            return CGRect(
+                x: textContainerOrigin.x, y: textContainerOrigin.y + CGFloat(line) * height,
+                width: Self.endless.width, height: height)
+        }
         let start = starts[line]
         if start >= storage.length {
             // The last line is empty, and has no characters to ask for.
@@ -86,9 +97,30 @@ extension NCodeEditorText {
         return row(at: start).union(row(at: max(start, stop - 1)))
     }
 
+    /// Lays out everything up to a line. After a gap in the layout macOS only guesses where the rows are, and draws
+    /// them there.
     func layOut(through line: Int) {
+        let line = min(max(0, line), starts.count - 1)
         let end = line + 1 < starts.count ? starts[line + 1] : storage.length
         layoutManager?.ensureLayout(forCharacterRange: NSRange(location: 0, length: end))
+    }
+
+    /// Lays out everything down to a height in the view.
+    func layOut(downTo bottom: CGFloat) {
+        let bottom = min(bottom, Self.endless.height)
+        guard wraps else {
+            layOut(through: Int(((bottom - textContainerOrigin.y) / NCodeEditorLook.line.height).rounded(.up)))
+            return
+        }
+        if let layoutManager, let textContainer {
+            let room = CGRect(x: 0, y: 0, width: Self.endless.width, height: max(1, bottom - textContainerOrigin.y))
+            layoutManager.ensureLayout(forBoundingRect: room, in: textContainer)
+        }
+    }
+
+    override func scrollRangeToVisible(_ range: NSRange) {
+        layOut(through: line(at: min(NSMaxRange(range), storage.length)))
+        super.scrollRangeToVisible(range)
     }
 
     /// The lines between two heights, with their numbers.
@@ -97,12 +129,20 @@ extension NCodeEditorText {
             return []
         }
         let origin = textContainerOrigin
-        let room = CGRect(x: 0, y: top - origin.y, width: Self.endless.width, height: max(1, bottom - top))
-        let glyphs = layoutManager.glyphRange(forBoundingRect: room, in: textContainer)
-        let first = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil).location
+        let firstLine: Int
+        if !wraps {
+            let above = (top - origin.y) / NCodeEditorLook.line.height
+            firstLine = min(max(0, Int(above.rounded(.down))), starts.count - 1)
+        } else {
+            layOut(downTo: bottom)
+            let room = CGRect(x: 0, y: top - origin.y, width: Self.endless.width, height: max(1, bottom - top))
+            let glyphs = layoutManager.glyphRange(forBoundingRect: room, in: textContainer)
+            let first = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil).location
+            firstLine = line(at: min(first, storage.length))
+        }
         let active = activeLine
         var found: [(number: Int, box: CGRect, isActive: Bool)] = []
-        for index in line(at: min(first, storage.length))..<starts.count {
+        for index in firstLine..<starts.count {
             let box = lineBox(index)
             if box.minY >= bottom {
                 break
@@ -163,11 +203,30 @@ extension NCodeEditorText {
     /// Never smaller than the room it scrolls in, so a click under the code lands in it. The layout manager only
     /// lays out the lines it was asked for, so the height of a long text comes from its lines, which are all as tall.
     func fill(_ room: CGSize) {
+        self.room = room
         let lines = wraps ? 0 : CGFloat(lineCount) * NCodeEditorLook.line.height + 2 * NCodeEditorLook.paddingY
         minSize = CGSize(width: wraps ? 0 : room.width, height: max(room.height, lines))
+        // With gaps in the layout macOS guesses the height, which is known here.
+        maxSize = CGSize(width: Self.endless.width, height: wraps ? Self.endless.height : minSize.height)
         if wraps, frame.width != room.width {
             setFrameSize(CGSize(width: room.width, height: max(frame.height, room.height)))
         }
         sizeToFit()
+    }
+}
+
+extension NCodeEditorStore {
+    /// The line that has the unit at `index`.
+    func line(at index: Int) -> Int {
+        var (low, high) = (0, starts.count - 1)
+        while low < high {
+            let middle = (low + high + 1) / 2
+            if starts[middle] <= index {
+                low = middle
+            } else {
+                high = middle - 1
+            }
+        }
+        return low
     }
 }

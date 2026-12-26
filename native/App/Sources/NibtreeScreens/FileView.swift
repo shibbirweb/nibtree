@@ -170,6 +170,13 @@ extension NCodeLanguage {
             case .markdown: .md
             case .python: .python
             case .rust: .rust
+            case .php: .php
+            case .yaml: .yaml
+            case .sql: .sql
+            case .go: .go
+            case .java: .java
+            case .xml: .xml
+            case .cpp: .cpp
             }
     }
 }

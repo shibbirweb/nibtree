@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE note SYSTEM "note.dtd">
+<!-- A comment with <tags> &amp; more -->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi='http://www.w3.org/2001'>
+  <name>Fish &amp; chips &#38; peas &#x26; & more</name>
+  <empty attribute="a &lt; b" other = "two"/>
+  <script><![CDATA[ if (a < b && c) { } ]]></script>
+  <a:b c:d="1">Grüße, 日本</a:b>
+  <list>
+    <item id="1">one</item>
+    <item id="2">two</items>
+    <item id="3">three
+  </list>
+  <br></ br>
+  <wrong attribute=bare "text">x</wrong>
+  </nothing>
+</project>
+<last a="never ends>
+  <b/>

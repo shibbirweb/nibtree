@@ -1,4 +1,5 @@
 import CoreGraphics
+import NibtreeCode
 
 /// One pane of a diff: its rows, and the colored code they show.
 @MainActor

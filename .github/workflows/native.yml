@@ -25,6 +25,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       library: ${{ steps.folders.outputs.library }}
+      code: ${{ steps.folders.outputs.code }}
       rust: ${{ steps.folders.outputs.rust }}
       pictures: ${{ steps.folders.outputs.pictures }}
     steps:
@@ -46,6 +47,7 @@ jobs:
           }
           {
             echo "library=$(touched ui/swift)"
+            echo "code=$(touched 'ui/swift|src/lib/editor|ui/web/src/lib/editor')"
             echo "rust=$(touched src-tauri)"
             echo "pictures=$(touched 'native/scenes|native/scripts|scripts|src|static|ui/web')"
           } | tee -a "$GITHUB_OUTPUT"
@@ -93,6 +95,54 @@ jobs:
       - name: Tests
         working-directory: native/Kit
         run: swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
+
+  # The library's code colors need no macOS. They are compared with what the current app colors in the same samples,
+  # which is written again here first, so an updated grammar shows.
+  code:
+    name: Code colors (build, test)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: What the current app colors in the samples
+        run: |
+          bun install --frozen-lockfile
+          bun run ui:swift:inks
+
+      - name: Keep it
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-inks
+          path: ui/swift/Tests/NibtreeCodeTests/Samples/*.inks.json
+          retention-days: 7
+
+      # With optimization: the tests cut every sample at every place. They use nothing that needs a debug build.
+      - name: Build
+        working-directory: ui/swift
+        run: swift build -c release --build-tests -Xswiftc -warnings-as-errors
+
+      # In a terminal every line is written at once, so the log of a test that never ends says which one it is.
+      - name: Tests
+        timeout-minutes: 5
+        working-directory: ui/swift
+        run: script -qec "swift test -c release -Xswiftc -warnings-as-errors" /dev/null
+
+      - name: The committed ones are up to date
+        if: ${{ !cancelled() }}
+        run: |
+          changed="$(git status --porcelain -- ui/swift/Tests/NibtreeCodeTests/Samples)"
+          if [ -n "$changed" ]; then
+            echo "::error::Run bun run ui:swift:inks, or take them from the artifact code-inks:"
+            echo "$changed"
+            exit 1
+          fi
 
   app:
     name: Native app (build, test, artifact)

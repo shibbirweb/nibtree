@@ -6,8 +6,8 @@
   import { syntaxHighlighting } from "@codemirror/language";
   import { EditorState, type Extension } from "@codemirror/state";
   import { EditorView, lineNumbers } from "@codemirror/view";
-  import { classHighlighter } from "@lezer/highlight";
   import { onDestroy } from "svelte";
+  import { codeHighlighters } from "../editor/highlighter";
   import { chunkDecorations, gutterChunksOf, setChunks, type ChunkSide } from "../editor/chunks";
   import { paneGutters, setGutterChunks, type ChunkActions } from "../editor/mergeGutters";
   import { mergeGutterTheme } from "../editor/mergeGutterTheme";
@@ -135,7 +135,7 @@
         doc: side === "left" ? left : side === "right" ? right : result,
         extensions: [
           side === "result" ? lineNumbers() : sideGutters(side),
-          syntaxHighlighting(classHighlighter),
+          ...codeHighlighters.map((highlighter) => syntaxHighlighting(highlighter)),
           editorTheme,
           mergeTheme,
           mergeGutterTheme,

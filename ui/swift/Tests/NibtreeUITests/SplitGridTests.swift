@@ -1,5 +1,6 @@
-import CoreGraphics
+import AppKit
 import NibtreeTokens
+import SwiftUI
 import Testing
 
 @testable import NibtreeUI
@@ -88,5 +89,38 @@ struct SplitGridTests {
         #expect(flat.group(at: CGPoint(x: 201, y: 50), in: Self.size, handles: false) == 1)
         #expect(flat.group(at: CGPoint(x: 300, y: 101), in: Self.size, handles: true) == nil)
         #expect(plan(.rounded).group(at: CGPoint(x: 201, y: 50), in: Self.size, handles: false) == nil)
+    }
+}
+
+/// A grid in the app shell, whose size the app asks for.
+@Suite("SplitGrid in a shell")
+@MainActor
+struct SplitGridShellTests {
+    private struct Cell: NGridGroup {
+        let id = "a"
+        let rect = NGridRect(x: 0, y: 0, width: 1, height: 1)
+    }
+
+    private final class Seen {
+        var size = CGSize.zero
+    }
+
+    @Test("a measured grid still takes all the room, or the editors are blank", arguments: NAppShellStyle.allCases)
+    func measured(look: NAppShellStyle) async throws {
+        let seen = Seen()
+        let grid = NSplitGrid(groups: [Cell()], onFocus: { _ in }) { _, _ in Color.red }
+            .nibtreeMeasured { seen.size = $0 }
+        let host = NSHostingView(rootView: NAppShell(look: look, editor: { grid }))
+        host.sizingOptions = []
+        host.frame = CGRect(x: 0, y: 0, width: 600, height: 300)
+        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        defer { window.close() }
+        host.layoutSubtreeIfNeeded()
+        for _ in 0..<50 where seen.size == .zero {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(seen.size.width > 500 && seen.size.height > 250)
     }
 }

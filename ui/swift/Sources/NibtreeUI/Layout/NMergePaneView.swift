@@ -1,4 +1,5 @@
 import AppKit
+import NibtreeCode
 import Observation
 import SwiftUI
 

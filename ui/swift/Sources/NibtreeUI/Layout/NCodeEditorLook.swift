@@ -1,3 +1,4 @@
+import NibtreeCode
 import NibtreeTokens
 import SwiftUI
 

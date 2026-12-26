@@ -22,8 +22,8 @@ line: numbers on the left, a minus or plus on each changed line and a hatched fi
 - `modified` (`string`, required): The new text.
 - `layout` (`"split" | "aligned" | "inline"`, default `"split"`): Side by side, side by side line for line, or one
   column.
-- `language` (`"plain" | "ts" | "js" | "svelte" | "html" | "css" | "json" | "md" | "python" | "rust"`, default
-  `"plain"`): Syntax colors.
+- `language` (`"plain" | "ts" | "js" | "svelte" | "html" | "css" | "json" | "md" | "python" | "rust" | "php" | "yaml" |
+  "sql" | "go" | "java" | "xml" | "cpp"`, default `"plain"`): Syntax colors.
 - `height` (`"fill" | "small" | "medium" | "large"`, default `"fill"`): Fill the parent, or 160, 240 or 360 px.
 - `label` (`string`, required): Accessible name.
 - `sideLabels` (`{ original: string; modified: string } | null`, default `null`): Names over the two sides.

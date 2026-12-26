@@ -18,7 +18,7 @@ Missing says what the native app does not do yet, or `none`.
 | `new-file-and-unsaved-changes` | 17 | part done | the switch in the settings (52); the save dialog, quitting and log out were not tried by hand yet |
 | `unload-hidden-tabs` | 18 | part done | the switch in the settings (52), the memory readout (64) and what it saves in the app (66) |
 | `code-editing` | 21, 23 | open | all |
-| `code-appearance` | 19, 20, 22, 23 | open | all |
+| `code-appearance` | 19, 20, 22, 23 | part done | colors for Kotlin, C#, Swift, Ruby, Shell, TOML and Dockerfile (20), tags in `.tsx` and `.jsx` (G38), fonts and the other looks (22), sticky scroll and the minimap (23); not tried by hand yet |
 | `markdown` | 54, 55 | open | all |
 | `media-preview` | 56 | open | all |
 | `search-everywhere` | 25, 26 | open | all |

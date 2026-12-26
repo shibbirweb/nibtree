@@ -1,3 +1,4 @@
+import NibtreeCode
 import Testing
 
 @testable import NibtreeUI
@@ -93,8 +94,8 @@ struct CodeHighlightTests {
             <script lang="ts">let n: Count = 1;</script>
             <style>.box { color: red; width: 4px }</style>
             """
-        #expect(ink("p class", source, .html) == .type)
-        #expect(ink("class", source, .html) == .property)
+        #expect(ink("p class", source, .html) == .tag)
+        #expect(ink("class", source, .html) == .attribute)
         #expect(ink("\"wide\"", source, .html) == .string)
         #expect(ink("&amp;", source, .html) == .string)
         #expect(ink("div", source, .html) == .invalid)

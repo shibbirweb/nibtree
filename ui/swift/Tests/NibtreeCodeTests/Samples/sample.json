@@ -1,0 +1,10 @@
+{
+  "name": "nibtree \"quoted\" \u00e9",
+  "version": 1.5,
+  "small": -1.5e+3,
+  "list": [1, true, false, null, "text", {}],
+  "nested": { "a": { "b": [] } },
+  bad: 'x',
+  "after": [1, 2,
+  "never
+}

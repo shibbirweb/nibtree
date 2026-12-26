@@ -1,4 +1,5 @@
 import AppKit
+import NibtreeCode
 import NibtreeTokens
 
 /// The text of a live code editor. macOS edits, selects and scrolls it; this draws the active line and the selection
@@ -35,6 +36,8 @@ final class NCodeEditorText: NSTextView {
     /// The selection and its head while another view changes the text.
     private var held: (selection: Range<Int>, head: Int)?
     private var isLoading = false
+    /// The room it scrolls in, once it was laid out.
+    var room: CGSize?
     /// macOS writes nothing into it: the store has the history.
     private let noHistory = UndoManager()
 
@@ -48,8 +51,9 @@ final class NCodeEditorText: NSTextView {
         setter = NCodeEditorSetter(line: NCodeEditorLook.line, top: NCodeEditorLook.paddingY)
         store.storage.addLayoutManager(manager)
         manager.addTextContainer(container)
-        // Places must be right, not guesses: with gaps in the layout, new colors above the view moved the text in it.
-        manager.allowsNonContiguousLayout = false
+        // Laying out a long text without gaps takes seconds. With them macOS guesses the places after a gap, so
+        // `layOut` leaves none above what is drawn or asked for.
+        manager.allowsNonContiguousLayout = true
         manager.delegate = setter
         container.lineFragmentPadding = 0
         super.init(frame: .zero, textContainer: container)
@@ -196,6 +200,10 @@ final class NCodeEditorText: NSTextView {
 
     /// The text is another one, by this view or by another.
     func changed() {
+        if !wraps, let room {
+            // Its height is known now: macOS may scroll to a new last line before the next layout.
+            fill(room)
+        }
         onresize?()
         redraw()
         if !isLoading {

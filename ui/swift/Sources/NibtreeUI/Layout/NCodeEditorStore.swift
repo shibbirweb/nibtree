@@ -1,4 +1,5 @@
 import AppKit
+import NibtreeCode
 import NibtreeTokens
 
 /// The text of one or more live code editors: its characters, lines, colors and history. Each view of it lays it out
@@ -96,20 +97,6 @@ final class NCodeEditorStore: NSObject {
 
     func substring(_ range: Range<Int>) -> String {
         before.substring(with: NSRange(location: range.lowerBound, length: range.count))
-    }
-
-    /// The line that has the unit at `index`.
-    func line(at index: Int) -> Int {
-        var (low, high) = (0, starts.count - 1)
-        while low < high {
-            let middle = (low + high + 1) / 2
-            if starts[middle] <= index {
-                low = middle
-            } else {
-                high = middle - 1
-            }
-        }
-        return low
     }
 
     /// A view is about to change the text, by a key, an input method, a paste or a drop.
@@ -276,6 +263,11 @@ final class NCodeEditorStore: NSObject {
         guard next.count == inks.count, next.count == storage.length else {
             return
         }
+        guard next.indices.contains(where: { inks[$0] != next[$0] }) else {
+            return
+        }
+        // New looks take back the layout, and macOS then scrolls to where it guesses the text is.
+        views.allObjects.forEach { $0.onhold?() }
         storage.beginEditing()
         var start = 0
         while start < next.count {
@@ -293,5 +285,6 @@ final class NCodeEditorStore: NSObject {
         }
         storage.endEditing()
         inks = next
+        views.allObjects.forEach { $0.onrelease?([], false) }
     }
 }
