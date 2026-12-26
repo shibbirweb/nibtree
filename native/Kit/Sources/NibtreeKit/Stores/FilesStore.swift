@@ -284,6 +284,9 @@ public final class FilesStore {
 
     /// What it still waits for, in words, or nil.
     public var unfinished: String? {
-        requests.isEmpty && nextRefresh == nil ? nil : "reading the folders of the Files panel"
+        if let key = requests.keys.first {
+            return "reading \(requests.count) folders of the Files panel, one is \(key.path)"
+        }
+        return nextRefresh == nil ? nil : "waiting until the folders of the Files panel stop changing"
     }
 }

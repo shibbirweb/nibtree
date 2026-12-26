@@ -90,7 +90,21 @@ jobs:
         working-directory: native/Kit
         run: swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
 
+      # Temporary, for part 14: a test of the Files panel's store waits forever once in a while.
+      - name: Repeat the tests
+        timeout-minutes: 8
+        working-directory: native/Kit
+        run: |
+          for round in $(seq 1 60); do
+            if ! swift test --skip-build -Xswiftc -warnings-as-errors $CORE_FLAGS > log 2>&1; then
+              echo "Round $round failed"
+              grep -E "✘|↳" log
+              exit 1
+            fi
+          done
+
       - name: Tests
+        if: ${{ !cancelled() }}
         working-directory: native/Kit
         run: swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
 

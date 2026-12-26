@@ -40,7 +40,9 @@ struct RealFilesTests {
     private func openFolders(_ relativePaths: [String], _ files: FilesStore) async throws {
         for path in relativePaths {
             files.activate(try row(path, files))
-            #expect(await rest(files))
+            let isAtRest = await rest(files)
+            let state = "\(files.unfinished ?? "at rest by now"), listing \(files.workspace.listingVersion)"
+            #expect(isAtRest, "\(path): \(state)")
         }
     }
 
