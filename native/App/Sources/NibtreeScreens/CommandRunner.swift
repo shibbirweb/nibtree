@@ -39,6 +39,12 @@ public final class CommandRunner {
         for (command, theme) in themes {
             actions[command] = { [weak settings] in settings?.set(Preferences.theme, to: theme) }
         }
+        let icons: [(CommandId, FileIconMode)] = [
+            (.viewFileIconsOff, .off), (.viewFileIconsMinimal, .minimal), (.viewFileIconsMaterial, .material),
+        ]
+        for (command, mode) in icons {
+            actions[command] = { [weak settings] in settings?.set(Preferences.fileIcons, to: mode) }
+        }
         let steps: [(CommandId, Double)] = [(.viewZoomIn, 1), (.viewZoomOut, -1)]
         for (command, step) in steps {
             actions[command] = { [weak settings] in
@@ -59,6 +65,7 @@ public final class CommandRunner {
         let changes: [(CommandId, @Sendable (inout WindowState) -> Void)] = [
             (.viewChanges, { $0.showPanel(.changes) }),
             (.viewSidebar, { $0.toggleLeftSide() }),
+            (.viewFilesPanel, { $0.togglePanel(.files) }),
             (.viewLeftActivityBar, { $0.toggleActivityBar(.left) }),
             (.viewRightActivityBar, { $0.toggleActivityBar(.right) }),
             (.viewNotifications, { $0.togglePanel(.notifications) }),

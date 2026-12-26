@@ -43,6 +43,7 @@ extension WorkspaceStore {
         if refresh != .nothing {
             // Git may move HEAD or the index without a watcher, or before its event.
             treeChanged([repoPath])
+            listingVersion += 1
             await refreshRepository(repoPath, refs: refresh == .everything)
         }
         return result

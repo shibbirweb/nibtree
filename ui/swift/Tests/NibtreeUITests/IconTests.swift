@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import NibtreeTokens
 import Testing
 
@@ -33,5 +34,20 @@ struct IconTests {
         let red = CGColor(srgbRed: 1, green: 0, blue: 0, alpha: 1)
         let other = NIconImages.Key(name: .check, points: 16, lineWidth: 2, scale: 2, color: red)
         #expect(NIconImages.image(other, color: red) !== first)
+    }
+
+    @Test("a file icon is drawn once, until the pictures are let go")
+    @MainActor
+    func filePictures() throws {
+        let repository = (0..<5).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+        let view = NFileIconView.image(repository.appendingPathComponent("static/file-icons/material/rust.svg"))
+        // A size that no other test draws.
+        let draw = { NFileIconImages.image(view, points: 37, scale: 2, color: nil) }
+        let first = try #require(draw())
+        #expect(first.width == 74)
+        #expect(draw() === first)
+        NFileIcon.forgetPictures()
+        let again = try #require(draw())
+        #expect(again !== first)
     }
 }

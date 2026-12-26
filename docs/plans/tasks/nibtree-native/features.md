@@ -7,10 +7,10 @@ Missing says what the native app does not do yet, or `none`.
 | Feature | Parts | State | Missing |
 |---|---|---|---|
 | `welcome-screen` | 13 | part done | Clone (44), Settings and All settings (52), What's New (63); the keys, the pointer, a dropped folder and Finder were not tried by hand yet |
-| `workspaces` | 4, 7, 8, 9 | part done | picking a repository in Changes and Files (14, 28), Auto for file tabs (16), the questions about unsaved text (17); the dialogs of macOS were not tried by hand yet |
-| `files-panel` | 14 | open | all |
+| `workspaces` | 4, 7, 8, 9 | part done | picking a repository in Changes and Files (15, 28), Auto for file tabs (16), the questions about unsaved text (17); the dialogs of macOS were not tried by hand yet |
+| `files-panel` | 14 | part done | the menu (15), a click opens the text (16, 17), the LFS tag (48); written, but its look and clicks were not tried on a Mac yet |
 | `file-operations` | 15 | open | all |
-| `file-icons` | 14 | open | all |
+| `file-icons` | 14 | part done | the lists of a commit's files (35, 36, 45), Settings (52); their look was not seen on a Mac yet |
 | `editor` | 16, 17 | open | all |
 | `tab-strip` | 16 | open | all |
 | `single-tab-title` | 16 | open | all |

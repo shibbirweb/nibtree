@@ -21,6 +21,14 @@ rm -rf "$out"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$bin/NibtreeNative" "$app/Contents/MacOS/NibtreeNative"
 cp src-tauri/icons/icon.icns "$app/Contents/Resources/icon.icns"
+# The icon sets of the current app, with the license of Material Icon Theme.
+cp -R static/file-icons "$app/Contents/Resources/file-icons"
+for file in minimal/map.json material/map.json material/LICENSE; do
+  if [ ! -s "$app/Contents/Resources/file-icons/$file" ]; then
+    echo "No $file in static/file-icons" >&2
+    exit 1
+  fi
+done
 # The name and the id are the ones in native/Kit/Sources/NibtreeKit/AppInfo.swift. A bundle version holds only numbers.
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

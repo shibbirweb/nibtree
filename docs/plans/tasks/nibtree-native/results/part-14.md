@@ -1,0 +1,131 @@
+# Part 14 results: the Files panel and file icons
+
+## Check list
+
+"Kit" is a test of `native/Kit` (job K, Linux), "real core" one of them with the Rust core on the messy demo or in a
+folder of its own. "Window" is a test with a real window in `native/App` and "scene" a picture of both apps: both need
+macOS, whose jobs did not run yet (D18). A line with only those is written, but not checked.
+
+The tree:
+
+- [x] One folder shows what is in it, several a row for each; an empty folder says so: kit.
+- [x] Folders first, then by name; deleted files stand where they were, by the same order: kit, real core.
+- [x] A folder is read when it opens, and what was below it goes when it closes: kit.
+- [x] A folder with more than 5000 entries shows the first 5000 and is marked: real core.
+- [x] Letters, their words, and the strongest color on each folder: kit, with every case of the web tests.
+- [x] A repository in a repository has its own colors; its branch, or its commit without one: kit, real core.
+- [x] Ignored files are marked: real core.
+- [ ] How they look: not checked, scenes `files-clean` and `files-messy`.
+- [x] A file that comes or goes on disk shows by itself, after one read for many changes: kit, real core.
+- [x] A workspace folder that is gone says why, and Refresh brings it back: kit.
+- [x] Folders added to the workspace and taken out: kit.
+
+What a person does:
+
+- [x] A click opens a file, or opens and closes a folder; Cmd and Shift only select; a double click pins; a deleted
+  file says where to restore it: kit, as rules.
+- [x] A double click on a folder ends as in the current app: kit, for the three toggles it makes.
+- [ ] The clicks themselves on the tree: not checked, by hand.
+- [x] Return, Shift+Up and Shift+Down, also past both ends: kit, as rules.
+- [ ] Their keys: not checked, by hand.
+- [x] Select Opened File opens the folders down to it, and tells when it is not listed: kit, real core.
+- [ ] It scrolls the row to the middle: not checked, by hand.
+- [x] Collapse All: kit.
+- [ ] The buttons in the panel's title: not checked, scene `files-clean` and by hand.
+- [ ] Cmd+B and View > File Icons: window, not checked.
+- [ ] The panel moves to the other side with its rows: kit for the store; window, not checked.
+
+Icons:
+
+- [x] The name first, then the longest extension, light icons in a light theme: kit, with every case of the web tests.
+- [x] A set is read only while it is chosen, the other one goes first, and a late read never wins: kit.
+- [x] Every icon that a set names has its picture, and every color of Minimal is the one of `minimal.css`: kit.
+- [ ] Every color of Minimal is a token of the library: window, not checked.
+- [ ] The pictures of a set that was left are let go: library (`IconTests`), not checked.
+- [ ] How they look, in the panel and in Changes: scenes `files-minimal` and `files-material`, not checked.
+- [ ] The app has the sets in its bundle: `build-app.sh` and `--check`, not checked.
+
+Edge cases of the plan:
+
+- [x] 3000 files in one folder, and 3000 rows opened and closed ten times, which leave nothing behind: real core, kit.
+- [ ] Scrolling them: not checked, by hand.
+- [x] A nested repository's own colors: real core.
+- [x] A link to a folder, a link to its own parent, a broken link: real core. The one to its parent opens level by level.
+- [x] Names in every script: real core.
+- [x] Two names that differ only in how é is written are two rows with their own colors: kit, and real core on Linux. In
+  `NTree` they are one (G35).
+- [ ] A small window: window, not checked.
+- [ ] Light and dark: scenes, not checked.
+
+Compared with the current app's source: the labels "Add Folder to Workspace...", "Select Opened File (open a file
+first)" and "This folder is empty." are the same, and so are Cmd+B, Return and Shift+Down.
+
+## Done
+
+- Kit: `FileTree` (with `TreeEntry`, `FileNode`), `FolderListings`, `FileTones`, `FileRowLook`, `TreeSelection`,
+  `FoldersToOpen`, `RevealWords`, `IconMap` (with `FileIcon`, `FileIconTone`), `PathKey`, `FilesStore`, `FileIconStore`,
+  `CoreClient.listDirectories`, `WorkspaceStore.listingVersion`.
+- App: `FilesPanel`, `FileIcons` (one set for all windows), `MainWindow.openFile(_:pin:)`, the commands of Cmd+B and
+  View > File Icons, icons in the Changes list, the icon sets in the app's `Contents/Resources/file-icons`.
+- Library: a double click on a folder of `NTree` looks at what is open now, not at the row as it was drawn; before, a
+  closed folder ended closed where the current app ends with it open. `NFileIcon.forgetPictures()`.
+- Scenes `files-clean`, `files-messy`, `files-minimal`, `files-material`, and the step `clickFile`.
+
+## Differences from the current app
+
+- Hidden, the panel remembers which folders were open and what was selected; there it starts from nothing. It still
+  frees what it read, and showing it takes the same one call for each workspace folder.
+- Refresh also reads a workspace folder that could not be read the first time; there it stays gone until it is opened
+  again.
+- With nested workspace folders, taking the outer one out keeps the inner one's rows.
+- An answer for a folder that was closed meanwhile is dropped; there it stays in memory.
+
+## Left
+
+- `real_files` is not typed yet: it belongs to search and recent files (parts 25 and 26).
+- Opening a file only marks it as the opened one: its tab comes in part 16, its text in part 17. Both use
+  `MainWindow.openFile`.
+- The menus, file operations and drags (part 15): `FileTree.apply(_:)` for moves, `forget`, `TreeSelection.topLevel`,
+  `rowAfterRemoval`, `all`, `following` and `RevealWords` are there with their tests, but nothing uses them yet.
+- The LFS tag (part 48): `FileRowLook` takes the set.
+- What the panel costs in memory: part 66.
+
+## Decisions
+
+- Paths are looked up as `PathKey`, by bytes. A `String` would take two files for one.
+- The nodes are kept in the store and made again only when folders are read, opened or closed, or files deleted. A test
+  counts it: a selection or new colors make none.
+- The tones of a repository are kept by the hash of its status.
+- `FileIconStore` is in the kit, so that Linux tests which set is held.
+
+## By hand
+
+- Open a folder with 3000 files and scroll it, by the wheel and by holding Down. Neither app jumps to a typed letter.
+- Double-click a closed folder: it ends open. Double-click a file.
+- Click a file, close its folders, press the crosshair: the row is in the middle and selected.
+- Select with Cmd, Shift, Shift+Down; press Return on a folder and on a file.
+- Press Cmd+B twice: the same folders are open. Drag the panel's icon to the other bar.
+- View > File Icons: each level, in light and dark, with a second window open.
+- Create, rename and delete a file in Finder while the panel shows its folder.
+- Hover a letter, a dot, an ignored mark and a long name.
+
+## Open questions
+
+- None.
+
+## CI runs
+
+| Run | Commit | Job | Result |
+|---|---|---|---|
+| 51888212553 | `feat` commit | F, W | passed |
+| 51888212608 | `feat` commit | K | passed: 398 tests, none of this part's skipped |
+| 51888212608 | `feat` commit | S | passed: the current app draws the four new scenes; one look of each was looked at |
+
+**The macOS jobs A, L and P did not run yet**, so `native/App` and the change in `ui/swift` were never compiled: they
+were only read. What waits for them:
+
+- That the app and the library compile without a warning.
+- `FilesPanelTests`, the icon test in `IconTests`, and the kit's tests on macOS.
+- The match of `NTree`, `NFileIcon` and `NTreeRow`, and the pictures of the four scenes beside the current app's; the
+  scenes `shell-*` show the panel too.
+- The packed app with its icon sets, and its `--check`.
