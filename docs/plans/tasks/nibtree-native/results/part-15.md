@@ -134,3 +134,26 @@ the keys Cmd+D, F2 and Cmd+Backspace, are the same.
 
 ## CI runs
 
+| Run | Commit | Job | Result |
+|---|---|---|---|
+| 51952060729 | `8c5a356d` | K | passed: 436 tests |
+| 51952060729 | `8c5a356d` | S | passed, but the menu stood in the corner and the wrong row was cut: seen in the pictures, fixed |
+| 51952060852 | `8c5a356d` | F | the page `Commands-App-and-Tools.md` had more than 1200 words, fixed |
+| 51953008053 | `0ca837bc` | F, W | passed |
+| 51953008019 | `0ca837bc` | K, R (Linux, Windows), S | passed; pictures of `files-menu` and `files-cut` looked at again |
+
+The commit after `0ca837bc` changes only this file and a helper of a window test, which only macOS compiles.
+
+## Not checked on macOS yet
+
+No macOS job has compiled this part. Its run is queued with the last commit. Only it can prove:
+
+- That `native/App` and `ui/swift` compile. The riskiest places: `FinderDrop` (a `DropDelegate`), the long call of `NTree`
+  in `FilesPanel`, and `NTreeGhostMark`.
+- `FilesCommandsTests`: the menus in a window, and Edit > Cut, Copy and Paste reaching the tree through `onCommand`. If
+  that test finds no target, SwiftUI gave the tree no keyboard in a window that is not in front; try it by hand first.
+- `TreeGhostTests`: the label of a drag beside a panel that clips (G12).
+- `finderNames` in `RealFileOpsTests`: a decomposed name has its color. `trash` uses the real Trash of the runner.
+- The five new scenes beside the current app's, light and dark (job P), and that `NTree` still matches (job L).
+- From part 14: the corrected kit test `links()`. Its last commit `c5f71f49` got no macOS run, as all its macOS jobs were
+  skipped or cancelled.

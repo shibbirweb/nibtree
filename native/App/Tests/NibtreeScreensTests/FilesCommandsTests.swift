@@ -47,10 +47,10 @@ struct FilesCommandsTests {
     }
 
     /// Whoever would do what a menu item without a target says: the first in the responder chain that can.
-    private func target(of action: Selector, in window: NSWindow) -> AnyObject? {
+    private func target(of action: Selector, in window: NSWindow) -> NSObject? {
         var responder = window.firstResponder
         while let next = responder {
-            if let target = next.supplementalTarget(forAction: action, sender: nil) as AnyObject? {
+            if let target = next.supplementalTarget(forAction: action, sender: nil) as? NSObject {
                 return target
             }
             if next.responds(to: action) {
