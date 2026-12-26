@@ -85,10 +85,11 @@ extension FileTree {
             return isRoot ? setRootError(answer.error ?? found?.error ?? "No answer", of: key) : drop(key)
         }
         var isChanged = isRoot && setRootError(nil, of: key)
-        stamps[key] = listing.stamp
+        // Another answer may have come since this one was asked for: what is held keeps its own stamp then.
         guard !listing.unchanged else {
             return isChanged
         }
+        stamps[key] = listing.stamp
         let entries = listing.entries.map { entry in
             TreeEntry(
                 name: entry.name, path: WorkspacePaths.join(dirPath, entry.name), isDir: entry.isDir,

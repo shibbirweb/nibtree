@@ -170,9 +170,9 @@ public struct FileTree: Sendable {
 
     /// Entries that went away, with all below them.
     mutating func forget(_ paths: [String]) {
-        let isGone = { (key: PathKey) in paths.contains { WorkspacePaths.isInside($0, key.path) } }
-        expanded = expanded.filter { !isGone($0) }
-        children = children.filter { !isGone($0.key) }
+        let gone = PathIndex(of: paths)
+        expanded = expanded.filter { !gone.holds($0.path) }
+        children = children.filter { !gone.holds($0.key.path) }
     }
 
     /// What was read; the open folders stay open.
@@ -184,11 +184,11 @@ public struct FileTree: Sendable {
 
     /// Entries that were renamed or moved: open folders follow, and are returned to be read at their new place.
     mutating func apply(_ moves: [WorkspacePaths.Move]) -> [String] {
-        let isMoved = { (key: PathKey) in moves.contains { WorkspacePaths.isInside($0.from, key.path) } }
-        let reopened = expanded.filter(isMoved).map { WorkspacePaths.moved($0.path, by: moves) }
-        expanded = expanded.filter { !isMoved($0) }
+        let index = PathIndex(moves)
+        let reopened = expanded.compactMap { index.moved($0.path) }
+        expanded = expanded.filter { index.moved($0.path) == nil }
         open(reopened)
-        children = children.filter { !isMoved($0.key) }
+        children = children.filter { index.moved($0.key.path) == nil }
         return reopened
     }
 }

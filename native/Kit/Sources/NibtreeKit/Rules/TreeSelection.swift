@@ -62,7 +62,8 @@ public struct TreeSelection: Equatable, Sendable {
 
     /// After renames and moves each path is at its new place.
     func following(_ moves: [WorkspacePaths.Move]) -> TreeSelection {
-        let follow = { (key: PathKey) in PathKey(WorkspacePaths.moved(key.path, by: moves)) }
+        let index = PathIndex(moves)
+        let follow = { (key: PathKey) in index.moved(key.path).map { PathKey($0) } ?? key }
         return TreeSelection(paths: Set(paths.map(follow)), anchor: anchor.map(follow), focus: focus.map(follow))
     }
 }

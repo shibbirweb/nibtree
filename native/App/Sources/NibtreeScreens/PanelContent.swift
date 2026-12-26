@@ -11,7 +11,8 @@ struct PanelContent: View {
     let files: FilesStore
     let settings: SettingsStore
     let messages: WindowMessages
-    let addFolder: () -> Void
+    let chrome: WindowChrome
+    let addFolder: @MainActor () -> Void
 
     var body: some View {
         switch panel {
@@ -20,7 +21,9 @@ struct PanelContent: View {
         case .notifications:
             NotificationsPanel(messages: messages, settings: settings)
         case .files:
-            FilesPanel(store: store, files: files, settings: settings, addFolder: addFolder)
+            FilesPanel(
+                store: store, files: files, settings: settings, chrome: chrome, messages: messages,
+                addFolder: addFolder)
         case .branches, .scripts, .ai:
             NStack(gap: .none, grow: true) {
                 NPanelHeader(title: panel.heading(workspaceName: store.workspace?.name)) {

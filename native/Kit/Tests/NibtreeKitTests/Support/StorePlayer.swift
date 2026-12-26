@@ -24,6 +24,12 @@ final class StorePlayer {
     var entries: [String: [DirEntry]] = [:]
     /// What each `list_directories` asked for.
     var listed: [ListCall] = []
+    /// What each file operation was asked for, in words.
+    var fileCalls: [String] = []
+    /// What the next file operations fail with; nil runs them on `entries`.
+    var fileFailure: String?
+    /// The name that a move finds taken.
+    var clash: String?
     /// What `get_status` fails with; nil answers it.
     var statusFailure: String?
     private var playing: Task<Void, Never>?
@@ -83,6 +89,8 @@ final class StorePlayer {
             }
         case "list_directories":
             answerListing(call)
+        case let command where command.hasPrefix("file_"):
+            answerFileOp(call)
         case "init_repository":
             let folderPath = argument("folderPath", of: call)
             folders[folderPath] = [Samples.repo(folderPath)]

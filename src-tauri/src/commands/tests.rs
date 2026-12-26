@@ -1354,6 +1354,34 @@ fn file_rename_renames_in_place_including_case_only_renames() {
 }
 
 #[test]
+fn file_copy_in_takes_dropped_files_from_outside_but_writes_only_inside() {
+    let dir = TestDir::new();
+    let elsewhere = TestDir::new();
+    let roots = vec![dir.path_string()];
+    dir.write("src/cart.ts", "mine");
+    dir.write(".git/HEAD", "ref");
+    elsewhere.write("cart.ts", "dropped");
+    elsewhere.write("photos/a.txt", "a");
+    let sources = vec![elsewhere.file_string("cart.ts"), elsewhere.file_string("photos")];
+    let copied = block_on(file_ops::file_copy_in(roots.clone(), sources.clone(), dir.file_string("src"))).unwrap();
+    assert_eq!(copied, vec![dir.file_string("src/cart copy.ts"), dir.file_string("src/photos")]);
+    assert_eq!(std::fs::read_to_string(dir.file("src/cart.ts")).unwrap(), "mine");
+    assert_eq!(std::fs::read_to_string(dir.file("src/cart copy.ts")).unwrap(), "dropped");
+    assert_eq!(std::fs::read_to_string(dir.file("src/photos/a.txt")).unwrap(), "a");
+    assert!(elsewhere.file("cart.ts").is_file() && elsewhere.file("photos/a.txt").is_file());
+
+    let out = block_on(file_ops::file_copy_in(roots.clone(), vec![dir.file_string("src")], elsewhere.path_string()));
+    assert_eq!(file_error(out), format!("{} is outside the workspace", elsewhere.path_string()));
+    let into_git = block_on(file_ops::file_copy_in(roots.clone(), sources, dir.file_string(".git")));
+    assert_eq!(file_error(into_git), "Files inside .git cannot be changed");
+    let into_itself =
+        block_on(file_ops::file_copy_in(roots.clone(), vec![dir.path_string()], dir.file_string("src")));
+    assert!(file_error(into_itself).ends_with("into itself"));
+    let gone = block_on(file_ops::file_copy_in(roots, vec![elsewhere.file_string("gone.txt")], dir.path_string()));
+    assert_eq!(file_error(gone), "gone.txt does not exist");
+}
+
+#[test]
 fn file_copy_uses_copy_names_and_copies_folders_and_symlinks() {
     let dir = TestDir::new();
     let roots = vec![dir.path_string()];

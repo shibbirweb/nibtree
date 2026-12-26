@@ -144,6 +144,7 @@ macro_rules! with_commands {
             commands::file_ops::file_create,
             commands::file_ops::file_rename,
             commands::file_ops::file_copy,
+            commands::file_ops::file_copy_in,
             commands::file_ops::file_move,
             commands::file_ops::file_trash,
             commands::file_ops::files_exist,

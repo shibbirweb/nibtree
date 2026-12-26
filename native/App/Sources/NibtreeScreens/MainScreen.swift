@@ -129,7 +129,7 @@ public struct MainScreen: View {
         if let panel = settings.state.panels[side] {
             PanelContent(
                 panel: panel, store: store, changes: changes, files: files, settings: settings, messages: messages,
-                addFolder: { perform(.addFolder) })
+                chrome: chrome, addFolder: { perform(.addFolder) })
         }
     }
 

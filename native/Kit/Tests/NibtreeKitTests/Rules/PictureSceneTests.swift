@@ -25,7 +25,9 @@ struct PictureSceneTests {
             {"do": "openFolders", "folders": ["apps", ""]}, {"do": "activate", "repository": "apps/api"},
             {"do": "openMenu", "menu": "repository"}, {"do": "openShortcuts"}, {"do": "pickRepository"},
             {"do": "openWelcomePage", "page": "customize"}, {"do": "searchProjects", "text": "日本"},
-            {"do": "clickFile", "path": "apps/web"}
+            {"do": "clickFile", "path": "apps/web"}, {"do": "addFile", "path": "apps/a.ts"},
+            {"do": "openFileMenu", "path": "apps/a.ts", "x": 900, "y": 300},
+            {"do": "chooseItem", "label": "Cut"}, {"do": "typeText", "text": "b.ts"}
             """)
         #expect(
             scene.steps == [
@@ -35,7 +37,8 @@ struct PictureSceneTests {
                 .fold(.group(.unstaged, repository: "apps/api")), .resize(width: 960, height: 600),
                 .openFolders(["apps", ""]), .activate("apps/api"), .openMenu(.repository),
                 .openShortcuts, .pickRepository, .openWelcomePage(.customize), .searchProjects("日本"),
-                .clickFile("apps/web"),
+                .clickFile("apps/web"), .addFile("apps/a.ts"), .openFileMenu("apps/a.ts", x: 900, y: 300),
+                .chooseItem("Cut"), .typeText("b.ts"),
             ])
         #expect(scene.demo.folderName == "messy demo")
         #expect(scene.folder?.isEmpty == true)

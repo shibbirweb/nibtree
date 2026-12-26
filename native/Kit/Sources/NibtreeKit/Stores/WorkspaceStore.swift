@@ -65,6 +65,13 @@ public final class WorkspaceStore {
     @ObservationIgnored let slots = ReadSlots(WorkspaceStore.mostReadsAtOnce)
     /// The hash of each status held, so that an unchanged one is not sent again.
     @ObservationIgnored var statusHashes: [String: String] = [:]
+    /// Counts events and reads, to tell which came first.
+    @ObservationIgnored var clock = 0
+    /// When the latest read of each repository's status began, and when the watcher told something, by `clock`.
+    @ObservationIgnored var statusReadAt: [String: Int] = [:]
+    @ObservationIgnored var watcherEventAt = 0
+    /// How long a write waits for the watcher; a test waits less.
+    @ObservationIgnored var writeDelay = RefreshPlan.watcherFallback
     @ObservationIgnored var listening: Task<Void, Never>?
     @ObservationIgnored var nextScan: Task<Void, Never>?
 
@@ -158,6 +165,7 @@ public final class WorkspaceStore {
         nextScan = nil
         reads = ReadQueue()
         statusHashes = [:]
+        statusReadAt = [:]
         folders = []
         workspaceFile = nil
         repositories = []

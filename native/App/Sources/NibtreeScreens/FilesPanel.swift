@@ -2,17 +2,20 @@ import AppKit
 import NibtreeKit
 import NibtreeUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 extension FileNode: @retroactive NTreeNode {}
 
-/// The files of every open folder (`src/lib/views/files/FileExplorer.svelte`). Its menus, file operations and drags
-/// come with part 15.
+/// The files of every open folder (`src/lib/views/files/FileExplorer.svelte`).
 struct FilesPanel: View {
     let store: WorkspaceStore
     let files: FilesStore
     let settings: SettingsStore
-    let addFolder: () -> Void
+    let chrome: WindowChrome
+    let messages: WindowMessages
+    let addFolder: @MainActor () -> Void
     @State private var tree = NTreeControl()
+    @State private var finderDrag = FinderDrag()
     /// How the selected row comes into view: in the middle after Select Opened File.
     @State private var reveal = NRevealPlace.nearest
     @Environment(\.colorScheme) private var colorScheme
@@ -28,7 +31,10 @@ struct FilesPanel: View {
                 rows
             }
         }
-        .onAppear { files.show() }
+        .onAppear {
+            files.show()
+            files.host.focusTree = { [tree] in tree.focus() }
+        }
         .onDisappear { files.hide() }
     }
 
@@ -50,19 +56,42 @@ struct FilesPanel: View {
     }
 
     private var rows: some View {
-        let (changes, openPath) = (files.changes, files.openedFile)
+        let (changes, openPath, cutPaths) = (files.changes, files.openedFile, files.clipboard.cutPaths)
         return NTree(
             nodes: files.nodes, label: "Files",
             expanded: Binding { [files] in files.expandedPaths } set: { [files] in files.setExpanded($0) },
             selected: Binding { [files] in files.selection.focus?.path } set: { [files] in files.setFocus($0) },
             multiple: true,
             selection: Binding { [files] in files.selection.paths.map(\.path) } set: { [files] in files.select($0) },
-            reveal: reveal, empty: files.emptyWords,
-            decorate: { NTreeDecoration(FileRowLook($0.entry, changes: changes, openPath: openPath)) },
-            onclick: { click($0.entry) }, onkeydown: { pressed($0) }, onopen: { files.openPinned($0.entry) },
+            reveal: reveal, draggable: true, empty: files.emptyWords,
+            decorate: { node in
+                NTreeDecoration(
+                    FileRowLook(node.entry, changes: changes, cutPaths: cutPaths, openPath: openPath))
+            },
+            canDrag: { !$0.entry.deleted && !$0.entry.isFolderRoot }, onclick: { click($0.entry) },
+            onkeydown: { pressed($0) },
+            onbackgroundmenu: { spot in chrome.openContextMenu(menu.itemsBelowRows(), at: spot) },
+            onopen: { files.openPinned($0.entry) },
+            ondrop: { ids, folder, mode in dropped(ids, on: folder, mode) },
+            oncontextmenu: { node, spot in chrome.openContextMenu(menu.items(of: node.entry), at: spot) },
             detail: { detail(of: $0.entry) }, customIcon: { node, _ in icon(of: node.entry) }
         )
         .control(tree)
+        // The Edit menu's items, whose keys AppKit gives to the menu first. A text field has its own.
+        .onCommand(#selector(NSText.cut(_:))) { files.runOnSelection(.cut) }
+        .onCommand(#selector(NSText.copy(_:))) { files.runOnSelection(.copy) }
+        .onCommand(#selector(NSText.paste(_:))) { files.runOnSelection(.paste) }
+        .onDrop(of: [.fileURL], delegate: FinderDrop(tree: tree, files: files, drag: finderDrag))
+    }
+
+    private var menu: FilesPanelMenu {
+        FilesPanelMenu(files: files, settings: settings, messages: messages, addFolder: addFolder)
+    }
+
+    private func dropped(_ ids: [String], on folder: FileNode?, _ mode: NTreeDropMode) {
+        Task {
+            await files.drop(ids, on: folder?.entry, copies: mode == .copy)
+        }
     }
 
     @ViewBuilder
@@ -89,8 +118,11 @@ struct FilesPanel: View {
         files.click(entry, command: held.contains(.command), shift: held.contains(.shift))
     }
 
-    /// Shift+Up, Shift+Down and Return; the tree moves with the other keys.
+    /// The file operations, Shift+Up, Shift+Down and Return; the tree moves with the other keys.
     private func pressed(_ press: KeyPress) -> KeyPress.Result {
+        if let key = FileKey(press), files.press(key) {
+            return .handled
+        }
         let isPlainShift = press.modifiers.contains(.shift)
             && press.modifiers.isDisjoint(with: [.command, .control, .option])
         switch press.key {

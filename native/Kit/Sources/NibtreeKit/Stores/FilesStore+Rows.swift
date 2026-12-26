@@ -4,7 +4,7 @@ extension FilesStore {
     public var expandedPaths: [String] { tree.expanded.map(\.path) }
 
     /// The one workspace folder, whose content is the top level; nil with several.
-    private var singleRoot: PathKey? {
+    var singleRoot: PathKey? {
         workspace.folders.count == 1 ? workspace.folders.first.map { PathKey($0.root) } : nil
     }
 
@@ -96,7 +96,7 @@ extension FilesStore {
 
     /// Return on the row that has the keyboard. False without one.
     public func activateFocused() -> Bool {
-        guard let focus = selection.focus, let entry = shownEntries.first(where: { PathKey($0.path) == focus }) else {
+        guard let entry = focusedEntry else {
             return false
         }
         activate(entry)
@@ -161,12 +161,22 @@ extension FilesStore {
         unfinished == nil && row(endingIn: relativePath) != nil
     }
 
-    /// Does a scene's `clickFile`: a click on the row whose path ends like this.
-    public func click(_ relativePath: String) throws {
+    /// The row whose path ends like this.
+    public func entry(endingIn relativePath: String) throws -> TreeEntry {
         guard let entry = row(endingIn: relativePath) else {
             throw SceneProblem("No row \"\(relativePath)\" in the Files panel")
         }
-        activate(entry)
+        return entry
+    }
+
+    /// Does a scene's `clickFile`: a click on that row.
+    public func click(_ relativePath: String) throws {
+        activate(try entry(endingIn: relativePath))
+    }
+
+    /// Does a scene's `addFile`: a Cmd+click on that row.
+    public func add(_ relativePath: String) throws {
+        selection = selection.toggled(PathKey(try entry(endingIn: relativePath).path))
     }
 
     /// The names of the rows, to find a scene's `waitFor`.

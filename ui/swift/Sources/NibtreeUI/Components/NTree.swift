@@ -125,7 +125,7 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
             .focused($hasKeyboard)
             .onKeyPress(phases: [.down, .repeat]) { press in pressed(press, rows, current: current) }
             .onDisappear { dragger.cancel() }
-            // The ghost may leave the tree: it goes over what comes after the tree in its stack.
+            // The ghost may leave a tree in a window without a host: it goes over what comes after it in its stack.
             .zIndex(drag == nil ? 0 : 1)
             .layoutValue(key: NStackGrows.self, value: true)
             .layoutValue(key: NStackShrinks.self, value: true)
@@ -170,7 +170,7 @@ public struct NTree<Node: NTreeNode, CustomIcon: View, Detail: View>: View {
         }
         if let drag, !drag.outside {
             let labels = drag.ids.map { name($0) }
-            NTreeGhost(text: NTreeDrop.text(labels, mode: drag.mode), pointer: dragger.pointer)
+            NTreeGhostMark(text: NTreeDrop.text(labels, mode: drag.mode), pointer: dragger.pointer)
                 .layoutValue(key: NTreePart.self, value: .cover)
         }
     }

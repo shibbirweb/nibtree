@@ -42,7 +42,15 @@ export type SceneStep =
   /** A text in the welcome screen's search field. */
   | { do: "searchProjects"; text: string }
   /** A click on a row of the Files panel, by its path in the demo. */
-  | { do: "clickFile"; path: string };
+  | { do: "clickFile"; path: string }
+  /** The same with Cmd: one more row is selected. */
+  | { do: "addFile"; path: string }
+  /** A right click on such a row, with the menu at a point of the window. It stays open. */
+  | { do: "openFileMenu"; path: string; x: number; y: number }
+  /** An item of the menu that a right click opened, by its words. */
+  | { do: "chooseItem"; label: string }
+  /** A text in the question that is open, in place of what it holds. */
+  | { do: "typeText"; text: string };
 
 /** A message, as a toast that stays or in the Notifications panel. */
 export interface NotifyStep {
@@ -230,6 +238,16 @@ function parseStep(place: string, value: unknown): SceneStep {
       return { do: "searchProjects", text: fields("text").text("text") };
     case "clickFile":
       return { do: "clickFile", path: fields("path").text("path") };
+    case "addFile":
+      return { do: "addFile", path: fields("path").text("path") };
+    case "openFileMenu": {
+      const step = fields("path", "x", "y");
+      return { do: "openFileMenu", path: step.text("path"), x: step.size("x"), y: step.size("y") };
+    }
+    case "chooseItem":
+      return { do: "chooseItem", label: fields("label").text("label") };
+    case "typeText":
+      return { do: "typeText", text: fields("text").text("text") };
     default:
       throw new Error(`${place} has no step called "${String(data.do)}"`);
   }

@@ -116,7 +116,7 @@ export class WebSteps {
         await this.page.getByLabel("Search projects").fill(step.text);
         break;
       case "clickFile": {
-        const row = this.page.locator(`[data-tree-id="${join(this.demoFolder, step.path)}"]`);
+        const row = this.fileRow(step.path);
         const wasOpen = await row.getAttribute("aria-expanded");
         // To the row itself, not to a point: a deleted file that shows up meanwhile moves the rows.
         await row.dispatchEvent("click", { detail: 1 });
@@ -125,7 +125,44 @@ export class WebSteps {
         }
         break;
       }
+      case "addFile":
+        // Cmd on macOS, Ctrl elsewhere: the page only looks at its own.
+        await this.fileRow(step.path).dispatchEvent("click", { detail: 1, metaKey: true, ctrlKey: true });
+        break;
+      case "openFileMenu":
+        // Made in the page: Playwright's own event of this name has no point.
+        await this.fileRow(step.path).evaluate(
+          (row, point) =>
+            row.dispatchEvent(
+              new MouseEvent("contextmenu", {
+                bubbles: true,
+                cancelable: true,
+                button: 2,
+                clientX: point.x,
+                clientY: point.y,
+              }),
+            ),
+          { x: step.x, y: step.y },
+        );
+        await this.page.getByRole("menu").first().waitFor();
+        break;
+      case "chooseItem":
+        await this.page
+          .getByRole("menu")
+          .getByRole("menuitem")
+          .filter({ has: this.page.getByText(step.label, { exact: true }) })
+          .first()
+          .click();
+        break;
+      case "typeText":
+        await this.page.getByRole("dialog").getByRole("textbox").first().fill(step.text);
+        break;
     }
+  }
+
+  /** A row of the Files panel, by its path in the demo. */
+  private fileRow(path: string): Locator {
+    return this.page.locator(`[data-tree-id="${join(this.demoFolder, path)}"]`);
   }
 
   /** The welcome screen, before anything opened: a folder that opens first would be a recent one. */
