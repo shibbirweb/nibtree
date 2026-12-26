@@ -61,6 +61,7 @@ extension FilesStore {
         case .toggle: toggle(entry.path)
         case .open: openFile(entry.path, true)
         case .openPreview: openFile(entry.path, false)
+        case .openToSide: openToSide(targets.filter { !$0.isDir && !$0.deleted }.map(\.path))
         case .copyPath: copyText(entry.path)
         case .copyRelativePath: copyText(relativePath(of: entry))
         case .activateRepository: await workspace.setActiveRepository(root: entry.path)

@@ -23,6 +23,8 @@ public final class TabsStore {
     @ObservationIgnored var didShow: (_ filePath: String?) -> Void = { _ in }
     /// The files behind the tabs, which `FilesInEditor` fills.
     @ObservationIgnored var editors = Editors()
+    /// The first group shows the Diff tab or the Log, so it stays without tabs of its own (parts 31 and 35).
+    @ObservationIgnored var keepsFirstGroup: () -> Bool = { false }
     @ObservationIgnored private var closedListeners: [([String]) -> Void] = []
 
     let workspace: WorkspaceStore
@@ -57,11 +59,13 @@ public final class TabsStore {
         workspace.tabs.mayRemove = { [weak self] folderRoot in
             await self?.close(with: folderRoot) ?? true
         }
+        followSplitSetting()
     }
 
     /// Lets the Files panel open files here, and has it follow the tab that shows.
     public func serve(_ files: FilesStore) {
         files.openFile = { [weak self] path, pin in self?.openFile(path, pin: pin) }
+        files.openToSide = { [weak self] in self?.openToSide($0) }
         files.host.tabs.openedFile = { [weak self] in self?.shownFile }
         files.host.tabs.unsaved = { [weak self] entryPaths in self?.unsaved(under: entryPaths) ?? [] }
         files.host.tabs.follow = { [weak self] moves in self?.follow(moves) }
@@ -100,6 +104,7 @@ public final class TabsStore {
     func apply(_ changed: EditorGroups, tells: Bool = true) {
         var next = changed
         next.change(nil) { $0.putPinnedFirst() }
+        next.dropEmpty(keepsFirst: keepsFirstGroup())
         let closed = groups.closed(in: next)
         for tab in closed {
             positions[tab.key] = editors.position(tab.path) ?? positions[tab.key]
@@ -116,7 +121,7 @@ public final class TabsStore {
     }
 
     /// The same by a change of the groups; nothing happens when it leaves them as they are.
-    private func edit(tells: Bool = true, _ change: (inout EditorGroups) -> Void) {
+    func edit(tells: Bool = true, _ change: (inout EditorGroups) -> Void) {
         var next = groups
         change(&next)
         if next != groups {
@@ -198,7 +203,7 @@ public final class TabsStore {
     }
 
     /// Only a new file meets the tab limit.
-    private func open(_ tabPath: String, in groupId: Int, pin: Bool, isLimited: Bool) {
+    func open(_ tabPath: String, in groupId: Int, pin: Bool, isLimited: Bool) {
         guard !workspace.folders.isEmpty else {
             return
         }

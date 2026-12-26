@@ -8,6 +8,8 @@ import SwiftUI
 struct EditorTabs: View {
     let tabs: TabsStore
     let group: EditorGroup
+    /// Its group has the keyboard, or is the only one.
+    var isFocused = true
     /// The names of Untitled tabs, by their paths.
     let titles: [String: String]
     let settings: SettingsStore
@@ -16,12 +18,14 @@ struct EditorTabs: View {
     var body: some View {
         let strip = strip
         NTabStrip(
-            tabs: strip, active: Binding { group.active } set: { _ in }, label: "Open editors",
+            tabs: strip, active: Binding { group.active } set: { _ in }, label: "Open editors", focused: isFocused,
             layout: layout(of: strip), look: settings.preferences[Preferences.roundedPanels] ? .rounded : .flat,
             onSelect: { tabs.activate($0, in: group.id) }, doubleAction: { tabs.keep($0, in: group.id) },
             onClose: { close($0) }, onUnpin: { tabs.setPinned($0, false) },
             onContextMenu: { tabPath, spot in chrome.openContextMenu(menu(of: tabPath), at: spot) },
-            onReorder: { from, to in reorder(from, to) })
+            onReorder: { from, to in reorder(from, to) }
+        )
+        .environment(\.nibtreeKeyboardTurn, chrome.stripTurns[group.id] ?? 0)
     }
 
     /// The Diff tab, first in the strip and none of the group's. It comes with part 31.

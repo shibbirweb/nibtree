@@ -6,6 +6,8 @@ import SwiftUI
 /// The tab of a file (`src/lib/views/files/FileView.svelte`): its bar, what happened to it on disk, and its text.
 struct FileView: View {
     let file: FileStore
+    /// The group it is in, whose view of the text it shows.
+    let groupId: Int
     let files: FilesInEditor
     let store: WorkspaceStore
     let settings: SettingsStore
@@ -57,7 +59,8 @@ struct FileView: View {
                 NEmptyState(title: "Binary file (\(FileSize.text(details.size))), not shown.", titleTone: .dim)
             } else {
                 TabEditor(
-                    editor: file.editor, language: NCodeLanguage(of: file.path), label: file.name, settings: settings)
+                    editor: file.editor, groupId: groupId, language: NCodeLanguage(of: file.path), label: file.name,
+                    settings: settings)
             }
         } else {
             NEmptyState(title: "Loading...", titleTone: .dim, delayed: true)
@@ -68,6 +71,7 @@ struct FileView: View {
 /// The tab of a text that is in no file yet (`src/lib/views/files/UntitledView.svelte`).
 struct UntitledView: View {
     let text: UntitledStore
+    let groupId: Int
     let settings: SettingsStore
 
     var body: some View {
@@ -77,7 +81,9 @@ struct UntitledView: View {
                     RetryButton { await text.retry() }
                 }
             } else {
-                TabEditor(editor: text.editor, language: .plain, label: UntitledTab.title, settings: settings)
+                TabEditor(
+                    editor: text.editor, groupId: groupId, language: .plain, label: UntitledTab.title,
+                    settings: settings)
             }
         }
     }
@@ -108,14 +114,15 @@ struct MediaPlaceholder: View {
 /// The text of a tab.
 private struct TabEditor: View {
     let editor: OpenEditor
+    let groupId: Int
     let language: NCodeLanguage
     let label: String
     let settings: SettingsStore
 
     var body: some View {
-        if let document = editor.text as? EditorDocument {
+        if let pane = editor.panes[groupId] as? EditorCodePane {
             NCodeEditor(
-                document: document.code, language: isColored ? language : .plain,
+                pane: pane.code, language: isColored ? language : .plain,
                 wrap: settings.preferences[Preferences.wordWrap], label: label)
         } else {
             NSpacer()

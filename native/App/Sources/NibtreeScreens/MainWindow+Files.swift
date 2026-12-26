@@ -21,6 +21,11 @@ extension MainWindow {
         texts.connect(dialogs: dialogs) { [weak self] folder, name in
             await self?.askWhere(folder: folder, name: name)
         }
+        texts.focusStrip = { [weak self] groupId in
+            // The text that had it lets go in any case.
+            _ = self?.makeFirstResponder(nil)
+            self?.chrome.stripTurns[groupId, default: 0] += 1
+        }
         files.host.dialogs = dialogs
         files.host.asksBeforeMoving = { [weak settings] in
             settings?.preferences[Preferences.confirmDragAndDrop] ?? true

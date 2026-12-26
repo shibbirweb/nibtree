@@ -109,7 +109,7 @@ final class NDiffPaneText: NSTextView {
     private func attributes(_ ink: NCodeInk) -> [NSAttributedString.Key: Any] {
         var attributes: [NSAttributedString.Key: Any] = [
             .font: NCodePage.font(ink), .foregroundColor: Self.shade(palette, ink.tone.color),
-            .paragraphStyle: NCodeEditorText.paragraph,
+            .paragraphStyle: NCodeEditorStore.paragraph,
         ]
         if ink.underline {
             attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue

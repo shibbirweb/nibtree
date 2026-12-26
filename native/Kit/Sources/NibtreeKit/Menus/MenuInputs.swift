@@ -148,6 +148,10 @@ extension MenuInputs {
         closedTabCount = tabs.closedCount
         isTabPinned = tabs.isPinned(tabs.shown)
         dirtyCount = tabs.all.filter(\.isDirty).count
+        groups.isEnabled = tabs.splits
+        groups.count = tabs.groups.groups.count
+        groups.focusedIndex = tabs.groups.focusedIndex
+        groups.canSplit = tabs.splits && tabs.groups.canSplit(tabs.shown)
     }
 
     /// What the editor of the tab that shows says.

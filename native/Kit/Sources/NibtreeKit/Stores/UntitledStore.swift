@@ -19,6 +19,7 @@ public final class UntitledStore {
         self.path = path
         self.host = host
         editor.onEdit = { [weak self] in self?.edited() }
+        editor.onFocus = { [weak host] in host?.tabs.focus($0) }
     }
 
     /// Begins with what was kept, once however often it is asked for.
@@ -57,10 +58,14 @@ public final class UntitledStore {
             return
         }
         problem = nil
-        let text = host.makeText(kept ?? "", path, host.tabs.position(of: path), editor)
+        let text = host.makeText(kept ?? "", path, editor)
         editor.show(text, host.settings.preferences)
+        host.settle(editor, of: path)
         nameTab(text)
-        text.focus()
+        // One that comes back in another group leaves the keyboard where it is.
+        if let shown = host.tabs.shown, WorkspacePaths.isSame(shown, path) {
+            editor.focus(in: host.tabs.groups.focused.id)
+        }
     }
 
     private func edited() {
@@ -82,7 +87,7 @@ public final class UntitledStore {
     }
 
     func position() -> TabPosition? {
-        editor.text?.position(last: host.tabs.position(of: path))
+        editor.text == nil ? nil : editor.position(last: host.tabs.position(of: path))
     }
 
     /// True when the text is in a file.
@@ -147,5 +152,6 @@ public final class UntitledStore {
 
     func close() {
         isClosed = true
+        editor.close()
     }
 }

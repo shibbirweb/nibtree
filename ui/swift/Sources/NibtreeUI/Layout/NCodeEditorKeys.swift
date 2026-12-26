@@ -9,7 +9,26 @@ extension NCodeEditorText {
 
     private var edits: NCodeEdits {
         let range = selectedRange()
-        return NCodeEdits(string, selection: range.location..<NSMaxRange(range), language: language, indent: indent)
+        return NCodeEdits(
+            string, selection: range.location..<NSMaxRange(range), language: language, indent: store.indent)
+    }
+
+    /// Told on a later turn of the main queue: the window only then says that this has the keyboard, and the app may
+    /// change state, which a view update under way must not do.
+    override func becomeFirstResponder() -> Bool {
+        let isTaken = super.becomeFirstResponder()
+        if isTaken, onfocus != nil {
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated { self?.tellFocus() }
+            }
+        }
+        return isTaken
+    }
+
+    private func tellFocus() {
+        if window?.firstResponder === self {
+            onfocus?()
+        }
     }
 
     override func resignFirstResponder() -> Bool {
@@ -56,8 +75,8 @@ extension NCodeEditorText {
             return true
         }
         switch (event.charactersIgnoringModifiers?.lowercased() ?? "", isShifted) {
-        case ("z", false): history.undo()
-        case ("z", true): history.redo()
+        case ("z", false): undo(nil)
+        case ("z", true): redo(nil)
         case ("k", true): make(edits.deleted())
         case ("]", false): make(edits.indented())
         case ("[", false): make(edits.outdented())

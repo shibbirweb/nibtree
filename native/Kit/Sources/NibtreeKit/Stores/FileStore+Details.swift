@@ -27,6 +27,11 @@ extension FileStore {
         WorkspaceStore.message(error).contains("(os error 2)")
     }
 
+    /// Nothing is lost when its text and views go: it is there again as the disk has it.
+    var canSleep: Bool {
+        editor.text != nil && problem == nil && outside == nil && !canRetry && !isDirty && !isSaving && reading == 0
+    }
+
     /// The mark of the text that the edits were made on, which is kept with them.
     var base: String {
         if let otherBase {
@@ -40,5 +45,22 @@ extension FileStore {
     /// Whether this is the text that the edits were made on.
     func isBase(_ content: String) -> Bool {
         otherBase.map { $0 == EditorLines.mark(of: content) } ?? EditorLines.isSame(content, diskText)
+    }
+
+    // MARK: The place
+
+    func notePositionSoon() {
+        noting?.cancel()
+        noting = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            if !Task.isCancelled, let self, let position = self.position {
+                self.host.tabs.note(position, of: self.path)
+            }
+        }
+    }
+
+    /// Where the caret and the view are now.
+    var position: TabPosition? {
+        editor.text == nil ? nil : editor.position(last: host.tabs.position(of: path))
     }
 }

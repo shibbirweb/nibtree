@@ -16,6 +16,7 @@ public final class CommandRunner {
         addLooks(window.settings)
         addPanels(window.settings)
         addTabs(window.tabs)
+        addGroups(window.tabs)
         addTexts(window)
         actions[.helpShortcuts] = { [weak window] in window?.isShortcutsOpen = true }
     }
@@ -92,6 +93,37 @@ public final class CommandRunner {
         actions[.windowPinTab] = { [weak tabs] in
             if let tabs, let shown = tabs.shown {
                 tabs.setPinned(shown, !tabs.isPinned(shown))
+            }
+        }
+    }
+
+    private func addGroups(_ tabs: TabsStore) {
+        let works: [(CommandId, @MainActor (TabsStore) -> Void)] = [
+            (.windowSplitRight, { $0.split($0.shown, .right) }), (.windowSplitDown, { $0.split($0.shown, .down) }),
+            (.windowFocusLeftGroup, { $0.focusGroup(at: 0) }), (.windowFocusRightGroup, { $0.focusGroup(at: 1) }),
+            (.windowFocusNextGroup, { $0.stepGroup(1) }), (.windowFocusPreviousGroup, { $0.stepGroup(-1) }),
+            (
+                .windowMoveTabToOtherGroup,
+                { tabs in
+                    if let shown = tabs.shown {
+                        tabs.moveToOtherGroup(shown, from: tabs.groups.focused.id)
+                    }
+                }
+            ),
+            (
+                .windowCloseGroup,
+                { tabs in
+                    Task {
+                        await tabs.closeGroup(tabs.groups.focused.id)
+                    }
+                }
+            ),
+        ]
+        for (command, work) in works {
+            actions[command] = { [weak tabs] in
+                if let tabs {
+                    work(tabs)
+                }
             }
         }
     }

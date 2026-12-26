@@ -30,7 +30,7 @@ struct PictureSceneTests {
             {"do": "chooseItem", "label": "Cut"}, {"do": "typeText", "text": "b.ts"},
             {"do": "openFiles", "files": ["a.ts"]},
             {"do": "openFiles", "files": ["a.ts", "é.ts"], "pinned": ["a.ts"], "preview": "c.ts"},
-            {"do": "newFile"}, {"do": "editText", "text": "é"}
+            {"do": "newFile"}, {"do": "editText", "text": "é"}, {"do": "split", "direction": "down"}
             """)
         #expect(
             scene.steps == [
@@ -43,7 +43,7 @@ struct PictureSceneTests {
                 .clickFile("apps/web"), .addFile("apps/a.ts"), .openFileMenu("apps/a.ts", x: 900, y: 300),
                 .chooseItem("Cut"), .typeText("b.ts"), .openFiles(SceneFiles(files: ["a.ts"])),
                 .openFiles(SceneFiles(files: ["a.ts", "é.ts"], pinned: ["a.ts"], preview: "c.ts")),
-                .newFile, .editText("é"),
+                .newFile, .editText("é"), .split(.down),
             ])
         #expect(scene.demo.folderName == "messy demo")
         #expect(scene.folder?.isEmpty == true)
@@ -76,7 +76,9 @@ struct PictureSceneTests {
 
     @Test(
         "refuses a step or a group it does not know",
-        arguments: [#"{"do": "fly"}"#, #"{"do": "fold", "group": "x"}"#, #"{"do": "openMenu", "menu": "x"}"#])
+        arguments: [
+            #"{"do": "fly"}"#, #"{"do": "fold", "group": "x"}"#, #"{"do": "openMenu", "menu": "x"}"#, #"{"do": "split"}"#,
+        ])
     func unknownWords(step: String) {
         #expect(throws: DecodingError.self) {
             try scene(step)

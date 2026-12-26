@@ -136,6 +136,7 @@ final class Pictures: NSObject, NSApplicationDelegate {
             case .chooseItem(let label): try window.chooseItem(label)
             case .openFiles(let files):
                 try window.tabs.open(files, in: realPath(of: demo))
+            case .split(let direction): window.tabs.split(window.tabs.shown, direction)
             case .newFile: window.tabs.newUntitled()
             case .editText(let text):
                 try await SceneWait.untilDone(within: Self.limit) {

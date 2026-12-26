@@ -22,7 +22,7 @@ struct TabMenuTests {
         defer { window.stop() }
         window.openAll("a")
         window.tabs.openFile("/w/b.ts")
-        let split = ["-", "(Split Right)", "(Split Down)", "(Move to Right Group)"]
+        let split = ["-", "Split Right", "Split Down", "Move to Right Group"]
         let file = [
             "-", "(Show Local History)", "-", "Copy Path", "Copy Relative Path", "-", "(Compare with Clipboard)",
             "(Compare with...)",
@@ -77,12 +77,39 @@ struct TabMenuTests {
         #expect(window.names == ["b^", "c"])
         await window.tabs.perform(.closeAll, on: "/w/c.ts", in: 0)
         #expect(window.names == ["b^"])
-        await window.tabs.perform(.waiting(part: 18), on: "/w/b.ts", in: 0)
+        await window.tabs.perform(.waiting(part: 57), on: "/w/b.ts", in: 0)
         await window.tabs.perform(.close, on: "/w/b.ts", in: 0)
         #expect(window.names == [])
         window.tabs.openFile("/w/a.ts")
         await window.tabs.perform(.keepOpen, on: "/w/a.ts", in: 0)
         #expect(window.names == ["a"])
+    }
+
+    @Test("its items for groups: the name of the other one, and what they do")
+    func groups() async throws {
+        let window = try await TabsPlayer()
+        defer { window.stop() }
+        let lines = { (path: String, groupId: Int) in
+            words(TabMenu.groupLines(for: path, of: groupId, in: window.tabs.groups))
+        }
+        window.openAll("a", "b")
+        await window.tabs.perform(.split(.down), on: "/w/a.ts", in: 0)
+        #expect(window.strips == ["a b", "a"])
+        #expect(window.tabs.groups.groups[0].active == "/w/b.ts")
+        #expect(lines("/w/a.ts", 0) == ["Split Right", "Split Down", "Move to Bottom Group", "Close Group"])
+        #expect(lines("/w/a.ts", 1)[2] == "Move to Top Group")
+        #expect(lines("commit:abcd1234@/w", 0) == ["Move to Bottom Group", "Close Group"])
+        await window.tabs.perform(.moveToOtherGroup, on: "/w/b.ts", in: 0)
+        #expect(window.strips == ["a", "a b"])
+        await window.tabs.perform(.split(.right), on: "/w/b.ts", in: 1)
+        #expect(lines("/w/a.ts", 0)[2] == "Move to Next Group")
+        await window.tabs.perform(.closeGroup, on: "/w/b.ts", in: 1)
+        #expect(window.strips == ["a", "b"])
+        for _ in 0..<9 {
+            window.tabs.split("/w/b.ts", .down)
+        }
+        #expect(window.tabs.groups.groups.count == 8)
+        #expect(lines("/w/a.ts", 0).prefix(2) == ["(Split Right)", "(Split Down)"])
     }
 
     @Test("an empty editor offers six things, with the keys someone gave them")

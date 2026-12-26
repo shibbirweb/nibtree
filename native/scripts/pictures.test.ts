@@ -42,6 +42,7 @@ describe("scenes", () => {
       { do: "openFiles", files: ["a.ts", "b.ts"], pinned: ["a.ts"], preview: "c.ts" },
       { do: "newFile" },
       { do: "editText", text: "a\nb" },
+      { do: "split", direction: "down" },
       { do: "notify", kind: "error", title: "Could not push", detail: "rejected", source: "web", minutesAgo: 2 },
       { do: "confirm", title: "Discard?", message: "Gone", confirmLabel: "Discard", danger: true },
       {

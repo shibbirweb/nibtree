@@ -117,7 +117,7 @@ extension FileStore {
         cleanup.insertsFinalNewline = preferences[Preferences.insertFinalNewline]
         cleanup.trimsFinalNewlines = preferences[Preferences.trimFinalNewlines]
         cleanup.isMarkdown = FileLanguage.isMarkdown(path)
-        cleanup.keptLines = isAuto ? text.caretLines : []
+        cleanup.keptLines = isAuto ? editor.caretLines : []
         guard !cleanup.isOff else {
             return
         }

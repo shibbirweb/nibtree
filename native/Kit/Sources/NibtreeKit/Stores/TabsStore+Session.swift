@@ -120,30 +120,22 @@ extension TabsStore {
         guard !left.isEmpty else {
             return
         }
-        // One group until part 18.
-        let group = left.merged
-        // Their order stands for their use, and the one that shows was used last.
-        for tab in group.tabs {
+        // Their order stands for their use, and the ones that show were used last, the focused group's last of all.
+        for tab in left.groups.flatMap(\.tabs) {
             use(tab.path)
-            positions[PathKey(tab.path)] = tab.position
+            positions[PathKey(tab.path)] = positions[PathKey(tab.path)] ?? tab.position
         }
-        var next = EditorGroups()
-        next.change(nil) { strip in
-            strip.tabs = group.tabs.map {
-                EditorTab(
-                    path: $0.path, isPreview: $0.isPreview, isDirty: keptKeys.contains(PathKey($0.path)),
-                    isPinned: $0.isPinned)
-            }
-            strip.active = group.active
-            strip.putPinnedFirst()
+        var next = EditorGroups(restoring: left, dirty: keptKeys)
+        if !settings.preferences[Preferences.splitEditor] {
+            next.merge()
         }
-        if let active = group.active {
+        for active in next.groups.compactMap(\.active) + [next.focused.active].compactMap({ $0 }) {
             use(active)
         }
         next.apply(limit: limit, lastUsed: lastUsed, kept: nil)
         put(next)
         if workspace.workspace?.id == workspaceId {
-            // As they are now they are what is saved, also when it had more groups or files that are gone.
+            // As they are now they are what is saved, also when it had files that are gone.
             saved = savedTabs(of: workspaceId)
         } else {
             saveSoon()

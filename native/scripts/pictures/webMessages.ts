@@ -3,7 +3,7 @@
 // Files panel must be near the rows in view, and `src/` has no door for it.
 import { basename, join } from "node:path";
 import type { Page } from "playwright";
-import type { ConfirmStep, NotifyStep, OpenFilesStep, PromptStep } from "./scenes";
+import type { ConfirmStep, NotifyStep, OpenFilesStep, PromptStep, SplitDirection } from "./scenes";
 
 /** As `SceneNote.margin` in the native app: a picture taken a moment later still says the same minutes. */
 const MARGIN_MS = 35_000;
@@ -26,6 +26,7 @@ interface RepoStore {
   openFile(filePath: string, options?: { pin: boolean }): Promise<void>;
   setTabPinned(tabPath: string, pinned: boolean): void;
   newUntitledTab(): string | null;
+  split(shownTab: string | null, direction: SplitDirection): void;
   /** The tab that shows. */
   readonly openFilePath: string | null;
 }
@@ -153,6 +154,19 @@ export async function openFilesOnPage(page: Page, demoFolder: string, step: Open
       .filter({ hasText: basename(last) })
       .waitFor();
   }
+}
+
+/** Window > Split Right or Split Down. */
+export async function splitOnPage(page: Page, direction: SplitDirection): Promise<void> {
+  await findStores(page);
+  const groups = page.locator('section[aria-label^="Editor group "]');
+  // A lone group has another name.
+  const before = Math.max(1, await groups.count());
+  await page.evaluate((side) => {
+    const repos = (window as StoresWindow).nibtreePictures?.repos;
+    repos?.split(repos.openFilePath, side);
+  }, direction);
+  await groups.nth(before).waitFor();
 }
 
 /** File > New File. */

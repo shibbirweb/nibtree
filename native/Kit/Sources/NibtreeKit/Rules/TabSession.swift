@@ -174,7 +174,8 @@ struct TabSession: Equatable, Sendable {
             saved.active = group.active.flatMap { saved.has($0) ? $0 : nil }
             return saved
         }
-        self.init(groups, focused: open.groups.firstIndex { $0.id == open.focused.id } ?? 0)
+        let places = Dictionary(uniqueKeysWithValues: open.groups.enumerated().map { ($1.id, $0) })
+        self.init(groups, layout: open.layout.renamed { places[$0] ?? 0 }, focused: open.focusedIndex)
     }
 
     /// The tabs that are still there: `exists` answers for each of `paths`. Fewer answers, as after an error, are a no.
@@ -208,13 +209,6 @@ struct TabSession: Equatable, Sendable {
         }
         let result = TabSession(groups, layout: session?.layout, focused: session?.focused ?? 0)
         return result.isEmpty ? nil : result
-    }
-
-    /// All tabs in one group, each once, with the tab that showed in the focused group (`mergeGroups`).
-    var merged: Group {
-        var seen: Set<PathKey> = []
-        let tabs = groups.flatMap(\.tabs).filter { seen.insert(PathKey($0.path)).inserted }
-        return Group(tabs: tabs, active: groups[focused].active ?? groups[0].active)
     }
 }
 

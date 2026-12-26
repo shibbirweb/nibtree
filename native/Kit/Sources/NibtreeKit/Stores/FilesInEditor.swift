@@ -15,6 +15,11 @@ public final class FilesInEditor {
     @ObservationIgnored private var telling: Task<Void, Never>?
     /// The tab that showed last, which is left when another one shows.
     @ObservationIgnored private var lastShown: String?
+    /// The group that had the keyboard last.
+    @ObservationIgnored private var lastGroup = 0
+    @ObservationIgnored var sleep = TabSleep()
+    /// Gives the strip of a group the keyboard, which the app does.
+    @ObservationIgnored public var focusStrip: (_ groupId: Int) -> Void = { _ in }
     /// Someone agreed to lose what is not saved: leaving does not keep it.
     @ObservationIgnored var isDiscarding = false
     @ObservationIgnored var leaveLimit = Duration.seconds(2)
@@ -34,6 +39,7 @@ public final class FilesInEditor {
         unsaved.tell = { [workspace = tabs.workspace] in workspace.tell($0) }
         serve(tabs)
         followSettings()
+        checkForSleep()
     }
 
     /// `askWhere` asks where to save a text, from a folder and with a name.
@@ -46,6 +52,7 @@ public final class FilesInEditor {
 
     private func serve(_ tabs: TabsStore) {
         tabs.editors.changed = { [weak self] in self?.tabsChanged() }
+        tabs.editors.focus = { [weak self] in self?.focus($0) }
         tabs.editors.closed = { [weak self] in self?.closed($0) }
         tabs.editors.left = { [weak self] in self?.left() }
         tabs.editors.followed = { [weak self] in self?.follow($0) }
@@ -81,8 +88,34 @@ public final class FilesInEditor {
 
     // MARK: The tabs
 
+    private var editors: [OpenEditor] { files.values.map(\.editor) + untitled.values.map(\.editor) }
+
     private func tabsChanged() {
         watch()
+        let groups = tabs.groups
+        let hadKeyboard = editors.contains { $0.hasKeyboard }
+        leaveLastShown()
+        for active in groups.groups.compactMap(\.active) {
+            open(active)
+        }
+        for file in files.values {
+            host.settle(file.editor, of: file.path)
+        }
+        for text in untitled.values {
+            host.settle(text.editor, of: text.path)
+        }
+        sleep.note(shown: groups.groups.compactMap(\.active).map { PathKey($0) }, at: .now)
+        guard groups.focused.id != lastGroup else {
+            return
+        }
+        lastGroup = groups.focused.id
+        // A click on a tab, or a group that closed: what is typed must not go to a text of another group.
+        if hadKeyboard, editor(of: groups.focused.active)?.panes[lastGroup]?.hasKeyboard != true {
+            focus(lastGroup)
+        }
+    }
+
+    private func leaveLastShown() {
         let shown = tabs.shown
         guard shown.map({ PathKey($0) }) != lastShown.map({ PathKey($0) }) else {
             return
@@ -93,13 +126,23 @@ public final class FilesInEditor {
             }
         }
         lastShown = shown
-        if let shown {
-            open(shown)
+    }
+
+    /// Gives a group the keyboard: the text it shows, also one that is still read, else its strip.
+    private func focus(_ groupId: Int) {
+        guard let active = tabs.groups[groupId]?.active else {
+            return
+        }
+        let isRead = file(at: active).map { $0.details != nil || $0.problem != nil } ?? true
+        if let editor = editor(of: active), editor.text != nil || !isRead {
+            editor.focus(in: groupId)
+        } else {
+            focusStrip(groupId)
         }
     }
 
     /// The store of a tab that shows, or that has to be saved.
-    private func open(_ tabPath: String) {
+    func open(_ tabPath: String) {
         let key = PathKey(tabPath)
         switch TabKind(of: tabPath) {
         case .file:
@@ -142,6 +185,18 @@ public final class FilesInEditor {
             }
         }
         lastShown = lastShown.map { moves.moved($0) ?? $0 }
+        sleep.follow { key in moves.moved(key.path).map { PathKey($0) } ?? key }
+    }
+
+    /// The tab stays, and opens the file again at this place.
+    func putToSleep(_ key: PathKey) {
+        guard let file = files.removeValue(forKey: key) else {
+            return
+        }
+        if let position = file.position {
+            tabs.note(position, of: file.path)
+        }
+        file.close()
     }
 
     // MARK: The disk
@@ -161,7 +216,7 @@ public final class FilesInEditor {
         }
     }
 
-    /// Files may be others on disk. The one that shows is read again, the others once they show.
+    /// Files may be others on disk. The ones that show are read again, the others once they do.
     private func touched(_ touched: TouchedFiles) {
         for file in files.values where Self.concerns(touched, file.path, workspace.repositories) {
             file.isStale = true
@@ -182,9 +237,9 @@ public final class FilesInEditor {
     }
 
     private func readShown() {
-        if let shown = tabs.shown.flatMap({ file(at: $0) }), shown.isStale {
+        for file in tabs.groups.groups.compactMap(\.active).compactMap({ file(at: $0) }) where file.isStale {
             Task {
-                await shown.refresh()
+                await file.refresh()
             }
         }
     }
@@ -219,64 +274,6 @@ public final class FilesInEditor {
         unsaved.close()
     }
 
-    // MARK: Commands
-
-    /// File > Save, for the tab that shows.
-    public func save() async {
-        guard let shown = tabs.shown else {
-            return
-        }
-        if let file = file(at: shown) {
-            await file.save()
-        } else {
-            await untitled(at: shown)?.save()
-        }
-    }
-
-    /// File > Save All. Each Untitled text asks for its place, one after the other.
-    public func saveAll() async {
-        let dirty = tabs.all.filter(\.isDirty).map(\.path)
-        for tabPath in dirty {
-            // One with a kept text that did not show yet.
-            open(tabPath)
-        }
-        let saves = dirty.compactMap { file(at: $0) }.map { file in
-            Task { await file.save(isQuiet: true) }
-        }
-        var count = 0
-        for save in saves {
-            count += await save.value ? 1 : 0
-        }
-        for text in dirty.compactMap({ untitled(at: $0) }) {
-            count += await text.save() ? 1 : 0
-        }
-        if count > 0 {
-            host.tell(.success, count == 1 ? "Saved 1 file" : "Saved \(count) files")
-        }
-    }
-
-    /// File > Revert File.
-    public func revert() async {
-        guard let shown = tabs.shown else {
-            return
-        }
-        if let file = file(at: shown) {
-            await file.revert()
-        } else {
-            await untitled(at: shown)?.revert()
-        }
-    }
-
-    /// Copies a file's path in its workspace folder.
-    public func copyPath(of filePath: String) {
-        let path = host.folder(of: filePath).map { WorkspacePaths.relative(to: $0, filePath) } ?? filePath
-        if tabs.copyText(path) {
-            host.tell(.success, "Copied relative path")
-        } else {
-            host.tell(.error, "Could not copy")
-        }
-    }
-
     private func followSettings() {
         withObservationTracking {
             _ = (settings.preferences[Preferences.tabSize], settings.preferences[Preferences.detectIndentation])
@@ -285,7 +282,7 @@ public final class FilesInEditor {
                 self?.followSettings()
             }
         }
-        for editor in files.values.map(\.editor) + untitled.values.map(\.editor) {
+        for editor in editors {
             editor.readIndent(settings.preferences)
         }
     }

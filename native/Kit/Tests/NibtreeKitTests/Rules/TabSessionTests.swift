@@ -127,13 +127,6 @@ struct TabSessionTests {
         #expect(paths(Self.split.restorable(exists: [false, false, true, false]) { _ in true }) == [["/w/c.ts"]])
     }
 
-    @Test("shows several groups as one, with the tab of the focused one")
-    func merged() {
-        #expect(Self.split.merged.tabs.map(\.path) == ["/w/a.ts", "/w/b.ts", "/w/c.ts", "/w/d.ts"])
-        #expect(Self.split.merged.active == "/w/d.ts")
-        #expect(TabSession([Self.right, Self.right], focused: 1).merged == Self.right)
-    }
-
     @Test("saves file tabs with their places, never another kind")
     func saving() {
         var open = EditorGroups()

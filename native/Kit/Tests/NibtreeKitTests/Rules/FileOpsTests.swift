@@ -94,7 +94,7 @@ struct FileOpsTests {
         let menu = FilesMenu(canPaste: false)
         let all: [[String]] = [
             [
-                "Open", "Open Preview", "Open to the Side (off)", "Show Local History (off)",
+                "Open", "Open Preview", "Open to the Side", "Show Local History (off)",
                 "Resolve Conflict... (off)", "-", "Select for Compare (off)",
             ], operations, ["-", "Add to .gitignore (off)"], ending, ["Copy Relative Path"],
         ]

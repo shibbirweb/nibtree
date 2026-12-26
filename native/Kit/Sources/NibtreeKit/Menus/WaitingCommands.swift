@@ -4,10 +4,6 @@ extension CommandId {
     /// is in neither place.
     public static let waiting: [CommandId: Int] = {
         let parts: [(Int, [CommandId])] = [
-            (18, [
-                .windowSplitRight, .windowSplitDown, .windowMoveTabToOtherGroup, .windowFocusLeftGroup,
-                .windowFocusRightGroup, .windowFocusNextGroup, .windowFocusPreviousGroup, .windowCloseGroup,
-            ]),
             (21, [
                 .codeLineComment, .codeBlockComment, .codeDuplicate, .codeDeleteLine, .codeJoinLines, .codeMoveLineUp,
                 .codeMoveLineDown, .codeIndent, .codeUnindent, .codeToggleCase, .codeSortLines, .codeGoToLine,

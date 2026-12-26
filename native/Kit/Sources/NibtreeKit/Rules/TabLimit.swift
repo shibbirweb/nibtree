@@ -10,18 +10,24 @@ enum TabLimit {
     static func evictions(
         from tabs: [EditorTab], lastUsed: [PathKey: Int], limit: Int, kept: String?
     ) -> [String] {
+        let keptKey = kept.map { PathKey($0) }
+        return evicted(tabs, lastUsed: lastUsed, limit: limit) { tabs[$0].key == keptKey }.map { tabs[$0].path }
+    }
+
+    /// The same by the places of the tabs, as one file may be there twice, in two groups.
+    static func evicted(
+        _ tabs: [EditorTab], lastUsed: [PathKey: Int], limit: Int, isKept: (Int) -> Bool
+    ) -> [Int] {
         guard limit > none else {
             return []
         }
-        let files = tabs.enumerated().filter { TabKind.isFile($0.element.path) }
+        let files = tabs.indices.filter { TabKind.isFile(tabs[$0].path) }
         let excess = files.count - limit
         guard excess > 0 else {
             return []
         }
-        let keptKey = kept.map { PathKey($0) }
-        let age = { (tab: EditorTab) in lastUsed[tab.key] ?? -1 }
-        return files.filter { !$0.element.isDirty && !$0.element.isPinned && $0.element.key != keptKey }
-            .sorted { (age($0.element), $0.offset) < (age($1.element), $1.offset) }
-            .prefix(excess).map(\.element.path)
+        let age = { (index: Int) in lastUsed[tabs[index].key] ?? -1 }
+        let closable = files.filter { !tabs[$0].isDirty && !tabs[$0].isPinned && !isKept($0) }
+        return Array(closable.sorted { (age($0), $0) < (age($1), $1) }.prefix(excess))
     }
 }

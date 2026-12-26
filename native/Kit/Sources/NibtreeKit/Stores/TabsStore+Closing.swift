@@ -9,23 +9,8 @@ extension TabsStore {
     /// Closes tabs of one group, or of every group. It asks first when that throws edits away: false when they stay.
     @discardableResult
     public func close(_ tabPaths: [String], in groupId: Int? = nil) async -> Bool {
-        var closing = tabPaths
-        let unsaved = closed(by: closing, in: groupId).filter(\.isDirty)
-        if !unsaved.isEmpty {
-            let pending = PendingClose(tabPaths: Set(tabPaths.map { PathKey($0) }), groupId: groupId)
-            guard asking.insert(pending).inserted else {
-                return false
-            }
-            defer { asking.remove(pending) }
-            let session = workspace.session
-            let action = unsaved.count == 1 ? "Close it" : "Close them"
-            guard await confirmDiscard(unsaved, action), session == workspace.session else {
-                return false
-            }
-            // The tabs may be others by now. One that got its edits meanwhile was not asked about, so it stays.
-            let known = Set(unsaved.map(\.key))
-            let edited = Set(all.filter { $0.isDirty && !known.contains($0.key) }.map(\.key))
-            closing = tabPaths.filter { !edited.contains(PathKey($0)) }
+        guard let closing = await agreed(toClose: tabPaths, in: groupId) else {
+            return false
         }
         var next = groups
         next.change(groupId) { $0.close(closing) }
@@ -33,6 +18,51 @@ extension TabsStore {
             apply(next)
         }
         return true
+    }
+
+    /// Close Group, with all of its tabs, the pinned ones too: true when it is gone. The keyboard goes to the next one.
+    @discardableResult
+    public func closeGroup(_ groupId: Int) async -> Bool {
+        guard groups.groups.count > 1, let tabs = groups[groupId]?.tabs,
+            let closing = await agreed(toClose: tabs.map(\.path), in: groupId)
+        else {
+            return false
+        }
+        var next = groups
+        let mayClose = Set(closing.map { PathKey($0) })
+        if next[groupId]?.tabs.allSatisfy({ mayClose.contains($0.key) }) == true {
+            next.close(group: groupId)
+        } else {
+            // One came, or got edits, while the question was open.
+            next.change(groupId) { $0.close(closing) }
+        }
+        if next != groups {
+            apply(next)
+        }
+        return groups[groupId] == nil
+    }
+
+    /// The ones of these tabs that may close, after the question about edits that would be lost; nil when they stay.
+    private func agreed(toClose tabPaths: [String], in groupId: Int?) async -> [String]? {
+        var closing = tabPaths
+        let unsaved = closed(by: closing, in: groupId).filter(\.isDirty)
+        if !unsaved.isEmpty {
+            let pending = PendingClose(tabPaths: Set(tabPaths.map { PathKey($0) }), groupId: groupId)
+            guard asking.insert(pending).inserted else {
+                return nil
+            }
+            defer { asking.remove(pending) }
+            let session = workspace.session
+            let action = unsaved.count == 1 ? "Close it" : "Close them"
+            guard await confirmDiscard(unsaved, action), session == workspace.session else {
+                return nil
+            }
+            // The tabs may be others by now. One that got its edits meanwhile was not asked about, so it stays.
+            let known = Set(unsaved.map(\.key))
+            let edited = Set(all.filter { $0.isDirty && !known.contains($0.key) }.map(\.key))
+            closing = tabPaths.filter { !edited.contains(PathKey($0)) }
+        }
+        return closing
     }
 
     /// The tabs that would be open nowhere after this.

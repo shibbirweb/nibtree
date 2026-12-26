@@ -2,8 +2,8 @@ import AppKit
 import NibtreeUI
 import SwiftUI
 
-/// An editor with its language and its wrapping, one that is only read, one an app adds something to, and two documents
-/// that take turns in one editor and keep their carets and undo.
+/// An editor with its language and its wrapping, one that is only read, one an app adds something to, and two
+/// editors of one document, each with its own caret.
 struct CodeEditorStory: View {
     private static let source = """
         import { greet } from "./greet";
@@ -27,8 +27,12 @@ struct CodeEditorStory: View {
     @State private var wrap = false
     @State private var notes = "Type here, then look at the count."
     @State private var edits = 0
-    @State private var documents = [NCodeDocument("The first text\n"), NCodeDocument("The second text\n")]
-    @State private var shown = "0"
+    @State private var panes = CodeEditorStory.twoPanes()
+
+    private static func twoPanes() -> [NCodePane] {
+        let document = NCodeDocument("One text in two editors\n")
+        return [NCodePane(of: document), NCodePane(of: document)]
+    }
 
     var body: some View {
         NStack(gap: .md) {
@@ -58,12 +62,12 @@ struct CodeEditorStory: View {
                         return { text.toolTip = nil }
                     },
                 ], onchange: { _ in edits += 1 })
-            NSegmented(
-                options: [
-                    NSegmentedOption(value: "0", label: "First"), NSegmentedOption(value: "1", label: "Second"),
-                ], value: $shown, label: "Document")
-            NCodeEditor(document: documents[shown == "0" ? 0 : 1], label: "Document")
-                .frame(height: 80)
+            NStack(direction: .row, gap: .md) {
+                ForEach(panes.indices, id: \.self) { index in
+                    NCodeEditor(pane: panes[index], label: "Pane \(index + 1)")
+                        .frame(height: 80)
+                }
+            }
         }
     }
 }

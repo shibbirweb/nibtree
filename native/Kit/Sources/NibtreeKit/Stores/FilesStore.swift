@@ -12,6 +12,8 @@ public final class FilesStore {
 
     /// Opens a file in the editor, with `pin` in a tab that stays.
     @ObservationIgnored public var openFile: (_ path: String, _ pin: Bool) -> Void = { _, _ in }
+    /// Opens files in the next editor group.
+    @ObservationIgnored public var openToSide: (_ paths: [String]) -> Void = { _ in }
 
     /// What was cut or copied. Each window has its own, as a cut may only take files out of its own folders.
     public let clipboard = FileClipboard()
