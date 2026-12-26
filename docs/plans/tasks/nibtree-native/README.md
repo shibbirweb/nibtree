@@ -177,7 +177,7 @@ this order.
 - [x] Part 12 Dialogs, toasts, notifications and the status bar
 - [x] Part 13 Welcome screen
 - [x] Part 14 Files panel and file icons
-- [ ] Part 15 File operations and drag and drop
+- [x] Part 15 File operations and drag and drop
 - [ ] Part 16 Editor tabs
 - [ ] Part 17 Opening, editing and saving files
 - [ ] Part 18 Split editor and sleeping tabs
