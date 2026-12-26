@@ -59,6 +59,9 @@ extension WorkspaceStore {
     }
 
     private func receive(_ event: CoreEvent) {
+        if event.name == RepoChangedEvent.name || event.name == WorkspaceChangedEvent.name {
+            watcherEventAt = tick()
+        }
         do {
             switch event.name {
             case RepoChangedEvent.name:

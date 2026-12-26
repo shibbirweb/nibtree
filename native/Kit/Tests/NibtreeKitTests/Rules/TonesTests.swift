@@ -135,4 +135,24 @@ struct TonesTests {
             }
         }
     }
+
+    @Test("on a Mac a name with an accent is also found as git writes it, elsewhere only by its bytes")
+    func accents() {
+        // The repository's own name is as the disk has it.
+        let root = "/w/repo\u{301}"
+        let onDisk = "\(root)/ordner e\u{301}/cafe\u{301}.txt"
+        let changed = [
+            Samples.file("ordner \u{E9}/caf\u{E9}.txt", unstaged: .untracked),
+            Samples.file("ordner \u{E9}/weg.txt", unstaged: .deleted),
+        ]
+        let look = { (isMac: Bool) in
+            WorkspaceTones(repos: [RepoTones(changed, repoRoot: root, composesNames: isMac)])
+        }
+        #expect(look(true).mark(of: onDisk)?.letter == "U")
+        #expect(look(true).tone(of: "\(root)/ordner e\u{301}") == .added)
+        #expect(look(true).deleted(in: "\(root)/ordner e\u{301}").count == 1)
+        #expect(look(true).tone(of: "\(root)/cafe\u{301}.txt") == nil)
+        #expect(look(false).mark(of: onDisk) == nil)
+        #expect(look(false).mark(of: "\(root)/ordner \u{E9}/caf\u{E9}.txt")?.letter == "U")
+    }
 }

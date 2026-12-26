@@ -1,3 +1,5 @@
+import Foundation
+
 /// The color that git's status gives a file in the Files panel, and a folder by what is in it.
 public enum FileTone: Int, Hashable, Sendable {
     // The stronger ones come later: a folder takes the strongest.
@@ -117,10 +119,33 @@ struct RepoTones: Sendable {
     var tones: [PathKey: FileTone] = [:]
     var marks: [PathKey: FileMark] = [:]
     var deleted: [PathKey: [PathKey]] = [:]
+    var root = ""
+    /// On a Mac the disk may hold "é" as two characters, as Finder writes it, while git tells it as one
+    /// (`core.precomposeunicode`). Two files cannot differ in only that there; elsewhere they can.
+    var composesNames = RepoTones.isMac
+
+    #if os(macOS)
+        static let isMac = true
+    #else
+        static let isMac = false
+    #endif
+
+    /// What git says of a path of the disk: by its bytes, else as git would write it.
+    func look<Value>(_ values: KeyPath<RepoTones, [PathKey: Value]>, _ path: String) -> Value? {
+        if let value = self[keyPath: values][PathKey(path)] {
+            return value
+        }
+        guard composesNames, path.utf8.contains(where: { $0 >= 0x80 }), WorkspacePaths.isInside(root, path) else {
+            return nil
+        }
+        // Not the repository's own path, which is as the disk has it.
+        let inside = WorkspacePaths.relative(to: root, path).precomposedStringWithCanonicalMapping
+        return self[keyPath: values][PathKey(WorkspacePaths.join(root, inside))]
+    }
 }
 
 extension RepoTones {
-    init(_ files: [FileStatus], repoRoot: String) {
+    init(_ files: [FileStatus], repoRoot: String, composesNames: Bool = RepoTones.isMac) {
         let absolute = files.compactMap { file -> FileStatus? in
             // A repository inside this one shows up here as an untracked "folder/".
             if file.path.utf8.last == UInt8(ascii: "/") {
@@ -133,7 +158,7 @@ extension RepoTones {
         }
         self.init(
             tones: FileTones.tones(absolute), marks: FileTones.marks(absolute),
-            deleted: FileTones.deletedByFolder(absolute))
+            deleted: FileTones.deletedByFolder(absolute), root: repoRoot, composesNames: composesNames)
     }
 }
 
@@ -143,17 +168,14 @@ public struct WorkspaceTones: Sendable {
     let repos: [RepoTones]
 
     public func tone(of path: String) -> FileTone? {
-        let key = PathKey(path)
-        return repos.compactMap { $0.tones[key] }.max { $0.rawValue < $1.rawValue }
+        repos.compactMap { $0.look(\.tones, path) }.max { $0.rawValue < $1.rawValue }
     }
 
     public func mark(of path: String) -> FileMark? {
-        let key = PathKey(path)
-        return repos.last { $0.marks[key] != nil }?.marks[key]
+        repos.reversed().lazy.compactMap { $0.look(\.marks, path) }.first
     }
 
     func deleted(in dirPath: String) -> [PathKey] {
-        let key = PathKey(dirPath)
-        return repos.flatMap { $0.deleted[key] ?? [] }
+        repos.flatMap { $0.look(\.deleted, dirPath) ?? [] }
     }
 }

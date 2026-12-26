@@ -29,7 +29,9 @@ struct DialogHost: View {
         let answer: (WindowDialogs.Answer?) -> Void = { dialogs.answer(question.id, with: $0) }
         switch question.kind {
         case .confirm(let confirm): ConfirmDialog(question: confirm, isOpen: isOpen, answer: answer)
-        case .prompt(let prompt): PromptDialog(question: prompt, isOpen: isOpen, isStill: isStill, answer: answer)
+        case .prompt(let prompt):
+            PromptDialog(
+                question: prompt, isOpen: isOpen, isStill: isStill, typed: dialogs.typedByScene, answer: answer)
         case .choose(let choose): ChooseDialog(question: choose, isOpen: isOpen, answer: answer)
         case .pick(let pick): PickDialog(question: pick, isOpen: isOpen, answer: answer)
         }
@@ -60,16 +62,19 @@ private struct PromptDialog: View {
     let question: PromptQuestion
     let isOpen: Binding<Bool>
     let isStill: Bool
+    /// What a scene types.
+    let typed: String?
     let answer: (WindowDialogs.Answer?) -> Void
     @State private var draft: PromptAnswer
 
     init(
-        question: PromptQuestion, isOpen: Binding<Bool>, isStill: Bool,
+        question: PromptQuestion, isOpen: Binding<Bool>, isStill: Bool, typed: String?,
         answer: @escaping (WindowDialogs.Answer?) -> Void
     ) {
         self.question = question
         self.isOpen = isOpen
         self.isStill = isStill
+        self.typed = typed
         self.answer = answer
         _draft = State(initialValue: question.draft)
     }
@@ -97,6 +102,11 @@ private struct PromptDialog: View {
             NButton(
                 question.confirmLabel, variant: .primary, disabled: question.answer(from: draft) == nil,
                 action: { submit() })
+        }
+        .onChange(of: typed, initial: true) { _, text in
+            if let text {
+                draft.text = text
+            }
         }
     }
 

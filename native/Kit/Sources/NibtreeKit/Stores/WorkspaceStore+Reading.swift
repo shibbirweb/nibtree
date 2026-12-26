@@ -39,6 +39,7 @@ extension WorkspaceStore {
             guard isOpen(repoRoot, in: session) else {
                 return
             }
+            statusReadAt[repoRoot] = tick()
             // Only a status still held may be answered with "unchanged".
             let knownHash = statuses[repoRoot] == nil ? nil : statusHashes[repoRoot]
             do {

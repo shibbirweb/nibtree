@@ -122,7 +122,23 @@ final class Pictures: NSObject, NSApplicationDelegate {
             case .pickRepository: Task { await window.pickRepository() }
             case .openWelcomePage(let page): window.welcome.page = page
             case .searchProjects(let text): window.welcome.search(text)
-            case .clickFile(let path): try await clickFile(path, in: window)
+            case .clickFile(let path):
+                try await waitForRow(path, in: window)
+                try window.files.click(path)
+                // The folder is asked for in a task of its own.
+                try await Task.sleep(for: .milliseconds(50))
+            case .addFile(let path):
+                try await waitForRow(path, in: window)
+                try window.files.add(path)
+            case .openFileMenu(let path, let x, let y):
+                try await waitForRow(path, in: window)
+                try window.openFileMenu(path, at: CGPoint(x: x, y: y))
+            case .chooseItem(let label): try window.chooseItem(label)
+            case .typeText(let text):
+                try await SceneWait.untilDone(within: Self.limit) {
+                    window.dialogs.active == nil ? "no question to type into" : nil
+                }
+                window.dialogs.typeForScene(text)
             }
         }
         let picture = try await pictureAtRest(of: window, showing: scene.waitFor)
@@ -147,14 +163,11 @@ final class Pictures: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Clicks a row of the Files panel once the folder that holds it is read.
-    private func clickFile(_ path: String, in window: MainWindow) async throws {
+    /// Waits until the folder is read that holds a row of the Files panel.
+    private func waitForRow(_ path: String, in window: MainWindow) async throws {
         try await SceneWait.untilDone(within: Self.limit) {
             window.files.isReady(toClick: path) ? nil : "no row \"\(path)\" in the Files panel"
         }
-        try window.files.click(path)
-        // The folder is asked for in a task of its own.
-        try await Task.sleep(for: .milliseconds(50))
     }
 
     /// The picture once nothing loads, the text is there and two pictures in a row are the same.

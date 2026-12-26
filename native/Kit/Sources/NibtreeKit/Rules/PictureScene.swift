@@ -45,6 +45,14 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         case searchProjects(String)
         /// A click on a row of the Files panel, by its path in the demo.
         case clickFile(String)
+        /// The same with Cmd: one more row is selected.
+        case addFile(String)
+        /// A right click on such a row, with the menu at a point of the window. It stays open.
+        case openFileMenu(String, x: Int, y: Int)
+        /// An item of the menu that a right click opened, by its words.
+        case chooseItem(String)
+        /// A text in the question that is open, in place of what it holds.
+        case typeText(String)
     }
 
     public let demo: Demo
@@ -73,7 +81,7 @@ public struct PictureScene: Decodable, Equatable, Sendable {
 extension PictureScene.Step: Decodable {
     private enum Key: String, CodingKey {
         case action = "do"
-        case folder, folders, menu, repository, path, area, group, width, height, page, text
+        case folder, folders, menu, repository, path, area, group, width, height, page, text, x, y, label
     }
 
     public init(from decoder: any Decoder) throws {
@@ -116,6 +124,16 @@ extension PictureScene.Step: Decodable {
             self = .searchProjects(try values.decode(String.self, forKey: .text))
         case "clickFile":
             self = .clickFile(try values.decode(String.self, forKey: .path))
+        case "addFile":
+            self = .addFile(try values.decode(String.self, forKey: .path))
+        case "openFileMenu":
+            self = .openFileMenu(
+                try values.decode(String.self, forKey: .path), x: try values.decode(Int.self, forKey: .x),
+                y: try values.decode(Int.self, forKey: .y))
+        case "chooseItem":
+            self = .chooseItem(try values.decode(String.self, forKey: .label))
+        case "typeText":
+            self = .typeText(try values.decode(String.self, forKey: .text))
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .action, in: values, debugDescription: "There is no step \"\(action)\"")

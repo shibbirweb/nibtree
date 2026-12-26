@@ -16,7 +16,7 @@ public struct FileRowLook: Equatable, Sendable {
     public let title: String
     public let isOpen: Bool
 
-    /// `cutPaths` come with part 15 and `lfsPaths` with part 48.
+    /// `lfsPaths` come with part 48.
     public init(
         _ entry: TreeEntry, changes: WorkspaceTones, cutPaths: Set<PathKey> = [], lfsPaths: Set<PathKey> = [],
         openPath: String?

@@ -1,7 +1,8 @@
 //! File operations for the Files panel: create, rename, copy, move and Move to Trash.
 //!
 //! These are plain file system writes, not git commands: git notices renames itself.
-//! Every path is absolute and must stay inside one of the open workspace folders. The
+//! Every path is absolute and must stay inside one of the open workspace folders (only the
+//! sources of `copy_in_entries` may come from elsewhere). The
 //! folders themselves and anything inside `.git` are never touched, and symlinks are
 //! handled as links: they are renamed, moved, copied and trashed, never followed.
 //! Results use the caller's paths (not the canonical ones) so open tabs keep matching.
@@ -551,13 +552,56 @@ pub fn copy_entries(workspace_roots: &[String], source_paths: &[String], target_
     let workspace = WorkspaceRoots::new(workspace_roots)?;
     let real_dir = workspace.folder(target_dir)?;
     let entries = workspace.entries(source_paths, true)?;
-    for entry in &entries {
+    copy_into(&workspace, &entries, &real_dir, target_dir)
+}
+
+/// The same for files that a person dropped from the system's file manager: only these may
+/// come from outside the workspace. Where they go is checked as for every other write.
+pub fn copy_in_entries(
+    workspace_roots: &[String],
+    source_paths: &[String],
+    target_dir: &str,
+) -> AppResult<Vec<String>> {
+    let workspace = WorkspaceRoots::new(workspace_roots)?;
+    let real_dir = workspace.folder(target_dir)?;
+    let entries = source_paths
+        .iter()
+        .map(|source_path| dropped_entry(source_path))
+        .collect::<AppResult<Vec<Entry>>>()?;
+    copy_into(&workspace, &entries, &real_dir, target_dir)
+}
+
+/// An existing file, folder or symlink anywhere on the disk.
+fn dropped_entry(source_path: &str) -> AppResult<Entry> {
+    let given = checked_absolute(source_path)?;
+    let name = display_name(given);
+    let missing = || AppError::invalid(format!("{name} does not exist"));
+    let (Some(parent), Some(file_name)) = (given.parent(), given.file_name()) else {
+        return Err(AppError::invalid(format!("Invalid path: {source_path}")));
+    };
+    let real = parent.real_path().map_err(|_| missing())?.join(file_name);
+    let metadata = fs::symlink_metadata(&real).map_err(|_| missing())?;
+    Ok(Entry {
+        given: source_path.to_string(),
+        real,
+        is_dir: metadata.is_dir(),
+        name,
+    })
+}
+
+fn copy_into(
+    workspace: &WorkspaceRoots,
+    entries: &[Entry],
+    real_dir: &Path,
+    target_dir: &str,
+) -> AppResult<Vec<String>> {
+    for entry in entries {
         if entry.is_dir && real_dir.starts_with(&entry.real) {
             return Err(AppError::invalid(format!("Cannot copy {} into itself", entry.name)));
         }
     }
     let mut copied = Vec::with_capacity(entries.len());
-    for entry in &entries {
+    for entry in entries {
         let name = copy_name(&entry.name, entry.is_dir, |candidate| exists_no_follow(&real_dir.join(candidate)));
         let target = real_dir.join(&name);
         workspace.check_new(&target)?;

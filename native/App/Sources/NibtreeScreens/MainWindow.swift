@@ -80,7 +80,7 @@ public final class MainWindow: NSWindow {
         NotificationCenter.default.addObserver(
             self, selector: #selector(becameActive(_:)), name: NSWindow.didBecomeKeyNotification, object: self)
         opener.showTitle = { [weak self] in self?.showTitle($0) }
-        files.openFile = { [weak self] path, pin in self?.openFile(path, pin: pin) }
+        followFiles()
         followSettings()
         followScreen()
     }

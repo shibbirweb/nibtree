@@ -11,7 +11,7 @@ public enum WorkspacePaths {
     }
 
     /// An entry that was renamed or moved.
-    public struct Move: Hashable, Sendable {
+    public struct Move: Codable, Hashable, Sendable {
         public let from: String
         public let to: String
 

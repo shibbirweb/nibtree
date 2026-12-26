@@ -40,6 +40,8 @@ public final class WindowDialogs {
     }
 
     private var line: [Waiting] = []
+    /// What a scene of the pictures types into the question on the screen; nobody else sets it.
+    public private(set) var typedByScene: String?
     @ObservationIgnored private var lastId = 0
     @ObservationIgnored private var isClosed = false
 
@@ -93,7 +95,12 @@ public final class WindowDialogs {
         guard let index = line.firstIndex(where: { $0.question.id == questionId }) else {
             return
         }
+        typedByScene = nil
         line.remove(at: index).answer.resume(returning: answer)
+    }
+
+    public func typeForScene(_ text: String) {
+        typedByScene = text
     }
 
     /// The window closes.

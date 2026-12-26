@@ -13,6 +13,7 @@ Commands that are not about one repository's git data: files, config, the memory
 | `file_create` | `fileCreate(workspaceRoots, parentDir, name, isDir)` | `string` | file | a new file or folder; a `name` with `/` creates the missing folders too |
 | `file_rename` | `fileRename(workspaceRoots, entryPath, newName)` | `string` | file | renames in place; a case-only rename goes through a temporary name |
 | `file_copy` | `fileCopy(workspaceRoots, sourcePaths, targetDir)` | `string[]` | file | copies files and folders, symlinks as links; a taken name becomes `cart copy.ts`, `cart copy 2.ts` |
+| `file_copy_in` | none, the native app calls it | `string[]` | file | the same for files dropped from Finder, whose sources may lie outside the workspace; the target may not |
 | `file_move` | `fileMove(workspaceRoots, sourcePaths, targetDir)` | `FileMove[]` | file | moves into a folder (copy then delete across volumes); any conflict refuses the whole move |
 | `file_trash` | `fileTrash(workspaceRoots, entryPaths)` | `void` | file | Move to Trash with the `trash` crate (NSFileManager on macOS, no automation prompt) |
 | `files_exist` | `filesExist(workspaceRoots, filePaths)` | `boolean[]` | file | which absolute paths are files inside a workspace folder (not `.git`), at most 64; the terminal's clickable paths. Never fails |

@@ -91,6 +91,11 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
 - `{"do": "searchProjects", "text": "api"}`: a text in its search field.
 - `{"do": "clickFile", "path": "apps/web/src"}`: a click on a row of the Files panel, by its path in the demo. It must be
   drawn for the current app, so near the rows in view; a folder opens or closes. The scene's `layout` shows the panel.
+- `{"do": "addFile", "path": "apps/web/a.ts"}`: the same with Cmd, so one more row is selected.
+- `{"do": "openFileMenu", "path": "apps/web/a.ts", "x": 1120, "y": 300}`: a right click on such a row, with the menu at
+  this point of the window in both apps, open in the picture.
+- `{"do": "chooseItem", "label": "Rename..."}`: an item of that menu.
+- `{"do": "typeText", "text": "theme.ts"}`: a text in the question that is open.
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
 `webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a

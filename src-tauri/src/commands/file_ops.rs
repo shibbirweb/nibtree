@@ -32,6 +32,16 @@ pub async fn file_copy(
     blocking(move || file_ops::copy_entries(&workspace_roots, &source_paths, &target_dir)).await
 }
 
+/// Copies files dropped from the system's file manager, which may lie outside the workspace.
+#[crate::command]
+pub async fn file_copy_in(
+    workspace_roots: Vec<String>,
+    source_paths: Vec<String>,
+    target_dir: String,
+) -> AppResult<Vec<String>> {
+    blocking(move || file_ops::copy_in_entries(&workspace_roots, &source_paths, &target_dir)).await
+}
+
 /// What `file_move` answers: the moves made, or with `dry_run` only the first name the
 /// target folder already has (null when the move can go ahead).
 #[derive(Debug, Serialize)]

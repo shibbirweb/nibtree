@@ -28,7 +28,8 @@ The brackets hold the state, the library part that reported it, and the part her
   buttons in place. Left, by hand for the owner (milestone 1): moving the window by the header, its double click (once,
   not twice: AppKit's own title bar lies over the header), and full screen.
 - G11 (closed in part 10; from part 39): `NAppShell` rounds every banner itself.
-- G12 (open; from part 20; closed in part 15): The drag ghost of `NTree` is cut off by the side panel.
+- G12 (closed in part 15; from part 20): The drag ghost of `NTree` goes up to the view with `.nibtreePopovers()`, so no
+  panel cuts it off. Without such a view it is drawn in the tree, as before.
 - G13 (open; from part 35; closed in part 16): `NEditorTab` takes no keyboard focus.
 - G14 (open; from part 37; closed in part 18): `NSplitGrid.onFocus` may not hear an AppKit editor that gets the
   keyboard without a click.
@@ -76,12 +77,17 @@ The brackets hold the state, the library part that reported it, and the part her
 - G35 (open; from part 14): `NTree` knows its rows by a `String`, which takes two spellings of an accent for the same.
   Two files whose names differ only in that, possible on a network or case-sensitive disk, are selected and opened
   together. The app's own rules tell them apart (`PathKey`).
+- G36 (open; from part 15): `NTree` rows cannot be dragged out to Finder. Its drag is a SwiftUI gesture that no other app
+  sees; a system drag needs an AppKit drag source under the rows, with the tree as the target of its own drag. The
+  current app cannot do it either.
 
 ## Likely bugs in the web components, copied so both match
 
 They stay as they are here. The owner decides whether the current app fixes them (README, Open questions). A fix changes
 both twins together, in a pull request of its own into `develop`.
 
+- Files from Finder cannot be dropped on the Files panel unless they lie in the workspace: `file_copy` refuses the
+  others, though `File-Operations.md` promises them. The command `file_copy_in` of part 15 takes them (part 15).
 - A double click in `MergeFrame` sets a half, not even thirds (part 54).
 - An inline `DiffFrame` gives its label and find bar only half of the width (part 51).
 - `MarkdownPreview` drops a table column's alignment (part 47); a nested list has 16 points under it (part 46).

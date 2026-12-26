@@ -10,10 +10,17 @@ public final class FilesStore {
     public private(set) var tree = FileTree()
     public internal(set) var selection = TreeSelection.none
     /// The file in the editor.
-    public private(set) var openedFile: String?
+    public internal(set) var openedFile: String?
 
     /// Opens a file in the editor, with `pin` in a tab that stays.
     @ObservationIgnored public var openFile: (_ path: String, _ pin: Bool) -> Void = { _, _ in }
+
+    /// What was cut or copied. Each window has its own, as a cut may only take files out of its own folders.
+    public let clipboard = FileClipboard()
+    /// What the file operations ask and need of the window.
+    @ObservationIgnored public var host = FilesHost()
+    /// Operations that did not end yet: the same one does not begin again meanwhile.
+    @ObservationIgnored var working: Set<String> = []
 
     @ObservationIgnored let workspace: WorkspaceStore
     /// Many events come at once: the folders are read again when they stop.
@@ -28,10 +35,10 @@ public final class FilesStore {
     @ObservationIgnored private var nextRefresh: Task<Void, Never>?
 
     /// The state of each folder when it was read, by which the core knows an unchanged one.
-    @ObservationIgnored private var stamps: [PathKey: String] = [:]
+    @ObservationIgnored var stamps: [PathKey: String] = [:]
     /// The latest request for each folder on its way: an older answer never replaces a newer one.
-    @ObservationIgnored private var requests: [PathKey: Int] = [:]
-    @ObservationIgnored private var requestCount = 0
+    @ObservationIgnored var requests: [PathKey: Int] = [:]
+    @ObservationIgnored var requestCount = 0
 
     @ObservationIgnored private var treeVersion = 0
     @ObservationIgnored private var built: (key: NodesKey, nodes: [FileNode])?
@@ -207,72 +214,7 @@ public final class FilesStore {
         }
     }
 
-    // MARK: Reading
-
-    /// Reads the folders again that show now. The core reads only those that changed.
-    public func refresh() async {
-        await load(tree.shownFolders(roots: roots))
-    }
-
-    /// Lists folders with one call for each workspace folder, and takes all answers in one step.
-    func load(_ dirPaths: [String]) async {
-        let folders = workspace.folders
-        let groups = FolderListings.groups(dirPaths) { WorkspacePaths.folder(for: $0, in: folders)?.root }
-        guard isShown, !groups.isEmpty else {
-            return
-        }
-        var sent: [PathKey: Int] = [:]
-        for dirPath in groups.flatMap(\.dirPaths) {
-            requestCount += 1
-            requests[PathKey(dirPath)] = requestCount
-            sent[PathKey(dirPath)] = requestCount
-        }
-        let (client, repoRoots) = (workspace.client, workspace.repositories.map(\.root))
-        let answers = await withTaskGroup(of: FolderAnswer.self) { calls in
-            for group in groups {
-                let known = FolderListings.known(in: group, stamps: stamps, children: tree.children)
-                calls.addTask {
-                    await FilesStore.list(group, repoRoots: repoRoots, known: known, client: client)
-                }
-            }
-            var answers: [FolderAnswer] = []
-            for await answer in calls {
-                answers.append(answer)
-            }
-            return answers
-        }
-        take(answers, sent: sent)
-    }
-
-    private nonisolated static func list(
-        _ group: FolderListings.Group, repoRoots: [String], known: [String: String], client: CoreClient
-    ) async -> FolderAnswer {
-        var answer = FolderAnswer(root: group.root, dirPaths: group.dirPaths)
-        do {
-            answer.listings = try await client.listDirectories(
-                rootPath: group.root, dirPaths: group.dirPaths.map { WorkspacePaths.relative(to: group.root, $0) },
-                repoRoots: repoRoots, known: known)
-        } catch {
-            answer.error = (error as? CoreError)?.message ?? "\(error)"
-        }
-        return answer
-    }
-
-    private func take(_ answers: [FolderAnswer], sent: [PathKey: Int]) {
-        let roots = Set(self.roots.map { PathKey($0) })
-        var current: Set<PathKey> = []
-        for (key, request) in sent where requests[key] == request {
-            requests[key] = nil
-            // Closed meanwhile, or its workspace folder is: nobody would drop it later.
-            if roots.contains(key) || tree.expanded.contains(key) {
-                current.insert(key)
-            }
-        }
-        var next = tree
-        if next.apply(answers, stamps: &stamps, isCurrent: { current.contains(PathKey($0)) }) {
-            change { $0 = next }
-        }
-    }
+    // MARK: The file in the editor
 
     /// The file in the editor is another one now. It is selected, unless it is part of what is selected.
     public func follow(openedFile path: String?) {
