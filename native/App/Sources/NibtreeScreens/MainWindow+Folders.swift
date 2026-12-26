@@ -82,7 +82,13 @@ extension MainWindow {
 
     /// File > Close Folder
     func closeFolder() {
-        store.closeWorkspace()
+        guard texts.mustFinish else {
+            store.closeWorkspace()
+            return
+        }
+        Task {
+            await store.leaveWorkspace()
+        }
     }
 
     /// Asks for a folder; `message` says what for.
@@ -91,6 +97,31 @@ extension MainWindow {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         ask(panel, message, then: use)
+    }
+
+    /// Asks where to save a text; nil when it was cancelled. The path is as the core writes it, without links on the
+    /// way, so that a place in the workspace is known as one.
+    func askWhere(folder: String?, name: String) async -> String? {
+        guard attachedSheet == nil else {
+            return nil
+        }
+        let panel = NSSavePanel()
+        panel.message = "Save File"
+        panel.nameFieldStringValue = name
+        panel.isExtensionHidden = false
+        panel.directoryURL = folder.map { URL(fileURLWithPath: $0, isDirectory: true) }
+        guard await panel.beginSheetModal(for: self) == .OK, let chosen = panel.url else {
+            return nil
+        }
+        return Self.realPath(of: chosen)
+    }
+
+    static func realPath(of file: URL) -> String {
+        guard let folder = realpath(file.deletingLastPathComponent().path, nil) else {
+            return file.path
+        }
+        defer { free(folder) }
+        return WorkspacePaths.join(String(cString: folder), file.lastPathComponent)
     }
 
     /// Shows a panel as a sheet, one at a time. An open panel is a save panel too.

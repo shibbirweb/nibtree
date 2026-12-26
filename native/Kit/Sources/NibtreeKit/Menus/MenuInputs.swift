@@ -149,6 +149,25 @@ extension MenuInputs {
         isTabPinned = tabs.isPinned(tabs.shown)
         dirtyCount = tabs.all.filter(\.isDirty).count
     }
+
+    /// What the editor of the tab that shows says.
+    @MainActor
+    public mutating func read(_ files: FilesInEditor) {
+        guard let shown = files.tabs.shown else {
+            return
+        }
+        var file = EditorFile()
+        file.isDirty = files.tabs.all.contains { $0.isDirty && WorkspacePaths.isSame($0.path, shown) }
+        switch TabKind(of: shown) {
+        case .file:
+            file.isEditable = files.file(at: shown)?.isEditable ?? false
+        case .untitled:
+            file.isUntitled = true
+            file.isEditable = files.untitled(at: shown)?.editor.text != nil
+        case .commit, .git, .branch, .terminal, .compare: return
+        }
+        editorFile = file
+    }
 }
 
 extension WorkspaceStore {

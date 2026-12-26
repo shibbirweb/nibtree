@@ -44,6 +44,28 @@ extension WorkspaceStore {
     }
 }
 
+extension FilesInEditor {
+    /// Does a scene's `editText`: false while the tab has no editor yet.
+    public func edit(forScene text: String) -> Bool {
+        guard let shown = editor(of: tabs.shown)?.text else {
+            return false
+        }
+        shown.apply([TextChange(from: 0, to: shown.length, insert: text)])
+        return true
+    }
+
+    /// What a picture still waits for, in words, or nil.
+    public var unfinished: String? {
+        if let file = tabs.shown.flatMap({ file(at: $0) }) {
+            return file.details == nil && file.problem == nil ? "reading \(file.name)" : nil
+        }
+        if let text = tabs.shown.flatMap({ untitled(at: $0) }) {
+            return text.editor.text == nil ? "opening an Untitled tab" : nil
+        }
+        return nil
+    }
+}
+
 extension ChangesStore {
     /// Does a scene's `fold`, by the row a person would click.
     public func fold(_ fold: PictureScene.Fold, in workspace: WorkspaceStore) throws {

@@ -16,6 +16,7 @@ extension TabsStore {
         case .opened:
             // Until the tabs are back there is nothing to write: no tabs never replace the saved ones by themselves.
             saved = SavedTabs(workspaceId: opened.id, session: TabSession())
+            editors.opened(opened.id)
             let session = workspace.session
             isRestoring = true
             Task {
@@ -28,6 +29,7 @@ extension TabsStore {
             // With other folders it is another workspace, which the tabs are saved for too.
             if saved?.workspaceId != opened.id {
                 saved = SavedTabs(workspaceId: opened.id, session: TabSession())
+                editors.renamed(opened.id)
                 saveSoon()
             }
         }
@@ -52,14 +54,18 @@ extension TabsStore {
         guard reopens, let workspaceId = workspace.workspace?.id else {
             return
         }
-        let now = SavedTabs(
-            workspaceId: workspaceId,
-            session: TabSession(of: groups, positions: positions) { TabKind.isFile($0) })
+        notePositions()
+        let now = savedTabs(of: workspaceId)
         guard now != saved else {
             return
         }
         saved = now
         settings.update { $0.openTabs.save(now.session, for: workspaceId) }
+    }
+
+    private func savedTabs(of workspaceId: String) -> SavedTabs {
+        SavedTabs(
+            workspaceId: workspaceId, session: TabSession(of: groups, positions: positions) { isSaved($0) })
     }
 
     /// The workspace goes: its tabs are saved, and nothing of them is left for the next one.
@@ -68,6 +74,7 @@ extension TabsStore {
             return
         }
         saveNow()
+        editors.left()
         let closed = all.map(\.path)
         saved = nil
         closedTabs = ClosedTabs()
@@ -80,22 +87,36 @@ extension TabsStore {
 
     // MARK: Opening again
 
-    /// Opens the tabs this workspace had, unless something else happened first. Files that are gone or outside of it
-    /// are left out without a word. When the core does not answer nothing opens, and what is saved stays.
+    /// Opens the tabs this workspace had, unless something else happened first, and the ones with a text that was kept.
+    /// Files that are gone or outside of it are left out without a word. When the core does not answer only kept texts
+    /// open, and what is saved stays.
     private func restore(in session: Int) async {
         let before = changes
         await settingsRead()
-        guard session == workspace.session, let workspaceId = workspace.workspace?.id, reopens,
-            let last = settings.state.openTabs[workspaceId]
+        guard session == workspace.session, let workspaceId = workspace.workspace?.id else {
+            return
+        }
+        let known = settings.state.openTabs[workspaceId]
+        let kept = await editors.kept(workspaceId, known?.paths ?? [])
+        guard session == workspace.session, before == changes,
+            let last = TabSession.withKept(known, kept, reopensAll: reopens)
         else {
             return
         }
-        let exists = await exist(last.paths) ?? []
+        // A text that was kept is there, whatever the disk has.
+        let keptKeys = Set(kept.map { PathKey($0) })
+        let paths = last.paths
+        let isThere = await exist(paths) ?? []
+        let exists = paths.indices.map { index in
+            keptKeys.contains(PathKey(paths[index])) || (isThere.indices.contains(index) && isThere[index])
+        }
         guard session == workspace.session, before == changes else {
             return
         }
         let folders = workspace.folders
-        let left = last.restorable(exists: exists) { WorkspacePaths.folder(for: $0, in: folders) != nil }
+        let left = last.restorable(exists: exists) { tabPath in
+            keptKeys.contains(PathKey(tabPath)) || WorkspacePaths.folder(for: tabPath, in: folders) != nil
+        }
         guard !left.isEmpty else {
             return
         }
@@ -109,7 +130,9 @@ extension TabsStore {
         var next = EditorGroups()
         next.change(nil) { strip in
             strip.tabs = group.tabs.map {
-                EditorTab(path: $0.path, isPreview: $0.isPreview, isPinned: $0.isPinned)
+                EditorTab(
+                    path: $0.path, isPreview: $0.isPreview, isDirty: keptKeys.contains(PathKey($0.path)),
+                    isPinned: $0.isPinned)
             }
             strip.active = group.active
             strip.putPinnedFirst()
@@ -121,9 +144,7 @@ extension TabsStore {
         put(next)
         if workspace.workspace?.id == workspaceId {
             // As they are now they are what is saved, also when it had more groups or files that are gone.
-            saved = SavedTabs(
-                workspaceId: workspaceId,
-                session: TabSession(of: groups, positions: positions) { TabKind.isFile($0) })
+            saved = savedTabs(of: workspaceId)
         } else {
             saveSoon()
         }

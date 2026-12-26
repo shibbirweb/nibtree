@@ -16,4 +16,48 @@ extension CoreClient {
     public func filesExist(workspaceRoots: [String], filePaths: [String]) async throws -> [Bool] {
         try await call("files_exist", ["workspaceRoots": workspaceRoots, "filePaths": filePaths])
     }
+
+    // MARK: A file's text
+
+    /// Reads a file for an editor. With the version it knows, an unchanged file costs no read.
+    public func readWorktreeFile(
+        repoPath: String, filePath: String, knownVersion: String? = nil
+    ) async throws -> FileContent {
+        try await call(
+            "read_worktree_file", ["repoPath": repoPath, "filePath": filePath, "knownVersion": knownVersion])
+    }
+
+    /// Writes an editor's text over a file, with the line ends it had, and gives its new version.
+    public func writeWorktreeFile(
+        repoPath: String, filePath: String, content: String, eol: LineEnd
+    ) async throws -> String {
+        try await call(
+            "write_worktree_file", ["repoPath": repoPath, "filePath": filePath, "content": content, "eol": eol])
+    }
+
+    /// The files in the window's tabs: the watcher then tells of them also where git ignores them.
+    public func watchOpenFiles(_ filePaths: [String], window: String) async throws {
+        try await call("watch_open_files", ["filePaths": filePaths], window: window)
+    }
+
+    // MARK: Texts that were not saved
+
+    /// Keeps a tab's text for the next start, in place of the one kept before.
+    public func unsavedWrite(tabPath: String, workspaceId: String, text: String) async throws {
+        try await callRaw("unsaved_write", ["tabPath": tabPath, "workspaceId": workspaceId], text: text)
+    }
+
+    /// Nil when none is kept.
+    public func unsavedRead(tabPath: String) async throws -> UnsavedText? {
+        try await call("unsaved_read", ["tabPath": tabPath])
+    }
+
+    public func unsavedRemove(tabPaths: [String]) async throws {
+        try await call("unsaved_remove", ["tabPaths": tabPaths])
+    }
+
+    /// What is kept, without the texts, the oldest first.
+    public func unsavedList() async throws -> [UnsavedMeta] {
+        try await call("unsaved_list")
+    }
 }

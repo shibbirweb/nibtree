@@ -34,6 +34,17 @@ final class StorePlayer {
     var cannotLook = false
     /// What `get_status` fails with; nil answers it.
     var statusFailure: String?
+    /// The files with a text, by their absolute paths.
+    var disk: [String: DiskText] = [:]
+    /// The version of the file that was written last.
+    var lastVersion = 1
+    /// The texts kept unsaved, by their tab's path: whose workspace it is, and the text.
+    var keptTexts: [String: KeptText] = [:]
+    /// What each `watch_open_files` said.
+    var openFiles: [[String]] = []
+    /// What the next writes of a file or of a kept text fail with.
+    var writeFailure: String?
+    var keepFailure: String?
     private var playing: Task<Void, Never>?
 
     init(holds: Bool = true) throws {
@@ -95,6 +106,10 @@ final class StorePlayer {
             answerListing(call)
         case let command where command.hasPrefix("file_"):
             answerFileOp(call)
+        case "read_worktree_file", "write_worktree_file", "watch_open_files":
+            answerText(call)
+        case let command where command.hasPrefix("unsaved_"):
+            answerKept(call)
         case "init_repository":
             let folderPath = argument("folderPath", of: call)
             folders[folderPath] = [Samples.repo(folderPath)]

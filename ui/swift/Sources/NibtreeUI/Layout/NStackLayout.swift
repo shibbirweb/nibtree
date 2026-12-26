@@ -25,6 +25,9 @@ struct NStackLayout: Layout {
     /// A column that is a CSS block, not a flexbox: what stands in it like a word keeps its `NInlineRoom`.
     var block = false
 
+    /// In a row short of room the children that can shorten (`NShortens`) give way, as in a toolbar.
+    var shortens = false
+
     private func main(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.width : size.height }
     private func cross(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.height : size.width }
 
@@ -142,6 +145,10 @@ struct NStackLayout: Layout {
             where subview[NStackShrinks.self] || (axis == .horizontal && subview[NStackGrows.self]) {
                 content -= main(size)
             }
+            if shortens {
+                let flexible = zip(subviews, sizes).reduce(CGFloat(0)) { $0 + ($1.0[NShortens.self] ? main($1.1) : 0) }
+                content = max(offered, content - flexible)
+            }
         }
         // Spreading out or centering needs the whole offered length, like a flex container.
         let spreads = justify != .start || subviews.contains { $0[NStackGrows.self] }
@@ -170,6 +177,11 @@ struct NStackLayout: Layout {
         var sizes = sizes(inner(set(proposal)), subviews, &cache)
         let margins = margins(subviews)
         let gaps = spacing * CGFloat(max(0, sizes.count - 1)) + margins.reduce(0, +)
+        if shortens {
+            let widths = Self.shortened(
+                sizes.map(main), shortens: subviews.map { $0[NShortens.self] }, room: main(box.size) - gaps)
+            sizes = zip(sizes, widths).map { size(main: $1, cross: cross($0)) }
+        }
         let growing = grows.filter { $0 }.count
         if growing > 0 {
             // flex: 1 1 0: growing children start from nothing and share what the others leave.
@@ -216,6 +228,17 @@ struct NStackLayout: Layout {
             subview.place(at: point, anchor: .topLeading, proposal: placed)
             position += main(childSize) + spacing + extra
         }
+    }
+
+    /// The lengths in `room`: what is too much comes off the ones that shorten, in proportion to their own.
+    static func shortened(_ lengths: [CGFloat], shortens: [Bool], room: CGFloat) -> [CGFloat] {
+        let over = lengths.reduce(0, +) - room
+        let flexible = zip(lengths, shortens).reduce(0) { $0 + ($1.1 ? $1.0 : 0) }
+        guard over > 0.01, flexible > 0 else {
+            return lengths
+        }
+        let kept = max(0, flexible - over) / flexible
+        return zip(lengths, shortens).map { $1 ? $0 * kept : $0 }
     }
 
     /// Each growing child's length: an even share of `free`, but never less than a column child's content (CSS's

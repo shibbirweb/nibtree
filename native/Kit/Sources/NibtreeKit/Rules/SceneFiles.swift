@@ -46,7 +46,9 @@ extension TabsStore {
 
     /// The names in the strips, to find a scene's `waitFor`.
     public var shownWords: [String] {
-        groups.groups.flatMap { $0.labels.map(\.name) }
+        groups.groups.flatMap { group in
+            zip(group.tabs, group.labels).map { editors.name($0.path) ?? $1.name }
+        }
     }
 
     /// What it still waits for, in words, or nil.

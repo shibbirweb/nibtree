@@ -8,6 +8,8 @@ import SwiftUI
 struct EditorTabs: View {
     let tabs: TabsStore
     let group: EditorGroup
+    /// The names of Untitled tabs, by their paths.
+    let titles: [String: String]
     let settings: SettingsStore
     let chrome: WindowChrome
 
@@ -27,7 +29,7 @@ struct EditorTabs: View {
 
     /// The names are worked out once for all tabs, as each depends on the others.
     private var strip: [NEditorTabData] {
-        diffTab + zip(group.tabs, group.labels).map { NEditorTabData($0, $1) }
+        diffTab + zip(group.tabs, group.labels).map { NEditorTabData($0, $1, title: titles[$0.path]) }
     }
 
     private func layout(of strip: [NEditorTabData]) -> NEditorTabLayout {
@@ -66,10 +68,12 @@ struct EditorTabs: View {
 
 extension NEditorTabData {
     /// The current app shows the plain file icon in a tab, whatever File Icons is set to.
-    init(_ tab: EditorTab, _ label: TabLabel) {
+    /// `title` is an Untitled tab's first line.
+    init(_ tab: EditorTab, _ label: TabLabel, title: String? = nil) {
         let kind = TabKind(of: tab.path)
         self.init(
-            id: tab.path, label: label.name, icon: Self.icon(of: kind), hint: label.hint, title: tab.tooltip,
+            id: tab.path, label: title ?? label.name, icon: Self.icon(of: kind), hint: label.hint,
+            title: title.map { "\($0) (not saved to a file yet)" } ?? tab.tooltip,
             preview: tab.isPreview, dirty: tab.isDirty, pinned: tab.isPinned, mono: kind.isCommit)
     }
 

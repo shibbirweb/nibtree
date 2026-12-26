@@ -70,6 +70,12 @@ extension WorkspaceStore {
             }
             return false
         }
+        if !folders.isEmpty {
+            // Edits in the workspace that is open now.
+            guard await tabs.mayLeave(), opening == openings else {
+                return false
+            }
+        }
         await show(found, workspaceFile: workspaceFile, problems: failures)
         return true
     }
@@ -167,7 +173,7 @@ extension WorkspaceStore {
             return
         }
         guard folders.count > 1 else {
-            closeWorkspace()
+            await leaveWorkspace()
             return
         }
         folders.removeAll { $0.root == folderRoot }
@@ -182,7 +188,18 @@ extension WorkspaceStore {
         }
     }
 
-    /// Close Folder, or Close Workspace: the next start shows the welcome screen.
+    /// Close Folder, or Close Workspace, which asks first when edits would be lost: false when it stays.
+    @discardableResult
+    public func leaveWorkspace() async -> Bool {
+        let session = self.session
+        guard await tabs.mayLeave(), session == self.session else {
+            return false
+        }
+        closeWorkspace()
+        return true
+    }
+
+    /// The same without asking: the next start shows the welcome screen.
     public func closeWorkspace() {
         close()
         foldersChanged(.changed)

@@ -1,0 +1,147 @@
+import NibtreeKit
+import NibtreeTokens
+import NibtreeUI
+import SwiftUI
+
+/// The tab of a file (`src/lib/views/files/FileView.svelte`): its bar, what happened to it on disk, and its text.
+struct FileView: View {
+    let file: FileStore
+    let files: FilesInEditor
+    let store: WorkspaceStore
+    let settings: SettingsStore
+    let close: () -> Void
+
+    var body: some View {
+        NStack(gap: .none, grow: true, surface: .editor) {
+            if parts.isShown, placement != .bottom {
+                bar
+            }
+            if let outside = file.outside {
+                FileOutsideNotice(file: file, outside: outside)
+            }
+            content
+            if parts.isShown, placement == .bottom {
+                bar
+            }
+        }
+    }
+
+    private var placement: FileToolbarPlacement { settings.preferences[Preferences.fileToolbar] }
+
+    /// The arrows between changes, Blame and the Markdown switch come with parts 32, 34 and 54.
+    private var parts: FileToolbar {
+        FileToolbar(settings.preferences, hasGitTools: false, isMarkdown: false)
+    }
+
+    private var bar: some View {
+        FileBar(
+            path: file.path, crumbs: store.crumbs(of: file.path), parts: parts, isAtBottom: placement == .bottom,
+            isDirty: file.isDirty, tone: store.tone(of: file.path), copyPath: { files.copyPath(of: file.path) })
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let problem = file.problem {
+            NEmptyState(title: problem) {
+                NButton("Close", action: close)
+            }
+        } else if let details = file.details {
+            if details.isTooLarge {
+                NEmptyState(
+                    title: "This file is too large to open here (\(FileSize.text(details.size))).", titleTone: .dim)
+            } else if details.isBinary {
+                NEmptyState(title: "Binary file (\(FileSize.text(details.size))), not shown.", titleTone: .dim)
+            } else {
+                TabEditor(
+                    editor: file.editor, language: NCodeLanguage(of: file.path), label: file.name, settings: settings)
+            }
+        } else {
+            NEmptyState(title: "Loading...", titleTone: .dim, delayed: true)
+        }
+    }
+}
+
+/// The tab of a text that is in no file yet (`src/lib/views/files/UntitledView.svelte`).
+struct UntitledView: View {
+    let text: UntitledStore
+    let settings: SettingsStore
+
+    var body: some View {
+        NStack(gap: .none, grow: true, surface: .editor) {
+            TabEditor(editor: text.editor, language: .plain, label: UntitledTab.title, settings: settings)
+        }
+    }
+}
+
+/// A picture or a PDF, until part 56 shows it.
+struct MediaPlaceholder: View {
+    let path: String
+
+    var body: some View {
+        NEmptyState(
+            title: FilePath.split(path).name, hint: "Pictures and PDFs are not shown yet.", icon: .file,
+            titleTone: .dim)
+    }
+}
+
+/// The text of a tab.
+private struct TabEditor: View {
+    let editor: OpenEditor
+    let language: NCodeLanguage
+    let label: String
+    let settings: SettingsStore
+
+    var body: some View {
+        if let document = editor.text as? EditorDocument {
+            NCodeEditor(
+                document: document.code, language: isColored ? language : .plain,
+                wrap: settings.preferences[Preferences.wordWrap], label: label)
+        } else {
+            NSpacer()
+        }
+    }
+
+    private var isColored: Bool { settings.preferences[Preferences.syntaxHighlighting] }
+}
+
+/// The file on disk is not the one the edits were made on. The current app says nothing and writes over it.
+private struct FileOutsideNotice: View {
+    let file: FileStore
+    let outside: FileStore.Outside
+
+    var body: some View {
+        switch outside {
+        case .changed:
+            NNotice(
+                "This file changed on disk while you have unsaved changes. Saving asks before it overwrites it.",
+                tone: .warning, variant: .banner
+            ) {
+                NButton("Revert File", size: .tiny) {
+                    Task { await file.revert() }
+                }
+            }
+        case .deleted:
+            NNotice(
+                "This file no longer exists on disk. Save to write it again.", tone: .warning, variant: .banner)
+        }
+    }
+}
+
+extension NCodeLanguage {
+    /// By the file's name; plain for what has no colors here yet.
+    init(of filePath: String) {
+        self =
+            switch FileLanguage.grammar(of: filePath) {
+            case nil: .plain
+            case .typescript: .ts
+            case .javascript: .js
+            case .svelte: .svelte
+            case .html: .html
+            case .css: .css
+            case .json: .json
+            case .markdown: .md
+            case .python: .python
+            case .rust: .rust
+            }
+    }
+}

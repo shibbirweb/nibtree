@@ -199,4 +199,32 @@ struct OpenTabsTests {
         again.keepOrder(of: open)
         #expect(again.order == ["/b", "/0"])
     }
+
+    // MARK: Texts that were kept (`sessionWithKept`)
+
+    private static let untitled = "untitled:k3j2x9"
+
+    private func saved(_ paths: [String], active: String?) -> TabSession.Group {
+        TabSession.Group(tabs: paths.map { TabSession.Tab(path: $0) }, active: active)
+    }
+
+    @Test("kept texts join the session, and come back alone when tabs do not reopen")
+    func withKept() {
+        let session = TabSession([saved(["/w/a.ts", "/w/b.ts"], active: "/w/b.ts")])
+        let all = TabSession.withKept(session, ["/w/b.ts", Self.untitled], reopensAll: true)
+        #expect(all?.paths == ["/w/a.ts", "/w/b.ts", Self.untitled])
+        #expect(all?.groups[0].active == "/w/b.ts")
+        let kept = TabSession.withKept(session, [Self.untitled], reopensAll: false)
+        #expect(kept?.paths == [Self.untitled])
+        #expect(kept?.groups[0].active == Self.untitled)
+        #expect(TabSession.withKept(session, [], reopensAll: false) == nil)
+        #expect(TabSession.withKept(nil, [], reopensAll: true) == nil)
+        #expect(TabSession.withKept(nil, ["/w/c.ts"], reopensAll: true)?.paths == ["/w/c.ts"])
+        let split = TabSession(
+            [saved(["/w/a.ts"], active: nil), saved(["/w/r.ts"], active: "/w/r.ts")], layout: .row([0, 1]),
+            focused: 1)
+        let both = TabSession.withKept(split, [Self.untitled], reopensAll: true)
+        #expect(both?.groups.map { $0.tabs.map(\.path) } == [["/w/a.ts", Self.untitled], ["/w/r.ts"]])
+        #expect(both?.focused == 1)
+    }
 }

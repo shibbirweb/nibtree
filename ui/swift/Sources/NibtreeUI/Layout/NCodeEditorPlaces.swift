@@ -17,6 +17,9 @@ extension NCodeEditorText {
             head = isStart ? now.location : NSMaxRange(now)
         }
         redraw()
+        if now != last {
+            onselect?()
+        }
     }
 
     func redraw() {
@@ -52,6 +55,34 @@ extension NCodeEditorText {
         cg.fillPath()
     }
 
+    // MARK: Edits of the app
+
+    /// Makes edits, which are in the order of the text, as one step to undo.
+    func make(_ edits: [NCodeDocument.Edit], selection: NSRange) {
+        guard !edits.isEmpty else {
+            return
+        }
+        let ranges = edits.map { NSRange(location: $0.range.lowerBound, length: $0.range.count) }
+        breakUndoCoalescing()
+        guard shouldChangeText(inRanges: ranges.map { NSValue(range: $0) }, replacementStrings: edits.map(\.text))
+        else {
+            return
+        }
+        storage.beginEditing()
+        // From the end, so that the places before stay as they are.
+        for (range, edit) in zip(ranges, edits).reversed() {
+            storage.replaceCharacters(
+                in: range, with: NSAttributedString(string: edit.text, attributes: attributes(.plain)))
+        }
+        storage.endEditing()
+        didChangeText()
+        breakUndoCoalescing()
+        let start = min(selection.location, storage.length)
+        let next = NSRange(location: start, length: min(selection.length, storage.length - start))
+        setSelectedRange(next)
+        head = NSMaxRange(next)
+    }
+
     // MARK: Places
 
     var lineCount: Int { starts.count }
@@ -59,7 +90,7 @@ extension NCodeEditorText {
     private var activeLine: Int { line(at: min(head, storage.length)) }
 
     /// The line that has the unit at `index`.
-    private func line(at index: Int) -> Int {
+    func line(at index: Int) -> Int {
         var (low, high) = (0, starts.count - 1)
         while low < high {
             let middle = (low + high + 1) / 2
@@ -83,7 +114,7 @@ extension NCodeEditorText {
     }
 
     /// All rows of a line.
-    private func lineBox(_ line: Int) -> CGRect {
+    func lineBox(_ line: Int) -> CGRect {
         let start = starts[line]
         if start >= storage.length {
             // The last line is empty, and has no characters to ask for.
@@ -92,6 +123,11 @@ extension NCodeEditorText {
         }
         let stop = line + 1 < starts.count ? starts[line + 1] : storage.length
         return row(at: start).union(row(at: max(start, stop - 1)))
+    }
+
+    func layOut(through line: Int) {
+        let end = line + 1 < starts.count ? starts[line + 1] : storage.length
+        layoutManager?.ensureLayout(forCharacterRange: NSRange(location: 0, length: end))
     }
 
     /// The lines between two heights, with their numbers.

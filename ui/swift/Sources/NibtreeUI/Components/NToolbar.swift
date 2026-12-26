@@ -86,7 +86,7 @@ public struct NToolbar<Content: View, End: View>: View {
             let layout = NStackLayout(
                 axis: look.variant == .rail ? .vertical : .horizontal, spacing: look.gap, align: .center,
                 justify: .start, insets: look.insets, height: look.height, minHeight: look.minHeight,
-                width: look.width)
+                width: look.width, shortens: look.variant != .rail)
             layout {
                 content
                 if ends {

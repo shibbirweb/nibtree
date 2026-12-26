@@ -18,7 +18,8 @@ extension TabsStore {
             }
             defer { asking.remove(pending) }
             let session = workspace.session
-            guard await dialogs.confirm(Self.question(about: unsaved)), session == workspace.session else {
+            let action = unsaved.count == 1 ? "Close it" : "Close them"
+            guard await confirmDiscard(unsaved, action), session == workspace.session else {
                 return false
             }
             // The tabs may be others by now. One that got its edits meanwhile was not asked about, so it stays.
@@ -39,15 +40,6 @@ extension TabsStore {
         var next = groups
         next.change(groupId) { $0.close(tabPaths) }
         return groups.closed(in: next)
-    }
-
-    static func question(about unsaved: [EditorTab]) -> ConfirmQuestion {
-        let names = unsaved.map { TabTitle(of: $0.path).name }
-        let message = names.count == 1
-            ? "\(names[0]) has unsaved changes. Close it and discard them?"
-            : "\(names.count) files have unsaved changes (\(names.joined(separator: ", "))). "
-                + "Close them and discard the changes?"
-        return ConfirmQuestion(title: "Unsaved Changes", message: message, confirmLabel: "Discard", isDanger: true)
     }
 
     /// Close Tab: the one on the screen. Without one nothing happens, the window stays.

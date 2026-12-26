@@ -8,6 +8,7 @@ import SwiftUI
 struct EditorArea: View {
     let store: WorkspaceStore
     let tabs: TabsStore
+    let files: FilesInEditor
     let settings: SettingsStore
     let chrome: WindowChrome
     let commands: @MainActor () -> CommandRunner?
@@ -19,10 +20,13 @@ struct EditorArea: View {
             if group.tabs.isEmpty {
                 StartScreen(store: store, settings: settings, commands: commands)
             } else {
-                EditorTabs(tabs: tabs, group: group, settings: settings, chrome: chrome)
+                EditorTabs(
+                    tabs: tabs, group: group, titles: files.unsaved.titles, settings: settings, chrome: chrome)
                 if let shown = group.active {
-                    TabContent(tabPath: shown, group: group, store: store, tabs: tabs)
-                        .id(PathKey(shown))
+                    TabContent(
+                        tabPath: shown, group: group, store: store, tabs: tabs, files: files, settings: settings
+                    )
+                    .id(PathKey(shown))
                 }
             }
         }
@@ -35,25 +39,18 @@ private struct TabContent: View {
     let group: EditorGroup
     let store: WorkspaceStore
     let tabs: TabsStore
-    @State private var isGone = false
+    let files: FilesInEditor
+    let settings: SettingsStore
 
     var body: some View {
-        if TabKind.isFile(tabPath) {
-            file.task(id: store.listingVersion) { isGone = await tabs.isGone(tabPath) }
+        if let file = files.file(at: tabPath) {
+            FileView(file: file, files: files, store: store, settings: settings) { close() }
+        } else if let text = files.untitled(at: tabPath) {
+            UntitledView(text: text, settings: settings)
+        } else if FileLanguage.isMedia(tabPath), TabKind.isFile(tabPath) {
+            MediaPlaceholder(path: tabPath)
         } else {
             NSpacer()
-        }
-    }
-
-    /// Which file it is, until part 17 shows its text. One that was renamed or deleted elsewhere keeps its tab.
-    @ViewBuilder
-    private var file: some View {
-        if isGone {
-            NEmptyState(title: "This file no longer exists on disk.") {
-                NButton("Close", action: { close() })
-            }
-        } else {
-            NEmptyState(title: FilePath.split(tabPath).name, hint: tabPath, icon: .file, titleTone: .dim)
         }
     }
 

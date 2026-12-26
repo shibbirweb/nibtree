@@ -10,6 +10,7 @@ public struct MainScreen: View {
     private let changes: ChangesStore
     private let files: FilesStore
     private let tabs: TabsStore
+    private let texts: FilesInEditor
     private let settings: SettingsStore
     private let chrome: WindowChrome
     private let dialogs: WindowDialogs
@@ -22,7 +23,7 @@ public struct MainScreen: View {
     /// `perform` does what the header's menus and the welcome screen say, `commands` what the window's commands do.
     init(
         store: WorkspaceStore, changes: ChangesStore = ChangesStore(), files: FilesStore? = nil,
-        tabs: TabsStore? = nil, settings: SettingsStore,
+        tabs: TabsStore? = nil, texts: FilesInEditor? = nil, settings: SettingsStore,
         chrome: WindowChrome = WindowChrome(), dialogs: WindowDialogs = WindowDialogs(),
         messages: WindowMessages? = nil,
         perform: @escaping @MainActor (HeaderMenuItem.Action) -> Void = { _ in },
@@ -37,7 +38,9 @@ public struct MainScreen: View {
         self.store = store
         self.changes = changes
         self.files = files ?? FilesStore(workspace: store)
-        self.tabs = tabs ?? TabsStore(workspace: store, settings: settings)
+        let tabs = tabs ?? TabsStore(workspace: store, settings: settings)
+        self.tabs = tabs
+        self.texts = texts ?? FilesInEditor(tabs: tabs, makeText: EditorDocument.make)
         self.commands = commands
         self.settings = settings
         self.chrome = chrome
@@ -106,7 +109,10 @@ public struct MainScreen: View {
             banners: { WindowBanners(store: store, settings: settings) },
             leftBar: { bar(.left, isShown: settings.state.isLeftBarVisible) },
             sidebar: { panel(.left) },
-            editor: { EditorArea(store: store, tabs: tabs, settings: settings, chrome: chrome, commands: commands) },
+            editor: {
+                EditorArea(
+                    store: store, tabs: tabs, files: texts, settings: settings, chrome: chrome, commands: commands)
+            },
             right: { panel(.right) },
             rightBar: { bar(.right, isShown: settings.state.isRightBarVisible) },
             statusBar: { statusBar }
@@ -115,7 +121,8 @@ public struct MainScreen: View {
 
     private var statusBar: some View {
         MainStatusBar(
-            store: store, changes: changes, tabs: tabs, settings: settings, notifications: messages.notifications,
+            store: store, changes: changes, tabs: tabs, texts: texts, settings: settings,
+            notifications: messages.notifications,
             chrome: chrome, look: isRounded ? .rounded : .flat, pickRepository: pickRepository, openLink: openLink)
     }
 

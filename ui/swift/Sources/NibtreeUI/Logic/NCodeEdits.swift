@@ -14,9 +14,6 @@ struct NCodeEdit: Equatable, Sendable {
 /// The edits of CodeMirror's `defaultKeymap` and `indentWithTab` that a macOS text view does not have. Each is nil when
 /// it changes nothing.
 struct NCodeEdits {
-    /// CodeMirror's `indentUnit` and `tabSize`.
-    private static let unit = 2
-    private static let tabSize = 4
     private static let tab = UInt16(ascii: "\t")
     private static let pairs: [UInt16: UInt16] = [
         UInt16(ascii: "("): UInt16(ascii: ")"), UInt16(ascii: "["): UInt16(ascii: "]"),
@@ -26,8 +23,10 @@ struct NCodeEdits {
     let text: [UInt16]
     let selection: Range<Int>
     let language: NCodeLanguage
+    let indent: NCodeIndent
 
-    init(_ text: String, selection: Range<Int>, language: NCodeLanguage) {
+    init(_ text: String, selection: Range<Int>, language: NCodeLanguage, indent: NCodeIndent = NCodeIndent()) {
+        self.indent = indent
         self.text = Array(text.utf16)
         self.selection = selection.clamped(to: 0..<self.text.count)
         self.language = language
@@ -73,11 +72,18 @@ struct NCodeEdits {
     /// How many columns a line's leading space takes.
     private func columns(_ line: Range<Int>) -> Int {
         text[line.lowerBound..<line.lowerBound + lead(line)].reduce(0) { column, unit in
-            unit == Self.tab ? column + Self.tabSize - column % Self.tabSize : column + 1
+            unit == Self.tab ? column + indent.tabSize - column % indent.tabSize : column + 1
         }
     }
 
-    private static func spaces(_ count: Int) -> String { String(repeating: " ", count: count) }
+    /// The space before a line that begins at a column.
+    private func space(_ columns: Int) -> String {
+        guard indent.usesTabs else {
+            return String(repeating: " ", count: columns)
+        }
+        return String(repeating: "\t", count: columns / indent.tabSize)
+            + String(repeating: " ", count: columns % indent.tabSize)
+    }
 
     /// Units taken out of a line at `at`, and words put there.
     private struct Change {
@@ -118,21 +124,21 @@ struct NCodeEdits {
 
     /// Tab.
     func indented() -> NCodeEdit? {
-        rewrite { Change(at: $0.lowerBound, cut: 0, put: Self.spaces(Self.unit)) }
+        rewrite { Change(at: $0.lowerBound, cut: 0, put: space(indent.size)) }
     }
 
     /// Shift+Tab.
     func outdented() -> NCodeEdit? {
         rewrite { line in
             let lead = lead(line)
-            let kept = max(0, columns(line) - Self.unit)
+            let kept = max(0, columns(line) - indent.size)
             let isSpaces = !text[line.lowerBound..<line.lowerBound + lead].contains(Self.tab)
             if lead == 0 {
                 return nil
             }
             return isSpaces
                 ? Change(at: line.lowerBound + kept, cut: lead - kept, put: "")
-                : Change(at: line.lowerBound, cut: lead, put: Self.spaces(kept))
+                : Change(at: line.lowerBound, cut: lead, put: space(kept))
         }
     }
 
@@ -149,16 +155,16 @@ struct NCodeEdits {
             && Self.pairs[text[start - 1]] == text[start]
         let base = columns(line)
         let isDeeper = isBetween || opens(line.lowerBound..<max(line.lowerBound, min(start, line.upperBound)))
-        let indent = base + (isDeeper ? Self.unit : 0)
+        let lead = space(base + (isDeeper ? indent.size : 0))
         while !isBetween, stop < text.count, text[stop] == 32 || text[stop] == Self.tab {
             stop += 1
         }
-        if !isBetween, start > line.lowerBound, start <= line.lowerBound + lead(line) {
+        if !isBetween, start > line.lowerBound, start <= line.lowerBound + self.lead(line) {
             // Nothing but space before the caret: the line is left empty.
             start = line.lowerBound
         }
-        let words = "\n" + Self.spaces(indent) + (isBetween ? "\n" + Self.spaces(base) : "")
-        let caret = start + 1 + indent
+        let words = "\n" + lead + (isBetween ? "\n" + space(base) : "")
+        let caret = start + 1 + lead.utf16.count
         return NCodeEdit(range: start..<max(start, stop), text: words, selection: caret..<caret)
     }
 

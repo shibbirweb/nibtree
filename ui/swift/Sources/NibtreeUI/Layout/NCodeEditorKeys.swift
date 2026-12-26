@@ -9,7 +9,15 @@ extension NCodeEditorText {
 
     private var edits: NCodeEdits {
         let range = selectedRange()
-        return NCodeEdits(string, selection: range.location..<NSMaxRange(range), language: language)
+        return NCodeEdits(string, selection: range.location..<NSMaxRange(range), language: language, indent: indent)
+    }
+
+    override func resignFirstResponder() -> Bool {
+        let isLeft = super.resignFirstResponder()
+        if isLeft {
+            onblur?()
+        }
+        return isLeft
     }
 
     override func insertTab(_ sender: Any?) { make(edits.indented()) }

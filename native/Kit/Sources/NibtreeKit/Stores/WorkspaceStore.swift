@@ -199,6 +199,10 @@ extension WorkspaceStore {
         var willLeave: () -> Void = {}
         /// Right after the window heard of it.
         var changed: (FolderChange) -> Void = { _ in }
+        /// Asked before the workspace goes: false keeps it.
+        var mayLeave: () async -> Bool = { true }
+        /// Files may have changed on disk.
+        var touched: (TouchedFiles) -> Void = { _ in }
         /// Asked before a folder is taken out: false keeps it, as someone wants to keep edits in its files.
         var mayRemove: (_ folderRoot: String) async -> Bool = { _ in true }
     }
@@ -207,6 +211,16 @@ extension WorkspaceStore {
         didChangeFolders(change)
         tabs.changed(change)
     }
+}
+
+/// Files that something may have changed, as the watcher tells it.
+enum TouchedFiles {
+    /// In a repository.
+    case repository(root: String)
+    /// In a folder of the workspace, outside every repository.
+    case folder(root: String)
+    /// These, which git ignores.
+    case files([String])
 }
 
 /// Why the folders of a window are others now.

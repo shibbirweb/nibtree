@@ -57,6 +57,7 @@ public struct NBreadcrumbs: View {
 
     public var body: some View {
         bar
+            .layoutValue(key: NShortens.self, value: true)
             .onContinuousHover { phase in
                 if case .active(let point) = phase {
                     hovered = look.placed.crumb(at: point.x)
