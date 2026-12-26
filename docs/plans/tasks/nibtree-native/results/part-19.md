@@ -3,9 +3,9 @@
 ## Check list
 
 "Linux" is a test of `NibtreeCode` in job H, against what the current app colors in the same sample. "Library" is a test
-of `ui/swift`, "window" one of `native/App`, "scene" a picture of the native app: these three run on macOS only. They ran
-on `45f60cb8` (run 52009636803): 798 of 798 library tests and 71 of 71 window tests passed, and the advisor looked at
-the pictures and found them right. After it only the lines of six match scenarios were changed.
+of `ui/swift`, "window" one of `native/App`, "scene" a picture of the native app: these three run on macOS only. They
+ran on `45f60cb8` (run 52009636803): 798 of 798 library tests and 71 of 71 window tests passed, and the advisor looked
+at the pictures and found them right. After it only the lines of six match scenarios were changed.
 
 The editor area and long files:
 
@@ -13,7 +13,8 @@ The editor area and long files:
 - [x] After a jump the line that is drawn at the top is the one that was asked for: library, macOS, from a picture.
 - [x] It is still that line after the colors came, and after lines came above it: library, macOS.
 - [x] A long line that wraps leaves the ones under it at their places: library, macOS.
-- [x] A file of 4000 lines opens in 0.08 s and one of 14,000 in 0.26 s, a key takes 2 and 4 ms: library, macOS, printed.
+- [x] A file of 4000 lines opens in 0.08 s and one of 14,000 in 0.26 s, a key takes 2 and 4 ms: library, macOS,
+  printed.
 - [ ] Whether that is as fast as in part 17: its results have no number to compare with.
 
 Colors:
@@ -28,9 +29,9 @@ Colors:
 - [ ] A long file is colored away from the main thread: as before, in `NCodeEditorStore`; not tried again.
 - [ ] Typing in the middle of a comment block; Cmd+/ in the new languages: not tried.
 - [x] The match scenario `code-editor-yaml`: 100%, job L, macOS.
-- [ ] The other six, `-php`, `-sql`, `-go`, `-java`, `-xml` and `-cpp`: 0% in that run, as the sizes differed. Their long
-  lines gave the web a scroll bar under the text, which the native editor has no room for (G40). The lines are broken
-  now, 62 letters at most; the match has not run on them yet.
+- [ ] The other six, `-php`, `-sql`, `-go`, `-java`, `-xml` and `-cpp`: 0% in that run, as the sizes differed. Their
+  long lines gave the web a scroll bar under the text, which the native editor has no room for (G40). The lines are
+  broken now, 62 letters at most; the match has not run on them yet.
 - [ ] Non-ASCII text: `größe` and `日本` are in the samples (Linux); an editor with them was not looked at.
 
 ## The blank editor area
