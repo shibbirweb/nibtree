@@ -59,7 +59,7 @@ struct WelcomeCustomize: View {
 
     /// It applies with every step, and is saved once at the end of the drag.
     private func fontSize(_ key: SettingKey<Double>, in range: ClosedRange<Double>, label: String) -> some View {
-        let size = Binding { [settings] in
+        let size: Binding<Double> = Binding { [settings] in
             settings.preferences[key]
         } set: { [settings] points in
             settings.adjust(key, to: points)

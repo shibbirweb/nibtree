@@ -107,11 +107,19 @@ private struct NRowHovering<Content: View, Actions: View>: View {
         let row = NRowBody(look: look, hovering: hovering, content: content, actions: actions)
             .onHover { hovering = $0 }
         if action != nil || doubleAction != nil {
-            row.modifier(NRowTaps(single: press, double: doubleAction == nil ? nil : { pressTwice() }))
+            row.modifier(NRowTaps(single: press, double: second))
         } else {
             // Its list's own gesture takes the clicks.
             row
         }
+    }
+
+    /// Nil without a `doubleAction`, so that a click never waits for a second one.
+    private var second: (@MainActor () -> Void)? {
+        guard doubleAction != nil else {
+            return nil
+        }
+        return { pressTwice() }
     }
 
     private func press(_ spot: CGPoint) -> Bool {

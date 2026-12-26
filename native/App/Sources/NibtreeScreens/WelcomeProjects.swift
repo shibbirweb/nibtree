@@ -164,14 +164,7 @@ struct WelcomeProjects: View {
                     NText(WelcomeList.entrySubtitle(entry), tone: .dim, size: .small, truncate: true)
                 }
             },
-            actions: {
-                NIconButton(
-                    icon: .more, label: "Actions for \(entry.label)", iconSize: .large, size: .large,
-                    title: "Project actions"
-                ) {
-                    chrome.openContextMenuAtPointer(items(of: entry))
-                }
-            }
+            actions: { menuButton(of: entry) }
         )
         .hearsPointer(
             onPoint: {
@@ -186,6 +179,14 @@ struct WelcomeProjects: View {
             }
         )
         .help("Cmd+click to open in a new window")
+    }
+
+    private func menuButton(of entry: RecentEntry) -> some View {
+        NIconButton(
+            icon: .more, label: "Actions for \(entry.label)", iconSize: .large, size: .large, title: "Project actions"
+        ) {
+            chrome.openContextMenuAtPointer(items(of: entry))
+        }
     }
 
     private func open(_ entry: RecentEntry, inNewWindow: Bool) {
