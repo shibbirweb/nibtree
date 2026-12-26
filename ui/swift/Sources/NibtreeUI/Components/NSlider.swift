@@ -17,6 +17,7 @@ public struct NSlider: View {
     private let valueWidth: ValueWidth
     private let label: String
     private let resetValue: Double?
+    private var commit: (() -> Void)?
     private let words: NTextSpec
 
     public init(
@@ -36,19 +37,44 @@ public struct NSlider: View {
             line: NTextMetrics.lineBox(font, lineHeight: GMTextStyles.body.lineHeight), tone: .text, strike: false)
     }
 
+    /// Told once at the end of a drag, and after a change by VoiceOver or a double click, to save what the binding only
+    /// showed meanwhile. The web has no such prop: it saves a moment after the last change.
+    public func onCommit(_ commit: @escaping () -> Void) -> NSlider {
+        var slider = self
+        slider.commit = commit
+        return slider
+    }
+
     public var body: some View {
         let width = valueWidth == .wide ? GMSliderTokens.wideValueWidth : GMSliderTokens.valueWidth
         NSliderFace(
             fraction: range.fraction(value), disabled: disabled, words: words, valueWidth: width)
             .frame(width: NSliderFace.valueLeft + width, height: NSliderFace.height)
-            .gesture(DragGesture(minimumDistance: 0).onChanged(drag))
+            .gesture(DragGesture(minimumDistance: 0).onChanged(drag).onEnded { _ in committed() })
             .simultaneousGesture(TapGesture(count: 2).onEnded(reset))
             .accessibilityRepresentation {
-                Slider(value: $value, in: range.min...Swift.max(range.min, range.max), step: range.step) {
+                Slider(value: spoken, in: range.min...Swift.max(range.min, range.max), step: range.step) {
                     Text(label)
                 }
                 .disabled(disabled)
             }
+    }
+
+    private func committed() {
+        if !disabled {
+            commit?()
+        }
+    }
+
+    /// A step of VoiceOver is a whole change.
+    private var spoken: Binding<Double> {
+        let (value, commit) = ($value, commit)
+        return Binding(
+            get: { value.wrappedValue },
+            set: { now in
+                value.wrappedValue = now
+                commit?()
+            })
     }
 
     private func drag(_ gesture: DragGesture.Value) {
@@ -64,6 +90,7 @@ public struct NSlider: View {
         }
         if let resetValue {
             value = resetValue
+            commit?()
         }
     }
 }

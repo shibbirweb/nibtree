@@ -68,24 +68,27 @@ public struct NPickList: View {
         }
     }
 
-    private func press(_ key: KeyEquivalent) -> KeyPress.Result {
+    /// Whether the list used the filter's key.
+    private func press(_ key: NInputKey) -> Bool {
         let rows = NPickModel.rows(items, query: text)
         let current = highlighted(in: rows)
         switch key {
-        case .downArrow, .upArrow:
-            let next = NPickModel.step(rows, from: current, direction: key == .downArrow ? 1 : -1)
+        case .escape:
+            guard let onCancel else {
+                return false
+            }
+            onCancel()
+        case .list(let input) where input.key == .step(.down) || input.key == .step(.up):
+            let next = NPickModel.step(rows, from: current, direction: input.key == .step(.down) ? 1 : -1)
             moved = NPickMove(index: next, query: text, items: items, pointer: NSEvent.mouseLocation)
-        // Return, and Enter on the number pad.
-        case .return, KeyEquivalent("\u{3}"):
+        case .list(let input) where input.key == .enter:
             if rows.indices.contains(current) {
                 pick(rows[current])
             }
-        case .escape:
-            onCancel?()
-        default:
-            return .ignored
+        case .list:
+            return false
         }
-        return .handled
+        return true
     }
 
     /// The pointer moved over a row. Rows that scroll under a resting pointer after a key do not take the highlight.
@@ -101,8 +104,7 @@ public struct NPickList: View {
         let highlighted = highlighted(in: slots.map(\.row))
         NStackLayout(axis: .vertical, spacing: NPickListLook.gap, align: .stretch, justify: .start) {
             NInput(value: query ?? $ownQuery, width: .fill, placeholder: placeholder, label: label)
-                .passingReturn()
-                .onKeyPress(phases: [.down, .repeat]) { event in press(event.key) }
+                .keys { press($0) }
             list(slots, highlighted: highlighted)
                 .accessibilityRepresentation { spoken(slots, highlighted: highlighted) }
         }

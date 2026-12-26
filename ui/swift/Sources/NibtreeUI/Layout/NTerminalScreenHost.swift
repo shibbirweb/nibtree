@@ -106,7 +106,7 @@ final class NTerminalScreenFocusView: NSView {
         guard let window else {
             return
         }
-        under = NOpenLayers.top(in: window)
+        under = NLayers.top(in: window)
         watch = window.observe(\.firstResponder) { [weak self] _, _ in
             MainActor.assumeIsolated { self?.moved() }
         }
@@ -138,7 +138,7 @@ final class NTerminalScreenFocusView: NSView {
 
     /// Whether what has the keyboard is on the screen: in the element, or over it with nothing opened above.
     var holdsKeyboard: Bool {
-        guard let window, NOpenLayers.top(in: window) === under, var holder = window.firstResponder as? NSView
+        guard let window, NLayers.top(in: window) === under, var holder = window.firstResponder as? NSView
         else {
             return false
         }

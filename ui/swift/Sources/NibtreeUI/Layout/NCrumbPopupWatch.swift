@@ -3,7 +3,7 @@ import AppKit
 /// What an open crumb popup hears, like CrumbPopup.svelte's key listeners: the window's keys while its field has the
 /// keyboard or nothing has it, before the field takes them, and presses outside a floating list.
 @MainActor
-final class NCrumbPopupWatch {
+final class NCrumbPopupWatch: NLayer {
     /// Where the popup is, in its window's content from its top left.
     var panel = CGRect.null
     /// The top left of the room a floating popup is in, and its crumb there.
@@ -24,9 +24,8 @@ final class NCrumbPopupWatch {
     var escaped = false
     private var help: String?
     private weak var window: NSWindow?
-    private var monitor: Any?
 
-    var isRunning: Bool { monitor != nil }
+    private(set) var isRunning = false
 
     /// Without a window (a picture being drawn) there is nothing to watch.
     func start(in window: NSWindow?) {
@@ -36,23 +35,13 @@ final class NCrumbPopupWatch {
         }
         self.window = window
         keyboard.remember(in: window)
-        NOpenLayers.open(self, in: window)
-        monitor = NSEvent.addLocalMonitorForEvents(
-            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown]
-        ) { [weak self] event in
-            guard let self else {
-                return event
-            }
-            return self.passes(event) ? event : nil
-        }
+        NLayers.open(self, in: window)
+        isRunning = true
     }
 
     func stop() {
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
-        }
-        NOpenLayers.close(self)
-        monitor = nil
+        NLayers.close(self)
+        isRunning = false
         onKey = nil
         onLeave = nil
         show(help: nil)
@@ -88,13 +77,15 @@ final class NCrumbPopupWatch {
             }
             return !onKey(event)
         }
-        guard let crumb, let spot = NPopoverWatch.spot(event.locationInWindow, in: window) else {
-            return true
-        }
-        if !panel.contains(spot), !crumb.offsetBy(dx: room.x, dy: room.y).contains(spot) {
+        // One that does not float is a part of what is around it.
+        if crumb != nil, let spot = NPopoverWatch.spot(event.locationInWindow, in: window), !holds(spot) {
             onLeave?()
         }
         return true
+    }
+
+    func holds(_ spot: CGPoint) -> Bool {
+        panel.contains(spot) || (crumb?.offsetBy(dx: room.x, dy: room.y).contains(spot) ?? false)
     }
 }
 

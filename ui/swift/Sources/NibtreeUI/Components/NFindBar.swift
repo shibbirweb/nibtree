@@ -6,8 +6,8 @@ import SwiftUI
 /// Replace, the find field has its toggles, the counter has previous and next after it, and close is at the end.
 /// `problem` (such as a bad regex) tints the field red. A narrow bar drops its least used buttons, then the counter.
 ///
-/// One canvas draws all but the toggles; a click, typing or `NFindBarControl.focus` turns a field into SwiftUI's own
-/// text field until the keyboard goes elsewhere. The buttons never take it.
+/// One canvas draws all but the toggles; from the first press, Tab or `NFindBarControl.focus` on a field has an
+/// `NInputBox` for the text being typed. The buttons never take the keyboard.
 ///
 /// Return goes to the next match, Shift+Return the previous, Escape closes, unless the caller passes `onkeydown` to run
 /// its own keys: true keeps the key from the field, like the web's `preventDefault`. The web's `focus()` is on
@@ -42,7 +42,7 @@ public struct NFindBar: View {
     @State private var ownReplacement = ""
     @State private var ownOptions = NSearchOptions()
     @State private var ownShowReplace = false
-    @State private var editing: NFindField?
+    @State private var uses: [NFindField: NInputUse] = [:]
     @State private var hovered: NFindBarPart?
     @State private var watch = NFindBarWatch()
 
@@ -106,8 +106,9 @@ public struct NFindBar: View {
             // The callbacks of this update, not of the one the field got the keyboard with.
             watch.onKey = { press($0, in: $1) }
         }
+        let typed = uses.first { $0.value.phase == .typing }?.key
         return NFindBarFrame(look: look) {
-            NFindBarFace(look: look, editing: editing, hovered: hovered) { run($0, look: look) }
+            NFindBarFace(look: look, editing: editing, typed: typed, hovered: hovered) { run($0, look: look) }
             field(.find, look: look)
             NSearchToggles(options: toggles, compact: true, titles: toggleTitles)
                 .layoutValue(key: NFindBarSlot.self, value: .toggles)
@@ -131,15 +132,15 @@ public struct NFindBar: View {
             }
         }
         .onChange(of: look.replaceOpen) { _, open in
-            if !open, editing == .replace {
-                editing = nil
+            if !open {
+                uses[.replace] = nil
             }
         }
         .onAppear(perform: listen)
         .onDisappear {
             watch.stop()
             watch.onKey = nil
-            editing = nil
+            uses = [:]
             controller?.detach()
         }
         .accessibilityElement(children: .contain)
@@ -148,20 +149,19 @@ public struct NFindBar: View {
 
     @ViewBuilder
     private func field(_ field: NFindField, look: NFindBarLook) -> some View {
-        let name = look.name(.field(field))
-        if editing == field {
-            NFindBarInput(field: field, label: name, text: typed(field), font: look.font, watch: watch) {
-                if editing == field {
-                    editing = nil
-                    watch.onKey = nil
-                }
-            }
+        let (name, use) = (look.name(.field(field)), Self.use(field, in: $uses))
+        let hand = use.wrappedValue.hand
+        NFindBarRest(
+            label: name, text: typed(field), isUsed: hand != nil, textLeft: NFindBarGeometry.textLeft(field),
+            take: { use.take($0) }
+        )
+        .layoutValue(key: NFindBarSlot.self, value: .rest(field))
+        if let hand {
+            NFindBarInput(
+                field: field, hand: hand, label: name, placeholder: name, text: typed(field), font: look.font,
+                line: look.line, watch: watch, onFocus: { uses[field]?.heard(focus: $0) }
+            )
             .layoutValue(key: NFindBarSlot.self, value: .input(field))
-        } else {
-            NFindBarRest(label: name, text: typed(field), onKey: { press($0, in: field) }) {
-                run(.field(field), look: look)
-            }
-            .layoutValue(key: NFindBarSlot.self, value: .rest(field))
         }
     }
 }
@@ -200,18 +200,25 @@ extension NFindBar {
             })
     }
 
+    /// The field that has the keyboard, or is about to.
+    private var editing: NFindField? { uses.first { $0.value.isLit }?.key }
+
+    private static func use(_ field: NFindField, in uses: Binding<[NFindField: NInputUse]>) -> Binding<NInputUse> {
+        Binding(
+            get: { uses.wrappedValue[field] ?? NInputUse() },
+            set: { uses.wrappedValue[field] = $0 })
+    }
+
     private func listen() {
         guard let controller else {
             return
         }
         // Not `self`, which holds the control.
-        let (editing, watch) = ($editing, watch)
+        let uses = $uses
         controller.attach { field, select in
-            if editing.wrappedValue != field {
-                watch.selects = select
-                editing.wrappedValue = field
-            } else if select {
-                NFindBarWatch.putCaret(selecting: true)
+            let use = Self.use(field, in: uses)
+            if select || !use.wrappedValue.isLit {
+                use.take(select ? .all : .end)
             }
         }
     }
@@ -236,11 +243,9 @@ extension NFindBar {
             return
         }
         switch part {
-        case .field(let field):
-            if editing != field {
-                watch.selects = false
-                editing = field
-            }
+        case .field:
+            // Its box takes the press.
+            break
         case .showReplace:
             let open = !openValue.wrappedValue
             openValue.wrappedValue = open

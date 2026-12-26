@@ -1,5 +1,6 @@
-import CoreGraphics
+import AppKit
 import NibtreeTokens
+import SwiftUI
 import Testing
 
 @testable import NibtreeUI
@@ -10,11 +11,11 @@ import Testing
 struct FileRowTests {
     private func look(
         badge: String = "", icon: NFileIconView? = nil, nested: Bool = false, variant: NFileRowVariant = .changes,
-        checked: Bool? = nil
+        checked: Bool? = nil, selected: Bool = false
     ) -> NFileRowLook {
         NFileRowLook(
-            kind: .modified, name: "main.rs", directory: "src", note: "", badge: badge, icon: icon, selected: false,
-            nested: nested, variant: variant, checked: checked)
+            kind: .modified, name: "main.rs", directory: "src", note: "", badge: badge, icon: icon,
+            selected: selected, nested: nested, variant: variant, checked: checked)
     }
 
     @Test("a changes row is indented, more when nested; a plain list is not")
@@ -49,5 +50,28 @@ struct FileRowTests {
     func directoryRoom() {
         #expect(look().directoryMargin > GMSpace.s3)
         #expect(look(variant: .list).directoryMargin - look().directoryMargin == GMSpace.s4 - GMSpace.s3)
+    }
+
+    @Test("the buttons show under the pointer, on the selected row and while one of them has the keyboard")
+    func actions() {
+        #expect(!look().showsActions(hovering: false, focused: false))
+        #expect(look().showsActions(hovering: true, focused: false))
+        #expect(look().showsActions(hovering: false, focused: true))
+        #expect(look(selected: true).showsActions(hovering: false, focused: false))
+    }
+
+    @Test("a selected row has room for its buttons, one without buttons has no gap for them")
+    func selectedRow() {
+        let width = { (selected: Bool, titles: [String]) -> CGFloat in
+            let row = NFileRow(
+                kind: .modified, name: "main.rs", selected: selected,
+                actions: titles.map { NFileRowAction(icon: .plus, title: $0) {} })
+            return NSHostingController(rootView: row.fixedSize()).sizeThatFits(in: CGSize(width: 900, height: 90)).width
+        }
+        let plain = width(true, [])
+        let buttons: CGFloat = 2 * GMFileRowTokens.actionSize + NFileRowLook.actionsGap + GMFileRowTokens.gap
+        let room: CGFloat = width(true, ["Stage", "Discard"]) - plain
+        #expect(width(false, ["Stage", "Discard"]) == plain)
+        #expect(abs(room - buttons) < 0.01)
     }
 }

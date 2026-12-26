@@ -67,9 +67,14 @@ public struct NMenu: View {
                 }
             }
         }
-        .onAppear {
-            watch.start(
-                in: NPopoverWatch.currentWindow, onKey: { press($0) }, onLeave: { onclose(false, false) })
+        .background {
+            NLiveOnly {
+                NMenuWindow { window in
+                    watch.start(in: window, onKey: { press($0) }, onLeave: { onclose(false, false) })
+                    watch.takeKeyboard()
+                }
+                .accessibilityHidden(true)
+            }
         }
         .onDisappear { watch.stop() }
     }

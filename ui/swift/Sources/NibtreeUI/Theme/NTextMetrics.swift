@@ -35,10 +35,17 @@ public enum NTextMetrics {
     private static var lines: [LineKey: NLineBox] = [:]
     private static let widths = NSCache<NSString, NSNumber>()
 
+    /// The fonts changed.
+    static func forget() {
+        lines = [:]
+        widths.removeAllObjects()
+    }
+
     private static func snap(_ value: CGFloat) -> CGFloat { (value * 64).rounded(.down) / 64 }
 
     /// The line box of `font` with a CSS line height (a multiple of the size), or the font's normal one for nil.
     public static func lineBox(_ font: NTypography.FontKey, lineHeight: Double?) -> NLineBox {
+        NFontSettings.shared.watch()
         let key = LineKey(font: font, lineHeight: lineHeight)
         if let line = lines[key] {
             return line

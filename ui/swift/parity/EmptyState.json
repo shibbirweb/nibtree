@@ -117,5 +117,38 @@
         { "component": "EmptyState", "props": { "title": "Nothing to commit", "hint": "Your working tree is clean." } }
       ]
     }
+  },
+  {
+    "id": "empty-state-wrapped-buttons",
+    "width": 240,
+    "height": 300,
+    "node": {
+      "component": "EmptyState",
+      "props": {
+        "title": "No git repository",
+        "hint": "Initialize one here, or scan again after adding one.",
+        "icon": "folder-git",
+        "variant": "pane",
+        "iconStyle": "circle",
+        "iconTone": "accent",
+        "strong": true
+      },
+      "slots": {
+        "action": [
+          {
+            "component": "Stack",
+            "props": { "direction": "row", "wrap": true, "justify": "center", "gap": "md" },
+            "children": [
+              {
+                "component": "Button",
+                "props": { "size": "small", "variant": "primary" },
+                "text": "Initialize Repository"
+              },
+              { "component": "Button", "props": { "size": "small" }, "text": "Scan Again" }
+            ]
+          }
+        ]
+      }
+    }
   }
 ]

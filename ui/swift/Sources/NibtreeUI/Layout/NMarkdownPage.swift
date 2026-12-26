@@ -23,6 +23,15 @@ final class NMarkdownPage: @unchecked Sendable {
     @MainActor private static var rendered: [String: String] = [:]
     @MainActor private static var held = 0
     private static let limit = 1_000_000
+
+    /// The fonts changed.
+    @MainActor
+    static func forget() {
+        pages = [:]
+        rendered = [:]
+        held = 0
+    }
+
     /// How many widths a page remembers: enough to go back and forth while a window is resized.
     private static let fits = 4
 
@@ -40,6 +49,7 @@ final class NMarkdownPage: @unchecked Sendable {
 
     @MainActor
     static func shared(source: String, variant: NMarkdownView.Variant) -> NMarkdownPage {
+        NFontSettings.shared.watch()
         if let html = rendered[source] {
             return shared(html: html, variant: variant)
         }
@@ -51,6 +61,7 @@ final class NMarkdownPage: @unchecked Sendable {
 
     @MainActor
     static func shared(html: String, variant: NMarkdownView.Variant) -> NMarkdownPage {
+        NFontSettings.shared.watch()
         let key = Key(html: html, variant: variant)
         if let page = pages[key] {
             return page

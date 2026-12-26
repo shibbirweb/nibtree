@@ -21,7 +21,7 @@ struct NBreadcrumbsLook: Sendable {
         self.crumbs = crumbs
         self.open = open
         self.boxed = boxed
-        let size = boxed ? GMFontSize.small : GMTextStyles.body.size
+        let size = boxed ? GMFontSize.small : NTypography.uiSize
         names = crumbs.map { crumb in
             let font = NTypography.FontKey(
                 GMTextStyles.body, size: size, weight: crumb.kind == .file ? GMFontWeight.semibold : nil)

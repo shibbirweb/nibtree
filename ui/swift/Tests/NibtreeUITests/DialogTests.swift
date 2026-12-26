@@ -33,6 +33,10 @@ struct DialogLogicTests {
         #expect(action(.enter, other: true, prompt) == nil)
         #expect(action(.enter, NDialogKey.Options(canSubmit: true, enterSubmits: true)) == nil)
         #expect(action(.enter, NDialogKey.Options(canSubmit: true, inLineField: true)) == nil)
+        let question = NDialogKey.Options(canSubmit: true, returnSubmits: true)
+        #expect(action(.enter, question) == .submit)
+        #expect(action(.enter, other: true, question) == nil)
+        #expect(action(.enter, NDialogKey.Options(canSubmit: true, returnSubmits: true, inText: true)) == nil)
     }
 
     @Test("an urgent dialog keeps the app's shortcuts, not the keys that edit text")

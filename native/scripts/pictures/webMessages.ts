@@ -1,0 +1,104 @@
+// Messages and questions in the current app's page. They come from its own stores, which are found among the modules
+// the page has loaded: a push that fails or a question before a delete would need a real one, and `src/` has no door
+// for it.
+import type { Page } from "playwright";
+import type { ConfirmStep, NotifyStep, PromptStep } from "./scenes";
+
+/** As `SceneNote.margin` in the native app: a picture taken a moment later still says the same minutes. */
+const MARGIN_MS = 35_000;
+
+/** `toast` of src/lib/ui/toast.svelte.ts, as far as it is used here. */
+interface ToastStore {
+  items: { id: number }[];
+  show(kind: string, title: string, detail?: string, options?: { source: string | null }): void;
+  hold(toastId: number, held: boolean): void;
+}
+
+/** `dialogs` of src/lib/ui/dialog.svelte.ts. */
+interface DialogStore {
+  confirm(options: object): Promise<boolean>;
+  prompt(options: object): Promise<object | null>;
+}
+
+interface PageStores {
+  toast: ToastStore;
+  dialogs: DialogStore;
+}
+
+type StoresWindow = Window & { nibtreePictures?: PageStores };
+
+/** Finds the page's stores by what they can do, as a build renames what its modules export. */
+async function findStores(page: Page): Promise<void> {
+  const found = await page.evaluate(async () => {
+    const holder = window as StoresWindow;
+    if (holder.nibtreePictures) {
+      return true;
+    }
+    const scripts = performance.getEntriesByType("resource").map((entry) => entry.name);
+    const exported: unknown[] = [];
+    for (const url of new Set(scripts.filter((name) => /\.js(\?|$)/.test(name)))) {
+      exported.push(...Object.values((await import(url)) as object));
+    }
+    const having = <Store>(...methods: string[]) =>
+      exported.find(
+        (value) =>
+          typeof value === "object" &&
+          value !== null &&
+          methods.every((method) => typeof (value as Record<string, unknown>)[method] === "function"),
+      ) as Store | undefined;
+    const toast = having<ToastStore>("show", "hold", "runNotificationAction");
+    const dialogs = having<DialogStore>("confirm", "prompt", "choose", "pick");
+    if (!toast || !dialogs) {
+      return false;
+    }
+    holder.nibtreePictures = { toast, dialogs };
+    return true;
+  });
+  if (!found) {
+    throw new Error("the page's toasts and dialogs are not among its modules");
+  }
+}
+
+/** Tells a message, as old as the step says. A toast stays, as under the pointer. */
+export async function notifyOnPage(page: Page, step: NotifyStep): Promise<void> {
+  await findStores(page);
+  const age = step.minutesAgo > 0 ? step.minutesAgo * 60_000 + MARGIN_MS : 0;
+  await page.evaluate(
+    ({ kind, title, detail, source, ageMs }) => {
+      const stores = (window as StoresWindow).nibtreePictures;
+      const now = Date.now;
+      Date.now = () => now() - ageMs;
+      try {
+        stores?.toast.show(kind, title, detail ?? undefined, { source });
+      } finally {
+        Date.now = now;
+      }
+      for (const item of stores?.toast.items ?? []) {
+        stores?.toast.hold(item.id, true);
+      }
+    },
+    { ...step, ageMs: age },
+  );
+}
+
+/** Asks a question and does not wait for its answer. */
+export async function askOnPage(page: Page, step: ConfirmStep | PromptStep): Promise<void> {
+  await findStores(page);
+  await page.evaluate((asked) => {
+    const dialogs = (window as StoresWindow).nibtreePictures?.dialogs;
+    if (asked.do === "confirm") {
+      const { title, message, confirmLabel, danger } = asked;
+      void dialogs?.confirm({ title, message, confirmLabel, danger });
+    } else {
+      const { title, label, initial, confirmLabel } = asked;
+      void dialogs?.prompt({
+        title,
+        label,
+        initial,
+        confirmLabel,
+        checkbox: { label: asked.checkbox, checked: true },
+        secondary: { label: asked.secondLabel },
+      });
+    }
+  }, step);
+}

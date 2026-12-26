@@ -148,5 +148,31 @@
       },
       "text": "git rebase --onto main"
     }
+  },
+  {
+    "id": "text-hide-at-wide",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "direction": "row",
+        "gap": "sm",
+        "responsive": true
+      },
+      "children": [
+        {
+          "component": "Text",
+          "text": "storefront"
+        },
+        {
+          "component": "Text",
+          "props": {
+            "tone": "dim",
+            "hideAt": "narrow"
+          },
+          "text": "feature/checkout"
+        }
+      ]
+    }
   }
 ]

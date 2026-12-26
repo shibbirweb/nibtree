@@ -111,7 +111,7 @@ final class NRichEditorHostView: NSView {
         guard let window else {
             return
         }
-        under = NOpenLayers.top(in: window)
+        under = NLayers.top(in: window)
         monitor = NSEvent.addLocalMonitorForEvents(
             matching: [.leftMouseDown, .leftMouseUp, .otherMouseUp, .keyDown]
         ) { [weak self] event in
@@ -247,7 +247,7 @@ final class NRichEditorHostView: NSView {
 
     /// Whether a spot in the window is on the part of the page in view, with nothing opened over it.
     private func holds(_ spot: CGPoint) -> Bool {
-        guard let window, NOpenLayers.top(in: window) === under else {
+        guard let window, NLayers.top(in: window) === under else {
             return false
         }
         if let clip {

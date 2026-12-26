@@ -59,6 +59,12 @@ struct NHighlightLook: Sendable {
     /// Laid-out texts, shared like `NTextEngine`'s: a list shows the same names again and again.
     @MainActor private static var laidOut: [Key: [CTLine]] = [:]
 
+    /// The fonts changed.
+    @MainActor
+    static func forget() {
+        laidOut = [:]
+    }
+
     @MainActor
     init(text: String, ranges: [Range<Int>], variant: NHighlightTextVariant) {
         line = NTextMetrics.lineBox(NTypography.FontKey(GMTextStyles.body), lineHeight: nil)

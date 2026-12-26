@@ -10,7 +10,7 @@ enum NavigationNode: Sendable {
         closable: Bool)
     case tabStrip(TabStripProps)
     case sessionTabs(SessionTabsProps)
-    case activityBar(entries: [NActivityEntry], active: String?, label: String, side: NActivityBarSide)
+    case activityBar(entries: [NActivityEntry], active: String?, label: String, side: NActivityBarSide, movable: Bool)
     case breadcrumbs(crumbs: [NCrumb], label: String, open: Int?, variant: NBreadcrumbs.Variant, at: ScenarioFixed?)
 
     struct CollapsibleProps: Sendable {
@@ -67,7 +67,8 @@ enum NavigationNode: Sendable {
             }
             self = .activityBar(
                 entries: entries, active: node.string("active"), label: node.string("label") ?? "",
-                side: node.string("side").flatMap(NActivityBarSide.init) ?? .left)
+                side: node.string("side").flatMap(NActivityBarSide.init) ?? .left,
+                movable: node.flag("movable"))
         case "Breadcrumbs":
             let variant = node.string("variant").flatMap(NBreadcrumbs.Variant.init) ?? .inline
             var at: ScenarioFixed?
@@ -118,8 +119,8 @@ extension NavigationNode {
             props.view
         case .sessionTabs(let props):
             props.view
-        case .activityBar(let entries, let active, let label, let side):
-            NActivityBar(entries: entries, active: .constant(active), label: label, side: side)
+        case .activityBar(let entries, let active, let label, let side, let movable):
+            NActivityBar(entries: entries, active: .constant(active), label: label, side: side, movable: movable)
         case .breadcrumbs(let crumbs, let label, let open, let variant, let at):
             if let at {
                 // The web's floating and anchored bars are `position: fixed`.

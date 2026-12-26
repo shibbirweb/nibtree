@@ -14,7 +14,8 @@ public enum NAppShellStyle: String, CaseIterable, Sendable {
 /// bound so the app can store them (`oncommit` when a drag ended); without a binding the shell keeps them itself. The
 /// editors keep their smallest width and height. `bottomHidden` closes the bottom panel but keeps what runs in it.
 /// In the rounded look `tint` is the project's glow from the window's top left corner; give the header and the status
-/// bar their rounded look too. `height` is `.fill` for the parent's, or a set one.
+/// bar their rounded look too. Every banner gets the panels' corners then. An icon of an `NActivityBar` that is
+/// `movable` can be dragged from one bar to the other. `height` is `.fill` for the parent's, or a set one.
 public struct NAppShell<
     Header: View, Banners: View, LeftBar: View, Sidebar: View, Editor: View, Bottom: View, RightPanel: View,
     RightBar: View, Status: View
@@ -42,6 +43,7 @@ public struct NAppShell<
     /// What it keeps, in one state: SwiftUI pays for each one.
     private struct Kept {
         let measure: NAppShellMeasure
+        let activityDrag: NActivityDrag
         /// The sizes without a binding.
         var own: NAppShellSizes = NAppShellSizes()
         /// The handles draw nothing until pointed at, so they are made the first time the pointer enters the shell, or
@@ -49,7 +51,7 @@ public struct NAppShell<
         var interactive: Bool = false
     }
 
-    @State private var kept = Kept(measure: NAppShellMeasure())
+    @State private var kept = Kept(measure: NAppShellMeasure(), activityDrag: NActivityDrag())
     private var measure: NAppShellMeasure { kept.measure }
     private var own: NAppShellSizes { get { kept.own } nonmutating set { kept.own = newValue } }
     private var interactive: Bool { get { kept.interactive } nonmutating set { kept.interactive = newValue } }
@@ -156,13 +158,17 @@ public struct NAppShell<
         header.layoutValue(key: NAppShellPartKey.self, value: .header)
         banners
             .environment(\.nibtreeInShellFrame, look.rounded)
+            // Each banner on its own, whatever it is.
+            .clipShape(clip(spills: !look.rounded))
             .layoutValue(key: NAppShellPartKey.self, value: .banners)
         statusBar.layoutValue(key: NAppShellPartKey.self, value: .statusBar)
         leftBar
             .environment(\.nibtreeInShellFrame, look.rounded)
+            .environment(\.nibtreeActivityDrag, kept.activityDrag)
             .layoutValue(key: NAppShellPartKey.self, value: .leftBar)
         rightBar
             .environment(\.nibtreeInShellFrame, look.rounded)
+            .environment(\.nibtreeActivityDrag, kept.activityDrag)
             .layoutValue(key: NAppShellPartKey.self, value: .rightBar)
     }
 
@@ -179,15 +185,22 @@ public struct NAppShell<
         .layoutValue(key: NAppShellPartKey.self, value: .window)
     }
 
-    /// As big as the middle row, so it draws again when a banner comes or goes.
+    /// As big as the middle row, so it draws again when a banner comes or goes. A panel that comes or goes changes no
+    /// size, and this may draw before the layout has placed it: so it works the places out itself, from the plan.
     private var panels: some View {
-        let (look, measure) = (look, measure)
-        return Canvas(opaque: false, rendersAsynchronously: false) { context, _ in
+        let (look, measure, plan) = (look, measure, plan)
+        let (hasLeftBar, hasRightBar) = (!NSlot.isLeftOut(leftBar), !NSlot.isLeftOut(rightBar))
+        return Canvas(opaque: false, rendersAsynchronously: false) { context, size in
             MainActor.assumeIsolated {
                 let palette = context.environment.nibtreePalette
                 let scale = max(1, context.environment.displayScale)
                 context.withCGContext { cg in
-                    look.drawPanels(measure.places, palette: palette, scale: scale, in: cg)
+                    let last = measure.places
+                    // A bar that has just come was not measured yet.
+                    let places = plan.places(
+                        in: size, leftBar: hasLeftBar ? last.leftBar?.width ?? GMActivityBarTokens.width : nil,
+                        rightBar: hasRightBar ? last.rightBar?.width ?? GMActivityBarTokens.width : nil)
+                    look.drawPanels(places, palette: palette, scale: scale, in: cg)
                 }
             }
         }
@@ -206,7 +219,11 @@ public struct NAppShell<
         let column = NStackLayout(
             axis: .vertical, spacing: 0, align: .stretch, justify: .start, fills: true, boxed: true)
         return column { content }
-            .clipShape(NAppShellClip(radius: look.rounded ? GMAppShellTokens.panelRadius : 0, spills: spills))
+            .clipShape(clip(spills: spills))
+    }
+
+    private func clip(spills: Bool) -> NAppShellClip {
+        NAppShellClip(radius: look.rounded ? GMAppShellTokens.panelRadius : 0, spills: spills)
     }
 
     @ViewBuilder

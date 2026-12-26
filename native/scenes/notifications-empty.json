@@ -1,0 +1,18 @@
+{
+  "demo": "clean",
+  "folder": "",
+  "width": 1400,
+  "height": 880,
+  "layout": {
+    "explorerOpen": true,
+    "rightPanel": "notifications"
+  },
+  "steps": [],
+  "waitFor": "No notifications",
+  "missing": [
+    "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
+    "the commit box layout in the panel's title, and the commit box under the list (part 29)",
+    "the status bar's Keep Awake and memory (parts 59, 64)",
+    "the Navigation Bar over the editor and the empty editor's list of actions (parts 16, 27)"
+  ]
+}

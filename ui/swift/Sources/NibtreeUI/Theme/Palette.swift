@@ -14,6 +14,8 @@ public struct Palette: Sendable, Equatable {
 
     public let themeId: String
     public let isDark: Bool
+    /// The fonts' `NFontSettings.version`: with other fonts everything draws again.
+    private let fonts: Int
     private let swatches: Swatches
 
     /// One theme's colors, built once per theme and shared by every palette of it: SwiftUI colors and CGColors by
@@ -55,6 +57,11 @@ public struct Palette: Sendable, Equatable {
 
     /// The palette of `themeId`; an unknown id gets the built-in theme of `fallbackDark`'s appearance.
     public init(themeId: String, fallbackDark: Bool = false) {
+        self.init(themeId: themeId, fallbackDark: fallbackDark, fonts: 0)
+    }
+
+    init(themeId: String, fallbackDark: Bool, fonts: Int) {
+        self.fonts = fonts
         if let info = GMTheme.all.first(where: { $0.id == themeId }) {
             self.themeId = info.id
             self.isDark = info.kind.hasSuffix("dark")
@@ -81,6 +88,6 @@ public struct Palette: Sendable, Equatable {
     }
 
     public static func == (lhs: Palette, rhs: Palette) -> Bool {
-        lhs.themeId == rhs.themeId
+        lhs.themeId == rhs.themeId && lhs.fonts == rhs.fonts
     }
 }

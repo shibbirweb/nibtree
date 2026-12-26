@@ -1,0 +1,55 @@
+import CoreGraphics
+import NibtreeKit
+import NibtreeUI
+
+extension MainWindow {
+    /// Opens a file in the editor, with `pin` in a tab that stays. The one door for it: tabs come with part 16 and the
+    /// file's text with part 17, so for now the window only knows which file it is.
+    public func openFile(_ path: String, pin: Bool = false) {
+        files.follow(openedFile: path)
+    }
+
+    /// Gives the Files panel what it needs of the window.
+    func followFiles() {
+        files.openFile = { [weak self] path, pin in self?.openFile(path, pin: pin) }
+        files.host.dialogs = dialogs
+        files.host.asksBeforeMoving = { [weak settings] in
+            settings?.preferences[Preferences.confirmDragAndDrop] ?? true
+        }
+        files.host.copyText = { SystemActions.copy($0) }
+    }
+
+    /// What a picture still waits for, in words, or nil.
+    public var unfinished: String? {
+        store.unfinished ?? files.unfinished ?? FileIcons.store.unfinished
+    }
+
+    // MARK: Scenes
+
+    /// Does a scene's `openFileMenu`: the menu of the row whose path ends like this, at a point of the window.
+    public func openFileMenu(_ relativePath: String, at point: CGPoint) throws {
+        let menu = FilesPanelMenu(files: files, settings: settings, messages: messages, addFolder: {})
+        chrome.openContextMenu(menu.items(of: try files.entry(endingIn: relativePath)), at: point)
+    }
+
+    /// Does a scene's `chooseItem`: an item of the open menu, by its words.
+    public func chooseItem(_ label: String) throws {
+        for case .command(let command) in chrome.contextMenu?.items ?? [] where command.label == label {
+            chrome.contextMenu = nil
+            command.action()
+            return
+        }
+        throw SceneProblem("No item \"\(label)\" in an open menu")
+    }
+
+    /// The words of the menu that a right click opened.
+    var menuWords: [String] {
+        (chrome.contextMenu?.items ?? []).compactMap { item in
+            switch item {
+            case .command(let command): command.label
+            case .submenu(let submenu): submenu.label
+            case .separator: nil
+            }
+        }
+    }
+}

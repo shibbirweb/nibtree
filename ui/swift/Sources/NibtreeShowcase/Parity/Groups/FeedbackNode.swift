@@ -9,11 +9,13 @@ enum FeedbackNode: Sendable {
     /// The web's `title` is `.help` in SwiftUI; a separate case keeps untitled marks free of it.
     case titledMark(text: String, size: NMark.Size, title: String)
     case avatar(text: String, shape: NAvatar.Shape, color: NAvatar.Color, label: String?)
-    case badge(count: Int, max: Int, tone: NBadge.Tone, size: NBadge.Size, label: String?)
+    case badge(
+        count: Int, max: Int, tone: NBadge.Tone, size: NBadge.Size, label: String?, dotAt: NNarrowStep?,
+        hideAt: NNarrowStep?)
     case meter(MeterProps)
     /// The web's `title` is `.help` in SwiftUI.
     case titledMeter(MeterProps, title: String)
-    case pill(text: String, tone: NPill.Tone, strong: Bool, variant: NPill.Variant)
+    case pill(text: String, tone: NPill.Tone, strong: Bool, variant: NPill.Variant, dotAt: NNarrowStep?)
     case titledPill(text: String, tone: NPill.Tone, strong: Bool, variant: NPill.Variant, title: String)
     case tag(text: String, tone: NTag.Tone, variant: NTag.Variant, size: NTag.Size)
     case titledTag(text: String, tone: NTag.Tone, variant: NTag.Variant, size: NTag.Size, title: String)
@@ -86,7 +88,9 @@ enum FeedbackNode: Sendable {
             self = .badge(
                 count: Int(node.number("count") ?? 0), max: Int(node.number("max") ?? 99),
                 tone: node.string("tone").flatMap(NBadge.Tone.init) ?? .accent,
-                size: node.string("size").flatMap(NBadge.Size.init) ?? .normal, label: node.string("label"))
+                size: node.string("size").flatMap(NBadge.Size.init) ?? .normal, label: node.string("label"),
+                dotAt: node.string("dotAt").flatMap(NNarrowStep.init),
+                hideAt: node.string("hideAt").flatMap(NNarrowStep.init))
         case "Meter":
             let props = MeterProps(
                 fraction: node.number("fraction") ?? 0, label: node.string("label") ?? "",
@@ -105,7 +109,8 @@ enum FeedbackNode: Sendable {
             if let title = node.string("title") {
                 self = .titledPill(text: text, tone: tone, strong: strong, variant: variant, title: title)
             } else {
-                self = .pill(text: text, tone: tone, strong: strong, variant: variant)
+                let dotAt = node.string("dotAt").flatMap(NNarrowStep.init)
+                self = .pill(text: text, tone: tone, strong: strong, variant: variant, dotAt: dotAt)
             }
         case "Tag":
             let (tone, variant, size) = (
@@ -215,8 +220,8 @@ extension FeedbackNode {
             NMark(text: text, size: size).help(title)
         case .avatar(let text, let shape, let color, let label):
             NAvatar(text: text, shape: shape, color: color, label: label)
-        case .badge(let count, let max, let tone, let size, let label):
-            NBadge(count: count, max: max, tone: tone, size: size, label: label)
+        case .badge(let count, let max, let tone, let size, let label, let dotAt, let hideAt):
+            NBadge(count: count, max: max, tone: tone, size: size, label: label, dotAt: dotAt, hideAt: hideAt)
         case .meter(let props):
             NMeter(
                 fraction: props.fraction, label: props.label, value: props.value, detail: props.detail,
@@ -226,8 +231,8 @@ extension FeedbackNode {
                 fraction: props.fraction, label: props.label, value: props.value, detail: props.detail,
                 variant: props.variant, tone: props.tone
             ).help(title)
-        case .pill(let text, let tone, let strong, let variant):
-            NPill(text, tone: tone, strong: strong, variant: variant)
+        case .pill(let text, let tone, let strong, let variant, let dotAt):
+            NPill(text, tone: tone, strong: strong, variant: variant, dotAt: dotAt)
         case .titledPill(let text, let tone, let strong, let variant, let title):
             NPill(text, tone: tone, strong: strong, variant: variant).help(title)
         case .tag(let text, let tone, let variant, let size):

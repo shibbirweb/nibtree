@@ -16,3 +16,7 @@ vite.config.ts.timestamp-*
 /swiftui/build
 /swiftui/bridge/target
 ui-test-failures/
+
+# Build output of the native macOS app.
+/native/*/.build
+/native/build

@@ -251,5 +251,28 @@
         ]
       }
     }
+  },
+  {
+    "id": "dialog-message-checkbox",
+    "width": 560,
+    "height": 880,
+    "node": {
+      "component": "Dialog",
+      "props": { "open": true, "title": "New Tag" },
+      "children": [
+        {
+          "component": "Field",
+          "props": { "label": "Tag name" },
+          "children": [{ "component": "Input", "props": { "value": "v1.2.0", "width": "fill" } }]
+        },
+        { "component": "Checkbox", "props": { "checked": true, "label": "Push the tag" } }
+      ],
+      "slots": {
+        "actions": [
+          { "component": "Button", "text": "Cancel" },
+          { "component": "Button", "props": { "variant": "primary" }, "text": "Create Tag" }
+        ]
+      }
+    }
   }
 ]

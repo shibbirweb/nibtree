@@ -61,6 +61,12 @@ final class NDiffPanes {
     private static var held = 0
     private static let limit = 2_000_000
 
+    /// The fonts changed.
+    static func forget() {
+        known = [:]
+        held = 0
+    }
+
     /// The old text's pane; an inline diff has none.
     let original: NDiffPane?
     let modified: NDiffPane

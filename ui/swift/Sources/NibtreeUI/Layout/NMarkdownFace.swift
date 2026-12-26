@@ -94,6 +94,12 @@ struct NMarkdownMetrics {
 
     @MainActor private static var known: [Key: NMarkdownMetrics] = [:]
 
+    /// The fonts changed.
+    @MainActor
+    static func forget() {
+        known = [:]
+    }
+
     @MainActor
     static func of(_ face: NMarkdownFace) -> NMarkdownMetrics {
         let key = Key(font: face.key, lineHeight: face.lineHeight)
@@ -121,7 +127,7 @@ extension NMarkdownView.Variant {
     /// The words of the page itself (`.md-body` and `.md-notes`).
     var pageFace: NMarkdownFace {
         switch self {
-        case .document: NMarkdownFace(size: GMFontSize.ui + 1, lineHeight: GMLineHeight.loose)
+        case .document: NMarkdownFace(size: NTypography.uiSize + 1, lineHeight: GMLineHeight.loose)
         case .notes: NMarkdownFace(size: GMFontSize.ui, lineHeight: GMLineHeight.sample)
         }
     }

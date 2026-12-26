@@ -9,11 +9,13 @@ extension View {
     }
 }
 
-/// An open window popover or button menu on its way to the host: where its trigger is, and what to show for it.
+/// An open window popover, button menu or drag label on its way to the host: where its trigger is, and what to show for
+/// it.
 struct NPopoverFloat: Identifiable {
     let id: ObjectIdentifier
     let anchor: Anchor<CGRect>
-    /// The panel's look, by which the host places it; nil for a menu, which fills the room and places itself.
+    /// The panel's look, by which the host places it; nil for a menu or a label, which fills the room and places
+    /// itself.
     let look: NPopoverLook?
     /// What to show, given where the trigger is in the room.
     let panel: @MainActor (CGRect) -> AnyView
@@ -27,25 +29,47 @@ struct NPopoverFloats: PreferenceKey {
     }
 }
 
+private struct NFloatsKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Whether a view around shows what is sent up in `NPopoverFloats`.
+    var nibtreeFloats: Bool {
+        get { self[NFloatsKey.self] }
+        set { self[NFloatsKey.self] = newValue }
+    }
+}
+
 private struct NPopoverHost: ViewModifier {
     func body(content: Content) -> some View {
         content
+            .environment(\.nibtreeFloats, true)
             .overlayPreferenceValue(NPopoverFloats.self, alignment: .topLeading) { floats in
                 if !floats.isEmpty {
-                    GeometryReader { room in
-                        NPopoverRoom {
-                            ForEach(floats) { float in
-                                let trigger = room[float.anchor]
-                                float.panel(trigger).layoutValue(
-                                    key: NPopoverSpot.self,
-                                    value: float.look.map { NPopoverSpot(trigger: trigger, look: $0) })
-                            }
-                        }
-                    }
+                    // The panels are a room of their own: a popover or menu opened in one floats over it. `AnyView`, as
+                    // a view cannot be made of its own type.
+                    AnyView(NPopoverPanels(floats: floats).modifier(NPopoverHost()))
                 }
             }
             // Shown here: a host further out must not show them again.
             .transformPreference(NPopoverFloats.self) { $0 = [] }
+    }
+}
+
+private struct NPopoverPanels: View {
+    let floats: [NPopoverFloat]
+
+    var body: some View {
+        GeometryReader { room in
+            NPopoverRoom {
+                ForEach(floats) { float in
+                    let trigger = room[float.anchor]
+                    float.panel(trigger).layoutValue(
+                        key: NPopoverSpot.self, value: float.look.map { NPopoverSpot(trigger: trigger, look: $0) })
+                }
+            }
+        }
     }
 }
 

@@ -110,13 +110,40 @@ struct NTreeDropRoot: View {
     }
 }
 
-/// The label at the pointer of a drag; it alone is drawn again as the pointer moves.
-struct NTreeGhost: View {
+/// The label at the pointer of a drag; it alone is drawn again as the pointer moves. `corner` is the tree's place in
+/// the room that the label covers.
+private struct NTreeGhost: View {
     let text: String
     let pointer: NTreePointer
+    var corner = CGPoint.zero
 
     var body: some View {
-        NDragGhost(text: text, x: pointer.spot.x, y: pointer.spot.y)
+        NDragGhost(text: text, x: corner.x + pointer.spot.x, y: corner.y + pointer.spot.y)
+    }
+}
+
+/// Shows the label over all of the window, as a panel around the tree would cut it off: sent up to the view with
+/// `.nibtreePopovers()`. Without one it is drawn in the tree.
+struct NTreeGhostMark: View {
+    let text: String
+    let pointer: NTreePointer
+    @Environment(\.nibtreeFloats) private var floats
+
+    var body: some View {
+        if floats {
+            let (text, pointer) = (text, pointer)
+            let shown: @MainActor (CGRect) -> AnyView = {
+                AnyView(NTreeGhost(text: text, pointer: pointer, corner: $0.origin))
+            }
+            Color.clear
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+                .anchorPreference(key: NPopoverFloats.self, value: .bounds) { anchor in
+                    [NPopoverFloat(id: ObjectIdentifier(pointer), anchor: anchor, look: nil, panel: shown)]
+                }
+        } else {
+            NTreeGhost(text: text, pointer: pointer)
+        }
     }
 }
 
@@ -141,6 +168,11 @@ public final class NTreeControl {
         guard let spot = over?.host?.fromWindow(CGPoint(x: x, y: y)) else {
             return
         }
+        dragger?.outside(at: spot, ids: ids)
+    }
+
+    /// The same with a spot from the tree's own top left, as a drop on the tree gives it.
+    public func dragFromOutside(at spot: CGPoint, ids: [String]) {
         dragger?.outside(at: spot, ids: ids)
     }
 

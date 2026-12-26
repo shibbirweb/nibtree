@@ -106,7 +106,7 @@ struct NRenameFieldLook: Sendable {
     }
 }
 
-/// The field's size: the token height, and the width on offer (a row's share) or WebKit's own; SwiftUI's text field
+/// The field's size: the token height, and the width on offer (a row's share) or WebKit's own; the text field
 /// sits in the text's place.
 struct NRenameFieldFrame: Layout {
     let look: NRenameFieldLook
@@ -122,54 +122,7 @@ struct NRenameFieldFrame: Layout {
         subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
         let inset = NRenameFieldLook.inset
         subviews.dropFirst().first?.place(
-            at: CGPoint(x: bounds.minX + inset, y: bounds.midY), anchor: .leading,
-            proposal: ProposedViewSize(width: max(0, bounds.width - 2 * inset), height: nil))
-    }
-}
-
-/// Selects the first `length` UTF-16 units of the field in front of it once that field has the keyboard: AppKit
-/// selects a field's whole text when it takes the focus, and SwiftUI has no selection of its own before macOS 15.
-struct NRenameSelection: NSViewRepresentable {
-    let name: String
-    let length: Int
-
-    func makeNSView(context: Context) -> NRenameSelectionView {
-        let view = NRenameSelectionView(frame: .zero)
-        view.name = name
-        view.length = length
-        return view
-    }
-
-    func updateNSView(_ view: NRenameSelectionView, context: Context) {}
-}
-
-/// Waits in the field's window for its editor. It draws nothing and takes no clicks.
-final class NRenameSelectionView: NSView {
-    /// A frame between looks for the editor, for a third of a second at most.
-    private static let wait = 1.0 / 60
-    private static let looks = 20
-
-    var name = ""
-    var length = 0
-
-    override func hitTest(_ point: NSPoint) -> NSView? { nil }
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        select(looks: Self.looks)
-    }
-
-    private func select(looks: Int) {
-        guard looks > 0, let window else {
-            return
-        }
-        // Once the name was typed over, the selection is the user's.
-        if let editor = window.firstResponder as? NSTextView, editor.isFieldEditor, editor.string == name {
-            editor.setSelectedRange(NSRange(location: 0, length: length))
-            return
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.wait) { [weak self] in
-            MainActor.assumeIsolated { self?.select(looks: looks - 1) }
-        }
+            at: CGPoint(x: bounds.minX + inset, y: bounds.minY), anchor: .topLeading,
+            proposal: ProposedViewSize(width: max(0, bounds.width - 2 * inset), height: bounds.height))
     }
 }

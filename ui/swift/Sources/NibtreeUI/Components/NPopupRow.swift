@@ -15,6 +15,7 @@ public struct NPopupRow: View {
     private let action: (() -> Void)?
     private let onHover: (() -> Void)?
     @State private var hovering = false
+    @Environment(\.nibtreeInheritedSize) private var inheritedSize
 
     public init(
         label: String, variant: NPopupRowVariant = .item, icon: GMIconName? = nil, hint: String = "",
@@ -29,7 +30,7 @@ public struct NPopupRow: View {
     }
 
     public var body: some View {
-        let (look, hot) = (look, hovering && !look.disabled)
+        let (look, hot) = (look.sized(inheritedSize), hovering && !look.disabled)
         NPopupRowFrame(look: look) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, size in
                 MainActor.assumeIsolated {
@@ -60,7 +61,7 @@ public struct NPopupRow: View {
 
 /// Everything a popup row draws, from PopupRow.svelte's classes.
 struct NPopupRowLook: Sendable {
-    let name: NTextSpec
+    private(set) var name: NTextSpec
     let hint: NTextSpec?
     let variant: NPopupRowVariant
     let icon: GMIconName?
@@ -89,6 +90,17 @@ struct NPopupRowLook: Sendable {
         self.chevron = chevron
         self.highlighted = highlighted
         self.disabled = disabled
+    }
+
+    /// The row in the text size of the popup around it (`font: inherit`); the hint has its own.
+    @MainActor
+    func sized(_ size: CGFloat?) -> NPopupRowLook {
+        guard let size else {
+            return self
+        }
+        var look = self
+        look.name = name.sized(size)
+        return look
     }
 
     var item: Bool { variant == .item }

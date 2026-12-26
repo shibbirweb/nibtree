@@ -76,5 +76,18 @@
         { "component": "Text", "text": "Below" }
       ]
     }
+  },
+  {
+    "id": "divider-hide-at-wide",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "gap": "sm", "responsive": true },
+      "children": [
+        { "component": "Text", "text": "Left" },
+        { "component": "Divider", "props": { "direction": "vertical", "hideAt": "narrow" } },
+        { "component": "Text", "text": "Right" }
+      ]
+    }
   }
 ]

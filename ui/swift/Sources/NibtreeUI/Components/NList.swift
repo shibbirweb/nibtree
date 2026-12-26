@@ -132,6 +132,10 @@ public struct NList<Item, Row: View, Empty: View>: View {
             wake.wrappedValue = true
             return actions.key(press, fromField: true)
         }
+        core.fieldInput = { [actions] input in
+            wake.wrappedValue = true
+            return actions.handle(input, fromField: true)
+        }
         if interactive {
             field?.core = core
         }

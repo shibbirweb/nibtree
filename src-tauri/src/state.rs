@@ -3,13 +3,14 @@ use std::path::PathBuf;
 use std::sync::atomic::AtomicI32;
 use std::sync::Mutex;
 
-use notify_debouncer_full::{notify::RecommendedWatcher, Debouncer, NoCache};
+use notify_debouncer_full::{Debouncer, NoCache};
 use serde::Serialize;
 
 use crate::file_search::WindowSearches;
 use crate::git_console::{self, GitConsole};
 use crate::mcp::Mcp;
 use crate::terminal::TerminalRegistry;
+use crate::watch_events::SystemWatcher;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "mode", rename_all = "camelCase")]
@@ -64,7 +65,7 @@ impl LaunchMode {
 /// file under the folder when watching starts (seconds on a big checkout) and
 /// keeps all their paths in memory. It only matters for pairing renames, which
 /// the watcher does not need: it only asks which repository changed.
-pub type RepoWatcher = Debouncer<RecommendedWatcher, NoCache>;
+pub type RepoWatcher = Debouncer<SystemWatcher, NoCache>;
 
 pub struct AppState {
     pub launch: LaunchMode,

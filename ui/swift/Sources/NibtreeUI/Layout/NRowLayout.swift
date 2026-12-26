@@ -3,7 +3,8 @@ import SwiftUI
 
 /// A row's flex line: the padding (and indent), the chevron's room, the content with the row's gap between items (an
 /// `NSpacer` takes what is left), and the actions pushed to the end; all centered on the row or lined up on their
-/// first baselines. The face sits under everything.
+/// first baselines. Texts with `truncate` get shorter when the row is too narrow, each in proportion to its own width.
+/// The face sits under everything.
 struct NRowLayout: Layout {
     let look: NRowLook
 
@@ -12,6 +13,7 @@ struct NRowLayout: Layout {
         var heights: [CGFloat] = []
         var baselines: [CGFloat] = []
         var grows: [Bool] = []
+        var shortens: [Bool] = []
         var actions: [Int] = []
         var content: [Int] = []
         var actionsWidth: CGFloat = 0
@@ -26,6 +28,7 @@ struct NRowLayout: Layout {
             line.heights.append(size.height)
             line.baselines.append(base)
             line.grows.append(subview[NStackGrows.self])
+            line.shortens.append(subview[NShortens.self])
             switch subview[NRowPart.self] {
             case .actions: line.actions.append(index)
             case .content: line.content.append(index)
@@ -41,6 +44,21 @@ struct NRowLayout: Layout {
     private func gaps(_ line: Line) -> CGFloat {
         let items = (look.expanded == nil ? 0 : 1) + line.content.count + (line.actions.isEmpty ? 0 : 1)
         return CGFloat(max(0, items - 1)) * look.gap
+    }
+
+    /// The width of each content view in `room` points, the gaps between them taken off: growing views share what the
+    /// others leave, and when even they have too little, the ones that shorten give way.
+    static func widths(natural: [CGFloat], grows: [Bool], shortens: [Bool], room: CGFloat) -> [CGFloat] {
+        // `flex: 1 1 0`: a growing view starts from nothing.
+        let basis = zip(natural, grows).map { $1 ? 0 : $0 }
+        let used = basis.reduce(0, +)
+        guard used > room + 0.01 else {
+            let share = max(0, room - used) / CGFloat(max(1, grows.filter { $0 }.count))
+            return zip(basis, grows).map { $1 ? share : $0 }
+        }
+        return NCrumbMath.widths(
+            basis: basis, least: zip(basis, shortens).map { $1 ? 0 : $0 }, shrink: shortens.map { $0 ? 1 : 0 },
+            available: max(0, room))
     }
 
     private func contentHeight(_ line: Line) -> CGFloat {
@@ -82,12 +100,12 @@ struct NRowLayout: Layout {
             subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
         }
         var x = bounds.minX + padding.left + (look.expanded == nil ? 0 : GMRowTokens.chevron + look.gap)
-        let used = line.content.reduce(0) { $0 + (line.grows[$1] ? 0 : line.widths[$1]) } + line.actionsWidth
-            + gaps(line) + (look.expanded == nil ? 0 : GMRowTokens.chevron)
-        let growing = line.content.filter { line.grows[$0] }.count
-        let share = growing > 0 ? max(0, bounds.width - padding.left - padding.right - used) / CGFloat(growing) : 0
-        for index in line.content {
-            let width = line.grows[index] ? share : line.widths[index]
+        let taken = line.actionsWidth + gaps(line) + (look.expanded == nil ? 0 : GMRowTokens.chevron)
+        let widths = Self.widths(
+            natural: line.content.map { line.widths[$0] }, grows: line.content.map { line.grows[$0] },
+            shortens: line.content.map { line.shortens[$0] },
+            room: bounds.width - padding.left - padding.right - taken)
+        for (index, width) in zip(line.content, widths) {
             subviews[index].place(
                 at: CGPoint(x: x, y: top(index)), anchor: .topLeading,
                 proposal: ProposedViewSize(width: width, height: line.heights[index]))

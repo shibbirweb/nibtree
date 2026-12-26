@@ -1,0 +1,128 @@
+# How a part goes, and which checks run when
+
+## How a part goes
+
+1. The advisor has made the worktree `/Users/shibbir/prefetch/git-merger/native-<slug>` with the part's branch, from the
+   head of the plan branch. Work only there.
+2. Write the check list first, in `results/part-NN.md`: from the user pages the part names, one line for each thing a
+   person does, plus the edge cases of the part file and these for every screen: long and empty text, many items,
+   several repositories, a file outside the active one, a small window, scrolling, light and dark, a change on disk
+   meanwhile, non-ASCII text, keys pressed past both ends.
+3. Rules and models go into `native/Kit`, with every case of the web `*.test.ts` file they come from. Then the screens
+   go into `native/App`. A missing or wrong component is fixed in `ui/swift` first.
+4. Add the part's scenes (from part 5 on) for the clean demo and the messy one.
+5. Send it through CI as below. Then merge the plan branch into the part branch and resolve conflicts.
+6. Finish `results/part-NN.md`, `features.md` and `library-gaps.md` in the same branch, and stop.
+
+macOS runners are scarce, so Linux and Windows gate a merge. macOS runs once they are green, and nobody waits for it.
+
+## How a part's pull request uses them
+
+1. Open the part's PR as a **draft**. Each push to a draft runs only the Linux and Windows jobs below.
+2. When they are green, mark it ready (`gh pr ready`). That starts the macOS jobs. The part does **not** wait for them:
+   it lists in its results what only macOS can prove as not checked yet, and ends. (The owner's rule, 2026-12-25.)
+3. The advisor merges on green Linux and Windows jobs. It reads the macOS run when it arrives and brings a failure to
+   the next part, which fixes it first.
+4. A push cancels the run before it, queued macOS jobs too, so put everything left into one push.
+5. When kit code needs more than one fix, turn the PR back into a draft (`gh pr ready --undo`) until Linux is green.
+
+Into a pipe the Swift tests write in blocks: the log of a run that is ended lacks its last lines. To see which test did
+not end, give them a terminal (`script`), as `native-core-hang.yml` in commit `cd6df96d` does.
+
+A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <run> --failed`), not fixed.
+
+## Jobs of `.github/workflows/native.yml` (made in part 1)
+
+- **C**, Changes: which folders the PR touches. Runner: Linux. Runs: Always.
+- **K**, Native kit: builds the core, makes the messy demo, builds and tests `native/Kit`. Runner: Linux. Runs:
+  Always, on drafts too.
+- **A**, Native app: builds the core, the kit and the app (warnings are errors), tests the kit on the messy demo and
+  the app, draws the scenes (`nibtree-native-window`), keeps the app as an artifact. A failed test does not stop the
+  steps after it. Runner: macOS. Runs: Every part, once ready.
+- **S**, Scenes of the current app: draws `native/scenes` with the browser version, to prove that steps and texts are
+  right before a Mac is needed. Runner: Linux. Runs: scenes, scripts, `src` or `ui/web` changed, on drafts too.
+- **L**, Swift UI library: build, tests, stories, and the match of the components touched. Runner: macOS. Runs: Ready,
+  and `ui/swift` changed.
+- **R**, Rust: tests and clippy. Runner: Linux, Windows. Runs: `src-tauri` changed, on drafts too.
+- **RM**, Rust: tests and clippy. Runner: macOS. Runs: Ready, and `src-tauri` changed (made in part 2).
+- **P**, Screen pictures of both apps side by side: the page `index.html` in the artifact `native-screen-pictures`, and
+  the matches as a table in the run's summary. Runner: macOS, after A. Runs: Ready, with the label `native-pictures`.
+  The current app's pictures are cached. Give the label before `gh pr ready`: a label alone starts no run.
+- L and R stay out of PRs into `develop`, where `ci.yml` runs the same and the full match. L matches the scenarios of
+  the components whose own files changed (`scripts/swift-touched.ts`). A changed file that several components share
+  (theme, tokens) is only named in a warning on the run: the milestone's full match covers it.
+- Until the workflow is in `develop`, GitHub lists it by the name the first try gave this path, `Native app (SwiftUI)`.
+
+`ci.yml` adds, for PRs into the plan branch:
+
+| Code | Job | Runner | Runs when |
+|---|---|---|---|
+| F | Frontend (check + Vitest), wiki check | Linux | Always |
+| W | Windows frontend | Windows | Always |
+
+So a normal part costs **one** macOS job per ready push, two when it also changes `ui/swift`.
+
+The messy demo is `native/scripts/make-messy-demo.sh <empty folder>`. Its head lists what is in it. Jobs K and A pass
+its folder to the tests in `NIBTREE_MESSY_DEMO`; without it those tests are skipped, and in CI a test fails then.
+
+## Scenes
+
+A scene is `native/scenes/<name>.json`: `demo` (`clean` or `messy`), `folder` in it (left out: the welcome screen, whose
+recent things `layout` holds), `width`, `height`, `steps`,
+`waitFor` (a text that must be on the screen), `settings` (may be left out: what `settings.json` holds in
+both apps), `layout` (may be left out: what `state.json` holds in both; without it the bars and the Changes panel show
+and the right side is closed) and `missing` (what the native app does not have there yet, for the
+report). Each is drawn light and dark, two pixels for a point. Steps:
+
+- `{"do": "openFolder", "folder": "apps/web"}`, by its path in the demo.
+- `{"do": "selectFile", "repository": "apps/web", "path": "src/render.ts", "area": "unstaged"}`.
+- `{"do": "fold", "group": "clean"}`, or with `repository`, or with `repository` and `group`.
+- `{"do": "resize", "width": 960, "height": 600}`.
+- `{"do": "openFolders", "folders": ["apps/web", "libs/shared"]}`, as one workspace.
+- `{"do": "activate", "repository": "packages/ui"}`, by its path in its workspace folder.
+- `{"do": "openMenu", "menu": "repository"}`, or `workspace`: the header's menu, open in the picture.
+- `{"do": "openShortcuts"}`: Help > Keyboard Shortcuts.
+- `{"do": "notify", "kind": "error", "title": "Could not push main", "detail": "...", "source": "web",
+  "minutesAgo": 2}`: a message; a toast stays in the picture. `detail`, `source` and `minutesAgo` may be left out.
+- `{"do": "confirm", "title": "...", "message": "...", "confirmLabel": "Discard", "danger": true}`: a question, open in
+  the picture; `prompt` is one with a text to type (`ScenePrompt`).
+- `{"do": "pickRepository"}`: the status bar's list of repositories.
+- `{"do": "openWelcomePage", "page": "customize"}`: a page of the welcome screen, also `projects` and `learn`.
+- `{"do": "searchProjects", "text": "api"}`: a text in its search field.
+- `{"do": "clickFile", "path": "apps/web/src"}`: a click on a row of the Files panel, by its path in the demo. It must be
+  drawn for the current app, so near the rows in view; a folder opens or closes. The scene's `layout` shows the panel.
+- `{"do": "addFile", "path": "apps/web/a.ts"}`: the same with Cmd, so one more row is selected, or one less: a folder
+  that `clickFile` opened is selected too.
+- `{"do": "openFileMenu", "path": "apps/web/a.ts", "x": 1120, "y": 300}`: a right click on such a row, with the menu at
+  this point of the window in both apps, open in the picture.
+- `{"do": "chooseItem", "label": "Rename..."}`: an item of that menu.
+- `{"do": "typeText", "text": "theme.ts"}`: a text in the question that is open.
+
+A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
+`webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a
+screen gets something, take its words out of `missing`. The demos come
+from `native/scripts/make-demos.sh`, with one date for every commit.
+
+## Milestones
+
+At a milestone the advisor opens a PR from the plan branch into `develop`. It runs **everything**: all of `ci.yml`
+(three Rust systems, both frontends, the library with the full match), the macOS app, the browser version, the Windows
+installer and the Linux packages. That proves the current app still builds everywhere. Between milestones no such PR is
+open, since each merged part would start all of it again. Speed against the web stays off (D9).
+
+## The app as an artifact
+
+- Name `nibtree-native-app`, kept 14 days, from job A of any ready PR and from every milestone.
+- It is a zip made by `ditto`, because `upload-artifact` does not keep the bit that makes a file a program.
+- Apple Silicon only until part 69. It is signed "ad hoc", so macOS stops a copy downloaded with the browser. `gh`
+  leaves no download mark on the file, so its copy opens without a setting. The lines, with the run's number:
+
+  ```sh
+  gh run download <run> -n nibtree-native-app -D ~/Downloads/nibtree-native
+  ditto -x -k ~/Downloads/nibtree-native/nibtree-native.zip ~/Downloads/nibtree-native
+  open ~/Downloads/nibtree-native/"Nibtree Native.app"
+  ```
+
+  Part 1 tried the first two on the laptop (signature valid, no download mark); `open` is for the owner. Remove the
+  folder before a second download: `gh` does not replace a file.
+- It runs beside the current app and never touches `~/.nibtree`.

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "stack-row-wrap",
+    "width": 220,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "lg", "padding": "sm" },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "wrap": true, "gap": "md", "justify": "start", "align": "center" },
+          "children": [
+            {
+              "component": "Button",
+              "props": { "size": "small", "variant": "primary" },
+              "text": "Initialize Repository"
+            },
+            { "component": "Button", "props": { "size": "small" }, "text": "Scan Again" },
+            { "component": "Text", "text": "or" }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "wrap": true, "gap": "md", "justify": "center", "align": "center" },
+          "children": [
+            {
+              "component": "Button",
+              "props": { "size": "small", "variant": "primary" },
+              "text": "Initialize Repository"
+            },
+            { "component": "Button", "props": { "size": "small" }, "text": "Scan Again" },
+            { "component": "Text", "text": "or" }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "wrap": true, "gap": "md", "justify": "end", "align": "center" },
+          "children": [
+            {
+              "component": "Button",
+              "props": { "size": "small", "variant": "primary" },
+              "text": "Initialize Repository"
+            },
+            { "component": "Button", "props": { "size": "small" }, "text": "Scan Again" },
+            { "component": "Text", "text": "or" }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "wrap": true, "gap": "md", "justify": "between", "align": "center" },
+          "children": [
+            {
+              "component": "Button",
+              "props": { "size": "small", "variant": "primary" },
+              "text": "Initialize Repository"
+            },
+            { "component": "Button", "props": { "size": "small" }, "text": "Scan Again" },
+            { "component": "Text", "text": "or" }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "stack-row-wrap-fits",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "wrap": true, "gap": "xs", "padding": "sm", "align": "start", "surface": "alt" },
+      "children": [
+        { "component": "Button", "props": { "size": "small" }, "text": "main" },
+        { "component": "Button", "props": { "size": "small" }, "text": "develop" },
+        { "component": "Button", "props": { "size": "small" }, "text": "feature/login" }
+      ]
+    }
+  },
+  {
+    "id": "stack-responsive-wide",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": { "direction": "row", "gap": "xs", "align": "center", "responsive": true },
+      "children": [
+        { "component": "Text", "props": { "weight": "semibold" }, "text": "storefront" },
+        {
+          "component": "Text",
+          "props": { "tone": "dim", "size": "small", "hideAt": "narrow" },
+          "text": "feature/checkout"
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "gap": "xxs", "align": "center", "hideAt": "tiny" },
+          "children": [{ "component": "Text", "props": { "size": "small" }, "text": "2" }]
+        },
+        { "component": "Badge", "props": { "count": 5, "tone": "quiet", "hideAt": "tiny" } }
+      ]
+    }
+  }
+]

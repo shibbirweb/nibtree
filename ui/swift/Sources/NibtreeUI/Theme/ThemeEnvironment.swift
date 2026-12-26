@@ -29,6 +29,19 @@ extension EnvironmentValues {
     }
 }
 
+private struct InheritedSizeKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+extension EnvironmentValues {
+    /// The text size a panel around a component sets, like CSS `font-size` with `font: inherit`; nil for the
+    /// component's own.
+    var nibtreeInheritedSize: CGFloat? {
+        get { self[InheritedSizeKey.self] }
+        set { self[InheritedSizeKey.self] = newValue }
+    }
+}
+
 private struct RowBackgroundKey: EnvironmentKey {
     static let defaultValue = GMColorToken.panel
 }
@@ -41,7 +54,8 @@ private struct NibtreeThemeModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let dark = colorScheme == .dark
-        let palette = Palette(themeId: dark ? darkThemeId : lightThemeId, fallbackDark: dark)
+        let palette = Palette(
+            themeId: dark ? darkThemeId : lightThemeId, fallbackDark: dark, fonts: NFontSettings.shared.version)
         content.environment(\.nibtreePalette, palette)
     }
 }

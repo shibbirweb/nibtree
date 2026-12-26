@@ -11,6 +11,12 @@ struct NStackGrows: LayoutValueKey {
     static let defaultValue = false
 }
 
+/// Set by a text with `truncate`: a row too narrow for its content shortens it, like a flex item with `min-width: 0`.
+/// Everything else in the row keeps its width.
+struct NShortens: LayoutValueKey {
+    static let defaultValue = false
+}
+
 /// Set with `NStackGrows` on a child that scrolls what does not fit: it may get less than its content's length, like
 /// `min-height: 0` with `overflow: auto`.
 struct NStackShrinks: LayoutValueKey {
@@ -36,4 +42,10 @@ struct NStackMargin: LayoutValueKey, Equatable {
 /// device pixel, which moves everything under a text area of 17.4 point lines.
 struct NExactHeight: LayoutValueKey {
     static let defaultValue: CGFloat? = nil
+}
+
+/// The room under an `inline-flex` control that stands alone in a CSS block, such as a checkbox in a question's body:
+/// it sits on the line's baseline like a word, and the line keeps room for letters that go below.
+struct NInlineRoom: LayoutValueKey {
+    static let defaultValue: CGFloat = 0
 }

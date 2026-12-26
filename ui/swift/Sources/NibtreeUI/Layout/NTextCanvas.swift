@@ -32,6 +32,19 @@ struct NTextSpec {
     }
 }
 
+extension NTextSpec {
+    /// The same words in another size, in a line of the font's own height.
+    @MainActor
+    func sized(_ size: CGFloat) -> NTextSpec {
+        let font = NTypography.FontKey(
+            GMTextStyles.body, size: size, weight: font.weight, mono: font.mono, family: font.family,
+            italic: font.italic)
+        return NTextSpec(
+            text: text, font: font, kerning: kerning, tabular: tabular, truncate: truncate,
+            line: NTextMetrics.lineBox(font, lineHeight: nil), tone: tone, strike: strike, keepsWords: keepsWords)
+    }
+}
+
 /// Text drawn with Core Text in a Canvas, sized like a CSS block of that text: its exact width on one line, or the
 /// width on offer when it wraps or truncates, and one WebKit line box per line.
 struct NTextCanvas: View {

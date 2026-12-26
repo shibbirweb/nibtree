@@ -1,0 +1,26 @@
+{
+  "demo": "messy",
+  "width": 1400,
+  "height": 880,
+  "layout": {
+    "recentWorkspaceFiles": ["/Users/ada/work/storefront.nibtree-workspace"],
+    "recentWorkspaces": [
+      ["/Users/ada/code/acme", "/Users/ada/code/design-system", "/Users/ada/code/payments", "/srv/build é"]
+    ],
+    "recentFolders": [
+      "/Users/ada/code/api",
+      "/Users/ada/code/a-project-with-a-name-that-is-much-longer-than-any-row-of-the-welcome-screen-in-a-small-window-can-show/a-project-with-a-name-that-is-much-longer-than-any-row-of-the-welcome-screen-in-a-small-window-can-show",
+      "/Users/ada/写真/日本語 プロジェクト",
+      "/Volumes/Archive/old/api"
+    ]
+  },
+  "steps": [
+    {
+      "do": "resize",
+      "width": 960,
+      "height": 600
+    }
+  ],
+  "waitFor": "design-system",
+  "missing": ["Clone, Settings and What's New open nothing yet (parts 44, 52, 63)"]
+}

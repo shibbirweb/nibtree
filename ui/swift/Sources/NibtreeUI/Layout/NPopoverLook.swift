@@ -65,24 +65,34 @@ struct NPopoverPanel<Content: View>: View {
             .contentShape(Rectangle())
             .onTapGesture {}
             .environment(\.nibtreeCurrentColor, .text)
+            .environment(\.nibtreeInheritedSize, look.textSize == .small ? GMFontSize.small : nil)
             .font(NTypography.font(look.font))
             .modifier(NPopoverFocus(autofocus: autofocus, focused: $focused))
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { watch.panel = $0 }
-            .onAppear {
-                watch.start(in: NPopoverWatch.currentWindow, remembering: autofocus) { byEscape in
-                    let inside = focused
-                    close()
-                    if byEscape && autofocus && inside {
-                        watch.keyboard.giveBackSoon()
-                    }
-                }
-                if autofocus {
-                    focused = true
-                }
+            .modifier(NLayerWindow { opened(in: $0) })
+            .onAppear { watch.isShown = true }
+            .onDisappear {
+                watch.isShown = false
+                watch.stop()
             }
-            .onDisappear { watch.stop() }
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
+    }
+
+    private func opened(in window: NSWindow) {
+        guard watch.isShown else {
+            return
+        }
+        watch.start(in: window, remembering: autofocus) { byEscape in
+            let inside = focused || watch.holdsKeyboard
+            close()
+            if byEscape && autofocus && inside {
+                watch.keyboard.giveBackSoon()
+            }
+        }
+        if autofocus {
+            focused = true
+        }
     }
 }
 

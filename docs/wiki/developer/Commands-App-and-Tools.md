@@ -1,6 +1,6 @@
 # Commands: App and Tools
 
-Commands that are not about one repository's git data: files, config, the memory log, search, scripts, the terminal, the Git Console and the MCP server. How to read the columns, the events and the channels are explained in [Commands and Events](Commands-and-Events.md).
+Commands that are not about one repository's git data: files, config, the memory log, search, scripts, the terminal, the Git Console and the MCP server. [Commands and Events](Commands-and-Events.md) explains the columns, events and channels.
 
 ## Files
 
@@ -12,12 +12,13 @@ Commands that are not about one repository's git data: files, config, the memory
 | `preview_stat` | `previewStat(source)` | `PreviewStat` | file | whether an image or PDF for a preview exists, its size, and the limit when too big; the bytes come from the `gmpreview` scheme (see [How the Preview Scheme Works](How-the-Preview-Scheme-Works.md)) |
 | `file_create` | `fileCreate(workspaceRoots, parentDir, name, isDir)` | `string` | file | a new file or folder; a `name` with `/` creates the missing folders too |
 | `file_rename` | `fileRename(workspaceRoots, entryPath, newName)` | `string` | file | renames in place; a case-only rename goes through a temporary name |
-| `file_copy` | `fileCopy(workspaceRoots, sourcePaths, targetDir)` | `string[]` | file | copies files and folders, symlinks as links; a taken name becomes `cart copy.ts`, `cart copy 2.ts` |
+| `file_copy` | `fileCopy(workspaceRoots, sourcePaths, targetDir)` | `string[]` | file | copies entries, symlinks as links; a taken name becomes `cart copy.ts`, `cart copy 2.ts` |
+| `file_copy_in` | native app only | `string[]` | file | `file_copy` for files dropped from anywhere |
 | `file_move` | `fileMove(workspaceRoots, sourcePaths, targetDir)` | `FileMove[]` | file | moves into a folder (copy then delete across volumes); any conflict refuses the whole move |
 | `file_trash` | `fileTrash(workspaceRoots, entryPaths)` | `void` | file | Move to Trash with the `trash` crate (NSFileManager on macOS, no automation prompt) |
-| `files_exist` | `filesExist(workspaceRoots, filePaths)` | `boolean[]` | file | which absolute paths are files inside a workspace folder (not `.git`), at most 64; the terminal's clickable paths. Never fails |
+| `files_exist` | `filesExist(workspaceRoots, filePaths)` | `boolean[]` | file | which paths are files in the workspace (not `.git`), at most 64, for the terminal's clickable paths; never fails |
 
-The file operations take absolute paths and return them in the same form. Each path must be inside one of `workspaceRoots`, and never a workspace folder itself or inside `.git`; symlinks are never followed out of the workspace. `FileMove` is `{ from: string, to: string }`. The code is in `src-tauri/src/file_ops.rs`.
+File operations take and return absolute paths. Each path must be inside `workspaceRoots` (but not the sources of `file_copy_in`), never a workspace folder itself or inside `.git`; symlinks are never followed out of the workspace. `FileMove` is `{ from: string, to: string }`. Code: `src-tauri/src/file_ops.rs`.
 
 ## Config and memory
 

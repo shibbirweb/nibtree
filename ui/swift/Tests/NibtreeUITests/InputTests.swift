@@ -4,8 +4,7 @@ import Testing
 
 @testable import NibtreeUI
 
-/// Input behavior the parity pictures cannot show: it rests as a drawing and becomes a text field to edit. Events go
-/// to the test's own window only.
+/// An input nobody used costs one drawing. What it does once used is in `InputWindowTests`.
 @Suite("Input")
 @MainActor
 struct InputTests {
@@ -32,23 +31,4 @@ struct InputTests {
         settle()
         #expect(!hasTextField(window.contentView!))
     }
-
-    @Test("while editing it is SwiftUI's own text field")
-    func edits() {
-        let window = window(NInput(value: .constant("main"), editing: true))
-        settle()
-        #expect(hasTextField(window.contentView!))
-    }
-
-    @Test("Return and printable keys start editing; Tab, arrows and Escape go on to the window")
-    func keys() {
-        #expect(NInput.startsEditing("", isReturn: true))
-        #expect(NInput.startsEditing("a", isReturn: false))
-        #expect(NInput.startsEditing(" ", isReturn: false))
-        #expect(!NInput.startsEditing("\t", isReturn: false))
-        #expect(!NInput.startsEditing("\u{1B}", isReturn: false))
-        #expect(!NInput.startsEditing("\u{F700}", isReturn: false))
-        #expect(!NInput.startsEditing("", isReturn: false))
-    }
 }
-

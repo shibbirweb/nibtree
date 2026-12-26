@@ -1,0 +1,8 @@
+{
+  "demo": "clean",
+  "width": 1400,
+  "height": 880,
+  "steps": [],
+  "waitFor": "Welcome to Nibtree",
+  "missing": ["Clone, Settings and What's New open nothing yet (parts 44, 52, 63)"]
+}

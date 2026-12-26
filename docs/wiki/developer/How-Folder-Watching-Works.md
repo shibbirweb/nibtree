@@ -78,6 +78,7 @@ The watching bugs and their fixes are in [Folder Watching Bugs We Fixed](Folder-
 ## Tests
 
 - `src-tauri/src/watcher.rs`: `attribute` cases (noise, ignored paths, ignored files open in a tab, an enclosing repository, `reposChanged` for new, removed and moved repositories), the search index hints, linked git folders, submodule parents, `IgnoreCheck` with a tracked ignored file, and `has_git_entry` on a real folder.
+- `src-tauri/src/watch_events.rs`: on macOS, a new folder that is deleted while it is watched, and the watched folder itself. It prints every raw event to the test log.
 - `src-tauri/src/open_files.rs`: open files kept by real path per window, also a file that does not exist yet.
 - `src/lib/editor/reloadChange.test.ts`: appended lines, a changed middle, emptied, truncated and repeated text.
 

@@ -214,6 +214,7 @@ GitHub release notes, and the app shows it as "What's New".
 
 ### Fixed
 
+- On macOS, a repository that is deleted soon after it was made or cloned leaves the window. It used to stay in the list until you chose Scan for Repositories.
 - A selected file in the Changes list shows its Stage and Discard buttons, not only the one under the mouse, so you can reach them with the keyboard.
 - In the browser version, a file you click in the Open or Save picker while its folder is still loading stays selected. It used to be cleared, leaving Open greyed out.
 - Saving again right after a save (Cmd+S, a quick edit, Cmd+S) writes the file again. The second save used to be dropped and the tab stayed unsaved.

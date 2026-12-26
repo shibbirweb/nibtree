@@ -20,8 +20,12 @@ enum NDialogKey: Equatable, Sendable {
         var dismissible = true
         var canSubmit = false
         var enterSubmits = false
+        /// A plain Return submits while no text has the keyboard.
+        var returnSubmits = false
         /// The keyboard is in a one-line text field.
         var inLineField = false
+        /// It is in any text, one that is only selected too.
+        var inText = false
     }
 
     /// Virtual key codes, the same on every keyboard layout; nil for a key a dialog does not use.
@@ -44,7 +48,8 @@ enum NDialogKey: Equatable, Sendable {
             if held.command {
                 return .submit
             }
-            return !held.other && options.enterSubmits && options.inLineField ? .submit : nil
+            let submits = options.enterSubmits && options.inLineField || options.returnSubmits && !options.inText
+            return !held.other && submits ? .submit : nil
         }
     }
 

@@ -5,14 +5,16 @@ import SwiftUI
 /// canvas is larger than the bar by the shadow's reach, where clicks go to the view below.
 struct NFloatingFindBarFace: View {
     let look: NFloatingFindBarLook
-    /// Whether the text field shows the query.
+    /// Whether the field shows its focus.
     let editing: Bool
+    /// Whether its text field shows the query.
+    let typed: Bool
     let hovered: NFloatingFindBarButton?
     let point: (NFloatingFindBarButton?) -> Void
     let press: (NFloatingFindBarButton) -> Void
 
     var body: some View {
-        let (look, editing, hovered) = (look, editing, hovered)
+        let (look, editing, typed, hovered) = (look, editing, typed, hovered)
         Canvas(opaque: false, rendersAsynchronously: false) { context, _ in
             MainActor.assumeIsolated {
                 guard let geometry = look.placed.geometry else {
@@ -23,7 +25,7 @@ struct NFloatingFindBarFace: View {
                 context.withCGContext { cg in
                     cg.translateBy(x: NPopupBox.reach, y: NPopupBox.reach)
                     NFloatingFindBarPen(look: look, geometry: geometry, palette: palette, scale: scale, cg: cg)
-                        .draw(editing: editing, hovered: hovered)
+                        .draw(editing: editing, typed: typed, hovered: hovered)
                 }
             }
         }
@@ -88,10 +90,10 @@ private struct NFloatingFindBarPen {
         return CGRect(x: left, y: top, width: across(box.maxX) - left, height: down(box.maxY) - top)
     }
 
-    func draw(editing: Bool, hovered: NFloatingFindBarButton?) {
+    func draw(editing: Bool, typed: Bool, hovered: NFloatingFindBarButton?) {
         let box = snapped(CGRect(origin: .zero, size: geometry.size))
         NPopupBox.draw(box, radius: GMFloatingFindBarTokens.radius, palette: palette, in: cg)
-        field(editing: editing)
+        field(editing: editing, typed: typed)
         if !look.counter.isEmpty {
             let color = palette.cgColor(look.problem ? .danger : .textDim)
             words(look.counter, x: geometry.counterLeft, in: geometry.field, color: color)
@@ -101,7 +103,7 @@ private struct NFloatingFindBarPen {
         }
     }
 
-    private func field(editing: Bool) {
+    private func field(editing: Bool, typed: Bool) {
         let box = snapped(geometry.field)
         let (radius, border) = (GMRadius.small, NFloatingFindBarLook.border)
         var fill = palette.cgColor(.editorBg)
@@ -125,10 +127,10 @@ private struct NFloatingFindBarPen {
         cg.fillPath(using: .evenOdd)
         let left = geometry.field.minX + border + GMFloatingFindBarTokens.fieldPaddingLeft
         icon(.search, size: .medium, x: left, in: geometry.field, color: palette.cgColor(.textFaint))
-        guard !editing else {
+        let empty = look.query.isEmpty
+        guard !typed || empty else {
             return
         }
-        let empty = look.query.isEmpty
         cg.saveGState()
         // The input clips what does not fit, as a text field scrolls its text.
         cg.clip(to: geometry.text)

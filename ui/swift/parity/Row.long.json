@@ -1,0 +1,79 @@
+[
+  {
+    "id": "row-long-names",
+    "width": 320,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "none" },
+      "children": [
+        {
+          "component": "Row",
+          "props": { "size": "section", "mark": true, "expanded": true },
+          "children": [
+            {
+              "component": "Text",
+              "text": "a-repository-with-a-name-that-is-much-longer-than-its-row",
+              "props": { "weight": "semibold", "truncate": true }
+            },
+            { "component": "Badge", "props": { "count": 12, "tone": "quiet", "size": "large" } },
+            { "component": "Spacer" }
+          ]
+        },
+        {
+          "component": "Row",
+          "props": { "size": "section", "expanded": false, "actionsShown": "always" },
+          "children": [
+            {
+              "component": "Text",
+              "text": "a-repository-with-a-name-that-is-much-longer-than-its-row",
+              "props": { "weight": "semibold", "truncate": true }
+            },
+            { "component": "Pill", "text": "Merging", "props": { "tone": "warning", "strong": true } },
+            { "component": "Spacer" }
+          ],
+          "slots": {
+            "actions": [{ "component": "IconButton", "props": { "icon": "more", "label": "More", "size": "small" } }]
+          }
+        },
+        {
+          "component": "Row",
+          "props": { "size": "group" },
+          "children": [
+            { "component": "Icon", "props": { "name": "folder-git", "size": "medium" } },
+            {
+              "component": "Text",
+              "text": "a-repository-with-a-name-that-is-much-longer-than-its-row",
+              "props": { "truncate": true }
+            },
+            { "component": "Spacer" }
+          ]
+        },
+        {
+          "component": "Row",
+          "props": { "size": "list" },
+          "children": [
+            {
+              "component": "Text",
+              "text": "a-repository-with-a-name-that-is-much-longer-than-its-row",
+              "props": { "truncate": true }
+            },
+            {
+              "component": "Text",
+              "text": "apps/web/packages/a-folder-with-a-long-name",
+              "props": { "tone": "faint", "size": "small", "truncate": true }
+            }
+          ]
+        },
+        {
+          "component": "Row",
+          "props": { "size": "list" },
+          "children": [
+            { "component": "Text", "text": "short", "props": { "truncate": true } },
+            { "component": "Spacer" },
+            { "component": "Text", "text": "2 days", "props": { "tone": "dim", "size": "small" } }
+          ]
+        }
+      ]
+    }
+  }
+]

@@ -26,6 +26,12 @@ final class NFontSampleLook: @unchecked Sendable {
     @MainActor private static var looks: [Key: NFontSampleLook] = [:]
     private static let limit = 64
 
+    /// The fonts changed.
+    @MainActor
+    static func forget() {
+        looks = [:]
+    }
+
     let lines: [CTLine]
     let lineHeight: CGFloat
     /// The baseline from a line's top.

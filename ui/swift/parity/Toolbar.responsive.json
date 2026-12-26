@@ -1,0 +1,15 @@
+[
+  {
+    "id": "toolbar-responsive-wide",
+    "width": 420,
+    "node": {
+      "component": "Toolbar",
+      "props": { "variant": "file", "label": "File", "responsive": true },
+      "children": [
+        { "component": "Text", "text": "main.rs" },
+        { "component": "Divider", "props": { "direction": "vertical", "hideAt": "narrow" } },
+        { "component": "IconButton", "props": { "icon": "copy", "label": "Copy path", "size": "small" } }
+      ]
+    }
+  }
+]

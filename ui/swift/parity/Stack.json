@@ -150,5 +150,25 @@
         { "component": "Text", "text": "Three" }
       ]
     }
+  },
+  {
+    "id": "stack-max-width",
+    "width": 700,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "xs" },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "maxWidth": "page", "padding": "sm", "surface": "alt" },
+          "children": [{ "component": "Text", "text": "At most as wide as a page" }]
+        },
+        {
+          "component": "Stack",
+          "props": { "maxWidth": "none", "padding": "sm", "surface": "alt" },
+          "children": [{ "component": "Text", "text": "As wide as the room" }]
+        }
+      ]
+    }
   }
 ]

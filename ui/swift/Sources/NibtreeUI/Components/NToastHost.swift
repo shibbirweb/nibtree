@@ -2,10 +2,10 @@ import SwiftUI
 
 /// The toasts as notification balloons in the bottom right corner, above the status bar and beside the right activity
 /// bar, newest at the bottom: the Swift side of ui/web `ToastHost` (docs/components/ToastHost.md). It shows `items`,
-/// oldest first; the caller's store decides when they go (`NToastItem.timeout`), and `onhold` tells it the pointer is
-/// over one so it can stay. Put one per window in an overlay of the window's content: like the web's `position: fixed`
+/// oldest first; an `NToastStore` decides when they go, and `onhold` tells it the pointer is over one so it can
+/// stay. Put one per window in an overlay of the window's content: like the web's `position: fixed`
 /// column it takes the whole room and draws only the toasts, so clicks beside them reach the content. `onaction` is
-/// the store's to run the toast's link and close it. Not yet like the web: VoiceOver does not announce a new toast.
+/// the store's to run the toast's link and close it. The store also has VoiceOver read a new toast.
 public struct NToastHost: View {
     private let items: [NToastItem]
     private let ondismiss: (Int) -> Void

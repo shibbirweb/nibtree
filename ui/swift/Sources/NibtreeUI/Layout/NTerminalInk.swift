@@ -18,6 +18,13 @@ struct NTerminalMetrics {
     private static var faces: [FaceKey: NSFont] = [:]
     private static var widths: [WidthKey: CGFloat] = [:]
     private static let mostWidths = 5_000
+
+    /// The fonts changed.
+    static func forget() {
+        faces = [:]
+        widths = [:]
+    }
+
     private nonisolated static let bold = 700
     private nonisolated static let normal = 400
 
@@ -32,6 +39,7 @@ struct NTerminalMetrics {
     init(fontSize: CGFloat, ligatures: Bool) {
         self.fontSize = fontSize
         self.ligatures = ligatures
+        NFontSettings.shared.watch()
         let font = Self.font(FaceKey(size: fontSize, ligatures: ligatures, bold: false, italic: false))
         advance = Self.measure("W", font)
         // WebKit gives a canvas the font's ascent and descent in whole points.

@@ -4,8 +4,8 @@ import SwiftUI
 /// A count in a small pill, like the changes count on the activity bar: the Swift side of ui/web `Badge`
 /// (docs/components/Badge.md). Shows "99+" above `max`. `corner` takes no room and is pinned by its top right corner
 /// to its own spot, like the web's absolute badge on a button: a button puts it there with
-/// `.overlay(alignment: .topTrailing)`. In a column it is as wide as the stack, its count centered. The web's
-/// `dotAt` and `hideAt` come with the responsive Stack and Toolbar.
+/// `.overlay(alignment: .topTrailing)`. In a column it is as wide as the stack, its count centered. In a `responsive`
+/// toolbar or stack as narrow as `dotAt` it is a dot, and as narrow as `hideAt` it goes.
 public struct NBadge: View {
     public enum Tone: String, CaseIterable, Sendable {
         case accent, danger, warning, neutral, quiet
@@ -29,9 +29,14 @@ public struct NBadge: View {
     private let tone: Tone
     private let size: Size
     private let label: String?
+    private let dotAt: NNarrowStep?
+    private let hideAt: NNarrowStep?
 
     /// `label` says what the count means for VoiceOver, such as "3 changes"; the number by default.
-    public init(count: Int, max: Int = 99, tone: Tone = .accent, size: Size = .normal, label: String? = nil) {
+    public init(
+        count: Int, max: Int = 99, tone: Tone = .accent, size: Size = .normal, label: String? = nil,
+        dotAt: NNarrowStep? = nil, hideAt: NNarrowStep? = nil
+    ) {
         let font = NTypography.FontKey(
             GMTextStyles.body, size: NBadgeBox.fontSize(size),
             weight: size == .corner ? GMFontWeight.regular : GMFontWeight.semibold)
@@ -43,9 +48,31 @@ public struct NBadge: View {
         self.tone = tone
         self.size = size
         self.label = label ?? "\(count)"
+        self.dotAt = dotAt
+        self.hideAt = hideAt
     }
 
     public var body: some View {
+        // One choice for most badges, which have neither.
+        if dotAt == nil, hideAt == nil {
+            pill
+        } else if let hideAt {
+            NStepsAside(at: hideAt) { dotted }
+        } else {
+            dotted
+        }
+    }
+
+    @ViewBuilder
+    private var dotted: some View {
+        if let dotAt {
+            NTurnsToDot(at: dotAt, size: GMBadgeTokens.dotSize, color: tone.fill, label: label ?? "") { pill }
+        } else {
+            pill
+        }
+    }
+
+    private var pill: some View {
         NBadgeFrame(spec: spec, box: NBadgeBox(size: size)) {
             Canvas(opaque: false, rendersAsynchronously: false) { context, box in
                 MainActor.assumeIsolated {

@@ -103,6 +103,27 @@
             "selected": true,
             "title": "src-tauri/Cargo.lock"
           }
+        },
+        {
+          "component": "FileRow",
+          "props": {
+            "kind": "modified",
+            "name": "a-selected-file-with-a-long-name.ts",
+            "directory": "src/lib/views",
+            "selected": true,
+            "badge": "LFS",
+            "actions": [
+              {
+                "icon": "plus",
+                "title": "Stage"
+              },
+              {
+                "icon": "discard",
+                "title": "Discard",
+                "danger": true
+              }
+            ]
+          }
         }
       ]
     }

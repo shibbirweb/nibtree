@@ -1,19 +1,14 @@
 // The Git menu UI tests' workspace: new repositories, a home folder of their own, the browser version serving them,
 // and plain git to set up and check. harness.ts adds the page. See docs/wiki/developer/Git-Menu-UI-Tests.md.
 
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { startBrowserServer, type Options } from "./server";
 
-export interface Options {
-  /** The nibtree-browser program. */
-  binary: string;
-  /** The built page (bun run build). */
-  assets: string;
-}
+export type { Options } from "./server";
 
-export const TOKEN = "ui-test";
 const GITCONFIG = `[user]
 \tname = Test User
 \temail = test@example.com
@@ -62,22 +57,9 @@ export class Workspace {
 
   /** Starts nibtree-browser on play, on a free port; returns its address. */
   protected startServer(options: Options): Promise<string> {
-    const args = [this.repo, "--no-open", "--port", "0", "--token", TOKEN, "--assets", options.assets];
-    const server = spawn(options.binary, args, { env: this.env, stdio: ["ignore", "pipe", "pipe"] });
-    this.server = server;
-    return new Promise<string>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("nibtree-browser did not start")), 30_000);
-      let output = "";
-      server.stdout!.on("data", (chunk: Buffer) => {
-        output += chunk.toString();
-        const match = /running at (\S+)/.exec(output);
-        if (match) {
-          clearTimeout(timer);
-          resolve(match[1]);
-        }
-      });
-      server.on("exit", (code) => reject(new Error(`nibtree-browser exited with ${code}: ${output}`)));
-    });
+    const server = startBrowserServer(options, this.repo, this.env);
+    this.server = server.process;
+    return server.url;
   }
 
   /** Stops the server and deletes the folder. */

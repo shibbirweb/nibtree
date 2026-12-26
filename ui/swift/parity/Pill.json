@@ -68,5 +68,32 @@
         }
       ]
     }
+  },
+  {
+    "id": "pill-dot-at-wide",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "direction": "row",
+        "gap": "sm",
+        "align": "center",
+        "responsive": true
+      },
+      "children": [
+        {
+          "component": "Text",
+          "text": "main.rs"
+        },
+        {
+          "component": "Pill",
+          "text": "Unsaved",
+          "props": {
+            "tone": "warning",
+            "dotAt": "narrow"
+          }
+        }
+      ]
+    }
   }
 ]

@@ -17,6 +17,25 @@ public struct NThemeSwatchColors: Sendable {
         self.accent = accent
         self.selection = selection
     }
+
+    /// The colors a picker shows of one of `GMTheme.all` (`themeSwatch` in ui/web's `themes/catalog.ts`); nil for an
+    /// unknown id. Nothing else of the theme is kept.
+    public init?(themeId: String) {
+        guard let values = GMTheme.colors(themeId) else {
+            return nil
+        }
+        let color = { (token: GMColorToken) -> Color in
+            guard let value = values[token.rawValue] else {
+                return .clear
+            }
+            return Color(
+                .sRGB, red: value.red / 255, green: value.green / 255, blue: value.blue / 255, opacity: value.alpha)
+        }
+        self.init(
+            background: color(.editorBg), foreground: color(.text), border: color(.borderStrong),
+            keyword: color(.tokKeyword), string: color(.tokString), accent: color(.accent),
+            selection: color(.editorSelection))
+    }
 }
 
 /// A color theme's preview chip: a word of code on the theme's background and three bars for its keyword, string and

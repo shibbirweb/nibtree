@@ -234,6 +234,20 @@ private struct ListRegionStory: View {
     }
 
     var body: some View {
+        NStack(gap: .md) {
+            files
+            NText("lazy: 2000 rows, each made when it comes into view", variant: .sectionLabel)
+            NListRegion(label: "A long list") {
+                ForEach(1..<2001, id: \.self) { number in
+                    NRow { NText("Row \(number)") }
+                }
+            }
+            .lazy()
+            .frame(height: NViewHeight.small.points)
+        }
+    }
+
+    private var files: some View {
         NListRegion(label: "Changed files", activeId: current, paddingY: .xs, onKeyDown: { move($0) }) {
             ForEach(Self.groups) { group in
                 NCollapsible(title: group.id, open: open(group.id), count: group.files.count) {

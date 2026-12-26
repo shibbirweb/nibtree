@@ -57,5 +57,40 @@
         { "component": "Badge", "props": { "count": 250, "size": "large", "tone": "quiet" } }
       ]
     }
+  },
+  {
+    "id": "badge-steps-wide",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "direction": "row",
+        "gap": "sm",
+        "align": "center",
+        "responsive": true
+      },
+      "children": [
+        {
+          "component": "Text",
+          "text": "Conflicts"
+        },
+        {
+          "component": "Badge",
+          "props": {
+            "count": 3,
+            "tone": "danger",
+            "dotAt": "narrow"
+          }
+        },
+        {
+          "component": "Badge",
+          "props": {
+            "count": 5,
+            "tone": "quiet",
+            "hideAt": "tiny"
+          }
+        }
+      ]
+    }
   }
 ]

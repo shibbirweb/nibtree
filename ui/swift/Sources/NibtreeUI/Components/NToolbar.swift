@@ -21,24 +21,36 @@ public enum NToolbarPlacement: String, CaseIterable, Sendable {
 /// sits at the start, `end` at the far end. Vertical `NDivider`s inside take the toolbar's length and room, and icons
 /// with no tone of their own take its color (an `NText` keeps its own, as the web's Text does). One layout (a stack's)
 /// places the children; one canvas behind them draws the fill and the line. `label` is what VoiceOver calls it.
-/// `responsive` follows with `hideAt` and `dotAt` on Text, Badge and Divider.
+/// With `responsive` it measures its width, so an `NText`, `NBadge`, `NPill`, `NDivider` or `NStack` inside can step
+/// aside with `hideAt` or `dotAt` when it gets narrow.
 public struct NToolbar<Content: View, End: View>: View {
     private let look: NToolbarLook
     private let label: String
+    private let responsive: Bool
     private let content: Content
     private let end: End
 
     public init(
-        variant: NToolbarVariant = .tab, label: String, placement: NToolbarPlacement = .top,
+        variant: NToolbarVariant = .tab, label: String, placement: NToolbarPlacement = .top, responsive: Bool = false,
         @ViewBuilder content: () -> Content, @ViewBuilder end: () -> End
     ) {
         look = NToolbarLook(variant: variant, placement: placement)
         self.label = label
+        self.responsive = responsive
         self.content = content()
         self.end = end()
     }
 
     public var body: some View {
+        if responsive {
+            bar.modifier(NMeasuresBar(padding: look.insets.leading + look.insets.trailing))
+        } else {
+            bar
+        }
+    }
+
+    @ViewBuilder
+    private var bar: some View {
         let look = look
         children
             .background {
@@ -89,10 +101,12 @@ public struct NToolbar<Content: View, End: View>: View {
 extension NToolbar where End == EmptyView {
     /// A toolbar with its controls at the start only.
     public init(
-        variant: NToolbarVariant = .tab, label: String, placement: NToolbarPlacement = .top,
+        variant: NToolbarVariant = .tab, label: String, placement: NToolbarPlacement = .top, responsive: Bool = false,
         @ViewBuilder content: () -> Content
     ) {
-        self.init(variant: variant, label: label, placement: placement, content: content) { EmptyView() }
+        self.init(variant: variant, label: label, placement: placement, responsive: responsive, content: content) {
+            EmptyView()
+        }
     }
 }
 

@@ -1,0 +1,492 @@
+# The native macOS app (native/): its kit on Linux, the app itself on macOS, and what a part of it may also change, the
+# Swift UI library and the Rust core. docs/plans/tasks/nibtree-native/ci.md explains the jobs.
+#
+# macOS runners are few: a draft pull request runs only the Linux and Windows jobs, and marking it ready starts macOS.
+name: Native app
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [feat/GM-216-nibtree-native, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request makes its older run useless.
+concurrency:
+  group: native-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      library: ${{ steps.folders.outputs.library }}
+      rust: ${{ steps.folders.outputs.rust }}
+      pictures: ${{ steps.folders.outputs.pictures }}
+    steps:
+      # A pull request is checked out as its merge commit, whose first parent is the base branch.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Which folders changed
+        id: folders
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          files="$(git diff --name-only HEAD^1 HEAD)"
+          echo "$files"
+          # A run started by hand checks everything.
+          touched() {
+            if [ "$EVENT" != "pull_request" ] || grep -qE "^($1)/" <<< "$files"; then echo true; else echo false; fi
+          }
+          {
+            echo "library=$(touched ui/swift)"
+            echo "rust=$(touched src-tauri)"
+            echo "pictures=$(touched 'native/scenes|native/scripts|scripts|src|static|ui/web')"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  kit:
+    name: Native kit (build, test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version and free space
+        run: |
+          swift --version
+          df -h .
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # HTTPS in the core (the GitHub features and the AI usage readers).
+      - name: Linux libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev pkg-config
+
+      # Also prints the system libraries the core needs, which native/Kit/Package.swift lists.
+      - name: Build the Rust core
+        run: |
+          flags="$(sh native/scripts/core.sh)"
+          echo "CORE_FLAGS=$flags" | tee -a "$GITHUB_ENV"
+
+      # What every part of the plan is tried on. The tests on it fail when CI did not make it.
+      - name: Make the messy demo
+        run: |
+          sh native/scripts/make-messy-demo.sh "$RUNNER_TEMP/messy demo"
+          echo "NIBTREE_MESSY_DEMO=$RUNNER_TEMP/messy demo" | tee -a "$GITHUB_ENV"
+
+      - name: Build
+        working-directory: native/Kit
+        run: swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
+
+      - name: Tests
+        working-directory: native/Kit
+        run: swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
+
+  app:
+    name: Native app (build, test, artifact)
+    if: github.event.pull_request.draft == false
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version and free space
+        run: |
+          swift --version
+          df -h .
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # Also prints the system libraries the core needs, which native/Kit/Package.swift lists.
+      - name: Build the Rust core
+        id: core
+        run: |
+          flags="$(sh native/scripts/core.sh)"
+          echo "CORE_FLAGS=$flags" | tee -a "$GITHUB_ENV"
+
+      - name: Make the demos
+        run: |
+          sh native/scripts/make-demos.sh "$RUNNER_TEMP/demos"
+          echo "NIBTREE_MESSY_DEMO=$RUNNER_TEMP/demos/messy demo" | tee -a "$GITHUB_ENV"
+
+      # The kit again: on macOS the same code uses another Foundation. It takes about a minute; one that hangs ends
+      # here, so that its log can be read and the steps below still run.
+      - name: Build and test the kit
+        timeout-minutes: 15
+        working-directory: native/Kit
+        run: |
+          swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
+          # Seen once: every thread stood still as the core started. After five minutes this prints where each one is.
+          (sleep 300; for pid in $(pgrep -f NibtreeKitPackageTests); do sample "$pid" 3 -file /dev/stdout; done) &
+          watcher=$!
+          swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
+          kill "$watcher"
+
+      # From here on a step also runs when only a test before it failed, so that one failure hides no picture and no
+      # app. The job still fails.
+      - name: Build
+        id: build
+        if: ${{ !cancelled() && steps.core.outcome == 'success' }}
+        working-directory: native/App
+        run: swift build --build-tests -Xswiftc -warnings-as-errors $CORE_FLAGS
+
+      - name: Tests
+        timeout-minutes: 15
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: native/App
+        run: swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
+
+      # Every scene of native/scenes, light and dark, by the app itself. Job P puts the current app beside them.
+      - name: Draw the scenes
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 10
+        env:
+          TZ: UTC
+          GIT_CONFIG_NOSYSTEM: 1
+        run: |
+          bin="$(swift build --package-path native/App --show-bin-path $CORE_FLAGS)"
+          HOME="$(mktemp -d)" "$bin/NibtreeNative" --pictures native/scenes "$RUNNER_TEMP/demos" \
+            "$RUNNER_TEMP/pictures"
+
+      - name: Keep the window pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nibtree-native-window
+          path: ${{ runner.temp }}/pictures
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Build the app
+        id: pack
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: sh native/scripts/build-app.sh
+
+      # What a person does with the download: unpack it somewhere new and start it.
+      - name: Check the packed app
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          folder="$(mktemp -d)"
+          ditto -x -k native/build/nibtree-native.zip "$folder"
+          app="$folder/Nibtree Native.app"
+          codesign --verify --strict --verbose=2 "$app"
+          du -sh "$app"
+          answer="$("$app/Contents/MacOS/NibtreeNative" --check)"
+          echo "$answer"
+          if [ "$answer" != "ok" ]; then
+            echo "::error::the app answered \"$answer\" instead of ok"
+            exit 1
+          fi
+          # The messy demo in the packed app, with a home of its own: as many changes as git status counts, without
+          # the repositories inside a repository, which git shows as untracked folders.
+          HOME="$(mktemp -d)" "$app/Contents/MacOS/NibtreeNative" --check "$NIBTREE_MESSY_DEMO" > "$folder/counts"
+          cat "$folder/counts"
+          if [ "$(tail -n 1 "$folder/counts")" != "ok" ] || [ "$(wc -l < "$folder/counts")" -ne 12 ]; then
+            echo "::error::the app did not list the 11 repositories of the messy demo"
+            exit 1
+          fi
+          sed '$d' "$folder/counts" | while IFS="$(printf '\t')" read -r count repo; do
+            expected="$(git -C "$NIBTREE_MESSY_DEMO/$repo" status --porcelain --untracked-files=all \
+              | grep -vc '^??.*/"\{0,1\}$' || true)"
+            if [ "$count" != "$expected" ]; then
+              echo "::error::$repo has $expected changes, the app says $count"
+              exit 1
+            fi
+          done
+          df -h .
+
+      - name: Keep the app
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: nibtree-native-app
+          path: native/build/nibtree-native.zip
+          retention-days: 14
+          if-no-files-found: error
+
+  # The scenes in the current app, on Linux: it proves that their steps and texts are right, on drafts too, without a
+  # macOS runner. Its fonts are others, so these pictures are not compared with the native ones.
+  scenes:
+    name: Scenes of the current app
+    needs: changes
+    if: needs.changes.outputs.pictures == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Linux libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev pkg-config
+
+      - name: Build the current app for a browser
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+          cargo build --locked --manifest-path src-tauri/Cargo.toml -p nibtree-browser
+
+      - name: Draw the scenes
+        run: |
+          bunx --bun playwright install --with-deps webkit
+          sh native/scripts/make-demos.sh "$RUNNER_TEMP/demos"
+          bun native/scripts/pictures.ts web "$RUNNER_TEMP/demos" "$RUNNER_TEMP/web"
+
+      # With itself, so every match is 100%: the report is tried here too.
+      - name: Make the report
+        run: bun native/scripts/pictures.ts compare "$RUNNER_TEMP/web" "$RUNNER_TEMP/web" "$RUNNER_TEMP/report"
+
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: current-app-scenes-linux
+          path: ${{ runner.temp }}/web
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # Both apps side by side. Give the pull request the label before it is marked ready: a label alone starts no run.
+  pictures:
+    name: Screen pictures (both apps)
+    needs: app
+    if: >-
+      !cancelled() && github.event.pull_request.draft == false
+      && contains(github.event.pull_request.labels.*.name, 'native-pictures')
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: The native pictures of this run
+        uses: actions/download-artifact@v4
+        with:
+          name: nibtree-native-window
+          path: ${{ runner.temp }}/native
+
+      # They change only with the current app, the demos, the scenes and the scripts that draw them.
+      - name: The current app's pictures, when they were drawn before
+        id: web
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/web
+          key: >-
+            native-web-pictures-${{ hashFiles('src/**', 'static/**', 'ui/web/src/**', 'native/scenes/**',
+            'native/scripts/**', 'scripts/make-*.sh', 'scripts/ui-test/server.ts', 'bun.lock') }}
+
+      - name: Install
+        run: |
+          bun install --frozen-lockfile
+          bunx --bun playwright install webkit
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.web.outputs.cache-hit != 'true'
+
+      - uses: Swatinem/rust-cache@v2
+        if: steps.web.outputs.cache-hit != 'true'
+        with:
+          workspaces: src-tauri
+
+      - name: Draw the current app
+        if: steps.web.outputs.cache-hit != 'true'
+        run: |
+          bun run build
+          cargo build --locked --manifest-path src-tauri/Cargo.toml -p nibtree-browser
+          sh native/scripts/make-demos.sh "$RUNNER_TEMP/demos"
+          bun native/scripts/pictures.ts web "$RUNNER_TEMP/demos" "$RUNNER_TEMP/web"
+
+      - name: Compare
+        run: bun native/scripts/pictures.ts compare "$RUNNER_TEMP/native" "$RUNNER_TEMP/web" "$RUNNER_TEMP/report"
+
+      - name: Keep the page
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-screen-pictures
+          path: ${{ runner.temp }}/report
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # A pull request into develop runs the library and the Rust core in ci.yml, with the full match.
+  library:
+    name: Swift UI library (build, test, match)
+    needs: changes
+    if: >-
+      github.event.pull_request.draft == false && github.base_ref != 'develop'
+      && needs.changes.outputs.library == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Every Swift component has a ui/web twin and a story
+        run: |
+          bun install --frozen-lockfile
+          bun run ui:swift:coverage --check
+
+      - name: Build
+        working-directory: ui/swift
+        run: swift build -Xswiftc -warnings-as-errors
+
+      - name: Tests
+        run: sh ui/swift/scripts/test-ci.sh
+
+      - name: Every story renders
+        working-directory: ui/swift
+        run: swift run NibtreeShowcase --render "$RUNNER_TEMP/stories"
+
+      - name: The touched components match ui/web
+        run: |
+          git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
+          scenarios="$(bun scripts/swift-touched.ts < "$RUNNER_TEMP/changed.txt")"
+          if [ -z "$scenarios" ]; then
+            echo "No component's own files changed."
+            exit 0
+          fi
+          bunx --bun playwright install webkit
+          # Unquoted on purpose: one argument for each scenario.
+          bun run ui:swift:parity --match $scenarios
+
+      - name: Keep the parity pictures when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-library-parity
+          path: ui/swift/.parity
+          # .parity starts with a dot, and upload-artifact skips hidden folders unless told.
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  rust:
+    name: Rust (tests + clippy, ${{ matrix.system }})
+    needs: changes
+    if: github.base_ref != 'develop' && needs.changes.outputs.rust == 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Linux, runner: ubuntu-22.04 }
+          - { system: Windows, runner: windows-latest }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The Windows runner's git turns LF into CRLF on checkout, which breaks the tests that compare file bytes.
+      - name: Keep line endings as committed
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # WebKitGTK and the rest of Tauri's Linux build dependencies.
+      - name: Linux libraries
+        if: matrix.system == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev pkg-config
+
+      # tauri::generate_context! embeds the frontend build output, so it must exist.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Build frontend
+        id: build
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      # Clippy runs even when a test failed, so one run lists every failure.
+      - name: Tests
+        working-directory: src-tauri
+        run: cargo test --locked --workspace --no-fail-fast
+
+      - name: Clippy
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: src-tauri
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+  # The same on macOS, once the pull request is ready: runners are few, so nobody waits for it.
+  rust-macos:
+    name: Rust (tests + clippy, macOS)
+    needs: changes
+    if: >-
+      github.event.pull_request.draft == false && github.base_ref != 'develop'
+      && needs.changes.outputs.rust == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # tauri::generate_context! embeds the frontend build output, so it must exist.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Build frontend
+        id: build
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Tests
+        working-directory: src-tauri
+        run: cargo test --locked --workspace --no-fail-fast
+
+      - name: Clippy
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        working-directory: src-tauri
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings

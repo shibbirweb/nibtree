@@ -39,6 +39,14 @@ enum NFileIconImages {
         return image
     }
 
+    /// Frees every picture and file; what still shows is drawn anew.
+    static func forget() {
+        store.lock.lock()
+        defer { store.lock.unlock() }
+        store.images = [:]
+        store.files = [:]
+    }
+
     private static func file(_ url: URL) -> NSImage? {
         if let image = store.files[url] {
             return image

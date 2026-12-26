@@ -1,0 +1,16 @@
+{
+  "about": "The color of a project in both apps, checked by tintCases.test.ts and ProjectTintTests.swift.",
+  "colors": [
+    { "id": "/Users/me/code/acme", "color": "blue" },
+    { "id": "/a\n/b", "color": "red" },
+    { "id": "/srv/projekte & \u00fcn\u00efcode/atlas \u2013 \u65e5\u672c\u8a9e \ud83c\udf33 [v2.0]", "color": "cyan" },
+    { "id": "/Users/me/kpd", "color": "magenta" },
+    { "id": "/w.nibtree-workspace", "color": "green" },
+    { "id": "a", "color": "magenta" },
+    { "id": "b", "color": "cyan" },
+    { "id": "\u00e9", "color": "cyan" },
+    { "id": "e\u0301", "color": "blue" },
+    { "id": "/x/red \u00e9", "color": "cyan" },
+    { "id": "c", "color": "red" }
+  ]
+}

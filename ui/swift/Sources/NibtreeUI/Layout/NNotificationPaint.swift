@@ -102,7 +102,8 @@ struct NNotificationDetail: View {
                     MainActor.assumeIsolated {
                         let palette = context.environment.nibtreePalette
                         let scale = max(1, context.environment.displayScale)
-                        let width = look.state.geometry?.bodyWidth ?? size.width
+                        // Not the body's width: a scroll bar that always shows takes some of it.
+                        let width = size.width
                         let lines = look.detailLines(width: width)
                         context.withCGContext { cg in
                             NTextEngine.draw(

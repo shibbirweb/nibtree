@@ -74,7 +74,7 @@ struct NPaletteRowLook: Sendable {
             pieces.append(NPaletteRich.Piece(text: " ", ranges: [], dim: false))
         }
         pieces.append(NPaletteRich.Piece(text: item.title, ranges: item.ranges, dim: false))
-        title = NPaletteRich(pieces: pieces, size: GMFontSize.ui)
+        title = NPaletteRich(pieces: pieces, size: NTypography.uiSize)
         folder = item.folder.flatMap { text in
             text.isEmpty
                 ? nil

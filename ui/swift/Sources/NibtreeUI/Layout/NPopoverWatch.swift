@@ -1,21 +1,22 @@
 import AppKit
 
 /// Closes an open popover on Escape and on a press outside it and its trigger, like Popover.svelte's window listeners:
-/// it sees the app's events while the panel shows. A press goes on to what it hit; Escape does not.
+/// `NLayers` gives it the app's events while the panel shows. A press goes on to what it hit; Escape does not.
 @MainActor
-final class NPopoverWatch {
+final class NPopoverWatch: NLayer {
     /// Where the trigger and the panel are, in their window's content from its top left.
     var trigger = CGRect.null
     var panel = CGRect.null
     let keyboard = NWindowLayerFocus()
+    /// The panel is on screen, or about to be.
+    var isShown = false
     private weak var window: NSWindow?
-    private var monitor: Any?
     /// Closes the popover, told whether Escape did it.
     private var close: ((_ byEscape: Bool) -> Void)?
 
     private static let escapeKey: UInt16 = 53
 
-    /// The window a popover opens in: the one with the keyboard, or at launch, before any has it, one on screen.
+    /// The window a palette opens in: the one with the keyboard, or at launch, before any has it, one on screen.
     static var currentWindow: NSWindow? {
         NSApp?.keyWindow ?? NSApp?.windows.first { $0.isVisible }
     }
@@ -31,23 +32,11 @@ final class NPopoverWatch {
         if remembering {
             keyboard.remember(in: window)
         }
-        NOpenLayers.open(self, in: window)
-        monitor = NSEvent.addLocalMonitorForEvents(
-            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .keyDown]
-        ) { [weak self] event in
-            guard let self else {
-                return event
-            }
-            return self.passes(event) ? event : nil
-        }
+        NLayers.open(self, in: window)
     }
 
     func stop() {
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
-        }
-        NOpenLayers.close(self)
-        monitor = nil
+        NLayers.close(self)
         close = nil
     }
 
@@ -59,24 +48,30 @@ final class NPopoverWatch {
         if event.type == .keyDown {
             // Escape while an input method composes text only ends that.
             let composing = (window.firstResponder as? NSTextView)?.hasMarkedText() ?? false
-            guard event.keyCode == Self.escapeKey, !composing, let close else {
+            let isFieldKey = NInputBoxField.typed(in: window)?.usesEscape ?? false
+            guard event.keyCode == Self.escapeKey, !composing, !isFieldKey, let close else {
                 return true
             }
             close(true)
             return false
         }
-        if !holds(event.locationInWindow, in: window) {
+        if let spot = Self.spot(event.locationInWindow, in: window), !holds(spot) {
             close?(false)
         }
         return true
     }
 
-    /// Whether a point of the window is on the trigger or the panel.
-    private func holds(_ point: CGPoint, in window: NSWindow) -> Bool {
-        guard let spot = Self.spot(point, in: window) else {
-            return true
+    /// Whether what has the keyboard is in the panel.
+    var holdsKeyboard: Bool {
+        guard let window, let holder = window.firstResponder as? NSView, holder !== window.contentView else {
+            return false
         }
-        return trigger.contains(spot) || panel.contains(spot)
+        let middle = holder.convert(CGPoint(x: holder.bounds.midX, y: holder.bounds.midY), to: nil)
+        return Self.spot(middle, in: window).map { panel.contains($0) } ?? false
+    }
+
+    func holds(_ spot: CGPoint) -> Bool {
+        trigger.contains(spot) || panel.contains(spot)
     }
 
     /// A point of the window (an event's) from the top left of its content, as SwiftUI's global space counts.

@@ -19,7 +19,7 @@ extension Stories {
                     .item(NActivityItem(id: "files", icon: .file, label: "Files")),
                     .item(NActivityItem(id: "changes", icon: .gitCompare, label: "Changes", badge: 4)), .divider,
                     .spacer, .item(NActivityItem(id: "settings", icon: .settings, label: "Settings", dot: true)),
-                ], active: .constant("changes"), label: "Panels"
+                ], active: .constant("changes"), label: "Panels", movable: true
             )
             .frame(height: 260)
         },
