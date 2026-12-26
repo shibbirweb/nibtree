@@ -30,6 +30,19 @@ enum FileTones {
         return .modified
     }
 
+    /// The tone of one file, by its path in the repository: by its bytes, else as git writes it on a Mac (`look`).
+    static func tone(
+        at path: String, in files: [FileStatus], composesNames: Bool = RepoTones.isMac
+    ) -> FileTone? {
+        let names = [path] + (composesNames ? [path.precomposedStringWithCanonicalMapping] : [])
+        for name in names {
+            if let file = files.first(where: { WorkspacePaths.isSame($0.path, name) }) {
+                return tone(of: file)
+            }
+        }
+        return nil
+    }
+
     private static func isDeleted(_ file: FileStatus) -> Bool {
         file.unstaged == .deleted || (file.staged == .deleted && file.unstaged == nil)
     }

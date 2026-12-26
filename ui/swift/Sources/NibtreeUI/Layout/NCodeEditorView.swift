@@ -10,7 +10,8 @@ struct NCodeEditorProps {
     let wrap: Bool
     let label: String
     let extensions: [NCodeEditorExtension]
-    let onedit: @MainActor (String) -> Void
+    /// Nil when nobody asks for the text with each edit.
+    let onedit: (@MainActor (String) -> Void)?
 }
 
 /// The live editor: a macOS text view in a scroll view, beside its line numbers.
@@ -53,14 +54,22 @@ final class NCodeEditorView: NSView {
     /// Its height may come from its code, so SwiftUI must hear when that changes.
     var growsWithCode = false
 
+    /// The view moved over the code.
+    var onscroll: (@MainActor () -> Void)?
+
     private let scroll = NSScrollView()
     private let numbers: NCodeEditorNumbers
     private var props: NCodeEditorProps
     private var palette: Palette?
     private var told = CGSize.zero
     private var cleanups: [@MainActor () -> Void]?
+    /// The line to put at the top once the editor has a size.
+    private var wantedTop: Double?
+    /// The line at the top when the editor left its window.
+    private var lastTop: Double?
 
-    init(props: NCodeEditorProps, palette: Palette) {
+    /// `text` is what it holds at first when the props do not say it.
+    init(props: NCodeEditorProps, palette: Palette, text first: String? = nil) {
         self.props = props
         numbers = NCodeEditorNumbers(text: text)
         super.init(frame: .zero)
@@ -80,7 +89,7 @@ final class NCodeEditorView: NSView {
         self.palette = palette
         text.paint(palette)
         text.language = props.language
-        text.load(props.value)
+        text.load(first ?? props.value)
         show(props, palette: palette)
     }
 
@@ -146,13 +155,77 @@ final class NCodeEditorView: NSView {
         }
         text.fill(scroll.contentSize)
         numbers.needsDisplay = true
+        if let wantedTop, bounds.height > 0 {
+            self.wantedTop = nil
+            show(line: wantedTop)
+        }
     }
 
     @objc private func scrolled() {
         numbers.needsDisplay = true
+        onscroll?()
+    }
+
+    // MARK: The place
+
+    /// The line at the top, counted from 0, also a part of one. Out of a window it is the last one; nil when the editor
+    /// never had a size.
+    var topLine: Double? {
+        guard window != nil, bounds.height > 0, wantedTop == nil else {
+            return wantedTop ?? lastTop
+        }
+        let top = scroll.contentView.bounds.minY
+        guard let line = text.lines(from: top, to: top + 1).first, line.box.height > 0 else {
+            return 0
+        }
+        return Double(line.number - 1) + Double(min(1, max(0, (top - line.box.minY) / line.box.height)))
+    }
+
+    /// Scrolls until this line is at the top, now or when the editor is laid out.
+    func show(top line: Double) {
+        wantedTop = line
+        needsLayout = true
+        if window != nil {
+            layoutSubtreeIfNeeded()
+        }
+    }
+
+    private func show(line: Double) {
+        let whole = min(max(0, Int(line)), text.lineCount - 1)
+        // The layout manager only guesses where a line is while the ones above are not laid out.
+        text.layOut(through: whole)
+        let box = text.lineBox(whole)
+        let top = line <= 0 ? 0 : box.minY + CGFloat(line - Double(whole)) * box.height
+        let most = max(0, text.frame.height - scroll.contentView.bounds.height)
+        let left = scroll.contentView.bounds.minX
+        scroll.contentView.scroll(to: CGPoint(x: left, y: min(most, max(0, top))))
+        scroll.reflectScrolledClipView(scroll.contentView)
+    }
+
+    /// The end of the code is in view.
+    var isAtEnd: Bool {
+        window != nil && bounds.height > 0
+            && scroll.contentView.bounds.maxY >= text.frame.height - 4
+    }
+
+    func showEnd() {
+        show(top: Double(text.lineCount))
+    }
+
+    /// Takes the keyboard, once it is in a window.
+    func takeKeyboard() {
+        wantsKeyboard = true
+        settle()
     }
 
     // MARK: Being on screen
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        super.viewWillMove(toWindow: newWindow)
+        if newWindow == nil, window != nil {
+            lastTop = topLine
+        }
+    }
 
     /// The app's extensions and the keyboard wait for a later turn of the main queue: they may change state, which a
     /// view update under way must not do.
@@ -188,52 +261,6 @@ final class NCodeEditorView: NSView {
         self.cleanups = []
         Task { @MainActor in
             cleanups.forEach { $0() }
-        }
-    }
-}
-
-/// The line numbers, which stay while the code scrolls sideways.
-final class NCodeEditorNumbers: NSView {
-    private let text: NCodeEditorText
-    var palette: Palette? {
-        didSet {
-            needsDisplay = true
-        }
-    }
-
-    init(text: NCodeEditorText) {
-        self.text = text
-        super.init(frame: .zero)
-        clipsToBounds = true
-        setAccessibilityElement(false)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("not in a nib")
-    }
-
-    override var isFlipped: Bool { true }
-
-    override func draw(_ dirtyRect: NSRect) {
-        guard let cg = NSGraphicsContext.current?.cgContext, let palette else {
-            return
-        }
-        cg.setFillColor(palette.cgColor(.editorGutter))
-        cg.fill(bounds)
-        let scale = max(1, window?.backingScaleFactor ?? 2)
-        let shift = convert(CGPoint.zero, from: text).y
-        let line = NCodeEditorLook.line
-        for row in text.lines(from: -shift, to: bounds.height - shift) {
-            let top = row.box.minY + shift
-            if row.isActive {
-                cg.setFillColor(palette.cgColor(.editorActiveLine))
-                let box = CGRect(x: 0, y: top, width: bounds.width, height: row.box.height)
-                cg.fill(box.onPixels(scale))
-            }
-            NCodeEditorLook.drawNumber(
-                row.number, right: bounds.width, top: top,
-                color: palette.cgColor(row.isActive ? .textDim : .editorLineNumber), line: line, scale: scale, in: cg)
         }
     }
 }

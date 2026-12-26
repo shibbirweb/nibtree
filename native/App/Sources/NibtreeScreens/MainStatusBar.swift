@@ -9,6 +9,7 @@ struct MainStatusBar: View {
     let store: WorkspaceStore
     let changes: ChangesStore
     let tabs: TabsStore
+    let texts: FilesInEditor
     let settings: SettingsStore
     let notifications: NotificationStore
     let chrome: WindowChrome
@@ -32,6 +33,7 @@ struct MainStatusBar: View {
                 }
             },
             end: {
+                FileStatusItems(tabs: tabs, texts: texts)
                 work
                 bell
                 NStatusItem(icon: .star, label: "Star on GitHub", action: { openLink(.star) })
@@ -157,5 +159,21 @@ struct MainStatusBar: View {
             .command(NMenuCommand(label: "Report a Bug", hint: "GitHub issue") { openLink(.reportBug) }),
             .command(NMenuCommand(label: "Request a Feature", hint: "GitHub issue") { openLink(.requestFeature) }),
         ]
+    }
+}
+
+/// What the status bar says of the text that shows. Apart from the bar, so that a caret that moves draws only this.
+private struct FileStatusItems: View {
+    let tabs: TabsStore
+    let texts: FilesInEditor
+
+    var body: some View {
+        if let shown = tabs.shown, let editor = texts.editor(of: shown), editor.text != nil {
+            NStatusItem(text: editor.place.text).help("Cursor position")
+            // The click opens Settings > Editor with part 52.
+            NStatusItem(text: editor.indent.text).help(editor.indent.tooltip)
+            NStatusItem(text: texts.file(at: shown)?.details?.eol == .crlf ? "CRLF" : "LF").help("Line endings")
+            NStatusItem(text: FileLanguage.name(of: shown)).help("Language")
+        }
     }
 }

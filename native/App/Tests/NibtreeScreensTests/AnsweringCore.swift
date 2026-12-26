@@ -3,14 +3,14 @@ import NibtreeKit
 
 /// A core that answers every call at once and remembers its name, for the order of what windows tell it.
 final class AnsweringCore: CoreTransport, @unchecked Sendable {
-    /// JSON by command; the others get null.
+    /// JSON by command; the others get null, and no text is kept unsaved.
     private let answers: [String: String]
     private let lock = NSLock()
     private var receiver: (any CoreReceiver)?
     private var names: [String] = []
 
     init(_ answers: [String: String]) {
-        self.answers = answers
+        self.answers = ["unsaved_list": "[]"].merging(answers) { $1 }
     }
 
     /// Each call as "command window".

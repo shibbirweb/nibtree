@@ -44,6 +44,15 @@ struct ToolbarTests {
         #expect(NToolbarLook(variant: .tab, placement: .top).dividers.space == GMToolbarTokens.dividerSpace)
     }
 
+    @Test("in a bar short of room only what can shorten gives way, in proportion")
+    func shortens() {
+        let widths = NStackLayout.shortened([300, 100, 60, 40], shortens: [true, true, false, false], room: 300)
+        #expect(widths == [150, 50, 60, 40])
+        #expect(NStackLayout.shortened([100, 60], shortens: [true, false], room: 200) == [100, 60])
+        #expect(NStackLayout.shortened([100, 60], shortens: [true, false], room: 40) == [0, 60])
+        #expect(NStackLayout.shortened([100, 60], shortens: [false, false], room: 40) == [100, 60])
+    }
+
     @Test("a rail is a set width with its line on the right; a filter row draws nothing")
     func rail() {
         let rail = NToolbarLook(variant: .rail, placement: .top)

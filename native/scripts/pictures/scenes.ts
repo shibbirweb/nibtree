@@ -2,6 +2,7 @@
 // native/Kit/Sources/NibtreeKit/Rules/PictureScene.swift: a word added here is added there too.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Fields, object } from "./fields";
 
 export const THEMES = ["light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
@@ -51,7 +52,11 @@ export type SceneStep =
   | { do: "chooseItem"; label: string }
   /** A text in the question that is open, in place of what it holds. */
   | { do: "typeText"; text: string }
-  | OpenFilesStep;
+  | OpenFilesStep
+  /** File > New File: an Untitled tab. */
+  | { do: "newFile" }
+  /** Another text in the editor that shows, which is not saved. */
+  | { do: "editText"; text: string };
 
 /** Tabs of files, by their paths in the demo. */
 export interface OpenFilesStep {
@@ -112,65 +117,6 @@ export interface Scene {
   waitFor: string;
   /** What the current app shows here and the native one does not yet, for the report. */
   missing: string[];
-}
-
-type Json = Record<string, unknown>;
-
-/** Reads the fields of one JSON object, and names the scene when one is wrong. */
-class Fields {
-  constructor(
-    private readonly place: string,
-    private readonly data: Json,
-    known: string[],
-  ) {
-    const extra = Object.keys(data).filter((key) => !known.includes(key));
-    if (extra.length > 0) {
-      this.fail(`does not know ${extra.join(", ")}`);
-    }
-  }
-
-  fail(problem: string): never {
-    throw new Error(`${this.place} ${problem}`);
-  }
-
-  text(key: string): string {
-    const value = this.data[key];
-    return typeof value === "string" ? value : this.fail(`needs a text "${key}"`);
-  }
-
-  size(key: string): number {
-    const value = this.data[key];
-    return typeof value === "number" && Number.isInteger(value) && value > 0
-      ? value
-      : this.fail(`needs a whole number "${key}"`);
-  }
-
-  optionalText(key: string): string | null {
-    return this.data[key] === undefined ? null : this.text(key);
-  }
-
-  flag(key: string): boolean {
-    const value = this.data[key];
-    return typeof value === "boolean" ? value : this.fail(`needs true or false for "${key}"`);
-  }
-
-  list(key: string): unknown[] {
-    const value = this.data[key];
-    return Array.isArray(value) ? value : this.fail(`needs a list "${key}"`);
-  }
-
-  texts(key: string): string[] {
-    return this.list(key).map((text) => (typeof text === "string" ? text : this.fail(`needs only texts in "${key}"`)));
-  }
-
-  oneOf<Word extends string>(key: string, words: readonly Word[]): Word {
-    const value = this.text(key);
-    return words.find((word) => word === value) ?? this.fail(`has no "${key}" called "${value}"`);
-  }
-}
-
-function object(value: unknown): Json {
-  return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Json) : {};
 }
 
 function parseStep(place: string, value: unknown): SceneStep {
@@ -273,6 +219,11 @@ function parseStep(place: string, value: unknown): SceneStep {
     }
     case "typeText":
       return { do: "typeText", text: fields("text").text("text") };
+    case "newFile":
+      fields();
+      return { do: "newFile" };
+    case "editText":
+      return { do: "editText", text: fields("text").text("text") };
     default:
       throw new Error(`${place} has no step called "${String(data.do)}"`);
   }

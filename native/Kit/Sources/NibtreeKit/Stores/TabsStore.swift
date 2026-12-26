@@ -21,6 +21,8 @@ public final class TabsStore {
     @ObservationIgnored public var settingsRead: @MainActor () async -> Void = {}
     /// Another tab shows, by an open, a click or a close.
     @ObservationIgnored var didShow: (_ filePath: String?) -> Void = { _ in }
+    /// The files behind the tabs, which `FilesInEditor` fills.
+    @ObservationIgnored var editors = Editors()
     @ObservationIgnored private var closedListeners: [([String]) -> Void] = []
 
     let workspace: WorkspaceStore
@@ -30,7 +32,7 @@ public final class TabsStore {
     /// When each tab was on the screen last, by a number that grows.
     @ObservationIgnored var lastUsed: [PathKey: Int] = [:]
     @ObservationIgnored private var uses = 0
-    /// Where the caret is in each file. Part 17 sets it; until then it is kept as it was saved.
+    /// Where the caret is in each file, a moment after it moved.
     @ObservationIgnored var positions: [PathKey: TabPosition] = [:]
     /// Counts the changes, to see that nothing happened while something was read.
     @ObservationIgnored var changes = 0
@@ -50,6 +52,8 @@ public final class TabsStore {
         self.saveDelay = saveDelay
         workspace.tabs.willLeave = { [weak self] in self?.leave() }
         workspace.tabs.changed = { [weak self] change in self?.foldersChanged(change) }
+        workspace.tabs.mayLeave = { [weak self] in await self?.editors.mayLeave() ?? true }
+        workspace.tabs.touched = { [weak self] in self?.editors.touched($0) }
         workspace.tabs.mayRemove = { [weak self] folderRoot in
             await self?.close(with: folderRoot) ?? true
         }
@@ -97,12 +101,16 @@ public final class TabsStore {
         var next = changed
         next.change(nil) { $0.putPinnedFirst() }
         let closed = groups.closed(in: next)
+        for tab in closed {
+            positions[tab.key] = editors.position(tab.path) ?? positions[tab.key]
+        }
         remember(closed)
         put(next, tells: tells)
         for key in closed.map(\.key) {
             lastUsed[key] = nil
             positions[key] = nil
         }
+        editors.closed(closed.map(\.path))
         tellClosed(closed.map(\.path))
         saveSoon()
     }
@@ -122,6 +130,7 @@ public final class TabsStore {
         if next != groups {
             groups = next
         }
+        defer { editors.changed() }
         let active = next.focused.active
         if let active {
             use(active)
@@ -253,6 +262,7 @@ public final class TabsStore {
         let moved = { (key: PathKey) in index.moved(key.path).map { PathKey($0) } ?? key }
         lastUsed = Dictionary(lastUsed.map { (moved($0.key), $0.value) }, uniquingKeysWith: { max($0, $1) })
         positions = Dictionary(positions.map { (moved($0.key), $0.value) }, uniquingKeysWith: { first, _ in first })
+        editors.followed(index)
         // Not `apply`: the old paths did not close.
         put(next, tells: false)
         saveSoon()

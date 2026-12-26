@@ -16,6 +16,7 @@ public final class CommandRunner {
         addLooks(window.settings)
         addPanels(window.settings)
         addTabs(window.tabs)
+        addTexts(window)
         actions[.helpShortcuts] = { [weak window] in window?.isShortcutsOpen = true }
     }
 
@@ -27,7 +28,7 @@ public final class CommandRunner {
         actions[.fileClearRecent] = { [weak window] in window?.settings.update { $0.clearRecent() } }
         actions[.fileAddFolder] = { [weak window] in window?.chooseFolderToAdd() }
         actions[.fileSaveWorkspace] = { [weak window] in window?.saveWorkspaceAs() }
-        actions[.fileCloseFolder] = { [weak window] in window?.store.closeWorkspace() }
+        actions[.fileCloseFolder] = { [weak window] in window?.closeFolder() }
         actions[.fileCloseWindow] = { [weak window] in window?.performClose(nil) }
     }
 
@@ -91,6 +92,24 @@ public final class CommandRunner {
         actions[.windowPinTab] = { [weak tabs] in
             if let tabs, let shown = tabs.shown {
                 tabs.setPinned(shown, !tabs.isPinned(shown))
+            }
+        }
+    }
+
+    private func addTexts(_ window: MainWindow) {
+        actions[.fileNewFile] = { [weak window] in window?.tabs.newUntitled() }
+        let works: [(CommandId, @MainActor (FilesInEditor) async -> Void)] = [
+            (.fileSave, { await $0.save() }), (.fileSaveAll, { await $0.saveAll() }),
+            (.fileRevert, { await $0.revert() }),
+        ]
+        for (command, work) in works {
+            actions[command] = { [weak window] in
+                guard let texts = window?.texts else {
+                    return
+                }
+                Task {
+                    await work(texts)
+                }
             }
         }
     }

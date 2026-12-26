@@ -8,7 +8,16 @@ final class NCodeEditorText: NSTextView {
     private static let quickly = 20_000
     private static let pause = Duration.milliseconds(40)
 
+    /// Hears each edit made here, with the whole text. Without it nobody makes a copy of the text.
     var onedit: (@MainActor (String) -> Void)?
+    /// The text is another one, whoever changed it.
+    var onchange: (@MainActor () -> Void)?
+    /// The caret or the selection moved.
+    var onselect: (@MainActor () -> Void)?
+    /// The keyboard went elsewhere.
+    var onblur: (@MainActor () -> Void)?
+    /// What Tab puts in.
+    var indent = NCodeIndent()
     /// The line numbers may look different now.
     var onredraw: (() -> Void)?
     /// The code may have another size now.
@@ -123,6 +132,10 @@ final class NCodeEditorText: NSTextView {
         insertionPointColor = Self.shade(palette.cgColor(.editorCursor))
         typingAttributes = attributes(.plain)
         inks = Array(repeating: nil, count: storage.length)
+        if storage.length > Self.quickly {
+            // Its colors come a moment later: until then the letters must be seen on the new background.
+            storage.setAttributes(attributes(.plain), range: NSRange(location: 0, length: storage.length))
+        }
         color()
         needsDisplay = true
     }
@@ -215,13 +228,9 @@ final class NCodeEditorText: NSTextView {
         if inks.count != storage.length {
             inks = Array(repeating: nil, count: storage.length)
         }
-        let all = NSRange(location: 0, length: storage.length)
-        var units = [UInt16](repeating: 0, count: all.length)
-        storage.mutableString.getCharacters(&units, range: all)
-        starts = [0]
-        for (index, unit) in units.enumerated() where unit == .newline {
-            starts.append(index + 1)
-        }
+        var units = [UInt16](repeating: 0, count: edited.length)
+        storage.mutableString.getCharacters(&units, range: edited)
+        starts = NCodeStarts.edited(starts, replacing: old, with: units)
     }
 
     override func didChangeText() {
@@ -232,6 +241,7 @@ final class NCodeEditorText: NSTextView {
         if !isLoading {
             onedit?(string)
         }
+        onchange?()
     }
 
     // MARK: Colors
@@ -243,14 +253,15 @@ final class NCodeEditorText: NSTextView {
         guard !hasMarkedText() else {
             return
         }
-        let (source, language, turn) = (string, language, version)
+        let (language, turn) = (language, version)
         if storage.length <= Self.quickly {
-            apply(NCodeHighlight.inks(source, of: language))
+            apply(NCodeHighlight.inks(string, of: language))
             return
         }
         coloring = Task { [weak self] in
             try? await Task.sleep(for: Self.pause)
-            if Task.isCancelled {
+            // The text is copied after the pause, not with each key.
+            guard !Task.isCancelled, let source = self?.string else {
                 return
             }
             let next = await Task.detached { NCodeHighlight.inks(source, of: language) }.value

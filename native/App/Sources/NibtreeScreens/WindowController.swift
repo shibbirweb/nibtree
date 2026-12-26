@@ -17,6 +17,8 @@ public final class WindowController: NSObject, NSWindowDelegate {
     private var restored: [WindowStart]?
     /// Windows that closed, until their settings are written and the core knows.
     private var leaving: [String: Task<Void, Never>] = [:]
+    /// Windows that ask or write before they close.
+    private var asking: Set<String> = []
     private var isQuitting = false
 
     public init(
@@ -171,16 +173,46 @@ public final class WindowController: NSObject, NSWindowDelegate {
 
     // MARK: Closing
 
-    /// Whether a window may close. Nothing speaks against it until there are editors and terminals.
-    func mayClose(_ window: MainWindow) -> Bool {
-        true
-    }
-
+    /// A window with texts that are not saved closes once they are kept, or once someone agreed to lose them.
     public func windowShouldClose(_ sender: NSWindow) -> Bool {
-        guard let window = sender as? MainWindow else {
+        guard let window = sender as? MainWindow, window.texts.mustFinish else {
             return true
         }
-        return mayClose(window)
+        if asking.insert(window.windowLabel).inserted {
+            Task {
+                let mayGo = await window.texts.mayLeave("Close the window")
+                asking.remove(window.windowLabel)
+                if mayGo {
+                    window.close()
+                }
+            }
+        }
+        return false
+    }
+
+    /// Ending the app has to ask first, as a window would lose texts.
+    public var asksBeforeQuitting: Bool { windows.contains { $0.texts.asksBeforeLeaving } }
+
+    /// Every window keeps its texts, or asks when it cannot: false when one of them stays.
+    public func mayQuit() async -> Bool {
+        for window in windows where window.texts.mustFinish {
+            if window.texts.asksBeforeLeaving {
+                focus(window.windowLabel)
+            }
+            if !(await window.texts.mayLeave("Close the window")) {
+                return false
+            }
+        }
+        return true
+    }
+
+    /// Every window keeps its texts, without a question: false when one of them cannot.
+    public func keepTexts() async -> Bool {
+        var areKept = true
+        for window in windows {
+            areKept = await window.texts.keepAll() && areKept
+        }
+        return areKept
     }
 
     public func windowWillClose(_ notification: Notification) {

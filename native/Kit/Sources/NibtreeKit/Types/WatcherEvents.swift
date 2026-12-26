@@ -33,3 +33,11 @@ public struct WorkspaceChangedEvent: Codable, Hashable, Sendable {
     /// Files outside every repository changed; no status follows them.
     public let outsideRepos: Bool
 }
+
+/// The event `open-files-changed`.
+public struct OpenFilesChangedEvent: Codable, Hashable, Sendable {
+    public static let name = "open-files-changed"
+
+    /// Files in the window's tabs that changed where git ignores them, so no status tells of it.
+    public let filePaths: [String]
+}

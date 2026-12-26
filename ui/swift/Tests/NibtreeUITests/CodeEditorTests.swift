@@ -45,6 +45,22 @@ struct CodeEditorTests {
         #expect(after("a|") { $0.outdented() } == nil)
     }
 
+    @Test("tabs or four spaces, when the app says so")
+    func otherIndent() {
+        func after(_ source: String, _ indent: NCodeIndent, _ make: (NCodeEdits) -> NCodeEdit?) -> String? {
+            let text = source.replacing("|", with: "")
+            let caret = source.prefix { $0 != "|" }.utf16.count
+            return make(NCodeEdits(text, selection: caret..<caret, language: .ts, indent: indent))?.applied(to: text)
+        }
+        let tabs = NCodeIndent(size: 4, tabSize: 4, usesTabs: true)
+        #expect(after("a|b", tabs) { $0.indented() } == "\tab")
+        #expect(after("\t\ta|", tabs) { $0.outdented() } == "\ta")
+        #expect(after("\tif {|", tabs) { $0.newline() } == "\tif {\n\t\t")
+        let four = NCodeIndent(size: 4, tabSize: 4)
+        #expect(after("a|", four) { $0.indented() } == "    a")
+        #expect(after("    f({|})", four) { $0.newline() } == "    f({\n        \n    })")
+    }
+
     @Test("Return keeps the indentation, goes deeper after a bracket and opens a pair")
     func returns() {
         #expect(after("  a|b") { $0.newline() } == "  a\n  |b")

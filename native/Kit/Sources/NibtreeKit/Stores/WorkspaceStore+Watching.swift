@@ -59,7 +59,8 @@ extension WorkspaceStore {
     }
 
     private func receive(_ event: CoreEvent) {
-        if event.name == RepoChangedEvent.name || event.name == WorkspaceChangedEvent.name {
+        let watched = [RepoChangedEvent.name, WorkspaceChangedEvent.name, OpenFilesChangedEvent.name]
+        if watched.contains(event.name) {
             watcherEventAt = tick()
         }
         do {
@@ -68,6 +69,8 @@ extension WorkspaceStore {
                 repositoryChanged(try event.payload(as: RepoChangedEvent.self))
             case WorkspaceChangedEvent.name:
                 workspaceChanged(try event.payload(as: WorkspaceChangedEvent.self))
+            case OpenFilesChangedEvent.name:
+                tabs.touched(.files(try event.payload(as: OpenFilesChangedEvent.self).filePaths))
             default:
                 break
             }
@@ -82,6 +85,9 @@ extension WorkspaceStore {
         }
         if RefreshPlan.treeChanged(event) {
             treeChanged([event.repoPath])
+        }
+        if event.workTree || event.index || event.refs {
+            tabs.touched(.repository(root: event.repoPath))
         }
         let plan = RefreshPlan.repository(event)
         if plan.status {
@@ -101,6 +107,9 @@ extension WorkspaceStore {
         let plan = RefreshPlan.workspace(event)
         if isOpen, plan.listing {
             listingVersion += 1
+        }
+        if isOpen, plan.looseFiles {
+            tabs.touched(.folder(root: event.workspaceRoot))
         }
         guard isOpen, plan.rescan else {
             return

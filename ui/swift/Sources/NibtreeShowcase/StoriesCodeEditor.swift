@@ -2,7 +2,8 @@ import AppKit
 import NibtreeUI
 import SwiftUI
 
-/// An editor with its language and its wrapping, one that is only read, and one an app adds something to.
+/// An editor with its language and its wrapping, one that is only read, one an app adds something to, and two documents
+/// that take turns in one editor and keep their carets and undo.
 struct CodeEditorStory: View {
     private static let source = """
         import { greet } from "./greet";
@@ -26,6 +27,8 @@ struct CodeEditorStory: View {
     @State private var wrap = false
     @State private var notes = "Type here, then look at the count."
     @State private var edits = 0
+    @State private var documents = [NCodeDocument("The first text\n"), NCodeDocument("The second text\n")]
+    @State private var shown = "0"
 
     var body: some View {
         NStack(gap: .md) {
@@ -55,6 +58,12 @@ struct CodeEditorStory: View {
                         return { text.toolTip = nil }
                     },
                 ], onchange: { _ in edits += 1 })
+            NSegmented(
+                options: [
+                    NSegmentedOption(value: "0", label: "First"), NSegmentedOption(value: "1", label: "Second"),
+                ], value: $shown, label: "Document")
+            NCodeEditor(document: documents[shown == "0" ? 0 : 1], label: "Document")
+                .frame(height: 80)
         }
     }
 }

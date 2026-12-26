@@ -190,6 +190,26 @@ struct TabSession: Equatable, Sendable {
         return TabSession(left, layout: layout, focused: focused)
     }
 
+    /// The session to open once it is known which tabs have a text that was kept (`sessionWithKept`). Without
+    /// `reopensAll` only those come back. A kept one that is not in the session, as the window closed before it was
+    /// saved, joins the first group. Nil when there is nothing to open.
+    static func withKept(_ session: TabSession?, _ keptPaths: [String], reopensAll: Bool) -> TabSession? {
+        let kept = Set(keptPaths.map { PathKey($0) })
+        var groups = (session?.groups ?? [Group()]).map { group in
+            let tabs = reopensAll ? group.tabs : group.tabs.filter { kept.contains(PathKey($0.path)) }
+            var picked = Group(tabs: tabs)
+            picked.active = group.active.flatMap { picked.has($0) ? $0 : nil }
+            return picked
+        }
+        let present = Set(groups.flatMap { $0.tabs.map { PathKey($0.path) } })
+        groups[0].tabs += keptPaths.filter { !present.contains(PathKey($0)) && isSavable($0) }.map { Tab(path: $0) }
+        for index in groups.indices where groups[index].active == nil {
+            groups[index].active = groups[index].tabs.first?.path
+        }
+        let result = TabSession(groups, layout: session?.layout, focused: session?.focused ?? 0)
+        return result.isEmpty ? nil : result
+    }
+
     /// All tabs in one group, each once, with the tab that showed in the focused group (`mergeGroups`).
     var merged: Group {
         var seen: Set<PathKey> = []

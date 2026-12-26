@@ -54,6 +54,10 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         /// A text in the question that is open, in place of what it holds.
         case typeText(String)
         case openFiles(SceneFiles)
+        /// File > New File.
+        case newFile
+        /// Another text in the editor that shows, which is not saved.
+        case editText(String)
     }
 
     public let demo: Demo
@@ -135,6 +139,10 @@ extension PictureScene.Step: Decodable {
             self = .chooseItem(try values.decode(String.self, forKey: .label))
         case "openFiles":
             self = .openFiles(try SceneFiles(from: decoder))
+        case "newFile":
+            self = .newFile
+        case "editText":
+            self = .editText(try values.decode(String.self, forKey: .text))
         case "typeText":
             self = .typeText(try values.decode(String.self, forKey: .text))
         default:

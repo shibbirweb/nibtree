@@ -25,12 +25,22 @@ interface DialogStore {
 interface RepoStore {
   openFile(filePath: string, options?: { pin: boolean }): Promise<void>;
   setTabPinned(tabPath: string, pinned: boolean): void;
+  newUntitledTab(): string | null;
+  /** The tab that shows. */
+  readonly openFilePath: string | null;
+}
+
+/** `fileCommands` of src/lib/stores/fileCommands.svelte.ts. */
+interface TextStore {
+  /** False while the tab has no editor yet. */
+  replaceText(tabPath: string, text: string): boolean;
 }
 
 interface PageStores {
   toast: ToastStore;
   dialogs: DialogStore;
   repos: RepoStore;
+  texts: TextStore;
 }
 
 type StoresWindow = Window & { nibtreePictures?: PageStores };
@@ -57,10 +67,11 @@ async function findStores(page: Page): Promise<void> {
     const toast = having<ToastStore>("show", "hold", "runNotificationAction");
     const dialogs = having<DialogStore>("confirm", "prompt", "choose", "pick");
     const repos = having<RepoStore>("openFile", "setTabPinned", "openPseudoTab");
-    if (!toast || !dialogs || !repos) {
+    const texts = having<TextStore>("replaceText", "setViewMode", "register");
+    if (!toast || !dialogs || !repos || !texts) {
       return false;
     }
-    holder.nibtreePictures = { toast, dialogs, repos };
+    holder.nibtreePictures = { toast, dialogs, repos, texts };
     return true;
   });
   if (!found) {
@@ -142,4 +153,20 @@ export async function openFilesOnPage(page: Page, demoFolder: string, step: Open
       .filter({ hasText: basename(last) })
       .waitFor();
   }
+}
+
+/** File > New File. */
+export async function newFileOnPage(page: Page): Promise<void> {
+  await findStores(page);
+  await page.evaluate(() => void (window as StoresWindow).nibtreePictures?.repos.newUntitledTab());
+}
+
+/** Puts another text into the editor that shows, once it is there. */
+export async function editTextOnPage(page: Page, text: string): Promise<void> {
+  await findStores(page);
+  await page.waitForFunction((typed) => {
+    const stores = (window as StoresWindow).nibtreePictures;
+    const tabPath = stores?.repos.openFilePath ?? null;
+    return tabPath !== null && (stores?.texts.replaceText(tabPath, typed) ?? false);
+  }, text);
 }

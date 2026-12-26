@@ -136,6 +136,11 @@ final class Pictures: NSObject, NSApplicationDelegate {
             case .chooseItem(let label): try window.chooseItem(label)
             case .openFiles(let files):
                 try window.tabs.open(files, in: realPath(of: demo))
+            case .newFile: window.tabs.newUntitled()
+            case .editText(let text):
+                try await SceneWait.untilDone(within: Self.limit) {
+                    window.texts.edit(forScene: text) ? nil : "no editor to change the text of"
+                }
             case .typeText(let text):
                 try await SceneWait.untilDone(within: Self.limit) {
                     window.dialogs.active == nil ? "no question to type into" : nil

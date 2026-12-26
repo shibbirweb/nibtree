@@ -18,6 +18,9 @@ extension MainWindow {
             }
         }
         tabs.serve(files)
+        texts.connect(dialogs: dialogs) { [weak self] folder, name in
+            await self?.askWhere(folder: folder, name: name)
+        }
         files.host.dialogs = dialogs
         files.host.asksBeforeMoving = { [weak settings] in
             settings?.preferences[Preferences.confirmDragAndDrop] ?? true
@@ -27,7 +30,7 @@ extension MainWindow {
 
     /// What a picture still waits for, in words, or nil.
     public var unfinished: String? {
-        store.unfinished ?? tabs.unfinished ?? files.unfinished ?? FileIcons.store.unfinished
+        store.unfinished ?? tabs.unfinished ?? texts.unfinished ?? files.unfinished ?? FileIcons.store.unfinished
     }
 
     // MARK: Scenes
