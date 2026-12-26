@@ -91,6 +91,8 @@ The brackets hold the state, the library part that reported it, and the part her
   the tags and attributes; here their names are read as code: 4 of 10 lines differ in both samples (job H prints them).
 - G39 (open; from part 19; look at it in part 31): `NDiffPaneText` lets macOS leave gaps in the layout as the editor
   did, so the rows of a diff with thousands of lines may be drawn in the wrong place. Not measured.
+- G40 (open; from part 19): an `NCodeEditor` that is as high as its code leaves no room for a scroll bar under it. The
+  web does when a line is too long for the width, and is 10 points higher then. The match scenarios have no such line.
 
 ## Likely bugs in the web components, copied so both match
 

@@ -3,17 +3,18 @@
 ## Check list
 
 "Linux" is a test of `NibtreeCode` in job H, against what the current app colors in the same sample. "Library" is a test
-of `ui/swift`, "window" one of `native/App`, "scene" a picture of the native app: these three run on macOS only and
-**have not run on the last commit yet**, so their lines are open.
+of `ui/swift`, "window" one of `native/App`, "scene" a picture of the native app: these three run on macOS only. They ran
+on `45f60cb8` (run 52009636803): 798 of 798 library tests and 71 of 71 window tests passed, and the advisor looked at
+the pictures and found them right. After it only the lines of six match scenarios were changed.
 
 The editor area and long files:
 
-- [ ] The editors are drawn: scenes and window tests, macOS. A build on the laptop with only the cause taken out drew
-  `editor-file`, light and dark; the dark one was looked at. The fix as it is now was compiled by nobody yet.
-- [ ] After a jump the line that is drawn at the top is the one that was asked for: library, macOS, from a picture.
-- [ ] It is still that line after the colors came, and after lines came above it: library, macOS.
-- [ ] A long line that wraps leaves the ones under it at their places: library, macOS.
-- [ ] A file of 4000 and of 14,000 lines opens about as fast as in part 17: library, macOS, printed.
+- [x] The editors are drawn: scenes, looked at by the advisor, and window tests, macOS.
+- [x] After a jump the line that is drawn at the top is the one that was asked for: library, macOS, from a picture.
+- [x] It is still that line after the colors came, and after lines came above it: library, macOS.
+- [x] A long line that wraps leaves the ones under it at their places: library, macOS.
+- [x] A file of 4000 lines opens in 0.08 s and one of 14,000 in 0.26 s, a key takes 2 and 4 ms: library, macOS, printed.
+- [ ] Whether that is as fast as in part 17: its results have no number to compare with.
 
 Colors:
 
@@ -26,7 +27,10 @@ Colors:
 - [x] 20,000 lines take three to six times as long as 5000, 0.3 s at most: Linux.
 - [ ] A long file is colored away from the main thread: as before, in `NCodeEditorStore`; not tried again.
 - [ ] Typing in the middle of a comment block; Cmd+/ in the new languages: not tried.
-- [ ] The seven match scenarios `code-editor-<language>` to 99%, light and dark: job L, macOS.
+- [x] The match scenario `code-editor-yaml`: 100%, job L, macOS.
+- [ ] The other six, `-php`, `-sql`, `-go`, `-java`, `-xml` and `-cpp`: 0% in that run, as the sizes differed. Their long
+  lines gave the web a scroll bar under the text, which the native editor has no room for (G40). The lines are broken
+  now, 62 letters at most; the match has not run on them yet.
 - [ ] Non-ASCII text: `größe` and `日本` are in the samples (Linux); an editor with them was not looked at.
 
 ## The blank editor area
@@ -55,7 +59,7 @@ view shows. All times are of a debug build on GitHub.
 The last one is slow only for what it lays out, so that is what stays: gaps are allowed, but everything from the start
 down to what is drawn, scrolled to or asked for is laid out first (`layOut`), again after each edit and new colors. The
 places of rows that do not wrap are worked out by their number. After new colors each view goes back to its line.
-Why the text view moves without gaps was not looked for. This way itself was not measured yet: the next macOS run does.
+Why the text view moves without gaps was not looked for. On macOS the drawn line is right with it in every test.
 
 A jump to the end of a very long file lays out all of it, once: about 0.2 s for 14,000 lines by the numbers above.
 
@@ -114,5 +118,7 @@ The match check let these through for the languages that were there, as they are
 |---|---|---|---|
 | 51996202932 | `d7da60af` (part 18) | L, A | 3 tests failed in each; the pictures show no editor |
 | 51999552751 | `dae33699` | L | the measurements above; 9 issues in 3 tests, which the way it ran with explains |
+| 52009636803, attempt 1 | `45f60cb8` | A | 71 of 71 window tests; failed as the kit's tests stood still (part 61) |
+| 52009636803, attempt 3 | `45f60cb8` | L | 798 of 798 tests; match failed for six new scenarios, by their size |
 
-The runs of the last push are on the pull request: they cannot be named in its own commit.
+The run of the last push is on the pull request: it cannot be named in its own commit.
