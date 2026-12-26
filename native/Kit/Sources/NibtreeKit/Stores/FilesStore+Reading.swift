@@ -5,7 +5,9 @@ extension FilesStore {
         await load(tree.shownFolders(roots: roots))
     }
 
-    /// Lists folders with one call for each workspace folder, and takes all answers in one step.
+    /// Lists folders with one call for each workspace folder, and takes all answers in one step. When it returns, each
+    /// folder shows this answer or a newer one, also while a later read of it is on its way: an operation goes on with
+    /// the rows then.
     func load(_ dirPaths: [String]) async {
         let folders = workspace.folders
         let groups = FolderListings.groups(dirPaths) { WorkspacePaths.folder(for: $0, in: folders)?.root }
@@ -18,6 +20,8 @@ extension FilesStore {
             requests[PathKey(dirPath)] = requestCount
             sent[PathKey(dirPath)] = requestCount
         }
+        let round = self.round
+        loadsRunning += 1
         let (client, repoRoots) = (workspace.client, workspace.repositories.map(\.root))
         let answers = await withTaskGroup(of: FolderAnswer.self) { calls in
             for group in groups {
@@ -32,7 +36,14 @@ extension FilesStore {
             }
             return answers
         }
-        take(answers, sent: sent)
+        loadsRunning -= 1
+        // The panel was hidden meanwhile, and forgot what it read.
+        if round == self.round {
+            take(answers, sent: sent)
+        }
+        if loadsRunning == 0 {
+            answered = [:]
+        }
     }
 
     private nonisolated static func list(
@@ -52,8 +63,11 @@ extension FilesStore {
     private func take(_ answers: [FolderAnswer], sent: [PathKey: Int]) {
         let roots = Set(self.roots.map { PathKey($0) })
         var current: Set<PathKey> = []
-        for (key, request) in sent where requests[key] == request {
-            requests[key] = nil
+        for (key, request) in sent where request > answered[key] ?? 0 {
+            answered[key] = request
+            if requests[key] == request {
+                requests[key] = nil
+            }
             // Closed meanwhile, or its workspace folder is: nobody would drop it later.
             if roots.contains(key) || tree.expanded.contains(key) {
                 current.insert(key)

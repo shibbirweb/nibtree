@@ -33,7 +33,7 @@ The menus:
 - [x] What each menu holds: of a file, a folder, a repository, a workspace folder, a deleted file, several rows, and
   below the rows: kit.
 - [x] A right click on one of several rows is for all of them, on another row for that one alone: kit.
-- [ ] Opening it, choosing an item, Finder and the clipboard: window, not checked on macOS.
+- [x] Opening it, choosing an item, Finder and the clipboard: window.
 - [ ] How they look: scenes `files-menu`, `files-menu-folder`, `files-menu-many`, not checked on macOS.
 - [ ] The right click itself: by hand.
 
@@ -41,15 +41,14 @@ Drags:
 
 - [x] A drop moves after a question that the setting turns off, with Option it copies without one: kit.
 - [x] A folder into itself, and a drop where the rows are already: kit, real core.
-- [ ] The label of the drag shows over other panels (G12): library, not checked on macOS.
+- [x] The label of the drag shows over other panels (G12): library.
 - [x] Files from Finder are copied into the folder, also from outside the workspace: kit, real core, Rust.
 - [ ] The drags themselves, from the tree and from Finder, over the panel's edge and in a scrolled list: by hand.
 
 Keys:
 
 - [x] Which key means what, and what other held keys change: kit.
-- [ ] Edit > Cut, Copy and Paste reach the tree, and a text field while that has the keyboard: window, not checked on
-  macOS.
+- [x] Edit > Cut, Copy and Paste reach the tree, and a text field while that has the keyboard: window.
 - [ ] The keys on a real keyboard: by hand.
 
 Edge cases:
@@ -64,6 +63,7 @@ Edge cases:
 - [x] Nothing is written when the folder, the workspace or the window closes under a question: kit.
 - [x] 3000 rows cut, moved and forgotten: kit.
 - [x] Names in every script, emoji, quotes, a repository in a repository: real core, on a copy of the messy demo.
+- [x] An operation ends with its rows right, though a refresh is on its way: kit.
 - [x] After a write everything is read once, by the watcher or, without it, after a moment: kit.
 - [x] A file that Finder wrote with "é" as two characters has its color, untracked and staged: real core on macOS, and
   the rule in the kit on Linux.
@@ -144,16 +144,38 @@ the keys Cmd+D, F2 and Cmd+Backspace, are the same.
 | 51954527250 | `22c552fc` | F, W | passed |
 | 51954528776 | `22c552fc` | K, R (Linux, Windows), S | passed |
 | 51954528776 | `22c552fc` | A | on macOS the 437 kit tests passed, and the app and the library compiled; one line of `FilesCommandsTests` did not, fixed, so the window tests and scenes did not run |
+| 51955462627 | `d09f1d2b` | F, W | passed |
+| 51955462601 | `d09f1d2b` | K, R (Windows), S, L | passed; L on macOS with 769 tests, `TreeGhostTests` among them |
+| 51955462601 | `d09f1d2b` | A | on macOS the 55 window tests passed; 1 of 437 kit tests failed: the first of the two failures below |
+| 51955462601 | `d09f1d2b` | R (Linux) | the second failure below |
+| 51957823195 | `98205987` | K | failed as it should: the test of the first failure, without its fix |
 
-The commit after `22c552fc` changes only this file and that test.
+## Two failures after the first results
+
+**A file in the Trash kept its row** (`RealFileOpsTests`, "a file goes to the Trash", on macOS, once; the run before it
+passed). The file was gone, its row was not.
+
+- Cause: each read of a folder has a number, and an answer was dropped as soon as a later read had begun, not only once
+  that one had answered. So when the watcher asked for a refresh while an operation read its folder, the operation's
+  answer was dropped and it went on with the old rows. After a copy it also selected rows that were not there yet.
+- Proven on the played core: `FilesReadingOrderTests` holds both answers back, and failed before the fix for the Trash
+  and for a copy. **Not proven** is that the Mac met just this order: the log only shows the row that was left.
+- The other explanation, a folder's stamp that does not change, does not fit the code: `stat_version` takes the size, the
+  inode and both times in nanoseconds. That was read, not tried.
+- Fix: an answer is dropped only when a newer one shows already. So `load` returns with its own answer or a newer one,
+  and waits for no other read, which could keep it forever. An "unchanged" answer leaves the stamp of what is held.
+  Tests: three answers in four orders, and a panel that hides, a workspace that closes and a read that fails meanwhile.
+
+**`mcp::tests::start_stop_and_the_mcp_file`**, Rust on Linux, once: "nothing listens once off". This part does not touch
+that code, and the job passed three times before with the same `src-tauri`. The test connects to the port it has just
+let go, and other tests start servers at the same time, so one of them probably got that port. **Not proven.**
 
 ## Not checked on macOS yet
 
-The kit is proven there, with `finderNames`, the real Trash and part 14's corrected test `links()`. The run of the last
-commit is queued. Only it can prove:
+Proven there: the kit but for the failure above, with `finderNames` and part 14's `links()`; the window tests, with Edit >
+Cut, Copy and Paste reaching the tree; the label of a drag beside a panel that clips (G12). The run of the last commit
+is queued. Only it can prove:
 
-- `FilesCommandsTests`: the menus in a window, and Edit > Cut, Copy and Paste reaching the tree through `onCommand`. If
-  that test finds no target, SwiftUI gave the tree no keyboard in a window that is not in front; try it by hand first.
-- `TreeGhostTests`: the label of a drag beside a panel that clips (G12), and that `NTree` still matches (job L).
-- The five new scenes beside the current app's, light and dark (jobs A and P).
+- The fix of the first failure on the real core.
+- The five new scenes beside the current app's, light and dark (job P).
 - The Rust tests on macOS (job RM), with the one of `file_copy_in`.

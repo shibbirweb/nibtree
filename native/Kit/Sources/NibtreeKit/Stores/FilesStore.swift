@@ -29,16 +29,19 @@ public final class FilesStore {
     /// More than one for a moment while the panel moves to the other side.
     @ObservationIgnored private var viewers = 0
     /// Another one with each time the panel shows: what follows for an earlier one ends.
-    @ObservationIgnored private var round = 0
+    @ObservationIgnored private(set) var round = 0
     @ObservationIgnored private var seen: Seen?
     @ObservationIgnored private var knownRoots: Set<PathKey> = []
     @ObservationIgnored private var nextRefresh: Task<Void, Never>?
 
     /// The state of each folder when it was read, by which the core knows an unchanged one.
     @ObservationIgnored var stamps: [PathKey: String] = [:]
-    /// The latest request for each folder on its way: an older answer never replaces a newer one.
+    /// The latest request for each folder that has no answer yet.
     @ObservationIgnored var requests: [PathKey: Int] = [:]
     @ObservationIgnored var requestCount = 0
+    /// The request whose answer each folder shows, while any is on its way: an older one never replaces it.
+    @ObservationIgnored var answered: [PathKey: Int] = [:]
+    @ObservationIgnored var loadsRunning = 0
 
     @ObservationIgnored private var treeVersion = 0
     @ObservationIgnored private var built: (key: NodesKey, nodes: [FileNode])?
