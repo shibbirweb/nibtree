@@ -137,11 +137,11 @@ struct SplitEditorTests {
         window.commands.run(.windowMoveTabToOtherGroup)
         #expect(names(window) == [["b.txt"], ["a.txt"]])
         let moved = try #require(window.tabs.groups.groups.last)
-        let pane = try await pane("a.txt", moved.id, window)
-        try await wait { pane.hasKeyboard }
+        let movedPane = try await pane("a.txt", moved.id, window)
+        try await wait { movedPane.hasKeyboard }
         await window.tabs.close([try path("a.txt", window)])
         #expect(names(window) == [["b.txt"]])
-        let last = try await self.pane("b.txt", window.tabs.groups.groups[0].id, window)
+        let last = try await pane("b.txt", window.tabs.groups.groups[0].id, window)
         try await wait { last.hasKeyboard }
     }
 
@@ -193,8 +193,9 @@ struct SplitEditorTests {
         try await Task.sleep(for: .milliseconds(200))
         window.texts.sleepHiddenTabs(at: .now)
         window.texts.sleepHiddenTabs(at: .now + .seconds(3600))
-        #expect(window.texts.file(at: try path("a.txt", window)) == nil)
-        #expect(window.texts.file(at: try path("c.txt", window))?.isDirty == true)
+        let (hidden, edited) = (try path("a.txt", window), try path("c.txt", window))
+        #expect(window.texts.file(at: hidden) == nil)
+        #expect(window.texts.file(at: edited)?.isDirty == true)
         try await wait { view == nil && document == nil }
         try await open("a.txt", window)
         let again = try await pane("a.txt", 0, window)
