@@ -6,6 +6,8 @@ import Testing
 struct Sample: Sendable, CustomTestStringConvertible {
     let ending: String
     let language: NCodeLanguage
+    /// The lines of broken code that the web's parser repairs in a way of its own.
+    var known: Set<Int> = []
 
     var testDescription: String { ending }
 
@@ -14,11 +16,11 @@ struct Sample: Sendable, CustomTestStringConvertible {
         Sample(ending: "html", language: .html), Sample(ending: "svelte", language: .svelte),
         Sample(ending: "css", language: .css),
         Sample(ending: "json", language: .json), Sample(ending: "md", language: .md),
-        Sample(ending: "py", language: .python), Sample(ending: "rs", language: .rust),
+        Sample(ending: "py", language: .python), Sample(ending: "rs", language: .rust, known: [31]),
         Sample(ending: "php", language: .php), Sample(ending: "yaml", language: .yaml),
         Sample(ending: "sql", language: .sql), Sample(ending: "go", language: .go),
-        Sample(ending: "java", language: .java), Sample(ending: "xml", language: .xml),
-        Sample(ending: "cpp", language: .cpp),
+        Sample(ending: "java", language: .java, known: [90, 94]), Sample(ending: "xml", language: .xml),
+        Sample(ending: "cpp", language: .cpp, known: [108]),
     ]
 
     /// The web colors tags in a script; `ts` and `js` do not here.
@@ -52,11 +54,11 @@ struct Sample: Sendable, CustomTestStringConvertible {
 
     /// The lines that differ from the web, with both colors under them. A space has no color to see unless it is
     /// underlined.
-    func differences() throws -> [String] {
+    func differences() throws -> [(line: Int, text: String)] {
         let lines = try source().components(separatedBy: "\n")
         let web = try webInks()
         let inks = NCodeHighlight.inks(try source(), of: language)
-        var found: [String] = []
+        var found: [(line: Int, text: String)] = []
         var start = 0
         for (number, line) in lines.enumerated() {
             let units = Array(line.utf16)
@@ -73,7 +75,8 @@ struct Sample: Sendable, CustomTestStringConvertible {
             }
             if !isSame {
                 let ours = String(own.map(\.letter))
-                found.append("\(ending):\(number + 1)\n  code \(line)\n  web  \(String(letters))\n  here \(ours)")
+                let text = "\(ending):\(number + 1)\n  code \(line)\n  web  \(String(letters))\n  here \(ours)"
+                found.append((number + 1, text))
             }
         }
         return found

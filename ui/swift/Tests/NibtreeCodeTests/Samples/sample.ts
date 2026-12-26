@@ -36,5 +36,10 @@ export function welcome({ name, limit: max = 5 }: Options, [first]: string[]): v
   try { throw new Error("bad"); } catch (error) { delete name.x; }
   return typeof shown === "string" ? undefined : null;
 }
+type Partly<T> = { readonly [K in keyof T]?: T[K] };
+const { a, b }: Props = given;
+const { c = 1, d }: Props = given;
+const [e, f = 2]: number[] = given;
+let { g = "x" } = given, h: string;
 const broken = { a: [1, 2 };
 const never = `never ends ${name

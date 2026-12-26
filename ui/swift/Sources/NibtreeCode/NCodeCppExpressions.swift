@@ -112,6 +112,9 @@ extension NCodeCpp {
             take()
             return false
         case "typename":
+            if typeEnd(at) == nil {
+                take()
+            }
             type()
             return true
         case "operator":

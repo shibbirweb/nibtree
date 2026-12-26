@@ -180,8 +180,12 @@ struct NCodeStyles {
                 }
             case UInt16(ascii: "#"):
                 take(to: nameEnd(spot + 1), .property)
-            case UInt16(ascii: "*"), UInt16(ascii: "&"), UInt16(ascii: ">"), UInt16(ascii: "+"):
+            case UInt16(ascii: "*"), UInt16(ascii: "&"), UInt16(ascii: ">"):
                 take(to: spot + 1, .symbol)
+            case UInt16(ascii: "+"):
+                // A sum, as in `2n + 1`; between two names it has no color.
+                let next = sheet.skip(from: spot + 1, to: stop) { $0.isSpace }
+                take(to: spot + 1, sheet.unit(next).isDigit ? .symbol : .plain)
             case UInt16(ascii: "["):
                 attribute(to: stop)
             case UInt16(ascii: "/") where sheet.has("/*", at: spot, before: stop):
@@ -242,7 +246,9 @@ struct NCodeStyles {
         if unit.isDigit || (signed && (next.isDigit || next == UInt16(ascii: "."))) {
             number()
         } else if unit == UInt16(ascii: "\"") || unit == UInt16(ascii: "'") {
-            take(to: sheet.quoteEnd(from: spot, to: end, escapes: true), .string)
+            let close = sheet.quoteEnd(from: spot, to: end, escapes: true)
+            let isClosed = close > spot + 1 && sheet.unit(close - 1) == unit
+            take(to: isClosed ? close : spot + 1, isClosed ? .string : .plain)
         } else if sheet.has("/*", at: spot, before: end) {
             comment()
         } else if unit == UInt16(ascii: "#") {

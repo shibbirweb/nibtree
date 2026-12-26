@@ -110,6 +110,11 @@ extension NCodeJava {
 
     /// A method, a constructor, fields or variables.
     private mutating func declaration(inClass: Bool) {
+        if !inClass, isNext("var"), isName(at + 1) {
+            take(.keyword)
+            variables()
+            return
+        }
         if inClass, isName(at), isNext("(", 1) {
             take(.function)
         } else {

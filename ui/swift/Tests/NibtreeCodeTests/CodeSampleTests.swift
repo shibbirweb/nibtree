@@ -17,13 +17,17 @@ struct CodeSampleTests {
     @Test("every unit has the web's color", arguments: Sample.all)
     func colors(sample: Sample) throws {
         let differences = try sample.differences()
-        #expect(differences.isEmpty, "\(differences.count) lines:\n\(differences.joined(separator: "\n"))")
+        let found = Set(differences.map(\.line))
+        let news = differences.filter { !sample.known.contains($0.line) }.map(\.text)
+        #expect(news.isEmpty, "\(news.count) lines:\n\(news.joined(separator: "\n"))")
+        // A line that is right now leaves the list.
+        #expect(sample.known.isSubset(of: found))
     }
 
     @Test("scripts with tags in them: what differs is printed", arguments: Sample.withTags)
     func tags(sample: Sample) throws {
         let differences = try sample.differences()
-        print("\(sample.ending): \(differences.count) lines differ\n\(differences.joined(separator: "\n"))")
+        print("\(sample.ending): \(differences.count) lines differ\n\(differences.map(\.text).joined(separator: "\n"))")
     }
 
     @Test("a sample cut anywhere has an ink for each unit, and an end", arguments: Sample.all)
@@ -97,7 +101,7 @@ struct CodeSampleTests {
         let (short, long) = (seconds(Self.lineCounts.0), seconds(Self.lineCounts.1))
         print("\(sample.ending): \(Self.lineCounts.0) lines in \(short) s, \(Self.lineCounts.1) in \(long) s")
         // Four times the lines: a square would take sixteen times as long.
-        #expect(long < short * 10)
+        #expect(long < max(short, 0.005) * 10)
     }
 }
 

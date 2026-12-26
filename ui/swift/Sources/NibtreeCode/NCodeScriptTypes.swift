@@ -185,7 +185,12 @@ extension NCodeScript {
             returnType()
         } else if isNext("in") || isNext("as") {
             take(.keyword)
-            type()
+            // The web has no color for a lone name here.
+            if peek().kind == .word, isNext("]", 1) {
+                take()
+            } else {
+                type()
+            }
         } else {
             take(peek().kind == .word && !isNext("in", 1) ? .property : .plain)
         }

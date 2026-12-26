@@ -37,6 +37,10 @@ extension NCodeRust {
                 sign()
                 generics()
                 afterValue = true
+            } else if isChain, at("&&") {
+                // The web does not know `if let a = b && c`.
+                mark(to: spot + 2, .plain)
+                afterValue = false
             } else {
                 afterValue = sign() == "?"
             }
@@ -97,7 +101,10 @@ extension NCodeRust {
         switch name {
         case "if", "while":
             word(.keyword)
+            let last = isChain
+            isChain = peek() == "let"
             expression(isHead: true)
+            isChain = last
             block()
             return true
         case "match":
