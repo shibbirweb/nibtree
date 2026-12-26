@@ -29,19 +29,22 @@ public final class MainWindow: NSWindow {
     private let client: CoreClient
     let chrome: WindowChrome
     private let isPicture: Bool
+    private let shareLook: @MainActor (Preferences) -> Void
     private var buttons: WindowButtons?
     private var loading: Task<Void, Never>?
     private var closing: Task<Void, Never>?
 
     /// `windowLabel` is the window's name in the core. `isPicture` is for a window that is drawn into a picture: two
-    /// pixels for each point whatever the screen has, and nothing moves in it.
+    /// pixels for each point whatever the screen has, and nothing moves in it. `shareLook` gets the settings that all
+    /// windows share, once this one has read them.
     public init(
         named windowTitle: String, client: CoreClient, windowLabel: String = CoreClient.mainWindow,
-        isPicture: Bool = false
+        isPicture: Bool = false, shareLook: @escaping @MainActor (Preferences) -> Void = SharedLook.use
     ) {
         self.client = client
         self.windowLabel = windowLabel
         self.isPicture = isPicture
+        self.shareLook = shareLook
         chrome = WindowChrome(isStill: isPicture)
         store = WorkspaceStore(client: client, windowLabel: windowLabel)
         files = FilesStore(workspace: store)
@@ -164,10 +167,7 @@ public final class MainWindow: NSWindow {
     private func apply(_ preferences: Preferences, areRead: Bool) {
         // The defaults of a window that is still reading would change the letters of all the others for a moment.
         if areRead {
-            NTypography.use(
-                codeFont: preferences[Preferences.editorFontFamily],
-                uiSize: CGFloat(preferences[Preferences.uiFontSize]))
-            FileIcons.store.use(preferences[Preferences.fileIcons])
+            shareLook(preferences)
         }
         // A picture is drawn in both.
         guard !isPicture else {

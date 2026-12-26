@@ -3,8 +3,8 @@
 ## Check list
 
 "Kit" is a test of `native/Kit` (job K, Linux), on a core that the test plays. "Window" is a test with a real window in
-`native/App` (job A), "library" one of `ui/swift` (job L) and "scene" a picture of both apps (jobs A, S and P). **Every
-line that says window, library or scene waits for macOS.**
+`native/App` (job A), "library" one of `ui/swift` (job L) and "scene" a picture of both apps (jobs A, S and P). These
+ran on macOS in run 51964528854; its one failure is under "The first macOS run".
 
 Opening:
 
@@ -21,14 +21,14 @@ Closing:
 - [x] Closing with unsaved changes asks, with the current app's words; the same close asked for twice asks once; what
   opened or was edited meanwhile stays: kit. Nobody can make such a tab before part 17: a test sets it.
 - [x] Reopen Closed Tab: at the old place, pinned again, the last one first; files that are gone are passed over: kit.
-- [ ] Cmd+W closes the tab, and does nothing without one and in the welcome screen: window.
+- [x] Cmd+W closes the tab, and does nothing without one and in the welcome screen: window.
 - [ ] A middle click: by hand.
 
 Order and looks:
 
 - [x] A drop lands where the strip showed it, on its side of the pinned tabs: kit.
 - [x] Next Tab and Previous Tab go round: kit.
-- [ ] One row, rows, and the one tab's name in the middle: scenes `tabs-many`, `tabs-wrapped`, `tabs-single`, and
+- [x] One row, rows, and the one tab's name in the middle: scenes `tabs-many`, `tabs-wrapped`, `tabs-single`, and
   window.
 - [ ] Tab, Shift+Tab, Return and Space on the names and close buttons (G13): the order is tested in the library; by
   hand.
@@ -47,14 +47,14 @@ After a restart:
 
 Edge cases:
 
-- [x] 40 tabs with long names: kit. How they look: scene `tabs-many` has 15, not checked on macOS.
+- [x] 40 tabs with long names: kit. How they look: scene `tabs-many` has 15.
 - [x] Two files with the same name in two repositories get their folders: kit; scenes.
 - [x] A tab whose file was renamed or deleted outside stays, and its view says that the file is gone: kit for the tab;
-  the view is not checked on macOS.
+  no test looks at the view.
 - [x] Names in every script, emoji, spaces, brackets, a name longer than a tab, an empty file: scenes and window.
 - [x] Two spellings of "é" are two tabs in the rules: kit. The strip takes them for one (G35).
 - [x] More than 64 tabs come back: kit.
-- [ ] A small window, light and dark: window, not checked on macOS.
+- [x] A small window, light and dark: window.
 
 Compared with the current app's source: the labels "Keep Open", "Close to the Right" and "Copy Relative Path", and the
 keys Cmd+W, Shift+Cmd+T and Shift+Cmd+], are the same.
@@ -88,6 +88,7 @@ keys Cmd+W, Shift+Cmd+T and Shift+Cmd+], are the same.
 - While a question about unsaved changes is open, a tab that gets edits meanwhile stays open.
 - A change selected in the Changes panel does not take the screen from a tab, as there is no Diff tab before part 31.
   With Auto the status bar is then about the tab's repository.
+- A name with spaces at its start or two in a row shows them all in its tab; a web page draws them as one.
 
 ## Left
 
@@ -134,16 +135,29 @@ Instead the native pictures of job A were looked at beside the current app's fro
 off or faded, the keys, the message under the name and the places are the same. What differs is in the scenes' `missing`
 or comes from Linux's fonts. Nothing had to be fixed.
 
+## The first macOS run
+
+Run 51964528854 (`edbe5880`): the app and the library compile, the library's tests and its match with ui/web passed, and
+so did the packed app and the pictures of both apps. `tabs-many` (light), `tabs-wrapped` (dark) and `tabs-single` (light)
+were looked at: the strips are the same but for the spaces in names (above). The other theme of each was not looked at.
+
+One of the 61 window tests failed: "shows every window of the last session, and one that still reads leaves the fonts of
+the others alone" found the interface's size at 13 instead of 16 after a wait of 50 ms.
+
+- Cause: the fonts belong to the whole program, and other suites run at the same time. Since this part, opening a
+  folder waits until the settings are read, so many more test windows apply theirs, the usual 13. This is read in the code, not
+  proven by a run. The app has no such fault: all its windows read the same file.
+- Fix: a window gives what all windows share, the fonts and the file icons, to `shareLook`, which is `SharedLook.use`
+  unless a test puts its own there. The tests of `WindowSettingsTests` now look at what their own windows gave
+  (`TakenLooks`): the windows that have read give 16 each time, and the one that still reads gives nothing.
+- The way from the settings to the real fonts and file icons has a test of its own, "the fonts and the file icons of the
+  settings are the whole program's", which does not wait between applying and looking.
+- The test of the fonts in two windows had the same weakness and changed too. No other test of the app looks at the
+  shared fonts or icons, and the library's `FontSettingsTests` never wait.
+
 ## Not checked on macOS yet
 
-The app and the library compiled nowhere yet for this part, as only a Mac can do it. The queued run has to prove:
-
-- `native/App` and `ui/swift` compile without a warning, and their tests pass, `EditorTabsTests` and "Tab strip keyboard"
-  among them (jobs A and L).
-- `NTabStrip` and `NEditorTab` still match their web twins (job L).
-- The native pictures of `tabs-many`, `tabs-wrapped` and `tabs-single`, light and dark, and the empty editor in all other
-  scenes (jobs A and P). The current app's side was looked at: it shows the pinned tab, the two `.gitignore` with their
-  folders, the preview in italics and the lone name in the middle.
+- That this fix compiles and that all window tests pass: the run of the push with the fix.
 
 ## CI runs
 
@@ -152,3 +166,7 @@ The app and the library compiled nowhere yet for this part, as only a Mac can do
 | 51962317011 | first push | F, W | passed, with the tabs' cases of `state-cases.json` |
 | 51962317022 | first push | S | passed; the pictures of the three new scenes looked at |
 | 51962317022 | first push | K | compiled; 2 of 512 tests failed, both wrong tests: the list of commands that work, and a preview tab that another tab replaces |
+| 51963525994 | `edbe5880` | F, W | passed |
+| 51963525998 | `edbe5880` | K, S | passed, 512 tests |
+| 51964528854 | `edbe5880` | K, S, L, P | passed |
+| 51964528854 | `edbe5880` | A | one of 61 window tests failed, see "The first macOS run"; the rest of the job passed |

@@ -13,13 +13,17 @@ public final class WindowController: NSObject, NSWindowDelegate {
     /// In the order they were made.
     public private(set) var windows: [MainWindow] = []
     private let client: CoreClient
+    private let shareLook: @MainActor (Preferences) -> Void
     private var restored: [WindowStart]?
     /// Windows that closed, until their settings are written and the core knows.
     private var leaving: [String: Task<Void, Never>] = [:]
     private var isQuitting = false
 
-    public init(client: CoreClient) {
+    public init(
+        client: CoreClient, shareLook: @escaping @MainActor (Preferences) -> Void = SharedLook.use
+    ) {
         self.client = client
+        self.shareLook = shareLook
     }
 
     public func window(labeled windowLabel: String) -> MainWindow? {
@@ -70,7 +74,8 @@ public final class WindowController: NSObject, NSWindowDelegate {
     }
 
     private func make(_ start: WindowStart) -> MainWindow {
-        let window = MainWindow(named: AppInfo.name, client: client, windowLabel: start.label)
+        let window = MainWindow(
+            named: AppInfo.name, client: client, windowLabel: start.label, shareLook: shareLook)
         window.place(at: start)
         window.opener.focus = { [weak self] in self?.focus($0) ?? false }
         window.openNewWindow = { [weak self, weak window] in self?.openEmptyWindow(from: window) }
