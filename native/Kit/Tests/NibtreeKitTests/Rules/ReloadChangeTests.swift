@@ -46,5 +46,8 @@ struct ReloadChangeTests {
         #expect(EditorLines.isSame("é", "é"))
         #expect(!EditorLines.isSame("\u{E9}", "e\u{301}"))
         #expect(!EditorLines.isSame("a", "b"))
+        // Written down: a kept text of an earlier start is compared by it.
+        #expect(EditorLines.mark(of: "") == "0-cbf29ce484222325")
+        #expect(EditorLines.mark(of: "a") == "1-af63dc4c8601ec8c")
     }
 }

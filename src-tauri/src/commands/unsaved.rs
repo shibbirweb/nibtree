@@ -21,9 +21,11 @@ fn store_dir() -> AppResult<std::path::PathBuf> {
 struct WriteArgs {
     tab_path: String,
     workspace_id: String,
+    #[serde(default)]
+    base: Option<String>,
 }
 
-/// Raw body: `{ tabPath, workspaceId }` as one JSON line, then the editor's text.
+/// Raw body: `{ tabPath, workspaceId, base? }` as one JSON line, then the editor's text.
 #[crate::command]
 pub async fn unsaved_write(request: Request<'_>) -> AppResult<()> {
     let body = request.into_bytes();
@@ -33,6 +35,7 @@ pub async fn unsaved_write(request: Request<'_>) -> AppResult<()> {
             tab_path: args.tab_path,
             workspace_id: args.workspace_id,
             saved_at: now_ms(),
+            base: args.base,
         };
         unsaved::write(&store_dir()?, &meta, text)
     })

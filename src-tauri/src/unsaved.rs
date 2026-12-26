@@ -22,6 +22,7 @@ pub const MAX_TEXT_BYTES: usize = 16 * 1024 * 1024;
 const MAX_TAB_PATH: usize = 4096;
 /// Workspace ids are folder lists, so they may be long (the tab session allows the same).
 const MAX_WORKSPACE_ID: usize = MAX_TAB_PATH * 4;
+const MAX_BASE: usize = 128;
 const UNTITLED_PREFIX: &str = "untitled:";
 const EXTENSION: &str = "txt";
 
@@ -35,6 +36,10 @@ pub struct UnsavedMeta {
     pub workspace_id: String,
     /// Milliseconds since the epoch.
     pub saved_at: u64,
+    /// What the app that keeps the text knows of the file it was edited from, to see after a restart that the file
+    /// is another one. Only that app reads it; an app without it and an older file have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -78,6 +83,9 @@ pub fn write(dir: &Path, meta: &UnsavedMeta, text: &[u8]) -> AppResult<()> {
     }
     if meta.workspace_id.len() > MAX_WORKSPACE_ID {
         return Err(AppError::invalid("The workspace id is too long"));
+    }
+    if meta.base.as_ref().is_some_and(|base| base.len() > MAX_BASE) {
+        return Err(AppError::invalid("The mark of the edited text is too long"));
     }
     std::str::from_utf8(text).map_err(|_| AppError::invalid("The text is not valid UTF-8"))?;
     let path = file_for(dir, &meta.tab_path)?;
@@ -144,7 +152,7 @@ fn read_meta(path: &Path) -> Option<UnsavedMeta> {
     let mut line = Vec::new();
     // The first line is small; the limit keeps a damaged file from being read whole.
     BufReader::new(file)
-        .take((MAX_WORKSPACE_ID + MAX_TAB_PATH + 256) as u64)
+        .take((MAX_WORKSPACE_ID + MAX_TAB_PATH + MAX_BASE + 256) as u64)
         .read_until(b'\n', &mut line)
         .ok()?;
     if line.last() != Some(&b'\n') {
@@ -177,7 +185,30 @@ mod tests {
             tab_path: tab_path.to_string(),
             workspace_id: "/work/app".to_string(),
             saved_at,
+            base: None,
         }
+    }
+
+    #[test]
+    fn keeps_what_the_text_was_edited_from_and_reads_files_without_it() {
+        let dir = TestDir::new();
+        let store = dir.file("unsaved");
+        let marked = UnsavedMeta { base: Some("4-abc".to_string()), ..meta(A_TXT, 5) };
+        write(&store, &marked, b"text").unwrap();
+        assert_eq!(read(&store, A_TXT).unwrap().unwrap().meta, marked);
+        assert_eq!(list(&store), [marked]);
+
+        // As an app without the mark writes it.
+        let old = format!("{{\"tabPath\":\"{A_TXT}\",\"workspaceId\":\"/work/app\",\"savedAt\":5}}\ntext");
+        std::fs::write(file_for(&store, A_TXT).unwrap(), old).unwrap();
+        assert_eq!(list(&store), [meta(A_TXT, 5)]);
+        assert_eq!(read(&store, A_TXT).unwrap().unwrap().text, "text");
+        write(&store, &meta(A_TXT, 5), b"text").unwrap();
+        let bytes = std::fs::read_to_string(file_for(&store, A_TXT).unwrap()).unwrap();
+        assert!(!bytes.contains("base"), "nothing is added for an app without a mark");
+
+        let long = UnsavedMeta { base: Some("x".repeat(MAX_BASE + 1)), ..meta(A_TXT, 5) };
+        assert!(write(&store, &long, b"text").is_err());
     }
 
     #[test]

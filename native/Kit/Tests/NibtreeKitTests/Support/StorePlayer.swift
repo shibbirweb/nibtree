@@ -45,6 +45,8 @@ final class StorePlayer {
     /// What the next writes of a file or of a kept text fail with.
     var writeFailure: String?
     var keepFailure: String?
+    /// The `unsaved_` commands that fail.
+    var keptFailures: Set<String> = []
     private var playing: Task<Void, Never>?
 
     init(holds: Bool = true) throws {

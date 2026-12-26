@@ -94,6 +94,16 @@ public enum EditorLines {
         return String(decoding: bytes, as: UTF8.self)
     }
 
+    /// A text in a few characters, the same at every start: its size and an FNV-1a hash. Two texts with one mark are
+    /// the same for all that matters here.
+    static func mark(of text: String) -> String {
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in text.utf8 {
+            hash = (hash ^ UInt64(byte)) &* 0x100_0000_01b3
+        }
+        return "\(text.utf8.count)-\(String(hash, radix: 16))"
+    }
+
     /// Byte by byte: a `String` takes two spellings of an accent for the same, but a file with the other one differs.
     static func isSame(_ first: String, _ second: String) -> Bool {
         guard first.utf8.count == second.utf8.count else {

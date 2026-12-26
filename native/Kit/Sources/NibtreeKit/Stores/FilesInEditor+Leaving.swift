@@ -47,7 +47,9 @@ extension FilesInEditor {
 
     private func keep(_ tabPath: String) {
         // Without a text here nothing changed it since it was kept.
-        if let text = editor(of: tabPath)?.text {
+        if let file = file(at: tabPath), file.editor.text != nil {
+            file.keep()
+        } else if let text = untitled(at: tabPath)?.editor.text {
             unsaved.schedule(tabPath) { text.text }
         }
     }

@@ -13,6 +13,8 @@ struct DiskText: Equatable {
 struct KeptText: Equatable {
     let workspaceId: String
     let text: String
+    /// The mark of the text it was edited from.
+    var base: String?
 }
 
 /// Files that are read and written, and texts that are kept unsaved, as if the test were the disk.
@@ -61,19 +63,27 @@ extension StorePlayer {
     func answerKept(_ call: CoreCall) {
         let arguments = arguments(of: call)
         let tabPath = arguments?["tabPath"]?.text ?? ""
+        if keptFailures.contains(call.command) {
+            core.fail(call, #"{"kind":"io","message":"Input/output error (os error 5)"}"#)
+            return
+        }
         switch call.command {
         case "unsaved_list":
             answer(
                 call,
                 keptTexts.sorted { $0.key < $1.key }.map {
-                    UnsavedMeta(tabPath: $0.key, workspaceId: $0.value.workspaceId, savedAt: 1)
+                    UnsavedMeta(
+                        tabPath: $0.key, workspaceId: $0.value.workspaceId, savedAt: 1, base: $0.value.base)
                 })
         case "unsaved_read":
             guard let kept = keptTexts[tabPath] else {
                 core.answer(call, "null")
                 return
             }
-            answer(call, UnsavedText(tabPath: tabPath, workspaceId: kept.workspaceId, savedAt: 1, text: kept.text))
+            answer(
+                call,
+                UnsavedText(
+                    tabPath: tabPath, workspaceId: kept.workspaceId, savedAt: 1, base: kept.base, text: kept.text))
         case "unsaved_remove":
             for path in arguments?["tabPaths"]?.texts ?? [] {
                 keptTexts[path] = nil
@@ -86,7 +96,8 @@ extension StorePlayer {
             }
             let text = call.raw.drop { $0 != UInt8(ascii: "\n") }.dropFirst()
             keptTexts[tabPath] = KeptText(
-                workspaceId: arguments?["workspaceId"]?.text ?? "", text: String(decoding: text, as: UTF8.self))
+                workspaceId: arguments?["workspaceId"]?.text ?? "", text: String(decoding: text, as: UTF8.self),
+                base: arguments?["base"]?.text)
             core.answer(call, "null")
         }
     }

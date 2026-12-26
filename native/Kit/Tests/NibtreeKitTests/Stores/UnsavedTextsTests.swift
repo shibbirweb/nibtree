@@ -6,6 +6,9 @@ import Testing
 @MainActor
 @Suite("Unsaved texts", .timeLimit(.minutes(2)))
 struct UnsavedTextsTests {
+    /// A text of a.ts that was kept while the file had the two lines it still has.
+    private let kept = KeptText(workspaceId: "/w", text: "kept", base: EditorLines.mark(of: "one\ntwo\n"))
+
     @Test("an edit is kept a moment later, and forgotten when it is saved or taken back")
     func keeps() async throws {
         let window = try await TextsPlayer()
@@ -72,7 +75,7 @@ struct UnsavedTextsTests {
     func savesHidden() async throws {
         let window = try await TextsPlayer([])
         defer { window.stop() }
-        window.player.keptTexts["/w/a.ts"] = KeptText(workspaceId: "/w", text: "kept")
+        window.player.keptTexts["/w/a.ts"] = kept
         window.window.save(["/w/a.ts", "/w/b.ts"], active: "/w/b.ts", for: "/w")
         await window.window.open(["/w"])
         #expect(window.window.names == ["a!", "b"])
@@ -86,7 +89,7 @@ struct UnsavedTextsTests {
     func onlyKept() async throws {
         let window = try await TextsPlayer([]) { $0.set(Preferences.reopenTabsOnStart, to: false) }
         defer { window.stop() }
-        window.player.keptTexts["/w/a.ts"] = KeptText(workspaceId: "/w", text: "kept")
+        window.player.keptTexts["/w/a.ts"] = kept
         window.player.keptTexts["untitled:other1"] = KeptText(workspaceId: "/elsewhere", text: "not here")
         window.window.save(["/w/a.ts", "/w/b.ts"], for: "/w")
         await window.window.open(["/w"])
@@ -110,7 +113,10 @@ struct UnsavedTextsTests {
         #expect(try await window.text(of: untitled).text == "lost?")
         window.tabs.activate("/w/a.ts", in: 0)
         #expect(try await window.text(of: "/w/a.ts").text == "mine")
-        #expect(try window.file("a.ts").isDirty)
+        let file = try window.file("a.ts")
+        #expect(file.isDirty)
+        // It was typed on another text than the one that is there now.
+        #expect(file.outside == .changed)
     }
 
     @Test("with the setting off leaving asks, and a no keeps everything as it is")

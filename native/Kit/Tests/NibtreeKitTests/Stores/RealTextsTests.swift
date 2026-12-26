@@ -89,7 +89,7 @@ struct RealTextsTests {
 
         let tabPath = "\(folder)/a.txt"
         #expect(try await client.unsavedRead(tabPath: tabPath) == nil)
-        try await client.unsavedWrite(tabPath: tabPath, workspaceId: folder, text: "\u{FEFF}é\n🌳")
+        try await client.unsavedWrite(tabPath: tabPath, workspaceId: folder, base: "4-abc", text: "\u{FEFF}é\n🌳")
         var listing = ReplyCheck("unsaved_list")
         let listed = try await listing.run(client, [:], as: [UnsavedMeta].self)
         #expect(listing.problems == [])
@@ -97,7 +97,7 @@ struct RealTextsTests {
         var kept = ReplyCheck("unsaved_read")
         let text = try await kept.run(client, ["tabPath": tabPath], as: UnsavedText.self)
         #expect(kept.problems == [])
-        #expect(text.text == "\u{FEFF}é\n🌳")
+        #expect(text.text == "\u{FEFF}é\n🌳" && text.base == "4-abc")
         try await client.unsavedRemove(tabPaths: [tabPath])
         #expect(try await client.unsavedRead(tabPath: tabPath) == nil)
     }
@@ -203,6 +203,7 @@ struct RealTextsTests {
         let file = try await second.open("a.txt")
         #expect(file.isDirty)
         #expect(file.editor.text?.text == "one\ntwo é 🌳")
+        #expect(file.outside == nil)
         #expect(await file.save())
         second.tabs.activate(untitled, in: 0)
         #expect(await eventually { second.texts.editor(of: untitled)?.text?.text == "Notes" })
@@ -210,6 +211,27 @@ struct RealTextsTests {
         await second.texts.unsaved.flush()
         let left = try await second.store.client.unsavedList().filter { $0.workspaceId == root }
         #expect(left.isEmpty)
+    }
+
+    @Test("a pull while no window is open is asked about at the next start")
+    func pulledMeanwhile() async throws {
+        let first = try await newWindow(["a.txt": "one\n"])
+        try type("mine", into: try await first.open("a.txt"))
+        let root = first.root
+        #expect(await first.texts.mayLeave("Close the window"))
+        first.close()
+        try RealCore.write("pulled\n", to: "\(root)/a.txt")
+        let second = try await open(root)
+        defer { second.close() }
+        let file = try await second.open("a.txt")
+        #expect(await eventually { file.outside == .changed })
+        async let saved = file.save()
+        #expect(await eventually { second.dialogs.active != nil })
+        second.dialogs.answer(try #require(second.dialogs.active).id, with: nil)
+        #expect(await !saved)
+        #expect(try bytes("a.txt", second) == Array("pulled\n".utf8))
+        await second.tabs.throwAway(file.path)
+        await second.texts.unsaved.flush()
     }
 
     @Test(

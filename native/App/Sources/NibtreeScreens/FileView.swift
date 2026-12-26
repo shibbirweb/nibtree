@@ -43,7 +43,11 @@ struct FileView: View {
     private var content: some View {
         if let problem = file.problem {
             NEmptyState(title: problem) {
-                NButton("Close", action: close)
+                if file.canRetry {
+                    RetryButton { await file.retry() }
+                } else {
+                    NButton("Close", action: close)
+                }
             }
         } else if let details = file.details {
             if details.isTooLarge {
@@ -68,7 +72,24 @@ struct UntitledView: View {
 
     var body: some View {
         NStack(gap: .none, grow: true, surface: .editor) {
-            TabEditor(editor: text.editor, language: .plain, label: UntitledTab.title, settings: settings)
+            if let problem = text.problem {
+                NEmptyState(title: problem) {
+                    RetryButton { await text.retry() }
+                }
+            } else {
+                TabEditor(editor: text.editor, language: .plain, label: UntitledTab.title, settings: settings)
+            }
+        }
+    }
+}
+
+/// For a kept text that could not be read. Its tab closes as every unsaved one, with a question.
+private struct RetryButton: View {
+    let retry: @MainActor () async -> Void
+
+    var body: some View {
+        NButton("Try Again") {
+            Task { await retry() }
         }
     }
 }

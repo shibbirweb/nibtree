@@ -8,6 +8,8 @@ public final class UntitledStore {
     public let path: String
     public let editor = OpenEditor()
     public private(set) var isSaving = false
+    /// Why its text is not here. It is still kept.
+    public private(set) var problem: String?
 
     private let host: EditorHost
     @ObservationIgnored private var isClosed = false
@@ -32,11 +34,29 @@ public final class UntitledStore {
         return task
     }
 
+    /// Tries again to read it.
+    public func retry() async {
+        await open()
+    }
+
     private func open() async {
-        let kept = await host.unsaved.text(of: path)
-        guard !isClosed else {
+        var kept: String?
+        do {
+            kept = try await host.unsaved.copy(of: path)?.text
+        } catch {
+            if !isClosed {
+                if problem == nil {
+                    host.tell(.error, "Could not read the text of an Untitled tab", WorkspaceStore.message(error))
+                }
+                // Its tab counts as unsaved, so closing it asks.
+                problem = "The text of this tab is kept, but could not be read."
+            }
             return
         }
+        guard !isClosed, editor.text == nil else {
+            return
+        }
+        problem = nil
         let text = host.makeText(kept ?? "", path, host.tabs.position(of: path), editor)
         editor.show(text, host.settings.preferences)
         nameTab(text)

@@ -65,9 +65,12 @@ extension FileStore {
             return false
         }
         diskText = written
-        outside = nil
-        // What was typed while it was written is still unsaved.
+        (otherBase, outside) = (nil, nil)
+        // What was typed while it was written is still unsaved, and was edited from what is on disk now.
         updateDirty()
+        if isDirty, !isClosed {
+            keep()
+        }
         if !isQuiet {
             host.tell(.success, "Saved \(name)")
         }
@@ -81,11 +84,11 @@ extension FileStore {
             let now = try await host.workspace.client.readWorktreeFile(
                 repoPath: folder, filePath: filePath, knownVersion: version)
             if now.unchanged {
-                return .same
+                return otherBase == nil ? .same : .changed
             }
             let content = EditorLines.normalized(now.content)
             guard !now.binary, !now.tooLarge,
-                EditorLines.isSame(content, diskText) || text.isSame(as: content)
+                isBase(content) || text.isSame(as: content)
             else {
                 return .changed
             }

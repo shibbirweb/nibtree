@@ -67,11 +67,14 @@ public struct UnsavedMeta: Codable, Hashable, Sendable {
     public let workspaceId: String
     /// Milliseconds since 1970.
     public let savedAt: Int
+    /// The mark of the text on disk that it was edited from (`EditorLines.mark`).
+    public let base: String?
 }
 
 public struct UnsavedText: Codable, Hashable, Sendable {
     public let tabPath: String
     public let workspaceId: String
     public let savedAt: Int
+    public let base: String?
     public let text: String
 }

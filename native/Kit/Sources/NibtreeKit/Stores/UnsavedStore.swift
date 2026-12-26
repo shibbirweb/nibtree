@@ -13,6 +13,8 @@ public final class UnsavedStore {
         let timer: Task<Void, Never>
         /// The text at the time it is written; nil when its editor is gone.
         let text: @MainActor () -> String?
+        /// What the text on disk was that it was edited from.
+        let base: @MainActor () -> String?
     }
 
     /// The last of the works of a tab, by a number that grows.
@@ -34,7 +36,7 @@ public final class UnsavedStore {
     @ObservationIgnored private var waiting: [PathKey: Waiting] = [:]
     @ObservationIgnored private var chains: [PathKey: Chain] = [:]
     @ObservationIgnored private var turns = 0
-    @ObservationIgnored private var listing: Task<[UnsavedMeta], Never>?
+    @ObservationIgnored private var listing: Task<[UnsavedMeta]?, Never>?
     @ObservationIgnored private var hasWarned = false
 
     init(client: CoreClient, delay: Duration = .milliseconds(500)) {
@@ -54,11 +56,18 @@ public final class UnsavedStore {
             for write in writes {
                 await write.value
             }
-            let found = (try? await client.unsavedList()) ?? []
-            if self?.workspaceId == workspaceId {
-                self?.kept.formUnion(found.map { PathKey($0.tabPath) })
+            do {
+                let found = try await client.unsavedList()
+                if self?.workspaceId == workspaceId {
+                    self?.kept.formUnion(found.map { PathKey($0.tabPath) })
+                }
+                return found
+            } catch {
+                self?.tell(
+                    WorkspaceNote(
+                        .warning, "Could not look for unsaved changes", detail: WorkspaceStore.message(error)))
+                return nil
             }
-            return found
         }
     }
 
@@ -94,24 +103,33 @@ public final class UnsavedStore {
 
     // MARK: Reading
 
-    /// The text kept for a tab; nil when there is none.
-    func text(of tabPath: String) async -> String? {
-        _ = await listed()
-        guard kept.contains(PathKey(tabPath)) else {
+    /// What is kept for a tab; nil when there is nothing. An error is not nothing: the text is still there, and whoever
+    /// asked must not take the tab for one without edits.
+    func copy(of tabPath: String) async throws -> UnsavedText? {
+        let key = PathKey(tabPath)
+        let isListed = await listing?.value != nil
+        // Without the list a file is asked for itself, so that no edit writes over a text this window never saw. An
+        // Untitled tab only comes back by the list, so one that opens without it is new.
+        guard kept.contains(key) || (!isListed && listing != nil && TabKind.isFile(tabPath)) else {
             return nil
         }
-        await chains[PathKey(tabPath)]?.task.value
-        return (try? await client.unsavedRead(tabPath: tabPath))?.text
+        await chains[key]?.task.value
+        let copy = try await client.unsavedRead(tabPath: tabPath)
+        if copy != nil {
+            kept.insert(key)
+        }
+        return copy
     }
 
     /// A file with a kept text is gone: the text goes to a new Untitled tab, whose path this gives.
     func moveToUntitled(_ filePath: String, newPath: String) async -> String? {
-        guard let text = await text(of: filePath), let workspaceId else {
-            return nil
-        }
         do {
+            guard let text = try await copy(of: filePath)?.text, let workspaceId else {
+                return nil
+            }
             try await client.unsavedWrite(tabPath: newPath, workspaceId: workspaceId, text: text)
         } catch {
+            // It stays where it is for the next start.
             warn(error)
             return nil
         }
@@ -123,7 +141,10 @@ public final class UnsavedStore {
     // MARK: Writing
 
     /// A tab's text changed: it is written after a pause.
-    func schedule(_ tabPath: String, _ text: @escaping @MainActor () -> String?) {
+    func schedule(
+        _ tabPath: String, base: @escaping @MainActor () -> String? = { nil },
+        _ text: @escaping @MainActor () -> String?
+    ) {
         guard isOn(), workspaceId != nil else {
             return
         }
@@ -135,7 +156,7 @@ public final class UnsavedStore {
                 self?.writeNow(tabPath)
             }
         }
-        waiting[key] = Waiting(timer: timer, text: text)
+        waiting[key] = Waiting(timer: timer, text: text, base: base)
     }
 
     /// Writes a text that waits, as its editor goes away.
@@ -148,9 +169,10 @@ public final class UnsavedStore {
         guard let text = one.text(), let workspaceId else {
             return
         }
+        let base = one.base()
         kept.insert(key)
         enqueue(key) { [client] in
-            try await client.unsavedWrite(tabPath: tabPath, workspaceId: workspaceId, text: text)
+            try await client.unsavedWrite(tabPath: tabPath, workspaceId: workspaceId, base: base, text: text)
         }
     }
 

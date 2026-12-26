@@ -6,28 +6,6 @@ import Observation
 @MainActor
 @Observable
 public final class FileStore {
-    /// What is known of the file besides its text.
-    public struct Details: Hashable, Sendable {
-        public let isBinary: Bool
-        public let isTooLarge: Bool
-        public let size: Int
-        public let eol: LineEnd
-
-        init(_ content: FileContent) {
-            isBinary = content.binary
-            isTooLarge = content.tooLarge
-            size = content.size
-            eol = content.eol
-        }
-
-        public var isText: Bool { !isBinary && !isTooLarge }
-    }
-
-    /// What happened to the file on disk while the editor has edits.
-    public enum Outside: Hashable, Sendable {
-        case changed, deleted
-    }
-
     private enum Reason {
         case open
         /// Something may have changed.
@@ -36,8 +14,6 @@ public final class FileStore {
         case revert
     }
 
-    public static let goneText = "This file no longer exists on disk."
-
     /// It follows a file that is renamed here.
     public private(set) var path: String
     public let editor = OpenEditor()
@@ -45,13 +21,21 @@ public final class FileStore {
     public internal(set) var details: Details?
     /// Why there is nothing to show.
     public private(set) var problem: String?
+    /// Its unsaved text is kept but could not be read: nothing of it is lost, and it can be tried again.
+    public private(set) var canRetry = false
     public internal(set) var outside: Outside?
     public internal(set) var isSaving = false
     public private(set) var isDirty = false
 
     let host: EditorHost
     /// The text on disk as this window last read or wrote it, and the version it had.
-    @ObservationIgnored var diskText = ""
+    @ObservationIgnored var diskText = "" {
+        didSet { diskMark = nil }
+    }
+    @ObservationIgnored var diskMark: String?
+    /// The mark of the text that the edits were made on, when that is not `diskText`: they were kept at the last start,
+    /// and the file is another one since. Empty when nobody knows what it was.
+    @ObservationIgnored var otherBase: String?
     @ObservationIgnored var version = ""
     /// Its tab closed: nothing that still runs changes anything.
     @ObservationIgnored private(set) var isClosed = false
@@ -124,6 +108,11 @@ public final class FileStore {
         await read(.revert)
     }
 
+    /// Tries again to read an unsaved text.
+    public func retry() async {
+        await read(.open)
+    }
+
     private func read(_ reason: Reason) async {
         guard let folder = host.folder(of: path) else {
             return
@@ -138,7 +127,7 @@ public final class FileStore {
                 return
             }
             if next.unchanged {
-                (problem, outside) = (nil, nil)
+                (problem, outside) = (nil, otherBase == nil ? nil : .changed)
             } else if let text = editor.text {
                 take(next, into: text, isRevert: reason == .revert)
             } else {
@@ -154,22 +143,46 @@ public final class FileStore {
     /// The first text of the editor: the one that was kept unsaved, else the file's.
     private func open(_ next: FileContent, _ turn: Int) async {
         let details = Details(next)
-        var kept: String?
+        var kept: UnsavedText?
+        var unread: (any Error)?
         if details.isText {
-            kept = await host.unsaved.text(of: path)
+            do {
+                kept = try await host.unsaved.copy(of: path)
+            } catch {
+                unread = error
+            }
         }
         guard turn == reads, !isClosed else {
             return
         }
+        if let unread {
+            keepUnread(unread)
+            return
+        }
         self.details = details
-        (version, problem, outside) = (next.version, nil, nil)
+        (version, problem, outside, canRetry) = (next.version, nil, nil, false)
         guard details.isText else {
             return
         }
         diskText = EditorLines.normalized(next.content)
-        let text = host.makeText(kept ?? diskText, path, host.tabs.position(of: path), editor)
+        if let kept, !EditorLines.isSame(kept.text, diskText), kept.base != base {
+            (otherBase, outside) = (kept.base ?? "", .changed)
+        }
+        let text = host.makeText(kept?.text ?? diskText, path, host.tabs.position(of: path), editor)
         editor.show(text, host.settings.preferences)
         updateDirty()
+    }
+
+    /// The unsaved text stays where it is. Without an editor nothing writes over it, and the tab counts as unsaved, so
+    /// closing it asks.
+    private func keepUnread(_ error: any Error) {
+        let message = WorkspaceStore.message(error)
+        if !canRetry {
+            host.tell(.error, "Could not read your unsaved changes to \(name)", message)
+        }
+        canRetry = true
+        problem = "Your unsaved changes to this file are kept, but could not be read."
+        host.tabs.setDirty(path, true)
     }
 
     /// The file changed under an open editor.
@@ -189,13 +202,14 @@ public final class FileStore {
             return
         }
         let content = EditorLines.normalized(next.content)
-        if hasEdits, !EditorLines.isSame(content, diskText), !text.isSame(as: content) {
+        let isOnlyTouched = hasEdits && isBase(content)
+        if hasEdits, !isOnlyTouched, !text.isSame(as: content) {
             outside = .changed
             return
         }
         self.details = details
         (version, problem, outside) = (next.version, nil, nil)
-        let isOnlyTouched = hasEdits && EditorLines.isSame(content, diskText)
+        otherBase = nil
         // Before the text changes, which asks whether it is the one on disk.
         diskText = content
         if !isOnlyTouched, let change = ReloadChange.between(text.text, content) {
@@ -215,12 +229,9 @@ public final class FileStore {
             }
             return
         }
+        canRetry = false
         let wasThere = reason == .refresh && details != nil
         problem = isMissing || wasThere ? Self.goneText : WorkspaceStore.message(error)
-    }
-
-    static func isMissing(_ error: any Error) -> Bool {
-        WorkspaceStore.message(error).contains("(os error 2)")
     }
 
     // MARK: Edits
@@ -228,9 +239,14 @@ public final class FileStore {
     private func edited() {
         updateDirty()
         if isDirty {
-            host.unsaved.schedule(path) { [weak self] in self?.editor.text?.text }
+            keep()
             scheduleAutoSave()
         }
+    }
+
+    /// Writes the text to where the next start finds it, a moment later.
+    func keep() {
+        host.unsaved.schedule(path, base: { [weak self] in self?.base }) { [weak self] in self?.editor.text?.text }
     }
 
     /// Unsaved is a text that differs from the one on disk: Undo back to it is saved again.
@@ -245,6 +261,10 @@ public final class FileStore {
         host.tabs.setDirty(path, isDifferent)
         if !isDifferent {
             autoSaving?.cancel()
+            if otherBase != nil {
+                // The text on disk after all, whatever it was edited from.
+                (otherBase, outside) = (nil, nil)
+            }
             host.unsaved.discard([path])
         }
     }

@@ -42,9 +42,13 @@ extension CoreClient {
 
     // MARK: Texts that were not saved
 
-    /// Keeps a tab's text for the next start, in place of the one kept before.
-    public func unsavedWrite(tabPath: String, workspaceId: String, text: String) async throws {
-        try await callRaw("unsaved_write", ["tabPath": tabPath, "workspaceId": workspaceId], text: text)
+    /// Keeps a tab's text for the next start, in place of the one kept before. `base` is the mark of the text on disk
+    /// that it was edited from.
+    public func unsavedWrite(
+        tabPath: String, workspaceId: String, base: String? = nil, text: String
+    ) async throws {
+        try await callRaw(
+            "unsaved_write", ["tabPath": tabPath, "workspaceId": workspaceId, "base": base], text: text)
     }
 
     /// Nil when none is kept.

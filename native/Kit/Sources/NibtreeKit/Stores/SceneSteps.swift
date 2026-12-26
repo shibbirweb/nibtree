@@ -60,7 +60,7 @@ extension FilesInEditor {
             return file.details == nil && file.problem == nil ? "reading \(file.name)" : nil
         }
         if let text = tabs.shown.flatMap({ untitled(at: $0) }) {
-            return text.editor.text == nil ? "opening an Untitled tab" : nil
+            return text.editor.text == nil && text.problem == nil ? "opening an Untitled tab" : nil
         }
         return nil
     }
