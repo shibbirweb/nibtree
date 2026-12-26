@@ -11,10 +11,14 @@ import Testing
 struct CodeLayoutProbe {
     private let clock = ContinuousClock()
 
-    /// Line 1500 and line 3000 are long, the others short, so a picture shows which one is drawn.
+    /// The lines the view goes to: 1500 and 3000, or 200 and 400 in a short text.
+    private func marks(_ lineCount: Int) -> (Int, Int) { (min(1500, lineCount * 2 / 5), min(3000, lineCount * 4 / 5)) }
+
+    /// Those two lines are long and the others short, so a picture shows which one is drawn.
     private func source(_ lineCount: Int, colored: Bool) -> String {
-        (0..<lineCount).map { index in
-            let isMark = index == 1500 || index == 3000
+        let marks = marks(lineCount)
+        return (0..<lineCount).map { index in
+            let isMark = index == marks.0 || index == marks.1
             if colored {
                 return isMark ? "const mark = \"MMMMMMMMMMMMMMMM\";" : "let a = \(index % 10); //"
             }
@@ -51,15 +55,21 @@ struct CodeLayoutProbe {
         }
         let height = NCodeEditorLook.line.height
         let last = text.lineCount - 1
-        let found = [0, 1, 2, 10, 100, 1000, 1500, last].map { line -> String in
-            let glyph = manager.glyphIndexForCharacter(at: text.starts[line])
+        /// How far the row at one end of a line is from where it should be, and how high it is.
+        func row(at place: Int, of line: Int) -> String {
+            let glyph = manager.glyphIndexForCharacter(at: place)
             // Never asks for one that is not laid out, which might end the whole run.
             guard asks || glyph < manager.firstUnlaidGlyphIndex() else {
-                return "\(line):none"
+                return "none"
             }
             let row = manager.lineFragmentRect(
                 forGlyphAt: glyph, effectiveRange: nil, withoutAdditionalLayout: !asks)
-            return "\(line):\(short(row.minY - CGFloat(line) * height))/\(short(row.height))"
+            return "\(short(row.minY - CGFloat(line) * height))/\(short(row.height))"
+        }
+        let found = [0, 1, 2, 10, 100, 200, 1000, 1500, last].filter { $0 <= last }.map { line -> String in
+            let start = text.starts[line]
+            let stop = line < last ? text.starts[line + 1] : text.storage.length
+            return "\(line):\(row(at: start, of: line)),\(row(at: max(start, stop - 1), of: line))"
         }
         return found.joined(separator: " ")
     }
@@ -97,6 +107,7 @@ struct CodeLayoutProbe {
     private func probe(_ way: NCodeLayoutWay, _ lineCount: Int, colored: Bool, ensures: Bool) async throws {
         let name = "PROBE \(way.rawValue) \(lineCount) \(colored ? "ts" : "plain")\(ensures ? " ensured" : "")"
         let words = source(lineCount, colored: colored)
+        let (first, second) = marks(lineCount)
         let start = clock.now
         let pane = makePane(of: words, way)
         let made = clock.now - start
@@ -119,7 +130,7 @@ struct CodeLayoutProbe {
             }
             print("\(name) | all in \(time): \(rows(text, asks: false)), \(state(text))")
         }
-        let jump = clock.measure { pane.show(top: 1500) }
+        let jump = clock.measure { pane.show(top: Double(first)) }
         print("\(name) | jump \(jump): \(look(pane))")
         if colored {
             try await waitForColors(text)
@@ -127,14 +138,14 @@ struct CodeLayoutProbe {
         }
         print("\(name) | after \(rows(text, asks: false))")
         print("\(name) | after, asked \(rows(text, asks: true))")
-        pane.show(top: 3000)
+        pane.show(top: Double(second))
         print("\(name) | second jump: \(look(pane))")
         // Two new lines at the start: the lines in view go down with their text.
         pane.document.make([NCodeDocument.Edit(0..<0, "b\nb\n")])
         pane.view.layoutSubtreeIfNeeded()
         print("\(name) | two lines above: \(look(pane)), \(state(text))")
         pane.document.make([NCodeDocument.Edit(0..<4, "")])
-        pane.show(top: 1500)
+        pane.show(top: Double(first))
         print("\(name) | back: \(look(pane))")
         let key = clock.measure {
             for _ in 0..<20 {
@@ -148,14 +159,15 @@ struct CodeLayoutProbe {
     func ways() async throws {
         print("PROBE a line is \(NCodeEditorLook.line.height) high, its baseline at \(NCodeEditorLook.line.baseline)")
         for way in NCodeLayoutWay.allCases {
-            for colored in [false, true] {
-                try await probe(way, 4000, colored: colored, ensures: false)
-                try await probe(way, 4000, colored: colored, ensures: true)
-                if way != .bare, way != .free {
-                    try await probe(way, 14_000, colored: colored, ensures: false)
-                }
-            }
+            try await probe(way, 500, colored: false, ensures: false)
+            try await probe(way, 4000, colored: false, ensures: false)
+            try await probe(way, 4000, colored: false, ensures: true)
+            try await probe(way, 4000, colored: true, ensures: false)
         }
+        for way in [NCodeLayoutWay.whole, .gaps, .placed] {
+            try await probe(way, 14_000, colored: false, ensures: false)
+        }
+        try await probe(.placed, 14_000, colored: true, ensures: false)
     }
 
     /// Wrapped text needs a real layout in every way.
