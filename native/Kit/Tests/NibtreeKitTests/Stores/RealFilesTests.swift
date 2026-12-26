@@ -23,9 +23,11 @@ struct RealFilesTests {
         files.workspace.client.releaseWindow(files.workspace.windowLabel)
     }
 
+    /// Waits for the folders that were asked for, not for a refresh after changes on disk: on Linux the core's watcher
+    /// takes a `.gitignore` that is only read for a changed one, and each status reads it, so there they never end.
     private func rest(_ files: FilesStore) async -> Bool {
         try? await Task.sleep(for: .milliseconds(50))
-        return await eventually { files.unfinished == nil }
+        return await eventually { !files.isReading }
     }
 
     private func row(_ relativePath: String, _ files: FilesStore) throws -> TreeEntry {

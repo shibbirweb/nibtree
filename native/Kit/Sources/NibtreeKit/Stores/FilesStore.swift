@@ -282,6 +282,9 @@ public final class FilesStore {
         }
     }
 
+    /// A folder was asked for and did not answer yet.
+    var isReading: Bool { !requests.isEmpty }
+
     /// What it still waits for, in words, or nil.
     public var unfinished: String? {
         if let key = requests.keys.first {
