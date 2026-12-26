@@ -129,6 +129,9 @@ func nils() (*Order, error) {
 	case b, nil:
 	}
 	c <- nil
+	return nil
+	a = b == nil
+	c <- nil
 	if b {
 		a = nil
 	}

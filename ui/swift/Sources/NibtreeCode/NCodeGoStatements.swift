@@ -115,25 +115,18 @@ extension NCodeGo {
             type()
         }
         if !isLineOver, take(if: "=") {
-            simple(isAssigned: true)
+            simple()
         }
     }
 
     /// Declarations, assignments and expressions, up to the end of the statement. `isHead`: a `{` ends it too.
-    mutating func simple(isHead: Bool = false, isAssigned: Bool = false) {
-        // Something stands before the value: a comma or an assignment.
-        var isLater = isAssigned
+    mutating func simple(isHead: Bool = false) {
         if hasNames(before: ":=") {
             names(.function)
         }
         while !done {
             let before = at
-            if isLater, isNext("nil"), isAfterLine(at + 1), !isNext("}", 1) {
-                // `return 1, nil` before another statement: the web's parser takes it for a name.
-                takeBare()
-            } else {
-                expression(isHead: isHead)
-            }
+            expression(isHead: isHead)
             if at > before, isLineOver {
                 return
             }
@@ -142,7 +135,6 @@ extension NCodeGo {
             guard goesOn else {
                 return
             }
-            isLater = true
             take()
         }
     }

@@ -180,7 +180,12 @@ extension NCodeGo {
             return true
         }
         guard isName(at) else {
-            take()
+            if word == "nil", isAfterLine(at + 1), !isNext("}", 1), at + 1 < tokens.count {
+                // At the end of a line before another statement the web's parser takes it for a name.
+                takeBare()
+            } else {
+                take()
+            }
             return word == "nil"
         }
         if word == "make" || word == "new", isNext("(", 1) {
