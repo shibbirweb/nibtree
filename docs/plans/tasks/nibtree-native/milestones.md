@@ -18,7 +18,10 @@ folders (part 5). Download: `gh run download 51693264881 -n nibtree-native-app`.
 - Move the window by its header, double click the header, go full screen, make the window small.
 - Light and dark: does it look like the current app beside it?
 
-## M2, after part 13: the shell (run: )
+## M2, after part 13: the shell (run: 51878672870)
+
+All jobs passed on commit `1524932f`. Download: `gh run download 51878672870 -n nibtree-native-app`. On the welcome
+screen Clone, Settings, All settings and What's New do nothing yet (parts 44, 52, 63).
 
 - The welcome screen: recent folders, search, a folder dropped on it.
 - Two windows with two projects; quit and start again: both come back in their places.

@@ -3,8 +3,7 @@
 ## Check list
 
 "Kit" is a test of `native/Kit` (job K, Linux). "Window" is a test with a real window in `native/App` (job A), "library"
-one of `ui/swift` (job L) and "scene" a picture of both apps (jobs A and P): these three need macOS. A line that is open
-names what will prove it.
+one of `ui/swift` (job L) and "scene" a picture of both apps (jobs A and P), looked at. All jobs passed on `1524932f`.
 
 Projects:
 
@@ -12,37 +11,39 @@ Projects:
 - [x] Two letters and a color for each, the color that glows in the header once it is open: kit (the entry's id is
   `OpenWorkspace.id` for all three kinds).
 - [x] Type to filter by every word, in the name and in the path; nothing matches: kit.
-- [ ] Escape clears the search: not checked, library (`SearchKeysTests`).
+- [x] Escape clears the search: library (`SearchKeysTests`).
 - [x] Up, Down, Home, End, also past both ends; Return, Cmd+Return, Delete, Cmd+Backspace, and which of them only work
   while the search is empty: kit, as rules.
-- [ ] The same keys in a real field; a new search starts at the top: not checked, window (`WelcomeTests`).
+- [x] Up, Down, Delete and Return in a real field; a new search starts at the top: window (`WelcomeTests`).
 - [ ] The picked row scrolls into view: not checked, by hand.
-- [ ] The pointer picks, a list that scrolls under it does not: not checked, library for the rule, by hand for the rest.
+- [ ] The pointer picks, a list that scrolls under it does not: the rule is checked (library), the rest is by hand.
 - [ ] Click opens, Cmd+click opens in a new window: not checked, by hand.
-- [ ] The menu's items and what each does: not checked, window. That a right click and "..." open it: by hand.
-- [ ] Open, and "..." beside the search: not checked, window for the items, by hand for the dialogs of macOS.
+- [x] The menu's items and what each does: window.
+- [ ] A right click and "..." open that menu: not checked, by hand.
+- [x] The items of the "..." beside the search: window.
+- [ ] Open, and the dialogs of macOS: not checked, by hand.
 - [x] A folder, several, a workspace file and another file dropped: kit, for what opens and what is said.
 - [ ] The drop itself, from Finder: not checked, by hand.
-- [ ] No recent projects: the greeting with three tiles: not checked, scene `welcome-first`.
+- [x] No recent projects: the greeting with three tiles: scene `welcome-first`.
 - [ ] A `state.json` that cannot be read shows its notice, also with an empty list: not checked, by hand.
 
 Customize, Learn, the sidebar:
 
 - [x] A slider's steps apply at once and are written once, at the end of its drag: kit.
-- [ ] The slider tells that end once: not checked, library.
+- [x] The slider tells that end once: library.
 - [ ] Theme, color theme and rounded panels at once: not checked, by hand; the list of themes: window.
 - [ ] Documentation and Keyboard Shortcuts, the three links under the sidebar: not checked, by hand.
 
 Edge cases of the plan:
 
-- [ ] No recent folders: scene `welcome-first`.
+- [x] No recent folders: scene `welcome-first`.
 - [x] 100 of them: both apps keep 12 of each kind, so 36 at most: kit; how they look: scene `welcome-many`.
-- [ ] Names over 80 characters, non-ASCII names: scenes `welcome`, `welcome-small`.
+- [x] Names over 80 characters, non-ASCII names: scenes `welcome`, `welcome-small`.
 - [x] A recent folder that is gone is told in a toast and stays in the list: kit.
 - [x] Two folders with the same name differ by their paths: kit.
-- [ ] A small window: scene `welcome-small`, window for every page.
+- [x] A small window: scene `welcome-small`, window for every page.
 - [x] Another window that changes the list changes it here: kit.
-- [ ] A window that opens a folder at the start shows no search field before it: window.
+- [x] A window that opens a folder at the start shows no search field before it: window.
 
 Compared with the current app's source: the labels "Remove from Recent Projects", "Open Folder in New Window..." and "No
 recent project matches" are the same, and so are Cmd+Return, Escape and Cmd+Backspace.
@@ -114,7 +115,8 @@ recent project matches" are the same, and so are Cmd+Return, Escape and Cmd+Back
 | 51872132259 | `1b8ad0ad` | L | did not compile: a closure beside `nil` in a `?:` of `NRow`, fixed |
 | 51872547376 | `b21d0aee` | L | passed |
 | 51872547376 | `b21d0aee` | A | the app's 45 window tests passed; 2 of 325 kit tests failed, fixed |
-| 51874727284 | `2d9e1c50` | A, L, P | passed: 325 kit tests, 45 window tests; the welcome scenes match at 99.8 to 99.99 % |
+| 51874727284 | `2d9e1c50` | A, L, P | passed: 325 kit tests, 45 window tests |
+| 51878672870 | `1524932f` | A, L, P | passed; the welcome scenes match at 99.8 to 99.99 % |
 
 What the first run on macOS showed, parts 12 and 13, and what was put right:
 
@@ -124,5 +126,11 @@ What the first run on macOS showed, parts 12 and 13, and what was put right:
   the width without one (`NNotificationDetail`, from part 12).
 - The search field had the keyboard in the pictures: a window for a picture gives it to nobody now.
 - The texts of a question were half a point too low, as it starts at a share of the window's height: it stands on a
-  whole pixel now (`NDialogRoom`). Under a prompt's checkbox 1.5 points were missing (`NInlineRoom`).
+  whole pixel now (`NDialogRoom`). Under a prompt's checkbox 1.5 points were missing (`NInlineRoom`). Half a point is
+  left: the height of a prompt's buttons, the lower edge of Keyboard Shortcuts, a few rows of the repositories.
 - Reading the settings always ended with a save, which could fall into a drag: only what changed meanwhile is saved.
+
+**The macOS jobs A, L and P passed on commit `1524932f`** (run 51878672870; L in its second attempt, as the first got no
+runner). Later commits of this part change only files of this folder. The pictures of the seven new scenes of this part
+and the six of part 12 were looked at beside the current app's. What differs is what `missing` names, the half
+points above, and the width of the space before Katakana.
