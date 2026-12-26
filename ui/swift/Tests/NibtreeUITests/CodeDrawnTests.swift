@@ -32,7 +32,8 @@ extension NCodeEditorText {
     }
 }
 
-/// What is drawn in a long text, read from a picture: the editor's own numbers were right once while macOS drew nothing.
+/// What is drawn in a long text, read from a picture: the editor's own numbers were right once while macOS drew
+/// nothing.
 @Suite("Code drawn", .serialized)
 @MainActor
 struct CodeDrawnTests {

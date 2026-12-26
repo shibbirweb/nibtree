@@ -124,9 +124,15 @@ jobs:
           retention-days: 7
 
       # With optimization: the tests cut every sample at every place. They use nothing that needs a debug build.
-      - name: Tests
+      - name: Build
         working-directory: ui/swift
-        run: swift test -c release -Xswiftc -warnings-as-errors
+        run: swift build -c release --build-tests -Xswiftc -warnings-as-errors
+
+      # In a terminal every line is written at once, so the log of a test that never ends says which one it is.
+      - name: Tests
+        timeout-minutes: 5
+        working-directory: ui/swift
+        run: script -qec "swift test -c release -Xswiftc -warnings-as-errors" /dev/null
 
       - name: The committed ones are up to date
         if: ${{ !cancelled() }}

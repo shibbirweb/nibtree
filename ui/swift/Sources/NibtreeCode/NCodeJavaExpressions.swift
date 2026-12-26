@@ -62,7 +62,7 @@ extension NCodeJava {
                 take()
                 body()
                 return
-            case "@": annotations()
+            case "@" where peek(1).kind == .word: annotations()
             default:
                 take()
                 afterValue = false

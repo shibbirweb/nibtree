@@ -97,8 +97,8 @@ extension NCodeEditorText {
         return row(at: start).union(row(at: max(start, stop - 1)))
     }
 
-    /// Lays out everything up to a line. After a gap in the layout macOS only guesses where the rows are, and draws them
-    /// there.
+    /// Lays out everything up to a line. After a gap in the layout macOS only guesses where the rows are, and draws
+    /// them there.
     func layOut(through line: Int) {
         let line = min(max(0, line), starts.count - 1)
         let end = line + 1 < starts.count ? starts[line + 1] : storage.length
@@ -211,5 +211,21 @@ extension NCodeEditorText {
             setFrameSize(CGSize(width: room.width, height: max(frame.height, room.height)))
         }
         sizeToFit()
+    }
+}
+
+extension NCodeEditorStore {
+    /// The line that has the unit at `index`.
+    func line(at index: Int) -> Int {
+        var (low, high) = (0, starts.count - 1)
+        while low < high {
+            let middle = (low + high + 1) / 2
+            if starts[middle] <= index {
+                low = middle
+            } else {
+                high = middle - 1
+            }
+        }
+        return low
     }
 }

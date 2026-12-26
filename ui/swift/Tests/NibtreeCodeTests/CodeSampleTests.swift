@@ -50,7 +50,8 @@ struct CodeSampleTests {
             "//", "#", "--", "-", "?", ":", ": ", "::", "->", "=>", "=", "&", "|", "*", "@", "\\", "\n", "\n  ", " ",
             "a", "B", "class ", "function ", "func ", "type ", "struct ", "enum ", "case ", "template<", "operator",
             "new ", "if ", "return ", "1", "0x", "1e", ".", ",", ";", "R\"(", "<<<A\n", "é", "🌳", "---\n",
-            "- ", "|\n", "u8", "typedef ", "extends ", "import ", "for ", "switch ", "catch(", "~", "...", "<!--", "&amp;",
+            "- ", "|\n", "u8", "typedef ", "extends ", "import ", "for ", "switch ", "catch(", "~", "...",
+            "<!--", "&amp;",
         ]
         for _ in 0..<(400 / Self.step + 40) {
             let text = (0..<next(60)).map { _ in words[next(words.count)] }.joined()

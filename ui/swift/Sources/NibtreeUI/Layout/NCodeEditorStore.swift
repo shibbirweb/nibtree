@@ -99,20 +99,6 @@ final class NCodeEditorStore: NSObject {
         before.substring(with: NSRange(location: range.lowerBound, length: range.count))
     }
 
-    /// The line that has the unit at `index`.
-    func line(at index: Int) -> Int {
-        var (low, high) = (0, starts.count - 1)
-        while low < high {
-            let middle = (low + high + 1) / 2
-            if starts[middle] <= index {
-                low = middle
-            } else {
-                high = middle - 1
-            }
-        }
-        return low
-    }
-
     /// A view is about to change the text, by a key, an input method, a paste or a drop.
     func willChange(in view: NCodeEditorText) {
         endEdit()
