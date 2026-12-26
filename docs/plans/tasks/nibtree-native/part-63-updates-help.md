@@ -33,6 +33,9 @@ To be written just before this part starts.
 1. Set up the branch and write the check list for this part in its results file first (`ci.md`, "How a part goes").
 2. Port the versions, channels and the choice of a download, with a name of its own for the native app (part 69).
 3. Build the dialog, What's New and the settings section.
+   Also what part 61 left (D20): the settings sections "MCP server" and "Command line tool" and the dialog Help >
+   Available MCP Tools, from `McpSettings.svelte`, `CliSettings.svelte`, `McpToolsDialog.svelte`, `connect.ts` and
+   `toolStates.ts`, with their tests; `helpMcpTools` leaves `CommandId.waiting` then.
 4. Until a native release exists, the check says so and stays quiet.
 5. Finish as `ci.md` says: draft PR, Linux jobs, read the Swift code as the compiler would, ready, macOS jobs, results
    file, `features.md`.

@@ -8,7 +8,7 @@ Features begun or continued, not finished: `mcp` (until part 62).
 
 ## Read first
 
-- `README.md`, `ci.md` ("How a part goes", the jobs), `results/part-60.md`.
+- `README.md`, `ci.md` ("How a part goes", the jobs), `results/part-19.md`.
 - What it must do, in `docs/wiki/`: `usage/MCP-and-CLI.md`, `developer/How-MCP-and-CLI-Work.md`.
 - `src/lib/mcp/mcpStore.svelte.ts`, `connect.ts`, `toolStates.ts`, `McpToolsDialog.svelte`.
 - `src/lib/views/settings/McpSettings.svelte`, `CliSettings.svelte`.

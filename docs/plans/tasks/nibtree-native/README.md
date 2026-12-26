@@ -49,9 +49,10 @@ GM-216 was the first free ticket on 2026-12-25; ask `scripts/version.ts next-tic
 ## Rules for every part
 
 - Follow `CLAUDE.md`. Every file at most 120 columns and 300 lines: split it, tests too.
-- **Never build, test, lint or run on this laptop** (this overrides "before reporting done" in `CLAUDE.md`): no `swift`,
-  `cargo`, `bun run` or app. GitHub CI does it. Allowed: editing, git, gh, and `bun --bun prettier --write <file>` on
-  JSON, TypeScript and Svelte files the part wrote.
+- **Never build, test, lint or run on this laptop** (this overrides "before reporting done" in `CLAUDE.md`): GitHub CI
+  does it. One exception (D19): the native app, only through `/Users/shibbir/prefetch/git-merger/local-native`, one at a
+  time, and each round of work ends with its `clean`. Allowed too: editing, git, gh, and
+  `bun --bun prettier --write <file>` on JSON, TypeScript and Svelte files the part wrote.
 - Same look, words, keys and behavior as the current app. When the two must differ, write it in the results file.
 - Screens use only `ui/swift` components. No color, size, font or drawing in `native/App`. What is missing becomes a
   library component or prop first, with its story, test and scenario.
@@ -109,6 +110,8 @@ this order.
 | 17 | `part-17-file-view.md` | opus | Opening, editing and saving files |
 | 18 | `part-18-split-editor.md` | opus | Split editor and sleeping tabs |
 | 19 | `part-19-languages-one.md` | opus | Code colors: PHP, YAML, SQL, Go, Java, XML, C and C++ |
+| 61 | `part-61-mcp-server.md` | opus | MCP server and command line tool |
+| 62 | `part-62-mcp-ui-tools.md` | opus | MCP tools that act on the window |
 | 20 | `part-20-languages-two.md` | opus | Code colors: Kotlin, C#, Swift, Ruby, Shell, TOML, Dockerfile |
 | 21 | `part-21-code-editing.md` | opus | Editing code |
 | 22 | `part-22-code-appearance.md` | opus | How code looks |
@@ -150,8 +153,6 @@ this order.
 | 58 | `part-58-ai-agents.md` | opus | AI agents panel |
 | 59 | `part-59-ai-tasks-usage.md` | opus | AI tasks, usage and Keep Awake |
 | 60 | `part-60-github.md` | opus | GitHub |
-| 61 | `part-61-mcp-server.md` | opus | MCP server and command line tool |
-| 62 | `part-62-mcp-ui-tools.md` | opus | MCP tools that act on the window |
 | 63 | `part-63-updates-help.md` | opus | Updates, What's New and help |
 | 64 | `part-64-memory.md` | opus | **M7** Memory readout and log |
 | 65 | `part-65-speed.md` | opus | Speed |
@@ -182,6 +183,8 @@ this order.
 - [x] Part 17 Opening, editing and saving files
 - [x] Part 18 Split editor and sleeping tabs
 - [ ] Part 19 Code colors: PHP, YAML, SQL, Go, Java, XML, C and C++
+- [ ] Part 61 MCP server and command line tool
+- [ ] Part 62 MCP tools that act on the window
 - [ ] Part 20 Code colors: Kotlin, C#, Swift, Ruby, Shell, TOML, Dockerfile
 - [ ] Part 21 Editing code
 - [ ] Part 22 How code looks
@@ -223,8 +226,6 @@ this order.
 - [ ] Part 58 AI agents panel
 - [ ] Part 59 AI tasks, usage and Keep Awake
 - [ ] Part 60 GitHub
-- [ ] Part 61 MCP server and command line tool
-- [ ] Part 62 MCP tools that act on the window
 - [ ] Part 63 Updates, What's New and help
 - [ ] Part 64 Memory readout and log
 - [ ] Part 65 Speed
@@ -235,7 +236,7 @@ this order.
 
 ## Decisions
 
-The owner's: D3, D7, D9, D10, D17 and D18. The planner's, assumed until the owner answers: the rest.
+The owner's: D3, D7, D9, D10, D17 to D20. The planner's, assumed until the owner answers: the rest.
 
 - D1 (2026-12-25): the bridge is a small C interface over the `host` layer (`bridge.md`, choice A). Reason: all 228
   commands at once, proven by the browser version, the smallest change to shared code.
@@ -267,12 +268,20 @@ The owner's: D3, D7, D9, D10, D17 and D18. The planner's, assumed until the owne
 - D18 (2026-12-25): Linux and Windows checks gate a merge; no part waits for a macOS runner. The advisor reads the
   macOS run when it arrives, and the next part fixes a failure first. Replaces the second half of D6. Reason: the
   owner's "do not stop, CI will run when it gets a runner".
+- D19 (2026-12-27): the native app may be built and run on the laptop during development, through `local-native` only,
+  and cargo and Swift caches are cleared after each round. Test suites and lint stay on GitHub. Changes D7. Reason: the
+  owner's word; macOS runners take hours.
+- D20 (2026-12-27): parts 61 and 62 run right after part 19, without their settings screens, which part 63 brings.
+  Reason: the owner wants the app tested locally through its MCP server, all tools on; so from then on each part is
+  tried through it, in a home of its own with the demos, never the owner's repositories or settings.
+- D21 (2026-12-27): a part that changes the screen merges only after the advisor looked at its native pictures, from
+  the laptop or a macOS run. Changes D18 for those parts. Reason: part 18 merged unseen and left the editor blank.
 
 ## Handoff
 
 - Done: the plan (this folder) and its branch. Part 1 is merged.
 - Left: parts 2 to 69 in order; the owner's answers to Q4 to Q10 before the parts they name.
-- Decisions: D1 to D18.
+- Decisions: D1 to D21.
 - Files: this folder.
 - Open questions: for the owner, each with the planner's recommendation. Q1 and Q2 are answered in D17. Q3,
   the bridge, was not answered on its own: it goes on as recommended (D1), an assumption until the owner says otherwise.
