@@ -43,6 +43,8 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         case openWelcomePage(WelcomePage)
         /// A text in the welcome screen's search field.
         case searchProjects(String)
+        /// A click on a row of the Files panel, by its path in the demo.
+        case clickFile(String)
     }
 
     public let demo: Demo
@@ -112,6 +114,8 @@ extension PictureScene.Step: Decodable {
             self = .openWelcomePage(try values.decode(WelcomePage.self, forKey: .page))
         case "searchProjects":
             self = .searchProjects(try values.decode(String.self, forKey: .text))
+        case "clickFile":
+            self = .clickFile(try values.decode(String.self, forKey: .path))
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .action, in: values, debugDescription: "There is no step \"\(action)\"")

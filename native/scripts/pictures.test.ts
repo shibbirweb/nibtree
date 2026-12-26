@@ -34,6 +34,7 @@ describe("scenes", () => {
       { do: "pickRepository" },
       { do: "openWelcomePage", page: "learn" },
       { do: "searchProjects", text: "日本" },
+      { do: "clickFile", path: "apps/web" },
       { do: "notify", kind: "error", title: "Could not push", detail: "rejected", source: "web", minutesAgo: 2 },
       { do: "confirm", title: "Discard?", message: "Gone", confirmLabel: "Discard", danger: true },
       {

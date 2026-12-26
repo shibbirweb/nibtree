@@ -95,7 +95,11 @@ extension WorkspaceStore {
 
     private func workspaceChanged(_ event: WorkspaceChangedEvent) {
         let isOpen = folders.contains { $0.root == event.workspaceRoot }
-        guard isOpen, RefreshPlan.workspace(event).rescan else {
+        let plan = RefreshPlan.workspace(event)
+        if isOpen, plan.listing {
+            listingVersion += 1
+        }
+        guard isOpen, plan.rescan else {
             return
         }
         nextScan?.cancel()

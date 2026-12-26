@@ -115,6 +115,12 @@ export class WebSteps {
       case "searchProjects":
         await this.page.getByLabel("Search projects").fill(step.text);
         break;
+      case "clickFile": {
+        const row = this.page.locator(`[data-tree-id="${join(this.demoFolder, step.path)}"]`);
+        // On its arrow, or where a file would have one.
+        await row.click({ position: { x: 12, y: 12 } });
+        break;
+      }
     }
   }
 

@@ -122,6 +122,7 @@ final class Pictures: NSObject, NSApplicationDelegate {
             case .pickRepository: Task { await window.pickRepository() }
             case .openWelcomePage(let page): window.welcome.page = page
             case .searchProjects(let text): window.welcome.search(text)
+            case .clickFile(let path): try await clickFile(path, in: window)
             }
         }
         let picture = try await pictureAtRest(of: window, showing: scene.waitFor)
@@ -146,15 +147,25 @@ final class Pictures: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Clicks a row of the Files panel once the folder that holds it is read.
+    private func clickFile(_ path: String, in window: MainWindow) async throws {
+        try await SceneWait.untilDone(within: Self.limit) {
+            window.files.isReady(toClick: path) ? nil : "no row \"\(path)\" in the Files panel"
+        }
+        try window.files.click(path)
+        // The folder is asked for in a task of its own.
+        try await Task.sleep(for: .milliseconds(50))
+    }
+
     /// The picture once nothing loads, the text is there and two pictures in a row are the same.
     private func pictureAtRest(of window: MainWindow, showing text: String) async throws -> Data {
         var last: Data?
         try await SceneWait.untilDone(within: Self.limit, every: .milliseconds(300)) {
-            if let unfinished = window.store.unfinished {
+            if let unfinished = window.unfinished {
                 last = nil
                 return unfinished
             }
-            let words = window.wordsOverShell + window.changes.shownWords(
+            let words = window.wordsOverShell + window.files.shownWords + window.changes.shownWords(
                 in: window.store, openMenu: window.openMenu, showsShortcuts: window.isShortcutsOpen)
             guard words.contains(where: { $0.contains(text) }) else {
                 return "\"\(text)\" is not on the screen"

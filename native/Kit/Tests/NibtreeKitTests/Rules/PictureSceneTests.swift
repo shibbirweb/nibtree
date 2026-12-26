@@ -24,7 +24,8 @@ struct PictureSceneTests {
             {"do": "resize", "width": 960, "height": 600},
             {"do": "openFolders", "folders": ["apps", ""]}, {"do": "activate", "repository": "apps/api"},
             {"do": "openMenu", "menu": "repository"}, {"do": "openShortcuts"}, {"do": "pickRepository"},
-            {"do": "openWelcomePage", "page": "customize"}, {"do": "searchProjects", "text": "日本"}
+            {"do": "openWelcomePage", "page": "customize"}, {"do": "searchProjects", "text": "日本"},
+            {"do": "clickFile", "path": "apps/web"}
             """)
         #expect(
             scene.steps == [
@@ -34,6 +35,7 @@ struct PictureSceneTests {
                 .fold(.group(.unstaged, repository: "apps/api")), .resize(width: 960, height: 600),
                 .openFolders(["apps", ""]), .activate("apps/api"), .openMenu(.repository),
                 .openShortcuts, .pickRepository, .openWelcomePage(.customize), .searchProjects("日本"),
+                .clickFile("apps/web"),
             ])
         #expect(scene.demo.folderName == "messy demo")
         #expect(scene.folder?.isEmpty == true)

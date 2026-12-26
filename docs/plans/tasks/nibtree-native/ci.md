@@ -89,6 +89,8 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
 - `{"do": "pickRepository"}`: the status bar's list of repositories.
 - `{"do": "openWelcomePage", "page": "customize"}`: a page of the welcome screen, also `projects` and `learn`.
 - `{"do": "searchProjects", "text": "api"}`: a text in its search field.
+- `{"do": "clickFile", "path": "apps/web/src"}`: a click on a row of the Files panel, by its path in the demo. It must be
+  in view for the current app; a folder opens or closes. The scene's `layout` shows the panel.
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
 `webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a
