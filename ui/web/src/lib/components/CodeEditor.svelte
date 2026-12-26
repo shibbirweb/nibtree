@@ -12,8 +12,8 @@
     keymap,
     lineNumbers as lineNumberGutter,
   } from "@codemirror/view";
-  import { classHighlighter } from "@lezer/highlight";
   import { onDestroy, onMount } from "svelte";
+  import { codeHighlighters } from "../editor/highlighter";
   import { languageSupport, type CodeLanguage } from "../editor/languages";
   import { drawRoundedSelection } from "../editor/selection";
   import { editorTheme } from "../editor/theme";
@@ -63,7 +63,7 @@
           highlightActiveLine(),
           history(),
           keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
-          syntaxHighlighting(classHighlighter),
+          ...codeHighlighters.map((highlighter) => syntaxHighlighting(highlighter)),
           editorTheme,
           languagePart.of([]),
           readOnlyPart.of(EditorState.readOnly.of(readOnly)),

@@ -22,8 +22,8 @@ Ignore beside them, and a chunk's color runs through the numbers. Built on Merge
 - `chunks` (`MergeChunk[] ({ kind; left; result; right: [start, end) })`, required): Each change, with its line ranges.
 - `labels` (`{ left; result; right }`, default `{ left: "Yours", result: "Result", right: "Theirs" }`): Pane titles.
 - `fileName` (`string`, default `""`): Shown dim after the result's title.
-- `language` (`"plain" | "ts" | "js" | "svelte" | "html" | "css" | "json" | "md" | "python" | "rust"`, default
-  `"plain"`): Syntax colors.
+- `language` (`"plain" | "ts" | "js" | "svelte" | "html" | "css" | "json" | "md" | "python" | "rust" | "php" | "yaml" |
+  "sql" | "go" | "java" | "xml" | "cpp"`, default `"plain"`): Syntax colors.
 - `height` (`"fill" | "small" | "medium" | "large"`, default `"fill"`): Fill the parent, or 160, 240 or 360 px.
 - `label` (`string`, required): Accessible name.
 - `extensions` (`Extension[]`, default `[]`): More extensions for the result pane.

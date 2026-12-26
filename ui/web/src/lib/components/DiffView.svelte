@@ -7,8 +7,8 @@
   import { syntaxHighlighting } from "@codemirror/language";
   import { EditorState, type Extension } from "@codemirror/state";
   import { EditorView, lineNumbers } from "@codemirror/view";
-  import { classHighlighter } from "@lezer/highlight";
   import { onDestroy } from "svelte";
+  import { codeHighlighters } from "../editor/highlighter";
   import { languageSupport, type CodeLanguage } from "../editor/languages";
   import { alignedPaneGutters } from "../editor/alignedGutters";
   import { sideColors } from "../editor/diffColors";
@@ -57,7 +57,7 @@
     const target = host;
     const support = await languageSupport(language);
     const common = [
-      syntaxHighlighting(classHighlighter),
+      ...codeHighlighters.map((highlighter) => syntaxHighlighting(highlighter)),
       editorTheme,
       diffTheme,
       support,

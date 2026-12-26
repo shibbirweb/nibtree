@@ -1,4 +1,5 @@
 import AppKit
+import NibtreeCode
 import SwiftUI
 
 /// The props of an editor's last body that its view needs.

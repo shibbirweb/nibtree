@@ -1,4 +1,5 @@
 import AppKit
+import NibtreeCode
 import NibtreeTokens
 
 /// How the letters of a live code editor look.

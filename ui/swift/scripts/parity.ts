@@ -28,6 +28,7 @@ const BENCH_WARMUP = 2;
 const BENCH_RUNS = 7;
 /** Times a scenario whose Swift side lost is timed again, both sides, before it fails. */
 const BENCH_RECHECKS = 2;
+const codeLanguages = join(swiftRoot, "Sources/NibtreeCode/NCodeLanguage.swift");
 const THEMES = ["light", "dark"] as const;
 const flags = process.argv.slice(2);
 const checkMatch = !flags.includes("--speed");
@@ -45,7 +46,9 @@ function loadScenarios(): Scenario[] {
   }
   const harness = harnessSource(swiftRoot);
   for (const component of known) {
-    const source = readFileSync(join(swiftRoot, `Sources/NibtreeUI/Components/N${component}.swift`), "utf8");
+    const own = readFileSync(join(swiftRoot, `Sources/NibtreeUI/Components/N${component}.swift`), "utf8");
+    // The editor's languages stand in a target of their own, and still need a scenario each.
+    const source = component === "CodeEditor" ? own + readFileSync(codeLanguages, "utf8") : own;
     problems.push(...propProblems(component, swiftProps(source, component), all, harness));
     const states = componentDocs.find((doc) => doc.name === component)?.states ?? [];
     problems.push(...stateProblems(component, states, all));

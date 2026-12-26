@@ -1,3 +1,5 @@
+import NibtreeCode
+
 /// One change of a code editor's text: `range` (UTF-16) replaced by `text`, and what is selected after it.
 struct NCodeEdit: Equatable, Sendable {
     let range: Range<Int>
@@ -231,10 +233,11 @@ struct NCodeEdits {
     /// Cmd+/.
     func commented() -> NCodeEdit? {
         switch language {
-        case .ts, .js, .rust: lineComment("//")
-        case .python: lineComment("#")
+        case .ts, .js, .rust, .php, .go, .java, .cpp: lineComment("//")
+        case .python, .yaml: lineComment("#")
+        case .sql: lineComment("--")
         case .css: blockComment("/*", "*/")
-        case .html, .svelte, .md: blockComment("<!--", "-->")
+        case .html, .svelte, .md, .xml: blockComment("<!--", "-->")
         case .json, .plain: nil
         }
     }

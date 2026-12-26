@@ -1,4 +1,5 @@
 import AppKit
+import NibtreeCode
 import NibtreeTokens
 
 /// The text of a live code editor. macOS edits, selects and scrolls it; this draws the active line and the selection
@@ -24,11 +25,6 @@ final class NCodeEditorText: NSTextView {
 
     static let endless = CGSize(width: 10_000_000, height: 10_000_000)
 
-    static var nextWay = NCodeLayoutWay.placed
-    let way: NCodeLayoutWay
-    /// Every row is where its number says.
-    var isPlaced: Bool { way.isPlaced && !wraps }
-
     /// A text view made with a container does not hold its text.
     let store: NCodeEditorStore
     /// Takes the layout once the view is gone, as the store's text may stay for others.
@@ -51,16 +47,13 @@ final class NCodeEditorText: NSTextView {
     init(store: NCodeEditorStore = NCodeEditorStore()) {
         self.store = store
         let manager = NSLayoutManager()
-        let way = NCodeEditorText.nextWay
-        self.way = way
-        let most = CGFloat.greatestFiniteMagnitude
-        let container = NSTextContainer(
-            size: way == .free ? CGSize(width: most, height: most) : NCodeEditorText.endless)
-        setter = NCodeEditorSetter(
-            line: NCodeEditorLook.line, top: NCodeEditorLook.paddingY, way: way, store: store)
+        let container = NSTextContainer(size: NCodeEditorText.endless)
+        setter = NCodeEditorSetter(line: NCodeEditorLook.line, top: NCodeEditorLook.paddingY)
         store.storage.addLayoutManager(manager)
         manager.addTextContainer(container)
-        manager.allowsNonContiguousLayout = way.hasGaps
+        // Laying out a long text without gaps takes seconds. With them macOS guesses the places after a gap, so
+        // `layOut` leaves none above what is drawn or asked for.
+        manager.allowsNonContiguousLayout = true
         manager.delegate = setter
         container.lineFragmentPadding = 0
         super.init(frame: .zero, textContainer: container)
@@ -134,7 +127,6 @@ final class NCodeEditorText: NSTextView {
             guard wraps != oldValue, let textContainer else {
                 return
             }
-            setter.isWrapped = wraps
             isHorizontallyResizable = !wraps
             textContainer.widthTracksTextView = wraps
             if !wraps {
@@ -208,7 +200,7 @@ final class NCodeEditorText: NSTextView {
 
     /// The text is another one, by this view or by another.
     func changed() {
-        if isPlaced, let room {
+        if !wraps, let room {
             // Its height is known now: macOS may scroll to a new last line before the next layout.
             fill(room)
         }

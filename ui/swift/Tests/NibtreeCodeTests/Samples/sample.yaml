@@ -1,0 +1,50 @@
+%YAML 1.2
+---
+# A comment
+name: Build & test   # after a value
+"quoted key": "a \"text\"\n"
+'single': 'it''s'
+version: 1.5
+on:
+  push:
+    branches: [main, "release/*", 'x', a: 1]
+  pull_request: {types: [opened], draft: false, "k": v, alone}
+env: &defaults
+  EMPTY:
+  NULL: ~
+  URL: http://example.com:80/a#b
+jobs:
+  - name: One
+    <<: *defaults
+    run: |
+      echo "hello: world"
+        # not a comment
+      exit 1
+
+    if: ${{ a && b }}
+  - name: Two
+    run: >-
+      folded text
+      goes: on
+  -
+    - nested
+    - - deep
+      - "text"
+tag: !!str 12
+other: !<tag:yaml.org,2002:int> 3
+long: this goes on
+  in the next line: 
+? explicit key
+: its value
+? [a, b]
+: - c
+multi: "first
+  second"
+...
+---
+- &anchor value
+- *anchor
+- key with spaces : v
+- { broken: [1, 2 }
+- @bad
+after: "never ends

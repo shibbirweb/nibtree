@@ -1,6 +1,5 @@
+import NibtreeCode
 import Testing
-
-@testable import NibtreeUI
 
 /// The colors CodeMirror's parsers and `classHighlighter` give the languages only an editor has.
 @Suite("CodeLanguage")

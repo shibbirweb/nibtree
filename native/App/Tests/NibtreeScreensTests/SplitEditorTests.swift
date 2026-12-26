@@ -90,6 +90,9 @@ struct SplitEditorTests {
         window.commands.run(.windowSplitRight)
         let (left, right) = (try await pane("a.txt", 0, window), try await pane("a.txt", 1, window))
         #expect(left !== right && left.document === right.document)
+        // Part 18's were as wide as they should be and had no height.
+        let heights = textViews(in: window.contentView).compactMap { $0.enclosingScrollView?.frame.height }
+        #expect(heights.count == 2 && heights.allSatisfy { $0 > 100 })
         right.show(top: 200)
         right.selection = left.document.place(line: 210, column: 0)..<left.document.place(line: 210, column: 4)
         left.selection = 0..<0

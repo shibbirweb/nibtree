@@ -29,6 +29,7 @@ extension NCodeEditorText {
 
     /// Without font smoothing, like the resting canvas and the web.
     override func draw(_ dirtyRect: NSRect) {
+        layOut(downTo: dirtyRect.maxY)
         NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
         super.draw(dirtyRect)
     }
@@ -66,8 +67,8 @@ extension NCodeEditorText {
 
     /// The row that has the character at `index`, in the view.
     private func row(at index: Int) -> CGRect {
-        if isPlaced {
-            return placedRow(line(at: index))
+        if !wraps {
+            return lineBox(line(at: index))
         }
         guard let layoutManager else {
             return .zero
@@ -77,18 +78,14 @@ extension NCodeEditorText {
             .offsetBy(dx: textContainerOrigin.x, dy: textContainerOrigin.y)
     }
 
-    /// The row of a line that does not wrap: they are all as tall.
-    private func placedRow(_ line: Int) -> CGRect {
-        let height = NCodeEditorLook.line.height
-        return CGRect(
-            x: textContainerOrigin.x, y: textContainerOrigin.y + CGFloat(line) * height, width: Self.endless.width,
-            height: height)
-    }
-
     /// All rows of a line.
     func lineBox(_ line: Int) -> CGRect {
-        if isPlaced {
-            return placedRow(line)
+        if !wraps {
+            // Rows are all as tall, so this needs no layout.
+            let height = NCodeEditorLook.line.height
+            return CGRect(
+                x: textContainerOrigin.x, y: textContainerOrigin.y + CGFloat(line) * height,
+                width: Self.endless.width, height: height)
         }
         let start = starts[line]
         if start >= storage.length {
@@ -100,12 +97,29 @@ extension NCodeEditorText {
         return row(at: start).union(row(at: max(start, stop - 1)))
     }
 
+    /// Lays out everything up to a line. After a gap in the layout macOS only guesses where the rows are, and draws them
+    /// there.
     func layOut(through line: Int) {
-        if isPlaced {
-            return
-        }
+        let line = min(max(0, line), starts.count - 1)
         let end = line + 1 < starts.count ? starts[line + 1] : storage.length
         layoutManager?.ensureLayout(forCharacterRange: NSRange(location: 0, length: end))
+    }
+
+    /// Lays out everything down to a height in the view.
+    func layOut(downTo bottom: CGFloat) {
+        guard wraps else {
+            layOut(through: Int(((bottom - textContainerOrigin.y) / NCodeEditorLook.line.height).rounded(.up)))
+            return
+        }
+        if let layoutManager, let textContainer {
+            let room = CGRect(x: 0, y: 0, width: Self.endless.width, height: max(1, bottom - textContainerOrigin.y))
+            layoutManager.ensureLayout(forBoundingRect: room, in: textContainer)
+        }
+    }
+
+    override func scrollRangeToVisible(_ range: NSRange) {
+        layOut(through: line(at: min(NSMaxRange(range), storage.length)))
+        super.scrollRangeToVisible(range)
     }
 
     /// The lines between two heights, with their numbers.
@@ -115,10 +129,11 @@ extension NCodeEditorText {
         }
         let origin = textContainerOrigin
         let firstLine: Int
-        if isPlaced {
+        if !wraps {
             let above = (top - origin.y) / NCodeEditorLook.line.height
             firstLine = min(max(0, Int(above.rounded(.down))), starts.count - 1)
         } else {
+            layOut(downTo: bottom)
             let room = CGRect(x: 0, y: top - origin.y, width: Self.endless.width, height: max(1, bottom - top))
             let glyphs = layoutManager.glyphRange(forBoundingRect: room, in: textContainer)
             let first = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil).location
@@ -191,7 +206,7 @@ extension NCodeEditorText {
         let lines = wraps ? 0 : CGFloat(lineCount) * NCodeEditorLook.line.height + 2 * NCodeEditorLook.paddingY
         minSize = CGSize(width: wraps ? 0 : room.width, height: max(room.height, lines))
         // With gaps in the layout macOS guesses the height, which is known here.
-        maxSize = CGSize(width: Self.endless.width, height: isPlaced ? minSize.height : Self.endless.height)
+        maxSize = CGSize(width: Self.endless.width, height: wraps ? Self.endless.height : minSize.height)
         if wraps, frame.width != room.width {
             setFrameSize(CGSize(width: room.width, height: max(frame.height, room.height)))
         }

@@ -1,5 +1,6 @@
 import AppKit
 import CoreText
+import NibtreeCode
 import NibtreeTokens
 import SwiftUI
 
@@ -263,6 +264,8 @@ extension NCodeInk.Tone {
         case .property: .tokProperty
         case .meta: .tokMeta
         case .invalid: .tokInvalid
+        case .tag: .tokTag
+        case .attribute: .tokAttr
         }
     }
 }

@@ -1,6 +1,8 @@
 import { prop, type ComponentDoc } from "./types";
 
-const LANGUAGE = '"plain" | "ts" | "js" | "svelte" | "html" | "css" | "json" | "md" | "python" | "rust"';
+const LANGUAGE =
+  '"plain" | "ts" | "js" | "svelte" | "html" | "css" | "json" | "md" | "python" | "rust" | ' +
+  '"php" | "yaml" | "sql" | "go" | "java" | "xml" | "cpp"';
 const VIEW_HEIGHT = '"fill" | "small" | "medium" | "large"';
 const EXTENSIONS = "Extension[]";
 

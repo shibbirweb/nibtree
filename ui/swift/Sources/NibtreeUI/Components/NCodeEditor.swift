@@ -1,10 +1,6 @@
 import AppKit
+import NibtreeCode
 import SwiftUI
-
-/// The languages an editor colors: the web's `CodeLanguage`. Svelte is read as HTML, as on the web.
-public enum NCodeLanguage: String, CaseIterable, Sendable {
-    case plain, ts, js, svelte, html, css, json, md, python, rust
-}
 
 /// What an app adds to a code editor, such as blame, find or change markers: the Swift side of a CodeMirror extension.
 /// `onready` gets the editor's text view once it is on screen. The function it may return runs when the editor goes.

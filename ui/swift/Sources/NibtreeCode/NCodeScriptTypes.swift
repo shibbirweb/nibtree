@@ -54,7 +54,7 @@ extension NCodeScript {
         case .number, .string: take()
         case .template: template(types: true)
         case .word: return typeWord(token.text)
-        case .regexp, .privateName, .end: break
+        case .regexp, .privateName, .variable, .end: break
         case .sign:
             switch token.text {
             case "(":
@@ -231,7 +231,7 @@ extension NCodeScript {
         case .template: return true
         case .sign: return !["[", "-", "+", "!", "~", "<", ">", "++", "--", "=>"].contains(next.text)
         case .word: return next.afterNewline || next.text == "implements"
-        case .number, .string, .regexp, .privateName, .end: return false
+        case .number, .string, .regexp, .privateName, .variable, .end: return false
         }
     }
 

@@ -166,7 +166,7 @@ struct NCodeStyles {
                 if unit.isDigit {
                     number()
                 } else if isName(unit) {
-                    take(to: nameEnd(spot), keyframes ? .keyword : .type)
+                    take(to: nameEnd(spot), keyframes ? .keyword : .tag)
                 } else {
                     spot += 1
                 }
@@ -183,7 +183,7 @@ struct NCodeStyles {
             if unit == UInt16(ascii: "\"") || unit == UInt16(ascii: "'") {
                 take(to: sheet.quoteEnd(from: spot, to: stop, escapes: true), .string)
             } else if isName(unit) {
-                take(to: nameEnd(spot), named ? .constant : .property)
+                take(to: nameEnd(spot), named ? .constant : .attribute)
                 named = true
             } else {
                 take(to: spot + 1, unit.isSpace ? .plain : .symbol)

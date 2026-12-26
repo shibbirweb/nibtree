@@ -1,0 +1,19 @@
+@charset "utf-8";
+@import url(base.css) screen;
+:root { --accent: #ff8800; --size: 4px }
+/* The title */
+.title:hover, h1 > em, #app::before, a[href^="http"], * + p ~ div {
+  color: var(--accent) !important;
+  margin: 0 auto -4.5em;
+  background: url("a.png") no-repeat, linear-gradient(to right, red 10%, #fff);
+  width: calc(100% - 2 * var(--size));
+}
+@media screen and (min-width: 600px) and (max-width: 900px) {
+  li:nth-child(2n + 1):not(.last) { display: none }
+}
+@keyframes spin { from { opacity: 0 } 50% { opacity: .5 } to { opacity: 1 } }
+@font-face { font-family: "Inter", sans-serif; }
+@supports (display: grid) { .a.b { content: "\201C" } }
+.broken { color red; width: }
+.never { content: "ends
+/* never ends

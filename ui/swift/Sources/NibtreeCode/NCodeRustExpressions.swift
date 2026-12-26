@@ -3,6 +3,10 @@ extension NCodeRust {
     /// One expression, up to what ends it: a comma, a semicolon, a closing bracket or `=>`. `isHead`: a `{` ends it
     /// too, since it starts the block of an `if` or a `match`.
     mutating func expression(isHead: Bool = false) {
+        deeper { $0.readExpression(isHead: isHead) }
+    }
+
+    private mutating func readExpression(isHead: Bool) {
         var afterValue = false
         while !isDone {
             let unit = sheet.unit(spot)

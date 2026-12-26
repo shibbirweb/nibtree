@@ -43,6 +43,10 @@ A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <r
   right before a Mac is needed. Runner: Linux. Runs: scenes, scripts, `src` or `ui/web` changed, on drafts too.
 - **L**, Swift UI library: build, tests, stories, and the match of the components touched. Runner: macOS. Runs: Ready,
   and `ui/swift` changed.
+- **H**, Code colors: writes what the current app colors in the samples of `ui/swift` (`bun run ui:swift:inks`), tests
+  the target `NibtreeCode` against it, and fails when the committed `*.inks.json` are old. They are in the artifact
+  `code-inks`, so nobody has to run the script on the laptop. Runner: Linux. Runs: `ui/swift` or a folder
+  `lib/editor` of the current app changed, on drafts too (made in part 19).
 - **R**, Rust: tests and clippy. Runner: Linux, Windows. Runs: `src-tauri` changed, on drafts too.
 - **RM**, Rust: tests and clippy. Runner: macOS. Runs: Ready, and `src-tauri` changed (made in part 2).
 - **P**, Screen pictures of both apps side by side: the page `index.html` in the artifact `native-screen-pictures`, and

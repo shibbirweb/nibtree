@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 log="$(mktemp)"
 started="$(mktemp)"
 (
-  sleep 900
+  sleep 360
   for pid in $(pgrep -f swiftpm-testing); do
     sample "$pid" 3 -mayDie | head -n 250
     kill -9 "$pid"

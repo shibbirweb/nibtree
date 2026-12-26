@@ -1,0 +1,131 @@
+[
+  {
+    "id": "code-editor-java",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "Order.java",
+            "value": [
+              "package org.nibtree.orders;",
+              "",
+              "import java.util.List;",
+              "/** An order. */",
+              "@Entity(name = \"orders\")",
+              "public final class Order<T extends Comparable<T>> extends Base implements Store<T>, Runnable {",
+              "    private static final int LIMIT = 0x1F;",
+              "    @Override",
+              "    public <R> List<R> map(Function<? super T, ? extends R> make, String... names) {",
+              "        List<R> out = new ArrayList<R>(items.size());",
+              "        for (T item : items.values()) {",
+              "            if (item == null || !item.isDone() && count >= 'x') {",
+              "                continue;",
+              "            }",
+              "            out.add(make.apply(item));",
+              "        }",
+              "        for (int i = 0; i < 10; i++) {",
+              "            sizes[i] += (int) total * -1;",
+              "        }",
+              "        return out;",
+              "    }",
+              "",
+              "}",
+              "class Broken {",
+              "    void a( {"
+            ],
+            "language": "java"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-xml",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "pom.xml",
+            "value": [
+              "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+              "<!DOCTYPE note SYSTEM \"note.dtd\">",
+              "<!-- A comment with <tags> &amp; more -->",
+              "<project xmlns=\"http://maven.apache.org/POM/4.0.0\" xmlns:xsi='http://www.w3.org/2001'>",
+              "  <name>Fish &amp; chips &#38; peas &#x26; & more</name>",
+              "  <empty attribute=\"a &lt; b\" other = \"two\"/>",
+              "  <script><![CDATA[ if (a < b && c) { } ]]></script>",
+              "  <a:b c:d=\"1\">Grüße, 日本</a:b>",
+              "  <list>",
+              "    <item id=\"1\">one</item>",
+              "    <item id=\"2\">two</items>",
+              "    <item id=\"3\">three",
+              "  </list>",
+              "  <br></ br>",
+              "</project>"
+            ],
+            "language": "xml"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-cpp",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "order.cpp",
+            "value": [
+              "// Orders",
+              "#include <vector>",
+              "#define LIMIT 10",
+              "template <typename T, int N = 4>",
+              "class Order : public Base, private Other<T> {",
+              " public:",
+              "  Order(int count, const std::string &name = \"x\") : count_(count), name_{name} {}",
+              "  explicit Order(double total);",
+              "  virtual ~Order() = default;",
+              "  Order(const Order &) = delete;",
+              "",
+              "  int count() const noexcept { return count_; }",
+              "  bool operator==(const Order &other) const;",
+              "  static T *make(T value, unsigned long size);",
+              "  virtual void draw() = 0;",
+              "",
+              " private:",
+              "  int count_ = 0;",
+              "  std::vector<T> items_;",
+              "  const char *label = u8\"it\\\"s\\n\";",
+              "  void (*handler)(int);",
+              "};",
+              "void broken( {"
+            ],
+            "language": "cpp"
+          }
+        }
+      ]
+    }
+  }
+]

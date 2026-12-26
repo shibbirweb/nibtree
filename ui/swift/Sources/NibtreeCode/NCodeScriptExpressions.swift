@@ -19,7 +19,7 @@ extension NCodeScript {
         switch token.kind {
         case .number, .string, .regexp: take()
         case .template: template()
-        case .privateName: take(.property)
+        case .privateName, .variable: take(.property)
         case .word: return word(token.text)
         case .end: return .stop
         case .sign: return sign(token.text, inCondition: inCondition)

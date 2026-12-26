@@ -1,3 +1,5 @@
+import NibtreeCode
+
 /// A grammar for the code blocks of a Markdown preview, as ui/web's `loadParser` returns one. The library's own are in
 /// `known(_:)`; they are built in, so nothing loads and a first drawing is already highlighted.
 public struct NCodeParser: Sendable {
@@ -33,9 +35,7 @@ public struct NCodeParser: Sendable {
         case .language(let language):
             return NCodeHighlight.inks(code, language: language)
         case .styles:
-            let sheet = NCodeSheet(code)
-            NCodeStyles.paint(sheet, 0..<sheet.text.count)
-            return sheet.inks
+            return NCodeHighlight.inks(code, of: .css)
         }
     }
 
@@ -76,6 +76,8 @@ extension NCodeInk {
             case .property: ["tok-propertyName"]
             case .meta: ["tok-meta"]
             case .invalid: ["tok-invalid"]
+            case .tag: ["tok-typeName", "tok-tagName"]
+            case .attribute: ["tok-propertyName", "tok-attributeName"]
             }
         if bold {
             names.append("tok-strong")

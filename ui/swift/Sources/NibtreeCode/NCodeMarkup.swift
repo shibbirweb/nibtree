@@ -88,9 +88,9 @@ struct NCodeMarkup {
         let name = sheet.string(spot..<stop).lowercased()
         if let index = open.lastIndex(of: name) {
             open.removeSubrange(index...)
-            take(to: stop, .type)
+            take(to: stop, .tag)
         } else {
-            take(to: stop, matching ? .invalid : .type)
+            take(to: stop, matching ? .invalid : .tag)
         }
         spot = min(end, sheet.skip(from: spot, to: end) { $0 != UInt16(ascii: ">") && $0 != UInt16(ascii: "<") })
     }
@@ -99,7 +99,7 @@ struct NCodeMarkup {
         spot += 1
         let stop = sheet.skip(from: spot, to: end, while: Self.isName)
         let name = sheet.string(spot..<stop).lowercased()
-        take(to: stop, .type)
+        take(to: stop, .tag)
         let attributes = attributes()
         if !Self.alone.contains(name) {
             open.append(name)
@@ -127,7 +127,7 @@ struct NCodeMarkup {
                 continue
             }
             let name = sheet.string(spot..<nameStop)
-            take(to: nameStop, .property)
+            take(to: nameStop, .attribute)
             let sign = sheet.skip(from: spot, to: end) { $0.isSpace }
             guard sign < end, sheet.unit(sign) == UInt16(ascii: "=") else {
                 continue

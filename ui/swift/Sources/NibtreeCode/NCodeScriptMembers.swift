@@ -26,7 +26,7 @@ extension NCodeScript {
         switch peek(1).kind {
         case .word, .string, .number, .privateName: true
         case .sign: isNext("[", 1) || isNext("*", 1)
-        case .template, .regexp, .end: false
+        case .template, .regexp, .variable, .end: false
         }
     }
 
@@ -52,7 +52,7 @@ extension NCodeScript {
             } else {
                 return false
             }
-        case .template, .regexp, .end: return false
+        case .template, .regexp, .variable, .end: return false
         }
         return true
     }

@@ -1,3 +1,4 @@
+import NibtreeCode
 import SwiftUI
 
 /// Side by side, side by side line for line, or in one column.

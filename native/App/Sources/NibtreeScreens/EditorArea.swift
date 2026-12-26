@@ -40,11 +40,7 @@ struct EditorArea: View {
                 handle(line)
             }
         }
-        .onGeometryChange(for: CGSize.self) { proxy in
-            proxy.size
-        } action: { next in
-            size = next
-        }
+        .nibtreeMeasured { size = $0 }
     }
 
     private func focus(_ cellId: String) {

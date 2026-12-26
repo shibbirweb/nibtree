@@ -172,6 +172,7 @@ ui/
 │   └── COMPONENTS.md       the generated index for AI agents (docs/components/<Name>.md per component)
 ├── swift/                  the SwiftUI twin of ui/web: `bun run ui:swift` opens its showcase
 │   ├── Sources/NibtreeUI/  one N<Name> view per ui/web component, plus the theme palette and presets
+│   ├── Sources/NibtreeCode/ the colors of code, language by language, tested on Linux too
 │   ├── Sources/NibtreeTokens/ the design tokens as Swift, written by `bun run ui:tokens`
 │   ├── Sources/NibtreeShowcase/ the showcase app and `--render` (every story to PNG)
 │   └── Tests/              Swift Testing tests (`bun run ui:swift:test`)

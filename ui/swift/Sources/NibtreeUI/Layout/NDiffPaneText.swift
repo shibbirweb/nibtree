@@ -1,4 +1,5 @@
 import AppKit
+import NibtreeCode
 import NibtreeTokens
 
 /// The text of a live diff pane: macOS selects, copies and scrolls it. The colors behind the changed lines come from

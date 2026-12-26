@@ -1,18 +1,3 @@
-/// One word, literal or sign of a script.
-struct NCodeToken: Sendable {
-    enum Kind: Sendable {
-        case word, number, string, template, regexp, sign, privateName, end
-    }
-
-    let kind: Kind
-    /// Words and signs only: the parser compares them.
-    let text: String
-    let range: Range<Int>
-    let afterNewline: Bool
-
-    static let end = NCodeToken(kind: .end, text: "", range: 0..<0, afterNewline: true)
-}
-
 /// Cuts JavaScript or TypeScript into tokens. Literals and comments get their ink here, since they need no context.
 struct NCodeScriptLexer {
     private static let long: Set<String> = [
@@ -125,7 +110,7 @@ struct NCodeScriptLexer {
         switch last.kind {
         case .word: return Self.beforeOperand.contains(last.text)
         case .sign: return ![")", "]", "}", "++", "--"].contains(last.text)
-        case .number, .string, .template, .regexp, .privateName, .end: return false
+        case .number, .string, .template, .regexp, .privateName, .variable, .end: return false
         }
     }
 

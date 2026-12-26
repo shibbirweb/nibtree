@@ -70,7 +70,13 @@ struct IndentStyleTests {
             #expect(FileLanguage.name(of: path) == name, "\(path)")
         }
         #expect(FileLanguage.grammar(of: "/w/a.vue") == .html)
-        #expect(FileLanguage.grammar(of: "/w/a.go") == nil)
+        let grammars: [(String, FileLanguage.Grammar?)] = [
+            ("a.php", .php), ("a.YML", .yaml), ("a.yaml", .yaml), ("a.sql", .sql), ("a.go", .go), ("A.java", .java),
+            ("a.svg", .xml), ("Info.plist", .xml), ("a.h", .cpp), ("a.c", .cpp), ("a.hpp", .cpp), ("a.bat", nil),
+        ]
+        for (name, grammar) in grammars {
+            #expect(FileLanguage.grammar(of: "/w/" + name) == grammar, "\(name)")
+        }
         #expect(FileLanguage.isMarkdown("/w/README.MD") && !FileLanguage.isMarkdown("/w/.md"))
         #expect(FileLanguage.isMedia("/w/a.PNG") && !FileLanguage.isMedia("/w/a.svg"))
     }

@@ -1,5 +1,30 @@
 /// Rust's types, patterns and paths.
 extension NCodeRust {
+    /// Runs `read` one level deeper. Odd code may go deeper than the stack: from a hundred on this steps over a bracket
+    /// with all that is in it, or over one token.
+    mutating func deeper(_ read: (inout NCodeRust) -> Void) {
+        depth += 1
+        defer { depth -= 1 }
+        if depth <= 100 {
+            read(&self)
+            return
+        }
+        settle()
+        let unit = sheet.unit(spot)
+        if spot >= end || ")]}".utf16.contains(unit) {
+            return
+        }
+        if "([{".utf16.contains(unit) {
+            tokens()
+        } else if !literal() {
+            if wordEnd() > spot {
+                word(.plain)
+            } else {
+                sign()
+            }
+        }
+    }
+
     /// `<'a, T: Clone>`, when it is next.
     mutating func generics() {
         guard at("<") else {
@@ -29,6 +54,10 @@ extension NCodeRust {
 
     /// One type, with its `+` bounds. `isCast`: a sign after it is the expression's.
     mutating func typed(isCast: Bool = false) {
+        deeper { $0.readType(isCast: isCast) }
+    }
+
+    private mutating func readType(isCast: Bool) {
         var hasName = false
         while !isDone {
             let unit = sheet.unit(spot)
@@ -100,6 +129,10 @@ extension NCodeRust {
 
     /// A pattern, up to what ends it. `isClosure`: a `|` closes the closure's parameters.
     mutating func pattern(isClosure: Bool = false) {
+        deeper { $0.readPattern(isClosure: isClosure) }
+    }
+
+    private mutating func readPattern(isClosure: Bool) {
         while !isDone {
             let unit = sheet.unit(spot)
             if let name = peek() {

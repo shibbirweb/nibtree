@@ -18,6 +18,8 @@ struct NCodeRust {
     let sheet: NCodeSheet
     let end: Int
     var spot: Int
+    /// How many expressions, types and patterns are being read, one in the other.
+    var depth = 0
 
     static func paint(_ sheet: NCodeSheet, _ range: Range<Int>) {
         var rust = NCodeRust(sheet: sheet, end: range.upperBound, spot: range.lowerBound)

@@ -7,8 +7,8 @@
   import { syntaxHighlighting } from "@codemirror/language";
   import { EditorState } from "@codemirror/state";
   import { EditorView, lineNumbers } from "@codemirror/view";
-  import { classHighlighter } from "@lezer/highlight";
   import { onDestroy } from "svelte";
+  import { codeHighlighters } from "../editor/highlighter";
   import { presetVar, type CodeHeight } from "../logic/presets";
 
   interface Props {
@@ -54,7 +54,7 @@
           EditorState.readOnly.of(true),
           EditorView.editable.of(false),
           languageSupport(),
-          syntaxHighlighting(classHighlighter),
+          ...codeHighlighters.map((highlighter) => syntaxHighlighting(highlighter)),
         ],
       }),
     });

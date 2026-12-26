@@ -1,3 +1,4 @@
+import NibtreeCode
 import SwiftUI
 
 /// A 3-way merge: your version, the editable result and theirs, side by side. The Swift side of ui/web `MergeView`
