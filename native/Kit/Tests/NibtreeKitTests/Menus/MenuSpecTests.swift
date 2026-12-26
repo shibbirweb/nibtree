@@ -61,6 +61,7 @@ struct WaitingCommandsTests {
             .helpShortcuts, .helpReleaseNotes, .helpStar, .helpReportBug, .helpRequestFeature, .viewNotifications,
             .viewDoNotDisturb, .viewFilesPanel, .viewFileIconsOff, .viewFileIconsMinimal, .viewFileIconsMaterial,
             .fileCloseTab, .fileReopenClosedTab, .windowNextTab, .windowPreviousTab, .windowPinTab,
+            .fileNewFile, .fileSave, .fileSaveAll, .fileRevert,
         ]
         let waiting = Set(CommandId.waiting.keys)
         #expect(waiting.isDisjoint(with: working))

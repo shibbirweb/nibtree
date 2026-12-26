@@ -22,7 +22,9 @@ struct UntitledTabsTests {
         #expect(UntitledTab.title(of: "a\t\tb") == "a b")
         let long = UntitledTab.title(of: String(repeating: "x", count: 100))
         #expect(long.count == 32 && long.hasSuffix("..."))
-        #expect(UntitledTab.title(of: String(repeating: "👩‍👩‍👧", count: 20)).hasSuffix("👧..."))
+        // Whole characters, of 8 units each.
+        let family = "👩‍👩‍👧"
+        #expect(UntitledTab.title(of: String(repeating: family, count: 20)) == "\(family)\(family)\(family)...")
     }
 
     @Test("the name a save offers is safe, has an ending and is not hidden")
