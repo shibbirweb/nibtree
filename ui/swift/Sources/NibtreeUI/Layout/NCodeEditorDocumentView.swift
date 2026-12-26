@@ -13,6 +13,9 @@ struct NCodeDocumentMount: NSViewRepresentable {
     }
 
     func updateNSView(_ host: NCodeDocumentHost, context: Context) {
+        guard !pane.isClosed else {
+            return
+        }
         host.hold(pane)
         pane.view.show(props, palette: context.environment.nibtreePalette)
     }
@@ -35,7 +38,7 @@ final class NCodeDocumentHost: NSView {
 
     func hold(_ pane: NCodePane) {
         let next = pane.view
-        // A closed one may still be asked for by a view that goes too.
+        // A closed one may still be asked for by an editor that goes too.
         guard !pane.isClosed, next.superview !== self else {
             return
         }
