@@ -36,6 +36,25 @@ extension StorePlayer {
             truncated: found.count > 5000, error: nil)
     }
 
+    /// Whether files are among the entries of their folders, as the core says it: no for one outside the workspace, and
+    /// for all past the most it looks at.
+    func answerExisting(_ call: CoreCall) {
+        guard !cannotLook else {
+            core.fail(call, #"{"kind":"io","message":"No answer"}"#)
+            return
+        }
+        let arguments = try? CoreJSON.decode(JSONValue.self, from: call.arguments)
+        let roots = arguments?["workspaceRoots"]?.texts ?? []
+        let paths = arguments?["filePaths"]?.texts ?? []
+        answer(
+            call,
+            paths.enumerated().map { index, path in
+                let (name, folder) = FilePath.split(path)
+                return index < 64 && roots.contains { WorkspacePaths.isInside($0, path) }
+                    && (entries[folder]?.contains { !$0.isDir && WorkspacePaths.isSame($0.name, name) } ?? false)
+            })
+    }
+
     /// Entries were created or deleted in a workspace folder.
     func entriesChanged(_ folderRoot: String) throws {
         let event = WorkspaceChangedEvent(

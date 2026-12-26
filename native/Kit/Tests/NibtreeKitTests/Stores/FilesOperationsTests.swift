@@ -61,7 +61,7 @@ struct FilesOperationsTests {
         let panel = try await OpenFiles()
         defer { panel.player.stop() }
         await panel.files.run(.cut, on: panel.entries("/w/src/lib/a.ts"))
-        panel.files.follow(openedFile: "/w/src/lib/a.ts")
+        panel.tabs.openFile("/w/src/lib/a.ts", pin: true)
         async let renamed: Void = panel.files.run(.rename, on: panel.entries("/w/src"))
         guard case .prompt(let prompt)? = await panel.question()?.kind else {
             Issue.record("No question")
@@ -180,7 +180,7 @@ struct FilesOperationsTests {
     func trash() async throws {
         let panel = try await OpenFiles()
         defer { panel.player.stop() }
-        panel.files.follow(openedFile: "/w/src/lib/a.ts")
+        panel.tabs.openFile("/w/src/lib/a.ts", pin: true)
         await panel.files.run(.copy, on: panel.entries("/w/src/lib/a.ts", "/w/README.md"))
         async let trashed: Void = panel.files.run(.trash, on: panel.entries("/w/src/lib", "/w/src/lib/a.ts"))
         let asked = await panel.answer("")

@@ -3,15 +3,17 @@ import NibtreeKit
 import NibtreeUI
 
 extension MainWindow {
-    /// Opens a file in the editor, with `pin` in a tab that stays. The one door for it: tabs come with part 16 and the
-    /// file's text with part 17, so for now the window only knows which file it is.
+    /// Opens a file in the editor, with `pin` in a tab that stays. The one door for it.
     public func openFile(_ path: String, pin: Bool = false) {
-        files.follow(openedFile: path)
+        tabs.openFile(path, pin: pin)
     }
 
-    /// Gives the Files panel what it needs of the window.
-    func followFiles() {
-        files.openFile = { [weak self] path, pin in self?.openFile(path, pin: pin) }
+    /// Gives the tabs and the Files panel what they need of the window.
+    func connectFiles() {
+        tabs.dialogs = dialogs
+        tabs.copyText = { SystemActions.copy($0) }
+        tabs.settingsRead = { [weak self] in await self?.readSettings().value }
+        tabs.serve(files)
         files.host.dialogs = dialogs
         files.host.asksBeforeMoving = { [weak settings] in
             settings?.preferences[Preferences.confirmDragAndDrop] ?? true
@@ -21,7 +23,7 @@ extension MainWindow {
 
     /// What a picture still waits for, in words, or nil.
     public var unfinished: String? {
-        store.unfinished ?? files.unfinished ?? FileIcons.store.unfinished
+        store.unfinished ?? tabs.unfinished ?? files.unfinished ?? FileIcons.store.unfinished
     }
 
     // MARK: Scenes

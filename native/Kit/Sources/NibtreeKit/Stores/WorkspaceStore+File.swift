@@ -59,7 +59,7 @@ extension WorkspaceStore {
         if let active, let workspace {
             rememberRepository(workspace.id, active)
         }
-        didChangeFolders(.changed)
+        foldersChanged(.changed)
         if current.folders.map(\.root) != saved.folders.map(\.root) {
             // A folder came or went while it was written.
             await writeLinkedFile()

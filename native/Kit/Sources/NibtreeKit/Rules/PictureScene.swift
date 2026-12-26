@@ -53,6 +53,7 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         case chooseItem(String)
         /// A text in the question that is open, in place of what it holds.
         case typeText(String)
+        case openFiles(SceneFiles)
     }
 
     public let demo: Demo
@@ -132,6 +133,8 @@ extension PictureScene.Step: Decodable {
                 y: try values.decode(Int.self, forKey: .y))
         case "chooseItem":
             self = .chooseItem(try values.decode(String.self, forKey: .label))
+        case "openFiles":
+            self = .openFiles(try SceneFiles(from: decoder))
         case "typeText":
             self = .typeText(try values.decode(String.self, forKey: .text))
         default:

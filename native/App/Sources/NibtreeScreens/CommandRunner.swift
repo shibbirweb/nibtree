@@ -6,8 +6,6 @@ import NibtreeKit
 @MainActor
 public final class CommandRunner {
     private var actions: [CommandId: @MainActor () -> Void] = [:]
-    /// Keys that do something else until their command works: Cmd+W closes the window while there are no tabs.
-    private static let standIns: [CommandId: CommandId] = [.fileCloseTab: .fileCloseWindow]
 
     init(window: MainWindow) {
         actions = Self.typing
@@ -17,6 +15,7 @@ public final class CommandRunner {
         addFolders(window)
         addLooks(window.settings)
         addPanels(window.settings)
+        addTabs(window.tabs)
         actions[.helpShortcuts] = { [weak window] in window?.isShortcutsOpen = true }
     }
 
@@ -76,6 +75,26 @@ public final class CommandRunner {
         actions[.viewDoNotDisturb] = { [weak settings] in settings?.toggleDoNotDisturb() }
     }
 
+    private func addTabs(_ tabs: TabsStore) {
+        actions[.fileCloseTab] = { [weak tabs] in
+            Task { [weak tabs] in
+                await tabs?.closeShown()
+            }
+        }
+        actions[.fileReopenClosedTab] = { [weak tabs] in
+            Task { [weak tabs] in
+                await tabs?.reopenClosed()
+            }
+        }
+        actions[.windowNextTab] = { [weak tabs] in tabs?.step(1) }
+        actions[.windowPreviousTab] = { [weak tabs] in tabs?.step(-1) }
+        actions[.windowPinTab] = { [weak tabs] in
+            if let tabs, let shown = tabs.shown {
+                tabs.setPinned(shown, !tabs.isPinned(shown))
+            }
+        }
+    }
+
     /// Whatever has the keyboard does these: a field, or later an editor with a history of its own.
     static let typing: [CommandId: @MainActor () -> Void] = [
         .editUndo: { CommandRunner.send(Selector(("undo:"))) },
@@ -94,10 +113,5 @@ public final class CommandRunner {
 
     public func run(_ command: CommandId) {
         actions[command]?()
-    }
-
-    /// What the key of a command that does not work yet runs meanwhile, if anything.
-    func standIn(for command: CommandId) -> CommandId? {
-        has(command) ? nil : Self.standIns[command]
     }
 }

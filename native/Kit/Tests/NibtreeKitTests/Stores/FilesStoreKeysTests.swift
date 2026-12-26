@@ -10,6 +10,14 @@ struct FilesStoreKeysTests {
     @MainActor
     private final class Opened {
         var files: [String] = []
+        private var shown: String?
+
+        /// As the tabs do it: the file in the editor is this one now.
+        func show(_ path: String, in files: FilesStore) {
+            shown = path
+            files.host.tabs.openedFile = { [weak self] in self?.shown }
+            files.follow(openedFile: path)
+        }
     }
 
     /// The folder "/w" with a.txt, b.txt, c.txt and the closed folder "deep é/down".
@@ -22,10 +30,11 @@ struct FilesStoreKeysTests {
         ]
         let files = FilesStore(workspace: player.store, refreshDelay: .milliseconds(100))
         let opened = Opened()
-        // As the window does it.
         files.openFile = { [weak files] path, pin in
             opened.files.append(pin ? "\(path) pinned" : path)
-            files?.follow(openedFile: path)
+            if let files {
+                opened.show(path, in: files)
+            }
         }
         await player.store.open(folderPath: "/w")
         files.show()
@@ -88,13 +97,13 @@ struct FilesStoreKeysTests {
 
     @Test("Select Opened File opens the folders down to it")
     func openedFile() async throws {
-        let (player, files, _) = try await open()
+        let (player, files, opened) = try await open()
         defer { player.stop() }
         #expect(!files.hasOpenedFile)
         #expect(await files.findOpenedFile() == nil)
-        files.follow(openedFile: "/elsewhere/a.txt")
+        opened.show("/elsewhere/a.txt", in: files)
         #expect(!files.hasOpenedFile)
-        files.follow(openedFile: "/w/deep é/down/日本.md")
+        opened.show("/w/deep é/down/日本.md", in: files)
         #expect(files.hasOpenedFile)
         #expect(await files.findOpenedFile() == "/w/deep é/down/日本.md")
         #expect(files.shownEntries.count == 6)
@@ -103,9 +112,9 @@ struct FilesStoreKeysTests {
 
     @Test("a file that is not listed is told, with the reason")
     func notListed() async throws {
-        let (player, files, _) = try await open()
+        let (player, files, opened) = try await open()
         defer { player.stop() }
-        files.follow(openedFile: "/w/deep é/zz.txt")
+        opened.show("/w/deep é/zz.txt", in: files)
         #expect(await files.findOpenedFile() == nil)
         #expect(player.notes.last?.title == "zz.txt is not in the list")
         #expect(player.notes.last?.detail == "Its folder could not be read.")

@@ -8,6 +8,7 @@ import SwiftUI
 struct MainStatusBar: View {
     let store: WorkspaceStore
     let changes: ChangesStore
+    let tabs: TabsStore
     let settings: SettingsStore
     let notifications: NotificationStore
     let chrome: WindowChrome
@@ -21,7 +22,7 @@ struct MainStatusBar: View {
         NStatusBar(
             look: look,
             start: {
-                switch store.shownRepository(changes, isAuto: isAuto) {
+                switch store.shownRepository(changes, shownTab: tabs.shown, isAuto: isAuto) {
                 case .repository(let repository): state(of: repository)
                 case .outside: outside
                 case .nothing:

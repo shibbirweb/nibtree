@@ -9,8 +9,6 @@ import Observation
 public final class FilesStore {
     public private(set) var tree = FileTree()
     public internal(set) var selection = TreeSelection.none
-    /// The file in the editor.
-    public internal(set) var openedFile: String?
 
     /// Opens a file in the editor, with `pin` in a tab that stays.
     @ObservationIgnored public var openFile: (_ path: String, _ pin: Bool) -> Void = { _, _ in }
@@ -195,9 +193,6 @@ public final class FilesStore {
         selection = TreeSelection(
             paths: selection.paths.filter(isKept), anchor: selection.anchor.flatMap { isKept($0) ? $0 : nil },
             focus: selection.focus.flatMap { isKept($0) ? $0 : nil })
-        if let path = openedFile, !isKept(PathKey(path)) {
-            openedFile = nil
-        }
         let unread = tree.unreadFolders(roots: roots)
         Task {
             await load(unread)
@@ -219,9 +214,11 @@ public final class FilesStore {
 
     // MARK: The file in the editor
 
+    /// The file in the tab that shows.
+    public var openedFile: String? { host.tabs.openedFile() }
+
     /// The file in the editor is another one now. It is selected, unless it is part of what is selected.
     public func follow(openedFile path: String?) {
-        openedFile = path
         if let path, !selection.paths.contains(PathKey(path)) {
             selection = .only(PathKey(path))
         }

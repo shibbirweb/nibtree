@@ -39,6 +39,7 @@ describe("scenes", () => {
       { do: "openFileMenu", path: "apps/web/a.ts", x: 900, y: 300 },
       { do: "chooseItem", label: "Rename..." },
       { do: "typeText", text: "b.ts" },
+      { do: "openFiles", files: ["a.ts", "b.ts"], pinned: ["a.ts"], preview: "c.ts" },
       { do: "notify", kind: "error", title: "Could not push", detail: "rejected", source: "web", minutesAgo: 2 },
       { do: "confirm", title: "Discard?", message: "Gone", confirmLabel: "Discard", danger: true },
       {
@@ -65,6 +66,13 @@ describe("scenes", () => {
     expect(() => scene([{ do: "confirm", title: "a", message: "b", confirmLabel: "c", danger: 1 }])).toThrow(
       'needs true or false for "danger"',
     );
+  });
+
+  it("opens files without a pinned or a preview tab", () => {
+    expect(scene([{ do: "openFiles", files: ["a.ts"] }]).steps).toEqual([
+      { do: "openFiles", files: ["a.ts"], pinned: [], preview: null },
+    ]);
+    expect(() => scene([{ do: "openFiles", files: [1] }])).toThrow('needs only texts in "files"');
   });
 
   it("reads the settings, and none is an empty object", () => {

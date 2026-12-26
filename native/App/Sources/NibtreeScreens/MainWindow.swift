@@ -12,6 +12,7 @@ public final class MainWindow: NSWindow {
     public let store: WorkspaceStore
     public let changes = ChangesStore()
     public let files: FilesStore
+    public let tabs: TabsStore
     public let settings: SettingsStore
     public let opener: WindowOpener
     /// What it asks, and what it tells.
@@ -45,6 +46,7 @@ public final class MainWindow: NSWindow {
         store = WorkspaceStore(client: client, windowLabel: windowLabel)
         files = FilesStore(workspace: store)
         settings = SettingsStore(client: client, windowLabel: windowLabel)
+        tabs = TabsStore(workspace: store, settings: settings)
         opener = WindowOpener(client: client, windowLabel: windowLabel, store: store, settings: settings)
         messages = WindowMessages(store: store, settings: settings)
         super.init(
@@ -57,14 +59,14 @@ public final class MainWindow: NSWindow {
         // Swift owns the window: AppKit must not release it a second time when it closes.
         isReleasedWhenClosed = false
         let screen = MainScreen(
-            store: store, changes: changes, files: files, settings: settings, chrome: chrome, dialogs: dialogs,
-            messages: messages, perform: { [weak self] in self?.perform($0) },
+            store: store, changes: changes, files: files, tabs: tabs, settings: settings, chrome: chrome,
+            dialogs: dialogs, messages: messages, perform: { [weak self] in self?.perform($0) },
             pickRepository: { [weak self] in
                 Task { [weak self] in
                     await self?.pickRepository()
                 }
             },
-            openLink: { [weak self] in self?.open($0) })
+            openLink: { [weak self] in self?.open($0) }, commands: { [weak self] in self?.commands })
         let hostingView = NSHostingView(rootView: screen)
         // The window sets its own sizes; by default the hosting view would replace them with the content's.
         hostingView.sizingOptions = []
@@ -80,7 +82,7 @@ public final class MainWindow: NSWindow {
         NotificationCenter.default.addObserver(
             self, selector: #selector(becameActive(_:)), name: NSWindow.didBecomeKeyNotification, object: self)
         opener.showTitle = { [weak self] in self?.showTitle($0) }
-        followFiles()
+        connectFiles()
         followSettings()
         followScreen()
     }
@@ -99,7 +101,7 @@ public final class MainWindow: NSWindow {
     }
 
     /// Reads the settings, once however often it is asked for.
-    private func readSettings() -> Task<Void, Never> {
+    func readSettings() -> Task<Void, Never> {
         if let loading {
             return loading
         }
@@ -185,6 +187,7 @@ public final class MainWindow: NSWindow {
     /// Waits until the settings are written and the core knows what the window shows, but not for a core that does not
     /// answer.
     public func saveAll() async {
+        tabs.saveNow()
         await saveSettings()
         await TimeLimit.wait(.seconds(2), for: Task { await opener.finish() })
     }
@@ -238,6 +241,7 @@ public final class MainWindow: NSWindow {
         inputs.folderCount = store.folders.count
         inputs.repository = store.menuRepository
         inputs.read(settings.state)
+        inputs.read(tabs)
         return inputs
     }
 

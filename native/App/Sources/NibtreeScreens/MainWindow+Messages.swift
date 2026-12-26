@@ -32,7 +32,7 @@ extension MainWindow {
     /// While Auto is on, the active repository follows what is on the screen (`followOpenTab`).
     func followScreen() {
         let screen = withObservationTracking {
-            settings.state.followsOpenTab ? store.screenRepository(changes) : .active
+            settings.state.followsOpenTab ? store.screenRepository(changes, shownTab: tabs.shown) : .active
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 self?.followScreen()

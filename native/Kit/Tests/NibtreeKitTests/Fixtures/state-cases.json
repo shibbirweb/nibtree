@@ -1,6 +1,6 @@
 {
   "about": "What both apps read from state.json, checked by settingsCases.test.ts and SettingsDataTests.swift.",
-  "later": ["openTabs", "recentFileLists", "commitMessages"],
+  "later": ["recentFileLists", "commitMessages"],
   "defaults": {
     "recentFolders": [], "recentWorkspaces": [], "lastSession": [], "lastSessionFile": null,
     "recentWorkspaceFiles": [], "lastRunVersion": null, "skippedVersion": null, "activeRepos": {},
@@ -8,7 +8,7 @@
     "rightBarVisible": true, "diffSplitRatio": 0.5, "threePaneSplit": [0.3333333333333333, 0.6666666666666666],
     "mergeStackHeight": 0, "mergeStackRatio": 0.5, "leftPanel": "changes", "sidebarWidth": 260, "explorerWidth": 260,
     "commitInfoHeight": 260, "terminalHeight": 260, "terminalListWidth": 180, "changesListWidth": 320,
-    "changesListVisible": true, "markdownPreviewRatio": 0.5, "recentCommands": [],
+    "changesListVisible": true, "markdownPreviewRatio": 0.5, "recentCommands": [], "openTabs": {},
     "activityLayout": {
       "left-top": ["changes", "branches", "log"], "left-bottom": ["scripts", "terminal"],
       "right-top": ["files", "ai"], "right-bottom": ["notifications"]
@@ -151,6 +151,55 @@
           "command.8", "command.9", "command.10", "command.11", "command.12", "command.13", "command.14",
           "command.15", "command.16", "command.17", "command.18", "command.19"
         ]
+      }
+    },
+    {
+      "what": "the tabs of workspaces, what does not fit left out",
+      "file": {
+        "openTabs": {
+          "/w": {
+            "tabs": [
+              {"path": "/w/a.ts", "pinned": true, "position": {"line": 4.7, "column": 2, "topLine": 1.234}},
+              {"path": "/w/a.ts"}, {"path": "rel.ts"}, {"path": "/w/é.ts", "preview": true, "position": {"line": -1}},
+              {"path": "untitled:k3j2x9"}, {"path": "terminal:3"}, null
+            ],
+            "active": "/w/é.ts"
+          },
+          "/old": {
+            "tabs": [{"path": "/old/a.ts"}], "active": "/gone", "rightFocused": true,
+            "right": {"tabs": [{"path": "/old/b.ts"}], "active": "/old/b.ts"}
+          },
+          "/none": {"tabs": []}, "/odd": "x"
+        }
+      },
+      "reads": {
+        "openTabs": {
+          "/w": {
+            "tabs": [
+              {
+                "path": "/w/a.ts", "preview": false, "pinned": true,
+                "position": {"line": 4, "column": 2, "topLine": 1.23}
+              },
+              {"path": "/w/é.ts", "preview": true, "pinned": false, "position": null},
+              {"path": "untitled:k3j2x9", "preview": false, "pinned": false, "position": null}
+            ],
+            "active": "/w/é.ts"
+          },
+          "/old": {
+            "tabs": [{"path": "/old/a.ts", "preview": false, "pinned": false, "position": null}], "active": null,
+            "groups": [
+              {
+                "tabs": [{"path": "/old/b.ts", "preview": false, "pinned": false, "position": null}],
+                "active": "/old/b.ts"
+              }
+            ],
+            "layout": {
+              "kind": "split", "direction": "right", "ratio": 0.5, "first": {"kind": "group", "groupId": 0},
+              "second": {"kind": "group", "groupId": 1}
+            },
+            "focused": 1
+          }
+        }
       }
     },
     {

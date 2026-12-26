@@ -1,0 +1,29 @@
+{
+  "demo": "messy",
+  "folder": "apps/web",
+  "width": 1400,
+  "height": 880,
+  "settings": {
+    "tabLimit": 1
+  },
+  "steps": [
+    {
+      "do": "openFolders",
+      "folders": ["apps/web", "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]"]
+    },
+    {
+      "do": "openFiles",
+      "files": ["apps/web/README.md"],
+      "preview": "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/docs/café naïve über.md"
+    }
+  ],
+  "waitFor": "café naïve über.md",
+  "missing": [
+    "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
+    "the commit box layout in the panel's title, and the commit box under the list (part 29)",
+    "the status bar's Keep Awake and memory (parts 59, 64)",
+    "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
+    "the room between the parts of the list (G29, part 28)",
+    "the file's text, its bar and what the status bar says of it (parts 17, 27, 34)"
+  ]
+}

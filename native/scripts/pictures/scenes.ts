@@ -50,7 +50,19 @@ export type SceneStep =
   /** An item of the menu that a right click opened, by its words. */
   | { do: "chooseItem"; label: string }
   /** A text in the question that is open, in place of what it holds. */
-  | { do: "typeText"; text: string };
+  | { do: "typeText"; text: string }
+  | OpenFilesStep;
+
+/** Tabs of files, by their paths in the demo. */
+export interface OpenFilesStep {
+  do: "openFiles";
+  /** Each in a tab that stays, in this order. */
+  files: string[];
+  /** Pinned then. */
+  pinned: string[];
+  /** Opened last with a single click, so in the preview tab, which shows. */
+  preview: string | null;
+}
 
 /** A message, as a toast that stays or in the Notifications panel. */
 export interface NotifyStep {
@@ -145,6 +157,10 @@ class Fields {
   list(key: string): unknown[] {
     const value = this.data[key];
     return Array.isArray(value) ? value : this.fail(`needs a list "${key}"`);
+  }
+
+  texts(key: string): string[] {
+    return this.list(key).map((text) => (typeof text === "string" ? text : this.fail(`needs only texts in "${key}"`)));
   }
 
   oneOf<Word extends string>(key: string, words: readonly Word[]): Word {
@@ -246,6 +262,15 @@ function parseStep(place: string, value: unknown): SceneStep {
     }
     case "chooseItem":
       return { do: "chooseItem", label: fields("label").text("label") };
+    case "openFiles": {
+      const step = fields("files", "pinned", "preview");
+      return {
+        do: "openFiles",
+        files: step.texts("files"),
+        pinned: data.pinned === undefined ? [] : step.texts("pinned"),
+        preview: step.optionalText("preview"),
+      };
+    }
     case "typeText":
       return { do: "typeText", text: fields("text").text("text") };
     default:
