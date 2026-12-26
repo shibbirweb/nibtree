@@ -30,7 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             CommandLine.arguments, workingFolder: FileManager.default.currentDirectoryPath)
         Task {
             await controller.start(launchPath: launchPath)
-            NSApplication.shared.activate()
+            Presence.activate()
         }
     }
 

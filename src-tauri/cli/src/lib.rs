@@ -452,10 +452,13 @@ impl Client {
     /// Finds the running server through mcp.json.
     pub fn from_config(config_dir: &Path) -> Result<Client, String> {
         let file = token::read_in(config_dir).ok_or(NOT_RUNNING)?;
-        let port = file.port.ok_or(NOT_RUNNING)?;
         if file.pid.is_some_and(|pid| !process_alive(pid)) {
             return Err(NOT_RUNNING.to_string());
         }
+        if let Some(error) = file.error {
+            return Err(format!("Nibtree is running, but its server is not: {error}"));
+        }
+        let port = file.port.ok_or(NOT_RUNNING)?;
         Ok(Client::new(port, file.token))
     }
 

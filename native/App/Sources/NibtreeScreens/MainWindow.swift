@@ -25,10 +25,12 @@ public final class MainWindow: NSWindow {
     var openNewWindow: () -> Void = {}
     var openFolderInNewWindow: () -> Void = {}
     var openContentInNewWindow: (WindowContent) -> Void = { _ in }
+    /// Hears the settings each time they apply.
+    var settingsApplied: (SettingsStore) -> Void = { _ in }
     /// What the menu bar's items do in this window.
     private(set) lazy var commands = CommandRunner(window: self)
     let windowLabel: String
-    private let client: CoreClient
+    let client: CoreClient
     let chrome: WindowChrome
     private let isPicture: Bool
     private let shareLook: @MainActor (Preferences) -> Void
@@ -94,12 +96,13 @@ public final class MainWindow: NSWindow {
         connectFiles()
         followSettings()
         followScreen()
+        answerTools()
     }
 
     /// Shows the window once it has the settings, so that it never opens in the colors of others.
     public func show() async {
         await loadSettings(within: .seconds(1))
-        makeKeyAndOrderFront(nil)
+        Presence.show(self)
     }
 
     /// Reads the settings and applies them. When the time is up it goes on with the defaults; they still apply when
@@ -175,6 +178,7 @@ public final class MainWindow: NSWindow {
         if areRead {
             shareLook(preferences)
         }
+        settingsApplied(settings)
         // A picture is drawn in both.
         guard !isPicture else {
             return

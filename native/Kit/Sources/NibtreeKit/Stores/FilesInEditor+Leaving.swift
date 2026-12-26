@@ -25,7 +25,7 @@ extension FilesInEditor {
         }
         isDiscarding = !dirty.isEmpty
         unsaved.discard(dirty.map(\.path))
-        await TimeLimit.wait(leaveLimit, for: Task { [unsaved] in await unsaved.flush() })
+        await TimeLimit.wait(keepLimit, for: Task { [unsaved] in await unsaved.flush() })
         return true
     }
 
@@ -41,7 +41,7 @@ extension FilesInEditor {
         for tab in tabs.all where tab.isDirty && !unsaved.isKept(tab.path) {
             keep(tab.path)
         }
-        await TimeLimit.wait(leaveLimit, for: Task { [unsaved] in await unsaved.flush() })
+        await TimeLimit.wait(keepLimit, for: Task { [unsaved] in await unsaved.flush() })
         return tabs.all.allSatisfy { !$0.isDirty || unsaved.isKept($0.path) }
     }
 

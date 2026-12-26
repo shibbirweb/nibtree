@@ -8,6 +8,7 @@ use crate::bridge::{poll_reply, BridgeCall};
 use crate::hooks::{NibtreeBytes, NibtreeHooks, TARGET_ALL, TARGET_ALL_BUT};
 
 mod header;
+mod mcp;
 mod streams;
 mod support;
 mod windows;

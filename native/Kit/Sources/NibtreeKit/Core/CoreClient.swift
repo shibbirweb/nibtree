@@ -57,6 +57,13 @@ public final class CoreClient: Sendable {
         _ = try await link.send(command, arguments: Data(), raw: body, window: window)
     }
 
+    /// A command that takes bytes beside its arguments, a picture for example, and only says that it is done.
+    public func call(
+        _ command: String, _ arguments: CoreArguments, bytes: Data, window: String = CoreClient.mainWindow
+    ) async throws {
+        _ = try await link.send(command, arguments: CoreJSON.encode(arguments), raw: bytes, window: window)
+    }
+
     /// Starts a command that sends messages through its argument `channel`. They end with its reply; with `staysOpen`
     /// (a terminal, which answers when it has started) only when the reader stops or the client closes.
     public func stream<Reply: Decodable & Sendable>(

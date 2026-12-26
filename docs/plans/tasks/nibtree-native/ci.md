@@ -38,7 +38,8 @@ A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <r
   Always, on drafts too.
 - **A**, Native app: builds the core, the kit and the app (warnings are errors), tests the kit on the messy demo and
   the app, draws the scenes (`nibtree-native-window`), keeps the app as an artifact. A failed test does not stop the
-  steps after it. Runner: macOS. Runs: Every part, once ready.
+  steps after it. Then it starts the packed app in the background and tries the command line tool on it
+  (`native/scripts/check-mcp.sh`, made in part 61). Runner: macOS. Runs: Every part, once ready.
 - **S**, Scenes of the current app: draws `native/scenes` with the browser version, to prove that steps and texts are
   right before a Mac is needed. Runner: Linux. Runs: scenes, scripts, `src` or `ui/web` changed, on drafts too.
 - **L**, Swift UI library: build, tests, stories, and the match of the components touched. Runner: macOS. Runs: Ready,
@@ -68,6 +69,16 @@ So a normal part costs **one** macOS job per ready push, two when it also change
 
 The messy demo is `native/scripts/make-messy-demo.sh <empty folder>`. Its head lists what is in it. Jobs K and A pass
 its folder to the tests in `NIBTREE_MESSY_DEMO`; without it those tests are skipped, and in CI a test fails then.
+
+## Trying the app through its MCP server
+
+`sh native/scripts/check-mcp.sh <NibtreeNative> <messy demo> [picture.png]` starts the app with a home of its own, both
+switches on and a free port, and ends it again. By hand: a home with `.nibtree-native/settings.json` holding
+`{"mcpEnabled": true, "cliEnabled": true, "mcpPort": <a free one>}`, then `HOME=<home> NIBTREE_IN_BACKGROUND=1
+NibtreeNative <folder>`, and with the same `HOME` `NibtreeNative cli tools`, `cli call <tool> name=value` and
+`cli screenshot <file.png>`. With `NIBTREE_IN_BACKGROUND=1` the windows stay behind all others and never take the
+keyboard. Never port 48731, which the current app has. The picture is of the window's own views: no button of macOS,
+no menu and no sheet is in it.
 
 ## Scenes
 

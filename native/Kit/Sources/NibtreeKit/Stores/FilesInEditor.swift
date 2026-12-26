@@ -22,7 +22,9 @@ public final class FilesInEditor {
     @ObservationIgnored public var focusStrip: (_ groupId: Int) -> Void = { _ in }
     /// Someone agreed to lose what is not saved: leaving does not keep it.
     @ObservationIgnored var isDiscarding = false
+    /// How long leaving waits for a save, and then for the texts that are kept.
     @ObservationIgnored var leaveLimit = Duration.seconds(2)
+    @ObservationIgnored var keepLimit = Duration.seconds(2)
     var workspace: WorkspaceStore { host.workspace }
     var tabs: TabsStore { host.tabs }
     var settings: SettingsStore { host.settings }

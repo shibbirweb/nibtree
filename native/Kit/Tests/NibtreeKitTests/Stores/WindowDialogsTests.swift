@@ -76,6 +76,27 @@ struct WindowDialogsTests {
         dialogs.close()
     }
 
+    @Test("whoever is cancelled while asking gets no answer, and the next question shows")
+    func cancelledTask() async {
+        let dialogs = WindowDialogs()
+        let first = Task { await dialogs.confirm(delete) }
+        #expect(await eventually { dialogs.active != nil })
+        let second = Task { await dialogs.prompt(name) }
+        first.cancel()
+        #expect(await first.value == false)
+        #expect(await eventually { dialogs.active?.title == "New Branch" })
+        second.cancel()
+        #expect(await second.value == nil)
+        #expect(dialogs.active == nil)
+        // Cancelled before it asks.
+        let third = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return await dialogs.confirm(delete)
+        }
+        #expect(await third.value == false)
+        #expect(dialogs.active == nil)
+    }
+
     @Test("a prompt takes a text that is not empty and passes its check, without the spaces around it")
     func prompts() {
         let question = PromptQuestion(

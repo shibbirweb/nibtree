@@ -159,6 +159,25 @@ struct UnsavedTextsTests {
         #expect(window.player.keptTexts["/w/a.ts"]?.text == "one\ntwo\n12")
     }
 
+    /// A busy Mac was as slow as this disk once, and a test that expected no question waited for its answer forever.
+    @Test("a disk that is slower than leaving waits is asked about, and giving up ends the question")
+    func slowDisk() async throws {
+        let window = try await TextsPlayer()
+        defer { window.stop() }
+        window.texts.keepLimit = .milliseconds(50)
+        try await window.open("a.ts").type("1")
+        window.player.holdsAlso = ["unsaved_write"]
+        let leaving = Task { await window.texts.mayLeave("Close the window") }
+        #expect(await window.window.question() != nil)
+        leaving.cancel()
+        #expect(await leaving.value == false)
+        #expect(window.window.names == ["a!"])
+        window.player.holdsAlso = []
+        window.player.held.forEach { window.player.answer($0) }
+        await window.texts.unsaved.flush()
+        #expect(window.player.keptTexts["/w/a.ts"]?.text == "one\ntwo\n1")
+    }
+
     @Test("leaving during a save waits for it, but not forever")
     func duringSave() async throws {
         let window = try await TextsPlayer()
