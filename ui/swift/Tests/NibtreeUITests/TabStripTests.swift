@@ -156,3 +156,58 @@ struct TabStripTests {
         #expect(box.midY == 16.5)
     }
 }
+
+/// Where the Tab key goes in a strip, as between the web's buttons.
+@Suite("Tab strip keyboard")
+struct TabStripKeyboardTests {
+    /// Every spot in order until the focus leaves: the tab's id, with "x" for its close button.
+    private func walk(_ tabIds: [String], closes: Bool, backward: Bool = false) -> [String] {
+        var walked: [String] = []
+        var spot: NTabStripSpot?
+        while let next = NTabStripSpot.next(after: spot, in: tabIds, closes: closes, backward: backward),
+            walked.count < 20
+        {
+            walked.append(next.tabId + (next.part == .close ? "x" : ""))
+            spot = next
+        }
+        return walked
+    }
+
+    @Test("each name, then its close button, and out at both ends")
+    func order() {
+        #expect(walk(["a", "b"], closes: true) == ["a", "ax", "b", "bx"])
+        #expect(walk(["a", "b"], closes: true, backward: true) == ["bx", "b", "ax", "a"])
+        #expect(walk(["a", "b"], closes: false) == ["a", "b"])
+        #expect(walk([], closes: true) == [])
+    }
+
+    @Test("starts again when its tab closed")
+    func gone() {
+        let spot = NTabStripSpot(tabId: "gone", part: .close)
+        let next = NTabStripSpot.next(after: spot, in: ["a", "b"], closes: true, backward: false)
+        #expect(next == NTabStripSpot(tabId: "a", part: .name))
+    }
+
+    @Test("a tab out of sight is scrolled into view")
+    func reveals() {
+        let core = NTabStripCore()
+        let boxes = [CGRect(x: 0, y: 0, width: 150, height: 33), CGRect(x: 150, y: 0, width: 150, height: 33)]
+        core.placed(ids: ["a", "b"], boxes: boxes, width: 200, content: 300, active: "a", scrolls: true)
+        #expect(!core.reveal("a"))
+        #expect(core.reveal("b"))
+        #expect(core.offset == 100)
+        #expect(!core.reveal("gone"))
+    }
+
+    @Test("the ring goes around the name's button, not the close button")
+    @MainActor
+    func ring() {
+        let look = NEditorTabLook(
+            tab: NEditorTabData(id: "a", label: "main.rs"), active: true, focused: true, layout: .wrap, look: .flat,
+            lifted: false, closable: true)
+        let box = look.nameBox(in: CGSize(width: 120, height: 34), reach: 0)
+        #expect(box.minX == 0)
+        #expect(box.maxX == 120 - NEditorTabLook.border - GMSpace.s2 - GMTabStripTokens.closeSize)
+        #expect(box.height == 33)
+    }
+}

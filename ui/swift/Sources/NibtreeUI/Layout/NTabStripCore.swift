@@ -68,6 +68,17 @@ final class NTabStripCore: @unchecked Sendable {
         return true
     }
 
+    /// Brings a tab into view; returns whether it scrolled for it.
+    func reveal(_ tabId: String) -> Bool {
+        guard let index = ids.firstIndex(of: tabId), boxes.indices.contains(index),
+            let left = NRowSpans.scroll(
+                toShow: boxes[index].minX, boxes[index].maxX, from: offset, height: width, place: .nearest)
+        else {
+            return false
+        }
+        return scroll(by: (left - offset).rounded())
+    }
+
     /// A spot of the strip in its scrolled content.
     func inContent(_ spot: CGPoint) -> CGPoint { CGPoint(x: spot.x + offset, y: spot.y) }
 

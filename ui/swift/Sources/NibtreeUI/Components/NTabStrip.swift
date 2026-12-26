@@ -7,11 +7,13 @@ import SwiftUI
 /// active tab is brought into view when it changes. Without `onClose` the tabs have no close button; with it a middle
 /// click closes too, a pinned tab as well. `onUnpin` makes a pinned tab's button unpin it.
 ///
+/// Like the web's buttons, the Tab key goes to each tab's name and then its close button, where Return and Space press.
+///
 /// With `onReorder` a dragged tab follows the pointer while the others slide aside; Escape cancels, and `fixed` tabs
 /// are never dragged. `NReorder.movedItems` gives the new order. `onNew` shows a + after the tabs. It and
 /// `onContextMenu` get the spot in the window where their `NMenu` opens. Other views after the tabs go in `trailing`.
 public struct NTabStrip<Trailing: View>: View {
-    private let tabs: [NEditorTabData]
+    let tabs: [NEditorTabData]
     @Binding private var active: String?
     private let label: String
     private let focused: Bool
@@ -19,25 +21,18 @@ public struct NTabStrip<Trailing: View>: View {
     private let newLabel: String
     private let onSelect: ((String) -> Void)?
     private let doubleAction: ((String) -> Void)?
-    private let onClose: ((String) -> Void)?
-    private let onUnpin: ((String) -> Void)?
+    let onClose: ((String) -> Void)?
+    let onUnpin: ((String) -> Void)?
     private let onContextMenu: ((String, CGPoint) -> Void)?
     private let onNew: ((CGPoint) -> Void)?
     private let onReorder: ((Int, Int) -> Void)?
     private let trailing: Trailing
-    /// What it keeps, in one state: SwiftUI pays for each one.
-    private struct Kept {
-        let core: NTabStripCore
-        let pointer: NTabStripPointer
-        var drag: NTabDrag?
-        var scrolls: Int = 0
-    }
-
-    @State private var kept = Kept(core: NTabStripCore(), pointer: NTabStripPointer())
-    private var core: NTabStripCore { kept.core }
+    /// In one state: SwiftUI pays for each one.
+    @State var kept = NTabStripKept(core: NTabStripCore(), pointer: NTabStripPointer())
+    var core: NTabStripCore { kept.core }
     private var pointer: NTabStripPointer { kept.pointer }
     private var drag: NTabDrag? { get { kept.drag } nonmutating set { kept.drag = newValue } }
-    private var scrolls: Int { get { kept.scrolls } nonmutating set { kept.scrolls = newValue } }
+    var scrolls: Int { get { kept.scrolls } nonmutating set { kept.scrolls = newValue } }
 
     public init(
         tabs: [NEditorTabData], active: Binding<String?> = .constant(nil), label: String, focused: Bool = true,
@@ -76,6 +71,8 @@ public struct NTabStrip<Trailing: View>: View {
             .clipShape(NTabStripInside())
             .background { face }
             .contentShape(Rectangle())
+            .modifier(
+                NTabStripKeyboard(isUsable: !tabs.isEmpty, gained: { enter(backward: $0) }, pressed: { press($0) }))
             .gesture(dragging, including: onReorder == nil ? .subviews : .all)
             .onContinuousHover { phase in hovered(phase) }
             .onDisappear {
@@ -108,7 +105,9 @@ public struct NTabStrip<Trailing: View>: View {
         NEditorTab(
             tab: tab, active: tab.id == active, focused: focused, layout: look.layout, look: look.look, lifted: lifted,
             closable: onClose != nil, onSelect: { select(tab.id) }, doubleAction: { doubleAction?(tab.id) },
-            onClose: { onClose?(tab.id) }, onUnpin: onUnpin == nil ? nil : { onUnpin?(tab.id) })
+            onClose: { onClose?(tab.id) }, onUnpin: onUnpin == nil ? nil : { onUnpin?(tab.id) }
+        )
+        .keyboard(on: kept.spot?.tabId == tab.id && !lifted ? kept.spot?.part : nil)
     }
 
     /// The dragged tab over the others, whose own place stays empty.
@@ -132,7 +131,7 @@ public struct NTabStrip<Trailing: View>: View {
         }
     }
 
-    private func select(_ tabId: String) {
+    func select(_ tabId: String) {
         active = tabId
         onSelect?(tabId)
     }

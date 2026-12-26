@@ -1,6 +1,16 @@
 import NibtreeTokens
 import SwiftUI
 
+/// What a tab strip keeps.
+struct NTabStripKept {
+    let core: NTabStripCore
+    let pointer: NTabStripPointer
+    var drag: NTabDrag?
+    var scrolls = 0
+    /// Where the keyboard is, while the strip has it.
+    var spot: NTabStripSpot?
+}
+
 /// The tab under the pointer during a drag. Only this view reads the pointer.
 struct NTabStripLifted: View {
     let pointer: NTabStripPointer
