@@ -28,7 +28,44 @@ All read 2026-12-25 at `1cc0235e` unless a line says otherwise.
 
 ## Code
 
-To be written just before this part starts.
+Read 2026-12-27 while part 18 was reviewed. Names are fixed; what is inside may change when the compiler says so.
+
+- **First make the colors testable on Linux**, as macOS runners are scarce and this part and part 20 are colors only.
+  `NCodeHighlight`, `NCodeSheet`, `NCodeInk`, `NCodeLanguage` and the `Logic/NCode*` highlighters use no AppKit and no
+  SwiftUI. Put them into a target of their own in `ui/swift/Package.swift`, `NibtreeCode`, with a test target
+  `NibtreeCodeTests`. On Linux the package offers only these two (`#if os(Linux)` around the lists in the manifest).
+  - `NibtreeUI` depends on it. `NCodeLanguage` is public there: keep the name reachable for apps that import only
+    `NibtreeUI` (`@_exported import` or a public typealias; say which and why). What `NibtreeUI` needs of the rest gets
+    `package` access, not `public`.
+  - What needs a font, a color or `CGFloat` stays in `NibtreeUI`.
+  - A Linux job in `.github/workflows/native.yml` builds and tests it, next to "Native kit", when `ui/swift` changed.
+- **Let the web say what is right.** A script `ui/swift/scripts/code-inks.ts` (Bun, no browser) takes the samples in
+  `ui/swift/Tests/NibtreeCodeTests/Samples/<language>.*`, runs the very grammars and versions that
+  `src/lib/editor/languages.ts` loads, with the current app's highlight style, and writes for each sample the runs of
+  units with their ink to `<sample>.inks.json`. The Swift test compares unit by unit and prints the first differences
+  with their line. The Linux job writes them again and fails when the committed ones are old, as the design tokens do.
+  - Whole documents: ask the parser until the tree is complete (`ensureSyntaxTree`), not only what is in view.
+  - Do the ten languages that are there too. What differs is a finding: fix it when it is small, else list it in the
+    results with the sample. Do not change a sample to make it pass.
+- Then the seven: `php`, `yaml`, `sql`, `go`, `java`, `xml`, `cpp` in `NCodeLanguage`, one file or more each, under 300
+  lines, `NCodeRust` as the pattern. They are Lezer grammars on the web: read the grammar and its `styleTags` in
+  `node_modules/@codemirror/lang-*` and `@lezer/*`. The colors come from the style tags, not from taste.
+  - `php` starts as HTML and changes at `<?php`; reuse `NCodeMarkup`, which holds scripts and styles already. `sql` is
+    the standard dialect that `sql()` without options takes. `cpp` is for C as well. `xml` marks a wrong closing tag.
+  - A string or a comment that never ends colors to where the web does. Broken code must never crash, hang or color
+    outside of the text: a test cuts every sample at every place and runs each piece, and one feeds random units.
+- Speed: a file of 20,000 lines of each language is colored in a time that grows with its length, not with its square:
+  the test compares 5,000 with 20,000 lines and prints both. `NCodeEditorStore` colors long texts away from the main
+  thread already.
+- `ui/web`: its `CodeEditor` takes the same names, for the scenarios `code-editor-<language>` and the match check. Ask
+  for each grammar by a dynamic import, as the app does, so nothing loads for a file that is not open.
+  `ui/web/docs/components/CodeEditor.md` and its Swift twin list the names, and `COMPONENTS.md` is written again.
+- Kit, `Rules/FileLanguage.Grammar`: the seven, with their endings from `GRAMMARS`; App: `NCodeLanguage(of:)` in
+  `FileView.swift`. `tsx` and `jsx` on the web are grammars of their own: compare one sample of each with what `ts` and
+  `js` do here, and say what differs.
+- Scenes: `code-languages`, a file of three of the new languages in groups beside each other, which part 18 made
+  possible.
+- Part 20 does the other seven in the same way and ends G15; write down there what it should know.
 
 ## Steps
 
