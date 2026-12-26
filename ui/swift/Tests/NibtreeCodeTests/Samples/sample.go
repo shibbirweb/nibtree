@@ -92,6 +92,43 @@ func nils() (*Order, error) {
 	return f(), nil
 	return a.b, nil
 	return a, true, nil
+	return 0, nil
+	return "a", nil
+	return true, nil
+	return &a, nil
+	return *a, nil
+	return -a, nil
+	return a * b, nil
+	return len(a) * b, nil
+	return a == b, nil
+	return a[0], nil
+	return a[1:], nil
+	return Point{X: 1}, nil
+	return &Point{}, nil
+	return []int{1}, nil
+	return (a), nil
+	return a.(int), nil
+	return func() {}, nil
+	return <-a, nil
+	return a.b.c(), nil
+	return 0, nil, a
+	a, b = 1, nil
+	a, b = nil, nil
+	a = b, nil
+	a, b := f(), nil
+	a.b = nil
+	a[0] = nil
+	*a = nil
+	var e, g = 1, nil
+	if a, b := c, nil; a != nil {
+	}
+	for a = nil; a == nil; a = nil {
+	}
+	switch a = nil; a {
+	case nil, b:
+	case b, nil:
+	}
+	c <- nil
 }
 
 func broken( {
