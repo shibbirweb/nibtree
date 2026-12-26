@@ -92,7 +92,7 @@ extension WorkspaceStore {
         for failure in failures {
             report(failure)
         }
-        didChangeFolders(.opened)
+        foldersChanged(.opened)
         // Before the first read, so that no change after it is missed.
         listen()
         await watch(folders)
@@ -142,7 +142,7 @@ extension WorkspaceStore {
         if activeRepository == nil {
             pickActive()
         }
-        didChangeFolders(.changed)
+        foldersChanged(.changed)
         await watch([folder])
         await writeLinkedFile()
         await read(added.repos.map(\.root))
@@ -153,7 +153,17 @@ extension WorkspaceStore {
 
     /// Takes a folder out of the workspace. The last one closes it.
     public func removeFolder(root folderRoot: String) async {
-        guard let folder = folders.first(where: { $0.root == folderRoot }) else {
+        guard folders.contains(where: { $0.root == folderRoot }) else {
+            return
+        }
+        let session = self.session
+        if folders.count > 1 {
+            guard await tabs.mayRemove(folderRoot) else {
+                return
+            }
+        }
+        // Someone may have taken it out meanwhile, or closed the workspace.
+        guard session == self.session, let folder = folders.first(where: { $0.root == folderRoot }) else {
             return
         }
         guard folders.count > 1 else {
@@ -164,7 +174,7 @@ extension WorkspaceStore {
         // A repository around two folders stays with the other one.
         let kept = Set(folders.flatMap(\.repositoryRoots))
         let isActiveGone = take(repositories.filter { kept.contains($0.root) })
-        didChangeFolders(.changed)
+        foldersChanged(.changed)
         await unwatch([folder])
         await writeLinkedFile()
         if isActiveGone {
@@ -175,6 +185,6 @@ extension WorkspaceStore {
     /// Close Folder, or Close Workspace: the next start shows the welcome screen.
     public func closeWorkspace() {
         close()
-        didChangeFolders(.changed)
+        foldersChanged(.changed)
     }
 }

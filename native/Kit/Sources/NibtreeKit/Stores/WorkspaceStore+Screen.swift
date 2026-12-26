@@ -7,8 +7,11 @@ public enum ShownRepository: Hashable, Sendable {
 }
 
 extension WorkspaceStore {
-    /// The repository tied to what is on the screen. Without tabs, that is the selected change's.
-    public func screenRepository(_ changes: ChangesStore) -> ScreenRepository {
+    /// The repository tied to what is on the screen: the tab's, or without one the selected change's.
+    public func screenRepository(_ changes: ChangesStore, shownTab: String? = nil) -> ScreenRepository {
+        if let shownTab {
+            return RepoPicks.screenRepository(of: ScreenContent(tab: shownTab), in: repositories)
+        }
         guard changes.selection != nil else {
             return .active
         }
@@ -17,9 +20,11 @@ extension WorkspaceStore {
     }
 
     /// With Auto the repository on the screen, else the active one (`contextRepo` in `StatusBar.svelte`).
-    public func shownRepository(_ changes: ChangesStore, isAuto: Bool) -> ShownRepository {
+    public func shownRepository(
+        _ changes: ChangesStore, shownTab: String? = nil, isAuto: Bool
+    ) -> ShownRepository {
         if isAuto {
-            switch screenRepository(changes) {
+            switch screenRepository(changes, shownTab: shownTab) {
             case .repository(let repoRoot):
                 if let repository = repositories.first(where: { $0.root == repoRoot }) {
                     return .repository(repository)
@@ -31,6 +36,19 @@ extension WorkspaceStore {
             }
         }
         return activeRepository.map { .repository($0) } ?? .nothing
+    }
+}
+
+extension ScreenContent {
+    init(tab tabPath: String) {
+        let kind = TabKind(of: tabPath)
+        switch kind {
+        case .file: self = .file(path: tabPath)
+        case .commit, .git, .branch: self = kind.repoRoot.map { ScreenContent.tab(repoRoot: $0) } ?? .nothing
+        // The folder it runs in comes with part 49.
+        case .terminal: self = .terminal(folder: nil)
+        case .compare, .untitled: self = .nothing
+        }
     }
 }
 

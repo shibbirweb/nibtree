@@ -109,7 +109,8 @@ struct RealFilesTests {
         #expect(try look("\(atlas)/docs/deleted-and-staged.md", files).isDeleted)
         #expect(try look("\(atlas)/ignored", files).isIgnored)
         #expect(try look("\(atlas)/many/folder-30", files).tone == nil)
-        files.follow(openedFile: "\(files.roots[0])/\(atlas)/deep/level-01/level-02/level-03/none")
+        let gone = "\(files.roots[0])/\(atlas)/deep/level-01/level-02/level-03/none"
+        files.host.tabs.openedFile = { gone }
         #expect(await files.findOpenedFile() == nil)
         #expect(try row("\(atlas)/deep/level-01/level-02/level-03/level-04", files).isDir)
     }

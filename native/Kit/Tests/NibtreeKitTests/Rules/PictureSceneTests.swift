@@ -27,7 +27,9 @@ struct PictureSceneTests {
             {"do": "openWelcomePage", "page": "customize"}, {"do": "searchProjects", "text": "日本"},
             {"do": "clickFile", "path": "apps/web"}, {"do": "addFile", "path": "apps/a.ts"},
             {"do": "openFileMenu", "path": "apps/a.ts", "x": 900, "y": 300},
-            {"do": "chooseItem", "label": "Cut"}, {"do": "typeText", "text": "b.ts"}
+            {"do": "chooseItem", "label": "Cut"}, {"do": "typeText", "text": "b.ts"},
+            {"do": "openFiles", "files": ["a.ts"]},
+            {"do": "openFiles", "files": ["a.ts", "é.ts"], "pinned": ["a.ts"], "preview": "c.ts"}
             """)
         #expect(
             scene.steps == [
@@ -38,7 +40,8 @@ struct PictureSceneTests {
                 .openFolders(["apps", ""]), .activate("apps/api"), .openMenu(.repository),
                 .openShortcuts, .pickRepository, .openWelcomePage(.customize), .searchProjects("日本"),
                 .clickFile("apps/web"), .addFile("apps/a.ts"), .openFileMenu("apps/a.ts", x: 900, y: 300),
-                .chooseItem("Cut"), .typeText("b.ts"),
+                .chooseItem("Cut"), .typeText("b.ts"), .openFiles(SceneFiles(files: ["a.ts"])),
+                .openFiles(SceneFiles(files: ["a.ts", "é.ts"], pinned: ["a.ts"], preview: "c.ts")),
             ])
         #expect(scene.demo.folderName == "messy demo")
         #expect(scene.folder?.isEmpty == true)

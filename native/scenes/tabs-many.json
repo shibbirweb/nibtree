@@ -1,0 +1,42 @@
+{
+  "demo": "messy",
+  "folder": "apps/web",
+  "width": 1400,
+  "height": 880,
+  "steps": [
+    {
+      "do": "openFolders",
+      "folders": ["apps/web", "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]"]
+    },
+    {
+      "do": "openFiles",
+      "files": [
+        "apps/web/README.md",
+        "apps/web/.gitignore",
+        "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/.gitignore",
+        "apps/web/src/render.ts",
+        "apps/web/packages/ui/button.ts",
+        "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/a-file-name-that-is-much-longer-than-any-panel-is-wide-and-has-to-be-cut-somewhere-in-the-middle-or-at-its-end.md",
+        "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/🎉 emoji 👩‍👩‍👧 name.txt",
+        "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/文件夹/子 文件夹/日本語の名前.txt",
+        "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/docs/café naïve über.md",
+        "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/with spaces/ leading and  double spaces.txt",
+        "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/LICENSE",
+        "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/src/many.dots.in.a.name.test.d.ts",
+        "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/[brackets] {and} (more)/[id] (copy 1).tsx",
+        "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/empty file.txt"
+      ],
+      "pinned": ["apps/web/README.md"],
+      "preview": "apps/web/src/theme.ts"
+    }
+  ],
+  "waitFor": "theme.ts",
+  "missing": [
+    "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
+    "the commit box layout in the panel's title, and the commit box under the list (part 29)",
+    "the status bar's Keep Awake and memory (parts 59, 64)",
+    "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
+    "the room between the parts of the list (G29, part 28)",
+    "the file's text, its bar and what the status bar says of it (parts 17, 27, 34)"
+  ]
+}

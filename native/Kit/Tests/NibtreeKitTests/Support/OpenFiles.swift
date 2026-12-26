@@ -5,6 +5,7 @@
 struct OpenFiles {
     let player: StorePlayer
     let files: FilesStore
+    let tabs: TabsStore
     let dialogs = WindowDialogs()
 
     /// "/w" with src/lib/a.ts, src/b.ts, docs and README.md, all open. `delay` is how long a write waits for the
@@ -19,6 +20,9 @@ struct OpenFiles {
         player.store.writeDelay = delay
         files = FilesStore(workspace: player.store, refreshDelay: .milliseconds(100))
         files.host.dialogs = dialogs
+        tabs = TabsStore(workspace: player.store, settings: SettingsStore(client: player.store.client))
+        tabs.dialogs = dialogs
+        tabs.serve(files)
         await player.store.open(folderPaths: folders)
         files.show()
         await rest()

@@ -1,8 +1,9 @@
-// Messages and questions in the current app's page. They come from its own stores, which are found among the modules
-// the page has loaded: a push that fails or a question before a delete would need a real one, and `src/` has no door
-// for it.
+// Messages, questions and tabs in the current app's page. They come from its own stores, which are found among the
+// modules the page has loaded: a push that fails or a question before a delete would need a real one, a file in the
+// Files panel must be near the rows in view, and `src/` has no door for it.
+import { basename, join } from "node:path";
 import type { Page } from "playwright";
-import type { ConfirmStep, NotifyStep, PromptStep } from "./scenes";
+import type { ConfirmStep, NotifyStep, OpenFilesStep, PromptStep } from "./scenes";
 
 /** As `SceneNote.margin` in the native app: a picture taken a moment later still says the same minutes. */
 const MARGIN_MS = 35_000;
@@ -20,9 +21,16 @@ interface DialogStore {
   prompt(options: object): Promise<object | null>;
 }
 
+/** `repoStore` of src/lib/stores/repo.svelte.ts. */
+interface RepoStore {
+  openFile(filePath: string, options?: { pin: boolean }): Promise<void>;
+  setTabPinned(tabPath: string, pinned: boolean): void;
+}
+
 interface PageStores {
   toast: ToastStore;
   dialogs: DialogStore;
+  repos: RepoStore;
 }
 
 type StoresWindow = Window & { nibtreePictures?: PageStores };
@@ -48,14 +56,15 @@ async function findStores(page: Page): Promise<void> {
       ) as Store | undefined;
     const toast = having<ToastStore>("show", "hold", "runNotificationAction");
     const dialogs = having<DialogStore>("confirm", "prompt", "choose", "pick");
-    if (!toast || !dialogs) {
+    const repos = having<RepoStore>("openFile", "setTabPinned", "openPseudoTab");
+    if (!toast || !dialogs || !repos) {
       return false;
     }
-    holder.nibtreePictures = { toast, dialogs };
+    holder.nibtreePictures = { toast, dialogs, repos };
     return true;
   });
   if (!found) {
-    throw new Error("the page's toasts and dialogs are not among its modules");
+    throw new Error("the page's stores are not among its modules");
   }
 }
 
@@ -101,4 +110,36 @@ export async function askOnPage(page: Page, step: ConfirmStep | PromptStep): Pro
       });
     }
   }, step);
+}
+
+/** Opens tabs as clicks in the Files panel do: a double click opens one that stays, a single one the preview tab. */
+export async function openFilesOnPage(page: Page, demoFolder: string, step: OpenFilesStep): Promise<void> {
+  await findStores(page);
+  const inDemo = (path: string) => join(demoFolder, path);
+  await page.evaluate(
+    async ({ files, pinned, preview }) => {
+      const repos = (window as StoresWindow).nibtreePictures?.repos;
+      for (const filePath of files) {
+        await repos?.openFile(filePath, { pin: true });
+      }
+      for (const filePath of pinned) {
+        repos?.setTabPinned(filePath, true);
+      }
+      if (preview !== null) {
+        await repos?.openFile(preview);
+      }
+    },
+    {
+      files: step.files.map(inDemo),
+      pinned: step.pinned.map(inDemo),
+      preview: step.preview === null ? null : inDemo(step.preview),
+    },
+  );
+  const last = step.preview ?? step.files.at(-1);
+  if (last) {
+    await page
+      .locator('[role="tab"][aria-selected="true"]')
+      .filter({ hasText: basename(last) })
+      .waitFor();
+  }
 }

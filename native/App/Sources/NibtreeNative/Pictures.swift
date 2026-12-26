@@ -134,6 +134,8 @@ final class Pictures: NSObject, NSApplicationDelegate {
                 try await waitForRow(path, in: window)
                 try window.openFileMenu(path, at: CGPoint(x: x, y: y))
             case .chooseItem(let label): try window.chooseItem(label)
+            case .openFiles(let files):
+                try window.tabs.open(files, in: realPath(of: demo))
             case .typeText(let text):
                 try await SceneWait.untilDone(within: Self.limit) {
                     window.dialogs.active == nil ? "no question to type into" : nil
@@ -163,6 +165,15 @@ final class Pictures: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// As the core writes it, without links on the way.
+    private func realPath(of folder: String) throws -> String {
+        guard let path = realpath(folder, nil) else {
+            throw SceneProblem("There is no folder \(folder)")
+        }
+        defer { free(path) }
+        return String(cString: path)
+    }
+
     /// Waits until the folder is read that holds a row of the Files panel.
     private func waitForRow(_ path: String, in window: MainWindow) async throws {
         try await SceneWait.untilDone(within: Self.limit) {
@@ -178,7 +189,8 @@ final class Pictures: NSObject, NSApplicationDelegate {
                 last = nil
                 return unfinished
             }
-            let words = window.wordsOverShell + window.files.shownWords + window.changes.shownWords(
+            let shown = window.wordsOverShell + window.files.shownWords + window.tabs.shownWords
+            let words = shown + window.changes.shownWords(
                 in: window.store, openMenu: window.openMenu, showsShortcuts: window.isShortcutsOpen)
             guard words.contains(where: { $0.contains(text) }) else {
                 return "\"\(text)\" is not on the screen"

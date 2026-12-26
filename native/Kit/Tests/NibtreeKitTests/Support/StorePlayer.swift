@@ -30,6 +30,8 @@ final class StorePlayer {
     var fileFailure: String?
     /// The name that a move finds taken.
     var clash: String?
+    /// Whether `files_exist` fails.
+    var cannotLook = false
     /// What `get_status` fails with; nil answers it.
     var statusFailure: String?
     private var playing: Task<Void, Never>?
@@ -87,6 +89,8 @@ final class StorePlayer {
             } else {
                 core.fail(call, #"{"kind":"io","message":"Disk full"}"#)
             }
+        case "files_exist":
+            answerExisting(call)
         case "list_directories":
             answerListing(call)
         case let command where command.hasPrefix("file_"):

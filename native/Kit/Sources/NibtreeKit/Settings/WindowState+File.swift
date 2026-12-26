@@ -46,6 +46,7 @@ extension WindowState {
         isChangesListVisible = isOn("changesListVisible")
         markdownPreviewRatio = size("markdownPreviewRatio", 0.5, 0.15...0.85)
         recentCommands = Self.commands(data["recentCommands"])
+        openTabs = OpenTabs(reading: data["openTabs"])
 
         later = data.filter { Self.laterKeys.contains($0.key) }
         // The current app once kept both files in one place.
@@ -75,6 +76,7 @@ extension WindowState {
             "activeRepoAuto": .bool(followsOpenTab),
             "scriptNodeVersions": .object(scriptNodeVersions.mapValues(JSONValue.string)),
             "recentCommands": .texts(recentCommands),
+            "openTabs": openTabs.json,
         ]
         return unknown.merging(later) { $1 }.merging(known) { $1 }.merging(layout) { $1 }
     }

@@ -103,7 +103,10 @@ public final class SettingsStore {
     private func hold(_ value: JSONValue?, as file: ConfigName) {
         switch file {
         case .settings: preferences = Preferences(reading: value)
-        case .state: state = WindowState(reading: value)
+        case .state:
+            let before = state.openTabs
+            state = WindowState(reading: value)
+            state.openTabs.keepOrder(of: before)
         }
     }
 

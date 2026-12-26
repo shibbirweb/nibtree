@@ -44,6 +44,8 @@ public final class WorkspaceStore {
     @ObservationIgnored public var onNote: (WorkspaceNote) -> Void = { _ in }
     /// Called when other folders or another file are open, before their statuses are read.
     @ObservationIgnored var didChangeFolders: (FolderChange) -> Void = { _ in }
+    /// What the window's tabs have to do with it.
+    @ObservationIgnored var tabs = Tabs()
     /// Asked before something opens: false when another window shows it.
     @ObservationIgnored var mayOpen: @MainActor (WindowContent) async -> Bool = { _ in true }
     /// The active repository a workspace had, by the workspace's id.
@@ -160,6 +162,8 @@ public final class WorkspaceStore {
     }
 
     func clear() {
+        // While it still says which workspace that was.
+        tabs.willLeave()
         session += 1
         nextScan?.cancel()
         nextScan = nil
@@ -185,6 +189,23 @@ public final class WorkspaceStore {
             ?? repositories.first { repo in folders.contains { $0.root == repo.root } }
             ?? repositories.first
         refs = nil
+    }
+}
+
+extension WorkspaceStore {
+    @MainActor
+    struct Tabs {
+        /// The workspace goes away or gives its place to another one.
+        var willLeave: () -> Void = {}
+        /// Right after the window heard of it.
+        var changed: (FolderChange) -> Void = { _ in }
+        /// Asked before a folder is taken out: false keeps it, as someone wants to keep edits in its files.
+        var mayRemove: (_ folderRoot: String) async -> Bool = { _ in true }
+    }
+
+    func foldersChanged(_ change: FolderChange) {
+        didChangeFolders(change)
+        tabs.changed(change)
     }
 }
 

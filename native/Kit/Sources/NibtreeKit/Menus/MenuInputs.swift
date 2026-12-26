@@ -139,6 +139,18 @@ public struct MenuInputs: Equatable, Sendable {
     }
 }
 
+extension MenuInputs {
+    /// What the tabs say.
+    @MainActor
+    public mutating func read(_ tabs: TabsStore) {
+        shownView = tabs.shown == nil ? .none : .file
+        tabCount = tabs.all.count
+        closedTabCount = tabs.closedCount
+        isTabPinned = tabs.isPinned(tabs.shown)
+        dirtyCount = tabs.all.filter(\.isDirty).count
+    }
+}
+
 extension WorkspaceStore {
     /// The active repository as the menu bar sees it. Which remotes are web pages comes with parts 30 and 60.
     public var menuRepository: MenuInputs.Repository? {

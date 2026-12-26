@@ -10,10 +10,11 @@ public struct FilesHost {
     public var focusTree: () -> Void = {}
     public var tabs = Tabs()
 
-    /// What the editor's tabs have to do with files that change their place. The tabs come with part 16; until then
-    /// only the file in the editor follows.
+    /// The editor's tabs, which `TabsStore.serve` puts here.
     @MainActor
     public struct Tabs {
+        /// The file in the editor.
+        public var openedFile: () -> String? = { nil }
         /// The files with edits that are not saved which are one of these entries or lie in one.
         public var unsaved: (_ entryPaths: [String]) -> [String] = { _ in [] }
         public var follow: (_ moves: [WorkspacePaths.Move]) -> Void = { _ in }

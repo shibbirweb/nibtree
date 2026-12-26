@@ -80,7 +80,10 @@ public struct WindowState: Equatable, Sendable {
     /// The last one first.
     public var recentCommands: [String]
 
-    /// As they were read, for the parts of the plan that check and change them: `openTabs` (16), `recentFileLists` (25),
+    /// The tabs of each workspace.
+    public internal(set) var openTabs: OpenTabs
+
+    /// As they were read, for the parts of the plan that check and change them: `recentFileLists` (25) and
     /// `commitMessages` (29).
     public var later: [String: JSONValue]
     var unknown: [String: JSONValue]
@@ -91,7 +94,7 @@ public struct WindowState: Equatable, Sendable {
 }
 
 extension WindowState {
-    static let laterKeys: Set<String> = ["openTabs", "recentFileLists", "commitMessages"]
+    static let laterKeys: Set<String> = ["recentFileLists", "commitMessages"]
     /// Every key of `state.json` this version knows.
     static let keys: Set<String> = laterKeys.union([
         "recentWorkspaces", "lastSession", "lastSessionFile", "recentWorkspaceFiles", "lastRunVersion",
@@ -99,7 +102,7 @@ extension WindowState {
         "explorerOpen", "rightPanel", "leftBarVisible", "rightBarVisible", "activityLayout", "diffSplitRatio",
         "threePaneSplit", "mergeStackHeight", "mergeStackRatio", "leftPanel", "sidebarWidth", "explorerWidth",
         "commitInfoHeight", "terminalHeight", "terminalListWidth", "changesListWidth", "changesListVisible",
-        "markdownPreviewRatio", "recentCommands",
+        "markdownPreviewRatio", "recentCommands", "openTabs",
     ])
     /// The keys each window keeps for itself: another window that changes them does not move this one's layout. The
     /// core alone writes `windows`.

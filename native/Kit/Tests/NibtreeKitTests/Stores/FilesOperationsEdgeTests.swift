@@ -57,11 +57,12 @@ struct FilesOperationsEdgeTests {
     func unsaved() async throws {
         let panel = try await OpenFiles()
         defer { panel.player.stop() }
-        var dirty = ["/w/src/b.ts"]
-        panel.files.host.tabs.unsaved = { entries in WorkspacePaths.paths(dirty, under: entries) }
+        panel.tabs.openFile("/w/src/b.ts", pin: true)
+        panel.tabs.setDirty("/w/src/b.ts", true)
         await panel.files.run(.trash, on: panel.entries("/w/src"))
         await panel.files.run(.rename, on: panel.entries("/w/src/b.ts"))
-        dirty.append("/w/src/lib/a.ts")
+        panel.tabs.openFile("/w/src/lib/a.ts")
+        panel.tabs.setDirty("/w/src/lib/a.ts", true)
         await panel.files.drop(["/w/src"], on: panel.entry("/w/docs"), copies: false)
         #expect(
             panel.player.notes == [
@@ -70,6 +71,7 @@ struct FilesOperationsEdgeTests {
                 WorkspaceNote(.info, "Save or revert 2 files first", detail: "b.ts, a.ts"),
             ])
         #expect(panel.player.fileCalls.isEmpty)
+        #expect(panel.tabs.all.count == 2)
     }
 
     @Test("a write that the watcher does not tell of is read after a while, once, and one that it tells of is not")

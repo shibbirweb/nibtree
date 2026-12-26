@@ -71,6 +71,8 @@ public struct NEditorTab: View {
     private let onClose: (() -> Void)?
     private let onUnpin: (() -> Void)?
     private let placed = NEditorTabPlaced()
+    /// The part the keyboard is on, while the strip around it has the focus.
+    private var keyboardPart: NEditorTabPart?
     @State private var hovering = false
 
     public init(
@@ -87,8 +89,15 @@ public struct NEditorTab: View {
         self.onUnpin = onUnpin
     }
 
+    /// The strip says so: a tab has no focus of its own.
+    func keyboard(on part: NEditorTabPart?) -> NEditorTab {
+        var tab = self
+        tab.keyboardPart = part
+        return tab
+    }
+
     public var body: some View {
-        let (look, placed, hot) = (look, placed, hovering)
+        let (look, placed, hot, part) = (look, placed, hovering, keyboardPart)
         let reach = look.lifted ? NPopupBox.reach : 0
         let unpins = look.tab.pinned && onUnpin != nil
         NEditorTabFrame(look: look, placed: placed, reach: reach) {
@@ -96,10 +105,14 @@ public struct NEditorTab: View {
                 MainActor.assumeIsolated {
                     let palette = context.environment.nibtreePalette
                     let scale = max(1, context.environment.displayScale)
+                    let hasKeyboard = part == .name && context.environment.isFocused
                     context.withCGContext { cg in
                         look.draw(
                             hovering: hot, placed: placed, reach: reach, size: size, palette: palette, scale: scale,
                             in: cg)
+                        if hasKeyboard {
+                            NTabStripRing.draw(around: look.nameBox(in: size, reach: reach), palette: palette, in: cg)
+                        }
                     }
                 }
             }
@@ -107,7 +120,7 @@ public struct NEditorTab: View {
                 NEditorTabClose(
                     dirty: look.tab.dirty, pinned: look.tab.pinned,
                     shown: hot || look.active || look.tab.pinned || look.layout == .single,
-                    title: Self.closeTitle(look.tab, unpins: unpins)
+                    title: Self.closeTitle(look.tab, unpins: unpins), focused: part == .close
                 ) {
                     if unpins {
                         onUnpin?()
@@ -153,17 +166,22 @@ private struct NEditorTabClose: View {
     let pinned: Bool
     let shown: Bool
     let title: String
+    let focused: Bool
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
-        let (dirty, pinned, shown, hot) = (dirty, pinned, shown, hovering)
+        let (dirty, pinned, shown, hot, focused) = (dirty, pinned, shown, hovering, focused)
         Canvas(opaque: false, rendersAsynchronously: false) { context, size in
             MainActor.assumeIsolated {
                 let palette = context.environment.nibtreePalette
                 let scale = max(1, context.environment.displayScale)
+                let hasKeyboard = focused && context.environment.isFocused
                 context.withCGContext { cg in
                     let box = CGRect(origin: .zero, size: size)
+                    if hasKeyboard {
+                        NTabStripRing.draw(around: box, palette: palette, in: cg)
+                    }
                     if hot {
                         let radius = GMRadius.small
                         cg.addPath(CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil))
@@ -177,7 +195,7 @@ private struct NEditorTabClose: View {
                             height: dot))
                         return
                     }
-                    guard shown || hot else {
+                    guard shown || hot || hasKeyboard else {
                         return
                     }
                     let points = NIconSize.compact.points

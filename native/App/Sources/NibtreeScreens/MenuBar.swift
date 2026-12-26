@@ -232,11 +232,11 @@ public final class MenuBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
         let press = PressedKey(event)
         let owner = KeyboardOwner(of: press, in: NSApplication.shared.keyWindow ?? moment.window)
         let route = KeyRouter(moment.custom).route(press, owner: owner, isDialogOpen: moment.isDialogOpen) { command in
-            isEnabled(command, at: moment) || moment.window?.commands.standIn(for: command) != nil
+            isEnabled(command, at: moment)
         }
         switch route {
         case .run(let command):
-            run(moment.window?.commands.standIn(for: command) ?? command, in: moment.window)
+            run(command, in: moment.window)
             return true
         case .view:
             return false

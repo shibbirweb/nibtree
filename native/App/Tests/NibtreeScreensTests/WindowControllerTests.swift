@@ -1,6 +1,5 @@
 import AppKit
 import NibtreeKit
-import NibtreeUI
 import Testing
 
 @testable import NibtreeScreens
@@ -25,7 +24,6 @@ extension WindowSettingsTests {
 
     private func closeAll(_ controller: WindowController) {
         controller.windows.forEach { $0.close() }
-        NTypography.use(codeFont: nil)
     }
 
     @Test("puts a window where the core says, counted from the top left of the first screen")
@@ -46,24 +44,27 @@ extension WindowSettingsTests {
     @Test("shows every window of the last session, and one that still reads leaves the fonts of the others alone")
     func restores() async throws {
         let (core, client) = try answeringCore()
-        let controller = WindowController(client: client)
+        let controller = WindowController(client: client, shareLook: looks.use)
         defer { closeAll(controller) }
         await controller.start(launchPath: nil)
         #expect(controller.windows.map { $0.windowLabel } == ["main", "window-2"])
         #expect(controller.windows.allSatisfy { $0.isVisible })
         #expect(core.calls.first == "native_window_restore main")
         #expect(core.calls.contains("native_window_moved window-2"))
-        #expect(NTypography.uiSize == 16)
-        let reading = MainWindow(named: "Reading", client: CoreClient(transport: SilentCore()))
+        #expect(looks.all.count >= 2)
+        #expect(looks.all.allSatisfy { $0[Preferences.uiFontSize] == 16 })
+        let given = TakenLooks()
+        let reading = MainWindow(
+            named: "Reading", client: CoreClient(transport: SilentCore()), shareLook: given.use)
         await reading.loadSettings(within: .milliseconds(50))
-        #expect(NTypography.uiSize == 16)
+        #expect(given.all.isEmpty)
         reading.close()
     }
 
     @Test("a closed window leaves the session, and the ones open at the end stay in it")
     func closesAndQuits() async throws {
         let (core, client) = try answeringCore()
-        let controller = WindowController(client: client)
+        let controller = WindowController(client: client, shareLook: looks.use)
         defer { closeAll(controller) }
         await controller.start(launchPath: nil)
         let second = try #require(controller.window(labeled: "window-2"))
@@ -84,7 +85,7 @@ extension WindowSettingsTests {
 
     @Test("starts and ends in time when the core does not answer")
     func silentCore() async throws {
-        let controller = WindowController(client: CoreClient(transport: SilentCore()))
+        let controller = WindowController(client: CoreClient(transport: SilentCore()), shareLook: looks.use)
         defer { closeAll(controller) }
         let start = ContinuousClock.now
         await controller.start(launchPath: "/somewhere")
@@ -105,7 +106,7 @@ extension WindowSettingsTests {
         ])
         let client = CoreClient(transport: core)
         try client.start()
-        let controller = WindowController(client: client)
+        let controller = WindowController(client: client, shareLook: looks.use)
         defer { closeAll(controller) }
         await controller.start(launchPath: nil)
         #expect(!controller.focus("window-7"))
@@ -126,7 +127,7 @@ extension WindowSettingsTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let content = WindowContent(folderPaths: [folder.path])
 
-        let controller = WindowController(client: client)
+        let controller = WindowController(client: client, shareLook: looks.use)
         defer { closeAll(controller) }
         await controller.start(launchPath: nil)
         let main = try #require(controller.windows.first)
@@ -146,7 +147,7 @@ extension WindowSettingsTests {
         #expect(try await savedWindows(client, becomes: 1))
         second.close()
         await second.saveSettings()
-        let next = WindowController(client: client)
+        let next = WindowController(client: client, shareLook: looks.use)
         defer { closeAll(next) }
         await next.start(launchPath: nil)
         #expect(next.windows.map { $0.windowLabel } == ["main"])

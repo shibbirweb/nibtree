@@ -119,9 +119,6 @@ extension FilesStore {
     func follow(_ moves: [WorkspacePaths.Move]) -> [String] {
         host.tabs.follow(moves)
         clipboard.follow(moves)
-        if let path = openedFile {
-            openedFile = WorkspacePaths.moved(path, by: moves)
-        }
         selection = selection.following(moves)
         return change { $0.apply(moves) }
     }
@@ -130,9 +127,6 @@ extension FilesStore {
     func forget(_ entryPaths: [String]) {
         host.tabs.close(entryPaths)
         clipboard.forget(entryPaths)
-        if let path = openedFile, !WorkspacePaths.paths([path], under: entryPaths).isEmpty {
-            openedFile = nil
-        }
         change { $0.forget(entryPaths) }
     }
 

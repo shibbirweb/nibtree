@@ -9,6 +9,7 @@ public struct MainScreen: View {
     private let store: WorkspaceStore
     private let changes: ChangesStore
     private let files: FilesStore
+    private let tabs: TabsStore
     private let settings: SettingsStore
     private let chrome: WindowChrome
     private let dialogs: WindowDialogs
@@ -16,16 +17,18 @@ public struct MainScreen: View {
     private let perform: @MainActor (HeaderMenuItem.Action) -> Void
     private let pickRepository: @MainActor () -> Void
     private let openLink: @MainActor (HelpLink) -> Void
+    private let commands: @MainActor () -> CommandRunner?
 
-    /// `perform` does what the header's menus and the welcome screen say.
+    /// `perform` does what the header's menus and the welcome screen say, `commands` what the window's commands do.
     init(
         store: WorkspaceStore, changes: ChangesStore = ChangesStore(), files: FilesStore? = nil,
-        settings: SettingsStore,
+        tabs: TabsStore? = nil, settings: SettingsStore,
         chrome: WindowChrome = WindowChrome(), dialogs: WindowDialogs = WindowDialogs(),
         messages: WindowMessages? = nil,
         perform: @escaping @MainActor (HeaderMenuItem.Action) -> Void = { _ in },
         pickRepository: @escaping @MainActor () -> Void = {},
-        openLink: @escaping @MainActor (HelpLink) -> Void = { _ in }
+        openLink: @escaping @MainActor (HelpLink) -> Void = { _ in },
+        commands: @escaping @MainActor () -> CommandRunner? = { nil }
     ) {
         self.dialogs = dialogs
         self.messages = messages ?? WindowMessages(store: store, settings: settings)
@@ -34,6 +37,8 @@ public struct MainScreen: View {
         self.store = store
         self.changes = changes
         self.files = files ?? FilesStore(workspace: store)
+        self.tabs = tabs ?? TabsStore(workspace: store, settings: settings)
+        self.commands = commands
         self.settings = settings
         self.chrome = chrome
         self.perform = perform
@@ -101,7 +106,7 @@ public struct MainScreen: View {
             banners: { WindowBanners(store: store, settings: settings) },
             leftBar: { bar(.left, isShown: settings.state.isLeftBarVisible) },
             sidebar: { panel(.left) },
-            editor: { EditorArea(store: store) },
+            editor: { EditorArea(store: store, tabs: tabs, settings: settings, chrome: chrome, commands: commands) },
             right: { panel(.right) },
             rightBar: { bar(.right, isShown: settings.state.isRightBarVisible) },
             statusBar: { statusBar }
@@ -110,7 +115,7 @@ public struct MainScreen: View {
 
     private var statusBar: some View {
         MainStatusBar(
-            store: store, changes: changes, settings: settings, notifications: messages.notifications,
+            store: store, changes: changes, tabs: tabs, settings: settings, notifications: messages.notifications,
             chrome: chrome, look: isRounded ? .rounded : .flat, pickRepository: pickRepository, openLink: openLink)
     }
 
@@ -236,32 +241,6 @@ private struct OpeningCard: View {
             isVisible = !Task.isCancelled
             try? await Task.sleep(for: OpeningProgress.hintDelay - OpeningProgress.cardDelay)
             isSlow = !Task.isCancelled
-        }
-    }
-}
-
-/// The room of the editors, which come with later parts.
-private struct EditorArea: View {
-    let store: WorkspaceStore
-
-    var body: some View {
-        NStack(gap: .none, grow: true, surface: .editor) {
-            content
-        }
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        if store.repositories.isEmpty {
-            NEmptyState(title: "This folder has no git repository yet.", titleTone: .dim)
-        } else if store.changeCount > 0 || store.statuses.count < store.repositories.count {
-            NSpacer()
-        } else {
-            NEmptyState(
-                title: store.repositories.count > 1
-                    ? "No changes in \(store.repositories.count) repositories" : "Working tree clean",
-                hint: "There are no changes to commit.", icon: .check, iconStyle: .circle, iconTone: .success,
-                strong: true)
         }
     }
 }
