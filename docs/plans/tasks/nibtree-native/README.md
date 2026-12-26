@@ -179,7 +179,7 @@ this order.
 - [x] Part 14 Files panel and file icons
 - [x] Part 15 File operations and drag and drop
 - [x] Part 16 Editor tabs
-- [ ] Part 17 Opening, editing and saving files
+- [x] Part 17 Opening, editing and saving files
 - [ ] Part 18 Split editor and sleeping tabs
 - [ ] Part 19 Code colors: PHP, YAML, SQL, Go, Java, XML, C and C++
 - [ ] Part 20 Code colors: Kotlin, C#, Swift, Ruby, Shell, TOML, Dockerfile
