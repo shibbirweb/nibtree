@@ -102,9 +102,6 @@ struct SettingsStoreTests {
     func dragged() async throws {
         let player = try Player()
         await player.store.load()
-        // Reading ends with a save of its own.
-        try await Task.sleep(for: .milliseconds(100))
-        #expect(player.writes.isEmpty)
         for width in stride(from: 261.0, through: 300, by: 1) {
             player.store.adjust { $0.leftWidth = width }
         }
@@ -152,8 +149,6 @@ struct SettingsStoreTests {
     func slider() async throws {
         let player = try Player()
         await player.store.load()
-        // Reading ends with a save of what changed meanwhile, which must be over.
-        try await Task.sleep(for: .milliseconds(100))
         for size in [13.5, 14, 14.5] {
             player.store.adjust(Preferences.uiFontSize, to: size)
         }

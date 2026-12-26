@@ -133,8 +133,10 @@ struct NStackLayout: Layout {
         var content = sizes.reduce(0) { $0 + main($1) } + gaps
         let offered = axis == .horizontal ? inner.width : inner.height
         if let offered, content > offered {
-            // A child that scrolls does not push the stack past its room.
-            for (subview, size) in zip(subviews, sizes) where subview[NStackShrinks.self] {
+            // A child that scrolls does not push the stack past its room, nor does one that grows in a row, which
+            // starts from nothing there: a long text in it is cut.
+            for (subview, size) in zip(subviews, sizes)
+            where subview[NStackShrinks.self] || (axis == .horizontal && subview[NStackGrows.self]) {
                 content -= main(size)
             }
         }

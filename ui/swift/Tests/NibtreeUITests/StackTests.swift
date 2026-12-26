@@ -48,6 +48,19 @@ struct StackTests {
         #expect(width(300) == 300)
     }
 
+    @Test("a long text in the growing part of a row does not make the row wider than its room")
+    func longText() {
+        let long = String(repeating: "a-long-name-", count: 60)
+        let row = NStack(direction: .row, gap: .md) {
+            NText("Side")
+            NStack(gap: .none, grow: true) {
+                NText(long, truncate: true)
+            }
+        }
+        let size = NSHostingController(rootView: row).sizeThatFits(in: CGSize(width: 300, height: 100))
+        #expect(size.width == 300)
+    }
+
     @Test("a list under a toolbar scrolls in the room of a whole window")
     func window() {
         let screen = { (count: Int) in

@@ -111,8 +111,15 @@ recent project matches" are the same, and so are Cmd+Return, Escape and Cmd+Back
 | 51870413599 | `feat` commit | S | passed: the current app draws the seven new scenes; looked at, light or dark |
 | 51870413599 | `feat` commit | K | 323 of 324 tests passed; one test did not wait for the save after reading, fixed |
 
-The runs of the last commit are on pull request 286. **Not compiled yet when this file was written:** everything in
-`native/App` and `ui/swift`, part 12's app code too, as job A of its pull request was cancelled without a runner. Its
-job L passed. This part ends milestone 2, so it is merged only after jobs A and P passed on its last commit. Whoever
-reads them ticks the window, library and scene lines above and in `part-12.md`, looks at the pictures of the new scenes
-of both parts, and writes the run id into `milestones.md`.
+| 51872132259 | `1b8ad0ad` | L | did not compile: a closure beside `nil` in a `?:` of `NRow`, fixed |
+| 51872547376 | `b21d0aee` | L | passed |
+| 51872547376 | `b21d0aee` | A | the app's 45 window tests passed; 2 of 325 kit tests failed, fixed |
+
+What the first run on macOS showed, parts 12 and 13, and what was put right:
+
+- A long path made the welcome screen wider than its window: a row counted the whole length of what grows in it
+  (`NStackLayout`).
+- The end of each line of a long notification was cut off where macOS always shows scroll bars: the text was wrapped for
+  the width without one (`NNotificationDetail`, from part 12).
+- The search field had the keyboard in the pictures: a window for a picture gives it to nobody now.
+- Reading the settings always ended with a save, which could fall into a drag: only what changed meanwhile is saved.

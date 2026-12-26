@@ -203,6 +203,11 @@ public final class MainWindow: NSWindow {
         isPicture ? frameRect : super.constrainFrameRect(frameRect, to: screen)
     }
 
+    /// AppKit gives a new window's first field the keyboard. A picture has none, as in the current app's.
+    public override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        isPicture && responder != nil ? false : super.makeFirstResponder(responder)
+    }
+
     /// The menu of its header that is open.
     public var openMenu: HeaderMenu? {
         get { chrome.openMenu }

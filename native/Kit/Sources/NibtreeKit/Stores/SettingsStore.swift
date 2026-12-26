@@ -58,9 +58,15 @@ public final class SettingsStore {
         _ = await (settings, state)
         isLoaded = true
         reportUnreadable()
-        // What someone changed meanwhile.
-        save()
+        // Only what someone changed meanwhile: a save without a reason could end in the middle of a drag.
+        if [ConfigName.state, .settings].contains(where: { isChanged($0) }) {
+            save()
+        }
         listen(to: events)
+    }
+
+    private func isChanged(_ file: ConfigName) -> Bool {
+        !ConfigPatch.diff(from: synced[file] ?? [:], to: json(of: file)).isEmpty
     }
 
     /// Reads a file again after someone corrected it by hand.
