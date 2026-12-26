@@ -174,7 +174,7 @@ this order.
 - [x] Part 9 Commands, shortcuts and the menu bar
 - [x] Part 10 Header, activity bars and panels
 - [x] Part 11 Fields, popovers and dialogs in real use
-- [ ] Part 12 Dialogs, toasts, notifications and the status bar
+- [x] Part 12 Dialogs, toasts, notifications and the status bar
 - [ ] Part 13 Welcome screen
 - [ ] Part 14 Files panel and file icons
 - [ ] Part 15 File operations and drag and drop
