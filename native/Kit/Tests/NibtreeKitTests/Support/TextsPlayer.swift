@@ -24,6 +24,9 @@ final class TextsPlayer {
             tabs: window.tabs, unsaved: UnsavedStore(client: window.player.store.client, delay: .milliseconds(20)),
             makeText: PlainText.make)
         texts.leaveLimit = .milliseconds(500)
+        // All tests of the stores share the main thread, so keeping a text may take long. Past this limit the store
+        // asks what to do, and a test that expects no question would wait for its answer.
+        texts.keepLimit = .seconds(60)
         texts.connect(dialogs: window.dialogs) { [weak self] folder, name in
             self?.asked.append("\(folder ?? "") \(name)")
             return self?.place

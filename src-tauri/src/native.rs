@@ -1,9 +1,11 @@
 //! The app's side of the native macOS app (`nibtree-native`, src-tauri/native): its own settings folder, its
 //! launch modes and what ends with it. Commands, events and Channels are the browser version's (browser.rs).
 
+pub mod mcp;
 pub mod windows;
 
 use std::sync::atomic::Ordering;
+use std::sync::Arc;
 
 use serde_json::json;
 
@@ -35,13 +37,17 @@ pub fn start(args: &[String], events: Events) -> Runtime {
     nibtree_cli::home::use_dir_name(nibtree_cli::home::NATIVE_DIR_NAME);
     let exit_events = events.clone();
     let exit = move |code: i32| exit_events(Target::All, EXIT_EVENT, json!({ "code": code }));
-    Runtime::launch(LaunchMode::from_args(args), events, Box::new(exit))
+    let runtime = Runtime::launch(LaunchMode::from_args(args), events, Box::new(exit));
+    runtime.state().mcp.attach_host(Arc::new(mcp::NativeHost::new(runtime.app())));
+    runtime
 }
 
 /// The app is ending: no terminal, MCP server or memory log stays behind. Returns the program's exit code.
 pub fn shutdown(runtime: &Runtime) -> i32 {
     let state = runtime.state();
     state.terminals.shutdown();
+    // First: a tool that waits for a picture would hold up the server's end.
+    state.native_pictures.close();
     state.mcp.shutdown();
     state.memory_log.stop();
     if state.launch.is_mergetool() {

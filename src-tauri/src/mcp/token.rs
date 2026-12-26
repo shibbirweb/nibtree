@@ -73,6 +73,7 @@ mod tests {
             token: new_token().unwrap(),
             port: Some(48731),
             pid: Some(42),
+            error: None,
         };
         write_in(&config_dir, &file).unwrap();
         assert_eq!(read_in(&config_dir), Some(file.clone()));

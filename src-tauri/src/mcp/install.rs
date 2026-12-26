@@ -14,6 +14,11 @@ use crate::error::{AppError, AppResult};
 pub const LINK_NAME: &str = "nibtree";
 #[cfg(windows)]
 pub const LINK_NAME: &str = "nibtree.cmd";
+/// The native macOS app's name for it (native.rs), so that both apps can be installed together.
+#[cfg(not(windows))]
+const NATIVE_LINK_NAME: &str = "nibtree-native";
+#[cfg(windows)]
+const NATIVE_LINK_NAME: &str = "nibtree-native.cmd";
 /// The console program the Windows installer puts next to the app (src-tauri/cli).
 pub const CONSOLE_NAME: &str = "nibtree-cli.exe";
 /// The line that marks a `nibtree.cmd` as ours.
@@ -28,8 +33,17 @@ pub fn bin_dir_in(home: &Path) -> PathBuf {
     }
 }
 
+/// The command's name for an app that keeps its settings in `dir_name`.
+fn link_name(dir_name: &str) -> &'static str {
+    if dir_name == nibtree_cli::home::NATIVE_DIR_NAME {
+        NATIVE_LINK_NAME
+    } else {
+        LINK_NAME
+    }
+}
+
 pub fn link_in(home: &Path) -> PathBuf {
-    bin_dir_in(home).join(LINK_NAME)
+    bin_dir_in(home).join(link_name(nibtree_cli::home::dir_name()))
 }
 
 /// A link we made: it points at this binary, or at a binary of the same name (an older copy of the app).
@@ -47,7 +61,10 @@ fn is_ours(link: &Path, _exe: &Path) -> bool {
 }
 
 pub fn installed_link(home: &Path, exe: &Path) -> Option<PathBuf> {
-    let link = link_in(home);
+    our_link(link_in(home), exe)
+}
+
+fn our_link(link: PathBuf, exe: &Path) -> Option<PathBuf> {
     is_ours(&link, exe).then_some(link)
 }
 
@@ -111,7 +128,11 @@ pub fn uninstall_in(home: &Path, _exe: &Path) -> AppResult<()> {
 
 #[cfg(unix)]
 pub fn install_in(home: &Path, exe: &Path) -> AppResult<PathBuf> {
-    let link = link_in(home);
+    install_link(link_in(home), exe)
+}
+
+#[cfg(unix)]
+fn install_link(link: PathBuf, exe: &Path) -> AppResult<PathBuf> {
     if link.symlink_metadata().is_ok() {
         if !is_ours(&link, exe) {
             return Err(AppError::invalid(format!(
@@ -121,14 +142,20 @@ pub fn install_in(home: &Path, exe: &Path) -> AppResult<PathBuf> {
         }
         std::fs::remove_file(&link)?;
     }
-    std::fs::create_dir_all(bin_dir_in(home))?;
+    if let Some(folder) = link.parent() {
+        std::fs::create_dir_all(folder)?;
+    }
     std::os::unix::fs::symlink(exe, &link)?;
     Ok(link)
 }
 
 #[cfg(unix)]
 pub fn uninstall_in(home: &Path, exe: &Path) -> AppResult<()> {
-    let link = link_in(home);
+    uninstall_link(link_in(home), exe)
+}
+
+#[cfg(unix)]
+fn uninstall_link(link: PathBuf, exe: &Path) -> AppResult<()> {
     if link.symlink_metadata().is_err() {
         return Ok(());
     }
@@ -225,6 +252,33 @@ mod tests {
         assert!(install_in(home, &exe).is_err());
         assert!(uninstall_in(home, &exe).is_err());
         assert!(link.is_file(), "a file that is not our link is never removed");
+    }
+
+    #[test]
+    fn the_two_apps_never_touch_each_others_link() {
+        let home = tempfile::TempDir::new().unwrap();
+        let link = |dir_name: &str| bin_dir_in(home.path()).join(link_name(dir_name));
+        let (current, native) = (link(".nibtree"), link(".nibtree-native"));
+        assert_eq!(link(".nibtree-browser"), current);
+        assert!(current.ends_with("nibtree") && native.ends_with("nibtree-native"));
+        let (current_exe, native_exe) = (home.path().join("a/nibtree"), home.path().join("b/NibtreeNative"));
+
+        install_link(current.clone(), &current_exe).unwrap();
+        assert_eq!(our_link(native.clone(), &native_exe), None, "the other app's link is not this one's");
+        install_link(native.clone(), &native_exe).unwrap();
+        assert_eq!(std::fs::read_link(&current).unwrap(), current_exe);
+        assert_eq!(std::fs::read_link(&native).unwrap(), native_exe);
+
+        // Also when a link has the other one's name.
+        assert_eq!(our_link(current.clone(), &native_exe), None);
+        assert!(install_link(current.clone(), &native_exe).is_err());
+        assert!(uninstall_link(current.clone(), &native_exe).is_err());
+        assert!(install_link(native.clone(), &current_exe).is_err());
+        assert!(uninstall_link(native.clone(), &current_exe).is_err());
+
+        uninstall_link(native.clone(), &native_exe).unwrap();
+        assert!(native.symlink_metadata().is_err());
+        assert_eq!(our_link(current.clone(), &current_exe), Some(current));
     }
 
     #[test]

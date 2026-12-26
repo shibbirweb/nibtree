@@ -13,6 +13,8 @@ public final class WindowController: NSObject, NSWindowDelegate {
     /// In the order they were made.
     public private(set) var windows: [MainWindow] = []
     private let client: CoreClient
+    /// One for all windows, also after the first one closed.
+    let server: McpServer
     private let shareLook: @MainActor (Preferences) -> Void
     private var restored: [WindowStart]?
     /// Windows that closed, until their settings are written and the core knows.
@@ -25,6 +27,7 @@ public final class WindowController: NSObject, NSWindowDelegate {
         client: CoreClient, shareLook: @escaping @MainActor (Preferences) -> Void = SharedLook.use
     ) {
         self.client = client
+        server = McpServer(client: client)
         self.shareLook = shareLook
     }
 
@@ -70,7 +73,7 @@ public final class WindowController: NSObject, NSWindowDelegate {
             await reading.value
             // Someone may have quit meanwhile.
             if !isQuitting {
-                item.window.makeKeyAndOrderFront(nil)
+                Presence.show(item.window)
             }
         }
     }
@@ -78,6 +81,7 @@ public final class WindowController: NSObject, NSWindowDelegate {
     private func make(_ start: WindowStart) -> MainWindow {
         let window = MainWindow(
             named: AppInfo.name, client: client, windowLabel: start.label, shareLook: shareLook)
+        window.settingsApplied = { [server] in server.use($0) }
         window.place(at: start)
         window.opener.focus = { [weak self] in self?.focus($0) ?? false }
         window.openNewWindow = { [weak self, weak window] in self?.openEmptyWindow(from: window) }
@@ -119,7 +123,7 @@ public final class WindowController: NSObject, NSWindowDelegate {
         if window.isMiniaturized {
             window.deminiaturize(nil)
         }
-        window.makeKeyAndOrderFront(nil)
+        Presence.show(window)
         return true
     }
 

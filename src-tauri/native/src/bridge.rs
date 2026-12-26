@@ -109,6 +109,9 @@ fn begin(runtime: &Runtime, channels: Channels, call: BridgeCall) -> AppResult<R
     if native::windows::is_window_call(&command_name) {
         return Ok(native::windows::call(runtime, &command_name, args, &window_label));
     }
+    if native::mcp::is_picture_call(&command_name) {
+        return Ok(native::mcp::answer_picture(runtime, args, call.raw));
+    }
     let raw = (!call.raw.is_empty()).then_some(call.raw);
     Ok(runtime.call(&command_name, args, &window_label, raw, channels))
 }

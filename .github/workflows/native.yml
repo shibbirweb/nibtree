@@ -185,8 +185,13 @@ jobs:
           # Seen once: every thread stood still as the core started. After five minutes this prints where each one is.
           (sleep 300; for pid in $(pgrep -f NibtreeKitPackageTests); do sample "$pid" 3 -file /dev/stdout; done) &
           watcher=$!
-          swift test -Xswiftc -warnings-as-errors $CORE_FLAGS
-          kill "$watcher"
+          # In a terminal every line is written at once, so the log of a test that never ends says which one it is. The
+          # exit code is the one of the tests.
+          code=0
+          # shellcheck disable=SC2086
+          script -q /dev/null swift test -Xswiftc -warnings-as-errors $CORE_FLAGS || code=$?
+          kill "$watcher" || true
+          exit "$code"
 
       # From here on a step also runs when only a test before it failed, so that one failure hides no picture and no
       # app. The job still fails.
@@ -261,6 +266,15 @@ jobs:
             fi
           done
           df -h .
+
+      # A person's day with the command line tool: the packed app in the background with a home of its own, both
+      # switches on, and the messy demo as its folder.
+      - name: Check the server and the command line tool
+        if: ${{ !cancelled() && steps.pack.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          sh native/scripts/check-mcp.sh "native/build/Nibtree Native.app/Contents/MacOS/NibtreeNative" \
+            "$NIBTREE_MESSY_DEMO"
 
       - name: Keep the app
         if: ${{ !cancelled() && steps.pack.outcome == 'success' }}

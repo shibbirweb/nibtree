@@ -74,7 +74,7 @@ Missing says what the native app does not do yet, or `none`.
 | `notifications` | 12 | part done | messages of git work come with the parts that do it (29, 30 and on), whose words are ready; not run on macOS yet |
 | `memory` | 64, 66 | open | all |
 | `clear-cache` | none | left out | see below |
-| `mcp` | 61, 62 | open | all |
+| `mcp` | 61, 62 | part done | the tools that act on the window (62), the settings sections and the list of tools (63); an agent was not connected by hand yet |
 | `mergetool` | 41 | open | all |
 
 ## Left out

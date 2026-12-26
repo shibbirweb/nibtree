@@ -94,6 +94,8 @@ pub struct AppState {
     pub open_files: crate::open_files::OpenFiles,
     /// The open windows: what each shows, the last focused one, the session to restore.
     pub windows: Mutex<crate::windows::WindowBook>,
+    /// The native macOS app: pictures of its windows that an MCP tool waits for.
+    pub native_pictures: crate::native::mcp::Pictures,
     /// The app is quitting (Cmd+Q): closing windows no longer changes the saved session.
     pub quitting: std::sync::atomic::AtomicBool,
 }
@@ -114,6 +116,7 @@ impl AppState {
             keep_awake: crate::keep_awake::KeepAwake::default(),
             open_files: crate::open_files::OpenFiles::default(),
             windows: Mutex::new(crate::windows::WindowBook::default()),
+            native_pictures: crate::native::mcp::Pictures::default(),
             quitting: std::sync::atomic::AtomicBool::new(false),
         }
     }

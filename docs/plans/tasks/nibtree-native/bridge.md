@@ -104,6 +104,12 @@ As built in part 7 (`src-tauri/src/native/windows.rs`):
 - `native_window_closed` comes before `nibtree_release_window`. After `native_window_quit` nothing changes the saved
   windows.
 
+As built in part 61 (`src-tauri/src/native/mcp.rs`):
+
+- `native_mcp_picture` is the third kind of call that only the bridge answers: a window's answer to the event
+  `mcp-picture-request`, with the PNG as raw bytes. A tool waits at most 10 seconds for it, on the server's thread.
+- `nibtree_shutdown` lets a tool that waits for a picture go before it ends the server.
+
 Rules: callbacks arrive on Rust threads and their bytes are valid only during the call, so `RustCore` copies them.
 Replies are read off the main actor; a store on the main actor awaits them. Events and streams keep their order. No
 Rust panic may cross the interface.

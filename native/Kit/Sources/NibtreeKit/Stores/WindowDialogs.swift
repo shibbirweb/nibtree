@@ -85,8 +85,19 @@ public final class WindowDialogs {
         }
         lastId += 1
         let question = Question(id: lastId, kind: kind)
-        return await withCheckedContinuation { continuation in
-            line.append(Waiting(question: question, answer: continuation))
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                guard !Task.isCancelled else {
+                    continuation.resume(returning: nil)
+                    return
+                }
+                line.append(Waiting(question: question, answer: continuation))
+            }
+        } onCancel: {
+            // Whoever asked does not wait for the answer anymore.
+            Task { @MainActor [weak self] in
+                self?.answer(question.id, with: nil)
+            }
         }
     }
 

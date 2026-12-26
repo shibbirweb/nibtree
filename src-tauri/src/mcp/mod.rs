@@ -189,6 +189,8 @@ struct ServerSlot {
     running: Option<http::Running>,
     port: u16,
     error: Option<String>,
+    /// mcp.json says why the server does not run.
+    error_in_file: bool,
 }
 
 struct Inner {
@@ -223,6 +225,7 @@ impl Mcp {
                     running: None,
                     port: DEFAULT_PORT,
                     error: None,
+                    error_in_file: false,
                 }),
                 config_dir,
             }),
@@ -294,6 +297,7 @@ impl Mcp {
             token,
             port: running_port,
             pid: running_port.map(|_| std::process::id()),
+            error: None,
         };
         token::write_in(&self.config_dir()?, &file)
     }
@@ -308,6 +312,22 @@ impl Mcp {
             running.stop();
             let _ = self.write_file(None);
         }
+        if std::mem::take(&mut slot.error_in_file) {
+            let _ = self.write_file(None);
+        }
+    }
+
+    /// The server could not start: the native macOS app, which has no settings screen for it yet and often runs
+    /// beside the desktop app with its port, tells its command line tool why.
+    fn write_error(&self, slot: &mut ServerSlot, message: &str) {
+        if nibtree_cli::home::dir_name() != nibtree_cli::home::NATIVE_DIR_NAME {
+            return;
+        }
+        let (Some(token), Ok(dir)) = (self.inner.shared.token(), self.config_dir()) else {
+            return;
+        };
+        let file = McpFile { token, port: None, pid: Some(std::process::id()), error: Some(message.to_string()) };
+        slot.error_in_file = token::write_in(&dir, &file).is_ok();
     }
 
     /// Applies both switches, the port and the tool states; starts, restarts or stops the server.
@@ -351,7 +371,10 @@ impl Mcp {
                         slot.error = Some(format!("Could not write {}: {err}", token::FILE_NAME));
                     }
                 }
-                Err(message) => slot.error = Some(message),
+                Err(message) => {
+                    self.write_error(&mut slot, &message);
+                    slot.error = Some(message);
+                }
             }
         }
         drop(slot);

@@ -16,6 +16,9 @@ pub struct McpFile {
     pub port: Option<u16>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pid: Option<u32>,
+    /// Why the server of the app with this `pid` does not run although a switch is on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error: Option<String>,
 }
 
 pub fn file_in(config_dir: &Path) -> PathBuf {
