@@ -183,7 +183,7 @@ this order.
 - [x] Part 17 Opening, editing and saving files
 - [x] Part 18 Split editor and sleeping tabs
 - [x] Part 19 Code colors: PHP, YAML, SQL, Go, Java, XML, C and C++
-- [ ] Part 61 MCP server and command line tool
+- [x] Part 61 MCP server and command line tool
 - [ ] Part 62 MCP tools that act on the window
 - [ ] Part 20 Code colors: Kotlin, C#, Swift, Ruby, Shell, TOML, Dockerfile
 - [ ] Part 21 Editing code
