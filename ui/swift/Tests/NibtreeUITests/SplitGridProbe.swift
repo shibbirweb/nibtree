@@ -6,7 +6,8 @@ import Testing
 @testable import NibtreeUI
 
 /// Finds out why the editors were blank in the native app's pictures: what is drawn of a red view in a split grid,
-/// alone and in an app shell, and with each of the grid's modifiers. It checks nothing, and goes once the cause is known.
+/// alone and in an app shell, and with each of the grid's modifiers. It checks nothing, and goes once the cause is
+/// known.
 @Suite("Split grid probe", .serialized)
 @MainActor
 struct SplitGridProbe {
