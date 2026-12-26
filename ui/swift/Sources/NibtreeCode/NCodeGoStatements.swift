@@ -121,15 +121,15 @@ extension NCodeGo {
 
     /// Declarations, assignments and expressions, up to the end of the statement. `isHead`: a `{` ends it too.
     mutating func simple(isHead: Bool = false, isAssigned: Bool = false) {
-        // Where in its list a value is. The web's parser takes a `nil` in the second place for a name, and the first
-        // one after an assignment too: `return 1, nil`, `x = nil`.
-        var place = isAssigned ? 1 : 0
+        // Something stands before the value: a comma or an assignment.
+        var isLater = isAssigned
         if hasNames(before: ":=") {
             names(.function)
         }
         while !done {
             let before = at
-            if place == 1, isNext("nil"), isAfterLine(at + 1) || isNext(",", 1) || isNext("}", 1) {
+            if isLater, isNext("nil"), isAfterLine(at + 1), !isNext("}", 1) {
+                // `return 1, nil` before another statement: the web's parser takes it for a name.
                 takeBare()
             } else {
                 expression(isHead: isHead)
@@ -142,7 +142,7 @@ extension NCodeGo {
             guard goesOn else {
                 return
             }
-            place = isNext(",") ? place + 1 : 1
+            isLater = true
             take()
         }
     }

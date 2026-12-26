@@ -129,6 +129,14 @@ func nils() (*Order, error) {
 	case b, nil:
 	}
 	c <- nil
+	if b {
+		a = nil
+	}
+	if c {
+		return a, nil
+	} else { return 0, nil }
+	{ a.b = 1, nil }
+	return len(a) * 2, nil
 }
 
 func broken( {

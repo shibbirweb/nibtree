@@ -88,8 +88,8 @@ The match check let these through for the languages that were there, as they are
 - Four lines of broken code: `sample.rs` 31, `sample.java` 90 and 94, `sample.cpp` 108. The web's parser repairs them in
   a way of its own. They are listed in `Samples.swift`, and a line that becomes right must leave the list.
 - Tags in `.tsx` and `.jsx` (G38): their names are read as code. 4 of 10 lines differ in each sample.
-- Odd, and copied because the current app does it: in Go the second value of `return 1, nil` has no color, in PHP `&`
-  has none, and `$this` has the color of a property before an arrow.
+- Odd, and copied because the current app does it: in Go a `nil` that ends its line after a comma or `=` has no color
+  when another statement follows, in PHP `&` has none, and `$this` has the color of a property before an arrow.
 
 ## Decisions
 
