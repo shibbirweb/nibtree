@@ -130,7 +130,20 @@ export class WebSteps {
         await this.fileRow(step.path).dispatchEvent("click", { detail: 1, metaKey: true, ctrlKey: true });
         break;
       case "openFileMenu":
-        await this.fileRow(step.path).dispatchEvent("contextmenu", { clientX: step.x, clientY: step.y, button: 2 });
+        // Made in the page: Playwright's own event of this name has no point.
+        await this.fileRow(step.path).evaluate(
+          (row, point) =>
+            row.dispatchEvent(
+              new MouseEvent("contextmenu", {
+                bubbles: true,
+                cancelable: true,
+                button: 2,
+                clientX: point.x,
+                clientY: point.y,
+              }),
+            ),
+          { x: step.x, y: step.y },
+        );
         await this.page.getByRole("menu").first().waitFor();
         break;
       case "chooseItem":

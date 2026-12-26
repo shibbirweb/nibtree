@@ -21,6 +21,10 @@
     },
     {
       "do": "addFile",
+      "path": "apps/web/src"
+    },
+    {
+      "do": "addFile",
       "path": "apps/web/src/render.ts"
     },
     {

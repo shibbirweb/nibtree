@@ -20,7 +20,7 @@
   ],
   "waitFor": "Set as Active Repository",
   "missing": [
-    "in the menu Show Recently Deleted, Add to .gitignore and Open in Integrated Terminal, which are off (parts 28, 49, 57)",
+    "in the menu Show Recently Deleted and Open in Integrated Terminal, which are off (parts 49, 57)",
     "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
     "the commit box layout in the panel's title, and the commit box under the list (part 29)",
     "the status bar's Keep Awake and memory (parts 59, 64)",
