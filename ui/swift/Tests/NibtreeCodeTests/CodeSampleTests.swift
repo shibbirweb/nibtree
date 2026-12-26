@@ -26,16 +26,32 @@ struct CodeSampleTests {
         print("\(sample.ending): \(differences.count) lines differ\n\(differences.joined(separator: "\n"))")
     }
 
-    @Test("a sample cut anywhere has an ink for each unit", arguments: Sample.all)
-    func pieces(sample: Sample) throws {
+    @Test("a sample cut anywhere has an ink for each unit, and an end", arguments: Sample.all)
+    func pieces(sample: Sample) async throws {
         let units = Array(try sample.source().utf16)
-        for stop in stride(from: 0, through: units.count, by: Self.step) {
-            let piece = String(decoding: units[..<stop], as: UTF16.self)
-            // One check for each piece would cost more than the colors.
-            if NCodeHighlight.inks(piece, of: sample.language).count != piece.utf16.count {
-                Issue.record("cut at \(stop)")
+        let cuts = Cuts()
+        // On a thread of its own: a language that never ends is named here, and does not hold up the others.
+        Thread.detachNewThread {
+            for stop in stride(from: 0, through: units.count, by: Self.step) {
+                cuts.next(stop)
+                let piece = String(decoding: units[..<stop], as: UTF16.self)
+                if NCodeHighlight.inks(piece, of: sample.language).count != piece.utf16.count {
+                    cuts.miss(stop)
+                }
             }
+            cuts.next(units.count + 1)
         }
+        var last = -1
+        while cuts.at <= units.count {
+            try await Task.sleep(for: .seconds(cuts.at == last ? 5 : 0.05))
+            if cuts.at == last {
+                let tail = String(decoding: units[max(0, last - 60)..<last], as: UTF16.self)
+                Issue.record("\(sample.ending) never ends when it is cut at \(last), after: \(tail)")
+                return
+            }
+            last = cuts.at
+        }
+        #expect(cuts.missed.isEmpty)
     }
 
     @Test("any units at all have their inks", arguments: NCodeLanguage.allCases)
@@ -83,4 +99,18 @@ struct CodeSampleTests {
         // Four times the lines: a square would take sixteen times as long.
         #expect(long < short * 10)
     }
+}
+
+/// How far the cuts of a sample are.
+private final class Cuts: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stop = 0
+    private var wrong: [Int] = []
+
+    var at: Int { lock.withLock { stop } }
+    var missed: [Int] { lock.withLock { wrong } }
+
+    func next(_ stop: Int) { lock.withLock { self.stop = stop } }
+
+    func miss(_ stop: Int) { lock.withLock { wrong.append(stop) } }
 }

@@ -51,6 +51,7 @@ extension NCodeCpp {
             case "::":
                 afterValue = operand("", afterValue: afterValue)
             case "...", "++", "--": take()
+            case "*" where !afterValue, "&" where !afterValue: takeBare()
             default:
                 take()
                 afterValue = false

@@ -271,7 +271,7 @@ struct NCodePython {
         }
         Self.paint(sheet, value, isStatement: false)
         if let colon {
-            sheet.mark(colon..<last, .keyword)
+            sheet.mark(min(colon + 1, last)..<last, .keyword)
         }
     }
 }

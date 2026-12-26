@@ -56,6 +56,10 @@ struct NCodeMarkdownInline {
             if escapes {
                 sheet.mark(spot..<spot + 2, .string)
             }
+            if spot + 1 < end, sheet.unit(spot + 1) == .newline {
+                // A break in the line.
+                sheet.mark(spot..<spot + 1, .meta)
+            }
             spot += escapes ? 2 : 1
         case UInt16(ascii: "`"):
             code()

@@ -127,7 +127,7 @@ extension NCodeScript {
         } else if isNext("[") {
             enclosed { $0.expression(commas: true) }
         } else if peek().kind == .word {
-            take(isNext(":", 1) ? .property : .function)
+            take(isNext(":", 1) || isNext("=", 1) ? .property : .function)
         } else {
             take()
         }

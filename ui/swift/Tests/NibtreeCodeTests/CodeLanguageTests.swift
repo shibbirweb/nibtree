@@ -75,7 +75,7 @@ struct CodeLanguageTests {
         #expect(ink("n ", source, .python) == .string)
         #expect(ink("total", source, .python) == .plain)
         #expect(ink("1", source, .python) == .number)
-        #expect(ink(":.2f", source, .python) == .keyword)
+        #expect(ink(".2f", source, .python) == .keyword)
         #expect(ink("x", source, .python) == .string)
         #expect(ink("!r", source, .python) == .keyword)
         #expect(ink("two", source, .python) == .string)

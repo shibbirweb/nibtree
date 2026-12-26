@@ -187,7 +187,7 @@ extension NCodeScript {
             take(.keyword)
             type()
         } else {
-            take(peek().kind == .word ? .property : .plain)
+            take(peek().kind == .word && !isNext("in", 1) ? .property : .plain)
         }
     }
 

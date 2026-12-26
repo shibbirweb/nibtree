@@ -192,7 +192,10 @@ struct NCodeYAML {
         let last = blocks.count - 1
         switch next {
         case UInt16(ascii: "]"), UInt16(ascii: "}"):
-            blocks.removeLast()
+            // A bracket that was left open inside of these ends with them.
+            let kind: Kind = next == UInt16(ascii: "}") ? .flowMap : .flowList
+            let open = blocks.lastIndex { $0.kind == kind || !$0.kind.isFlow }
+            blocks.removeSubrange((open.map { blocks[$0].kind.isFlow ? $0 : $0 + 1 } ?? last)...)
         case UInt16(ascii: ","):
             blocks[last].isKey = blocks[last].kind == .flowMap
         case UInt16(ascii: "?") where isGap(unit(spot + 1)):
@@ -251,6 +254,10 @@ struct NCodeYAML {
             return true
         }
         let next = skipBlanks(stop)
+        if block.kind == .flowList, unit(next) == UInt16(ascii: "}") {
+            // The web takes it for a part of the map around the open list.
+            return true
+        }
         return block.kind == .flowList && unit(next) == UInt16(ascii: ":") && !isPlainStart(next, inFlow: true)
     }
 

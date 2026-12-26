@@ -189,4 +189,29 @@ extension NCodeRust {
         }
         sign()
     }
+
+    // MARK: Escapes
+
+    /// The web gives the escapes in a string in double quotes no color.
+    func bareEscapes(_ range: Range<Int>) {
+        let first = "bc".utf16.contains(sheet.unit(range.lowerBound)) ? range.lowerBound + 1 : range.lowerBound
+        guard sheet.unit(first) == UInt16(ascii: "\"") else {
+            return
+        }
+        var spot = first + 1
+        while spot < range.upperBound {
+            guard sheet.unit(spot) == UInt16(ascii: "\\") else {
+                spot += 1
+                continue
+            }
+            var stop = spot + 2
+            if sheet.unit(spot + 1) == UInt16(ascii: "x") {
+                stop += 2
+            } else if sheet.unit(spot + 1) == UInt16(ascii: "u"), sheet.unit(spot + 2) == UInt16(ascii: "{") {
+                stop = sheet.skip(from: spot, to: range.upperBound - 1) { $0 != UInt16(ascii: "}") } + 1
+            }
+            sheet.mark(spot..<min(stop, range.upperBound), .plain)
+            spot = stop
+        }
+    }
 }

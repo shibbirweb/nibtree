@@ -149,6 +149,9 @@ struct NCodeXML {
             take(to: stop, .attribute)
         } else if unit == UInt16(ascii: "=") {
             take(to: spot + 1, .symbol)
+            // A value without quotes is an error, which the web then reads as the name of a tag.
+            skipSpace()
+            take(to: nameEnd(), .tag)
         } else if unit == UInt16(ascii: "\"") || unit == UInt16(ascii: "'") {
             take(to: sheet.quoteEnd(from: spot, to: end, escapes: false), .string)
         } else if spot < end {

@@ -106,6 +106,15 @@ extension NCodeReader {
         return false
     }
 
+    /// The same, and takes its color away.
+    mutating func takeBare(if text: String) -> Bool {
+        if isNext(text) {
+            takeBare()
+            return true
+        }
+        return false
+    }
+
     /// Everything inside the bracket at hand, `item` by `item`, and its closer. What an item leaves is skipped.
     mutating func enclosed(_ item: (inout Self) -> Void) {
         within(done ? at : closers[at], item)

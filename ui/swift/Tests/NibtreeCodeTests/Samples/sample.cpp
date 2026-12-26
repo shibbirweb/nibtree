@@ -87,6 +87,22 @@ int main(int argc, char *argv[]) {
   return 0;
 }
 
+struct node { struct node *next; int list[10]; };
+
+static void walk(struct node *first, void (*visit)(int)) {
+  if (auto it = map.find(key); it != map.end()) return;
+  int a[10] = {0}, *p = &a[1], count = sizeof a;
+  Order<int> order(1, 2);
+  foo(bar);
+  a * b;
+  x = *p * 2 & mask;
+  std::unique_ptr<Point> made = std::make_unique<Point>(1, 2);
+  unsigned long long big = (unsigned)x + ~1u;
+  for (;;) { p->next->value(); (*visit)(3); }
+  auto time = 10ms;
+  do { x--; } while (x > 0 && !done);
+}
+
 void broken( {
   const char *x = "never ends;
   int y = 1;

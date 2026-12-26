@@ -27,6 +27,8 @@ struct NCodeJava: NCodeReader {
     let closers: [Int]
     var at = 0
     var depth = 0
+    /// The color of a method's name where it is declared.
+    var methodInk = NCodeInk.function
 
     static func paint(_ sheet: NCodeSheet, _ range: Range<Int>) {
         let tokens = Self.tokens(sheet, range)

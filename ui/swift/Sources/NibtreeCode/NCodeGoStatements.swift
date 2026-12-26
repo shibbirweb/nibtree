@@ -200,6 +200,11 @@ extension NCodeGo {
 
     mutating func parameters() {
         let close = closers[at]
+        if close == tokens.count {
+            // Never closed: the body comes next all the same.
+            take()
+            return
+        }
         let isNamed = hasNamedPart(before: close)
         enclosed { go in
             if isNamed {

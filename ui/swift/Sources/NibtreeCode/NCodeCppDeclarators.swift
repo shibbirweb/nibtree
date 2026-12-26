@@ -181,7 +181,7 @@ extension NCodeCpp {
                     enclosed { $0.expression() }
                 }
             } else if isNext("->") {
-                take(.symbol)
+                take()
                 type()
                 pointers()
             } else if isNext("&") || isNext("&&") {

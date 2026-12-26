@@ -79,6 +79,21 @@ outer:
 	return *o.count, &point
 }
 
+func nils() (*Order, error) {
+	if a == nil || nil != b {
+		return nil
+	}
+	b = nil
+	f(nil, a, nil)
+	var c error = nil
+	d := nil
+	return nil, nil
+	return nil, err
+	return f(), nil
+	return a.b, nil
+	return a, true, nil
+}
+
 func broken( {
 	x := "never ends
 	y := 1

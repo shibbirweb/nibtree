@@ -74,7 +74,11 @@ extension NCodeJava {
         if kind == "enum", isNext("{") {
             constants()
         } else {
+            let last = methodInk
+            // An annotation's parts are no methods to the web.
+            methodInk = kind == "@interface" ? .plain : .function
             block(inClass: true)
+            methodInk = last
         }
     }
 
@@ -121,7 +125,7 @@ extension NCodeJava {
                 variables()
                 return
             }
-            take(.function)
+            take(methodInk)
         }
         parameters()
         dimensions()
@@ -274,7 +278,7 @@ extension NCodeJava {
             java.head()
             repeat {
                 java.type()
-            } while java.take(if: "|")
+            } while java.takeBare(if: "|")
             if java.isName(java.at) {
                 java.take(.function)
             }

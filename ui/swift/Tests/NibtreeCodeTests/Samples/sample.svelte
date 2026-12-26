@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   let { name = "you", items }: Props = $props();
+  let count: number = 1;
+  let { a, b: c, ...rest } = $props();
   const total = $derived(items.length * 2);
 </script>
 

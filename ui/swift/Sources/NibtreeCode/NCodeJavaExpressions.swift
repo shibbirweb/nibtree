@@ -100,8 +100,8 @@ extension NCodeJava {
             return false
         }
         if let stop = typeEnd(at), isToken(stop, "::") || (isToken(stop, ".") && isToken(stop + 1, "class")) {
-            // `names::add` is a value's, `String::length` a type's.
-            let isValue = isToken(stop, "::") && isPath(to: stop) && !startsUpper(at, before: stop)
+            // `names::add` is a value's, `String::length` a type's; `Order.class` is only a name to the web.
+            let isValue = isPath(to: stop) && (isToken(stop, ".") || !startsUpper(at, before: stop))
             if !isValue {
                 typed(to: stop)
                 return true

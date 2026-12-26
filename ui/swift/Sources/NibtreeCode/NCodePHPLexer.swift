@@ -186,7 +186,8 @@ struct NCodePHPLexer {
         base.add(.string, to: base.end)
     }
 
-    /// `$name`, `$name->part` or `$name[key]` in a string. It has no color but for the part, a number and a minus.
+    /// `$name`, `$name->part` or `$name[key]` in a string. Only a part and its name, a number and a minus have
+    /// a color.
     private func variableEnd(_ start: Int) -> Int {
         let end = base.end
         let stop = sheet.skip(from: start + 1, to: end, while: Self.isName)
@@ -196,6 +197,7 @@ struct NCodePHPLexer {
             if arrow == 3 {
                 sheet.mark(stop..<stop + arrow, .symbol)
             }
+            sheet.mark(start..<stop, .property)
             sheet.mark(stop + arrow..<part, .property)
             return part
         }

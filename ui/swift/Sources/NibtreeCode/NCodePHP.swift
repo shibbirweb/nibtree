@@ -47,16 +47,6 @@ struct NCodePHP: NCodeReader {
             && token.text != "static" && token.text != "class"
     }
 
-    private var isAfterValue: Bool {
-        let last = token(at - 1)
-        switch last.kind {
-        case .variable, .number, .string: return true
-        case .word: return isName(at - 1)
-        case .sign: return last.text == ")" || last.text == "]" || last.text == "}"
-        default: return false
-        }
-    }
-
     private var startsStatement: Bool {
         at == 0 || (token(at - 1).kind == .sign && [";", "{", "}", ":"].contains(token(at - 1).text))
     }
@@ -71,7 +61,9 @@ struct NCodePHP: NCodeReader {
             return
         }
         guard next.kind == .sign else {
-            take()
+            // The web colors what an arrow comes from, too.
+            let hasMember = next.kind == .variable && (isNext("->", 1) || isNext("?->", 1))
+            take(hasMember ? .property : .plain)
             return
         }
         switch next.text {
@@ -82,13 +74,14 @@ struct NCodePHP: NCodeReader {
             if peek().kind == .word || peek().kind == .variable {
                 take(.property)
             }
-        case "&" where !isAfterValue: takeBare()
+        case "&": takeBare()
         default: take()
         }
     }
 
     private mutating func word(_ text: String) {
         switch text {
+        case "static" where isNext("::", 1) || isNext("(", 1): takeBare()
         case "function", "fn": function()
         case "class": classes(isNamed: true, ink: .type)
         case "interface", "trait", "enum": classes(isNamed: true, ink: .plain)
@@ -121,7 +114,7 @@ struct NCodePHP: NCodeReader {
     /// `(int)`.
     private var isCast: Bool {
         closers[at] == at + 2 && peek(1).kind == .word && Self.casts.contains(peek(1).text.lowercased())
-            && !(isAfterValue && token(at - 1).kind == .word)
+            && !isName(at - 1)
     }
 
     // MARK: Functions and types

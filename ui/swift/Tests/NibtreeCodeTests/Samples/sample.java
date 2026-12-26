@@ -73,6 +73,18 @@ public final class Order<T extends Comparable<T>> extends Base implements Store<
     @interface Marker { String value() default ""; }
 }
 
+class More {
+    int[][] grid = new int[2][3];
+    Map.Entry<String, Integer> entry = Map.of("a", 1).entrySet().iterator().next();
+    @SuppressWarnings({"a", "b"}) long total() { return this.<Long>sum(1L, 2) >> 3 >>> 4; }
+    void a() {
+        final var list = List.<String>of();
+        int x = (x > 1) ? -x : ~x, y;
+        if (a) b(); else if (c instanceof String) d = (Order) e;
+        new Thread() { public void run() { } }.start();
+    }
+}
+
 class Broken {
     void a( {
         String x = "never ends;

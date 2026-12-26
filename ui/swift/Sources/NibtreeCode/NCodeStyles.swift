@@ -49,7 +49,7 @@ struct NCodeStyles {
             atRule()
         } else {
             let stop = pieceEnd()
-            if stop < end, sheet.unit(stop) == UInt16(ascii: "{") {
+            if (stop < end && sheet.unit(stop) == UInt16(ascii: "{")) || !hasValue(before: stop) {
                 selector(to: stop)
             } else {
                 values(to: stop, declares: true)
@@ -93,6 +93,14 @@ struct NCodeStyles {
         return end
     }
 
+    /// Whether the piece at hand is `name: value`. Without both the web reads names as the tags of a selector.
+    private func hasValue(before stop: Int) -> Bool {
+        guard let colon = sheet.find(":", in: spot..<stop) else {
+            return false
+        }
+        return sheet.skip(from: colon + 1, to: stop) { $0.isSpace } < stop
+    }
+
     private func isName(_ unit: UInt16) -> Bool {
         unit.startsName || unit.isDigit || unit == UInt16(ascii: "-")
     }
@@ -116,9 +124,22 @@ struct NCodeStyles {
             }
         } else if name == "import" || name == "charset" || name == "namespace" {
             values(to: stop, declares: false)
+            // The kind of screen a style sheet is for.
+            if name == "import", let word = lastWord(before: stop) {
+                sheet.mark(word, .keyword)
+            }
         } else {
             query(to: stop)
         }
+    }
+
+    /// The word that ends an `@import`.
+    private func lastWord(before stop: Int) -> Range<Int>? {
+        var start = stop
+        while start > 0, isName(sheet.unit(start - 1)) {
+            start -= 1
+        }
+        return start < stop && sheet.unit(start - 1).isSpace ? start..<stop : nil
     }
 
     /// `screen and (min-width: 600px)`.
@@ -130,6 +151,11 @@ struct NCodeStyles {
                 spot = sheet.skip(from: spot, to: stop) { $0.isSpace }
                 if spot < stop, sheet.unit(spot).startsName {
                     take(to: nameEnd(spot), .property)
+                    let value = sheet.skip(from: spot, to: stop) { $0.isSpace || $0 == UInt16(ascii: ":") }
+                    if value < stop, sheet.unit(value).startsName {
+                        spot = value
+                        take(to: nameEnd(spot), .constant)
+                    }
                 }
             } else if unit.startsName {
                 let nameStop = nameEnd(spot)
@@ -154,7 +180,7 @@ struct NCodeStyles {
                 }
             case UInt16(ascii: "#"):
                 take(to: nameEnd(spot + 1), .property)
-            case UInt16(ascii: "*"), UInt16(ascii: "&"), UInt16(ascii: ">"):
+            case UInt16(ascii: "*"), UInt16(ascii: "&"), UInt16(ascii: ">"), UInt16(ascii: "+"):
                 take(to: spot + 1, .symbol)
             case UInt16(ascii: "["):
                 attribute(to: stop)

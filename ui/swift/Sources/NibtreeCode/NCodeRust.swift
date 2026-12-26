@@ -11,7 +11,7 @@ struct NCodeRust {
         "*=", "/=", "%=", "&=", "|=", "^=",
     ]
     private static let plainSigns: Set<String> = [
-        "..=", "...", "..", "::", "->", "=>", "(", ")", "[", "]", "{", "}", ",", ";", ":", "#", "?", "@", "$", "~",
+        "..=", "...", "..", "::", "->", "=>", "(", ")", "[", "]", "{", "}", ",", ";", ":", ".", "#", "?", "@", "$", "~",
         "\\",
     ]
 
@@ -146,7 +146,9 @@ struct NCodeRust {
             return true
         }
         if let stop = stringEnd() {
+            let start = spot
             mark(to: stop, .string)
+            bareEscapes(start..<min(stop, end))
             return true
         }
         guard unit == UInt16(ascii: "'") else {
@@ -262,8 +264,9 @@ struct NCodeRust {
         }
     }
 
-    /// `#[derive(Debug)]`: all one color.
+    /// `#[derive(Debug)]`: all one color. The web gives `#![...]` none.
     mutating func attribute() {
+        let isInner = sheet.unit(spot + 1) == UInt16(ascii: "!")
         let open = sheet.skip(from: spot, to: end) { $0 != UInt16(ascii: "[") }
         var (stop, depth) = (open, 0)
         while stop < end {
@@ -278,6 +281,6 @@ struct NCodeRust {
                 break
             }
         }
-        mark(to: stop, .meta)
+        mark(to: stop, isInner ? .plain : .meta)
     }
 }
