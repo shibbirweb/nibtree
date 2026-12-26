@@ -192,7 +192,9 @@ extension NCodeScript {
                 type()
             }
         } else {
-            take(peek().kind == .word && !isNext("in", 1) ? .property : .plain)
+            // `[Key in Keys]` has a color only after `readonly`.
+            let isMapped = isNext("in", 1) && !isToken(at - 2, "readonly")
+            take(peek().kind == .word && !isMapped ? .property : .plain)
         }
     }
 

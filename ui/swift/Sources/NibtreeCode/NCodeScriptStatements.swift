@@ -153,16 +153,52 @@ extension NCodeScript {
     /// `const a = 1, { b } = c`.
     private mutating func declaration() {
         take(.keyword)
+        // The web's parser loses its way after `{ name = "you" }`: a type or another name after it has no color.
+        let isLost = hasShortDefault
+        var isFirst = true
         repeat {
-            pattern()
+            if isLost, !isFirst {
+                take()
+            } else {
+                pattern()
+            }
+            isFirst = false
             take(if: "!", .symbol)
             if isNext(":") {
-                returnType()
+                if isLost {
+                    skipType()
+                } else {
+                    returnType()
+                }
             }
             if take(if: "=", .symbol) {
                 expression()
             }
         } while take(if: ",")
+    }
+
+    /// Whether the braces at hand give a name without a colon a default.
+    private var hasShortDefault: Bool {
+        guard isNext("{") else {
+            return false
+        }
+        var index = at + 1
+        while index < closers[at] {
+            let isName = tokens[index].kind == .word && (isToken(index - 1, "{") || isToken(index - 1, ","))
+            if isName, isToken(index + 1, "=") {
+                return true
+            }
+            let isOpen = tokens[index].kind == .sign && ["(", "[", "{"].contains(tokens[index].text)
+            index = isOpen ? max(index, closers[index]) + 1 : index + 1
+        }
+        return false
+    }
+
+    private mutating func skipType() {
+        while !done, !isNext("="), !isNext(","), !isNext(";") {
+            at = ["(", "[", "{"].contains(peek().text) ? closers[at] : at
+            take()
+        }
     }
 
     /// A function from its keyword to its body.
