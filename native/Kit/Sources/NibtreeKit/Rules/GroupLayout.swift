@@ -1,14 +1,18 @@
-/// How the groups of a split editor sit, as a saved session holds it (`src/lib/stores/groupLayout.ts`): a tree whose
-/// leaves are groups. Splitting and drawing come with part 18; until then it is only read, kept and written.
-indirect enum GroupLayout: Equatable, Sendable {
-    enum Direction: String, Sendable {
+/// How the groups of a split editor sit (`src/lib/stores/groupLayout.ts`): a tree whose leaves are groups, and whose
+/// splits divide their room side by side or one under the other.
+public indirect enum GroupLayout: Equatable, Sendable {
+    public enum Direction: String, Decodable, Sendable {
         case right, down
     }
 
     case group(Int)
     case split(Direction, ratio: Double, GroupLayout, GroupLayout)
 
+    /// Past this the panes get too small for code.
     static let mostGroups = 8
+    /// Each side of a split keeps at least this share of it.
+    private static let ratios = 0.1...0.9
+    private static let evenRatio = 0.5
     /// Deeper than that many groups need; a file changed by hand must not nest forever.
     private static let mostLevels = 16
 
@@ -52,6 +56,38 @@ indirect enum GroupLayout: Equatable, Sendable {
         return .split(.right, ratio: 1 / Double(groupIds.count), .group(first), row(Array(groupIds.dropFirst())))
     }
 
+    static func clamped(_ ratio: Double) -> Double {
+        ratio.isFinite ? SettingValues.clamped(ratio, to: ratios) : evenRatio
+    }
+
+    // MARK: Changing
+
+    /// A group's room in two: it keeps the first half, and the new group takes the second.
+    func splitting(_ groupId: Int, with newId: Int, _ direction: Direction) -> GroupLayout {
+        switch self {
+        case .group(let id):
+            return id == groupId ? .split(direction, ratio: Self.evenRatio, self, .group(newId)) : self
+        case .split(let side, let ratio, let first, let second):
+            return .split(
+                side, ratio: ratio, first.splitting(groupId, with: newId, direction),
+                second.splitting(groupId, with: newId, direction))
+        }
+    }
+
+    /// Another ratio for the split at `path`: "0" or "1" for each step from the root.
+    func settingRatio(_ ratio: Double, at path: Substring) -> GroupLayout {
+        guard case .split(let direction, let old, let first, let second) = self else {
+            return self
+        }
+        guard let step = path.first else {
+            return .split(direction, ratio: Self.clamped(ratio), first, second)
+        }
+        let rest = path.dropFirst()
+        return step == "0"
+            ? .split(direction, ratio: old, first.settingRatio(ratio, at: rest), second)
+            : .split(direction, ratio: old, first, second.settingRatio(ratio, at: rest))
+    }
+
     // MARK: The file
 
     /// A layout whose groups are 0 to `count - 1`, each once. Anything else is nil.
@@ -75,7 +111,7 @@ indirect enum GroupLayout: Equatable, Sendable {
             else {
                 return nil
             }
-            let ratio = data["ratio"]?.number.map { SettingValues.clamped($0, to: 0.1...0.9) } ?? 0.5
+            let ratio = data["ratio"]?.number.map { clamped($0) } ?? evenRatio
             return .split(direction, ratio: ratio, first, second)
         default:
             return nil

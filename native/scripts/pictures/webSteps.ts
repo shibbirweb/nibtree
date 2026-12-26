@@ -6,7 +6,7 @@ import type { Locator, Page } from "playwright";
 import { tabUrl } from "../../../src/lib/browser/tabs";
 import { rowElementId } from "../../../src/lib/views/changes/fileStatus";
 import type { FoldGroup, HeaderMenu, Scene, SceneStep, WelcomePage } from "./scenes";
-import { askOnPage, editTextOnPage, newFileOnPage, notifyOnPage, openFilesOnPage } from "./webMessages";
+import { askOnPage, editTextOnPage, newFileOnPage, notifyOnPage, openFilesOnPage, splitOnPage } from "./webMessages";
 
 const GROUP_TITLES: Record<FoldGroup, string> = {
   clean: "No Changes",
@@ -156,6 +156,9 @@ export class WebSteps {
         break;
       case "openFiles":
         await openFilesOnPage(this.page, this.demoFolder, step);
+        break;
+      case "split":
+        await splitOnPage(this.page, step.direction);
         break;
       case "newFile":
         await newFileOnPage(this.page);

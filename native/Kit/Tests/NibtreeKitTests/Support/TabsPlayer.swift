@@ -42,8 +42,13 @@ struct TabsPlayer {
     }
 
     /// The names in the strip without ".ts": "*" for a preview, "!" for unsaved edits, "^" for a pinned tab.
-    var names: [String] {
-        tabs.groups.focused.tabs.map { tab in
+    var names: [String] { names(of: tabs.groups.focused) }
+
+    /// The names of each group in one text, in the order of the layout.
+    var strips: [String] { tabs.groups.groups.map { names(of: $0).joined(separator: " ") } }
+
+    private func names(of group: EditorGroup) -> [String] {
+        group.tabs.map { tab in
             FilePath.split(tab.path).name.replacingOccurrences(of: ".ts", with: "") + (tab.isPreview ? "*" : "")
                 + (tab.isDirty ? "!" : "") + (tab.isPinned ? "^" : "")
         }

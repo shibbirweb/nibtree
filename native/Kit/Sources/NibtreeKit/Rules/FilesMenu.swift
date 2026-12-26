@@ -9,7 +9,7 @@ public struct FilesMenuItem: Hashable, Sendable {
         case run(FileOp)
         /// Opens or closes a folder.
         case toggle
-        case open, openPreview
+        case open, openPreview, openToSide
         case showInChanges, reveal, copyPath, copyRelativePath
         case activateRepository, initializeRepository, addFolder, removeFolder
         /// It comes with this part of the plan, and is off until then.
@@ -137,7 +137,7 @@ struct FilesMenu {
     private static func fileLines(_ row: Row) -> [FilesMenuLine] {
         var lines = [item("Open", .open), item("Open Preview", .openPreview)]
         if row.splitEditor {
-            lines.append(waiting("Open to the Side", 18))
+            lines.append(item("Open to the Side", .openToSide))
         }
         lines.append(waiting("Show Local History", 57))
         if row.isConflicted, row.pathInRepository != nil {

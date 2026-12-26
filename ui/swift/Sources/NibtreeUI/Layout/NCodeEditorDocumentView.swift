@@ -1,20 +1,23 @@
 import AppKit
 import SwiftUI
 
-/// Shows a document's text view, which stays when this goes.
+/// Shows a pane's text view, which stays when this goes.
 struct NCodeDocumentMount: NSViewRepresentable {
-    let document: NCodeDocument
+    let pane: NCodePane
     let props: NCodeEditorProps
 
     func makeNSView(context: Context) -> NCodeDocumentHost {
         let host = NCodeDocumentHost()
-        host.hold(document.view)
+        host.hold(pane)
         return host
     }
 
     func updateNSView(_ host: NCodeDocumentHost, context: Context) {
-        host.hold(document.view)
-        document.view.show(props, palette: context.environment.nibtreePalette)
+        guard !pane.isClosed else {
+            return
+        }
+        host.hold(pane)
+        pane.view.show(props, palette: context.environment.nibtreePalette)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NCodeDocumentHost, context: Context) -> CGSize? {
@@ -33,8 +36,10 @@ final class NCodeDocumentHost: NSView {
 
     override var isFlipped: Bool { true }
 
-    func hold(_ next: NCodeEditorView) {
-        guard next.superview !== self else {
+    func hold(_ pane: NCodePane) {
+        let next = pane.view
+        // A closed one may still be asked for by an editor that goes too.
+        guard !pane.isClosed, next.superview !== self else {
             return
         }
         letGo()

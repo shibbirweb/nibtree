@@ -9,6 +9,10 @@ public struct TabMenuItem: Hashable, Sendable {
         case keepOpen
         case setPinned(Bool)
         case close, closeOthers, closeRight, closeAll
+        case split(GroupLayout.Direction)
+        /// To the next group, which is made when there is none.
+        case moveToOtherGroup
+        case closeGroup
         /// A path or a commit's hash.
         case copy(String)
         /// It comes with this part of the plan, and is off until then.
@@ -28,9 +32,9 @@ public struct TabMenuItem: Hashable, Sendable {
 
 /// The menu of a right click on a tab (`src/lib/views/editorTabMenu.ts`).
 enum TabMenu {
-    /// `relativePath` is a file's path in its workspace folder; `splitEditor` the setting.
+    /// `relativePath` is a file's path in its workspace folder; `groups` are nil while Split editor is off.
     static func lines(
-        for tab: EditorTab, in strip: TabStripState, relativePath: String, splitEditor: Bool
+        for tab: EditorTab, in strip: TabStripState, relativePath: String, groups: [TabMenuLine]?
     ) -> [TabMenuLine] {
         var lines: [TabMenuLine] = tab.isPreview ? [item("Keep Open", .keepOpen)] : []
         lines += [
@@ -41,14 +45,36 @@ enum TabMenu {
             item("Close All", .closeAll, isDisabled: strip.unpinned.isEmpty),
         ]
         let kind = TabKind(of: tab.path)
-        let groups = splitEditor
-            ? (kind.isFile ? [waiting("Split Right", 18), waiting("Split Down", 18)] : [])
-                + [waiting("Move to Right Group", 18)]
-            : []
-        for part in [groups, others(tab.path, kind, relativePath: relativePath)] where !part.isEmpty {
+        for part in [groups ?? [], others(tab.path, kind, relativePath: relativePath)] where !part.isEmpty {
             lines += [.separator] + part
         }
         return lines
+    }
+
+    /// Split Right and Split Down, the move to another group and Close Group.
+    static func groupLines(for tabPath: String, of groupId: Int, in groups: EditorGroups) -> [TabMenuLine] {
+        let isFull = !groups.canSplit(tabPath)
+        var lines: [TabMenuLine] = []
+        if TabKind.isFile(tabPath) {
+            lines = [
+                item("Split Right", .split(.right), isDisabled: isFull),
+                item("Split Down", .split(.down), isDisabled: isFull),
+            ]
+        }
+        lines.append(item(moveLabel(from: groupId, in: groups), .moveToOtherGroup))
+        if groups.groups.count > 1 {
+            lines.append(item("Close Group", .closeGroup))
+        }
+        return lines
+    }
+
+    /// With two groups it names the other one.
+    private static func moveLabel(from groupId: Int, in groups: EditorGroups) -> String {
+        guard groups.groups.count <= 2 else {
+            return "Move to Next Group"
+        }
+        let side = groups.other(than: groupId).flatMap { groups.layout.side(from: groupId, to: $0) } ?? .right
+        return "Move to \(side.word) Group"
     }
 
     /// What is only for tabs of this kind.
@@ -97,7 +123,7 @@ extension TabsStore {
         return TabMenu.lines(
             for: strip.tabs[index], in: strip,
             relativePath: folder.map { WorkspacePaths.relative(to: $0.root, tabPath) } ?? tabPath,
-            splitEditor: settings.preferences[Preferences.splitEditor])
+            groups: splits ? TabMenu.groupLines(for: tabPath, of: groupId, in: groups) : nil)
     }
 
     /// Does what an item of it says.
@@ -109,6 +135,9 @@ extension TabsStore {
         case .closeOthers: await closeOthers(than: tabPath, in: groupId)
         case .closeRight: await closeRight(of: tabPath, in: groupId)
         case .closeAll: await closeAll(in: groupId)
+        case .split(let direction): split(tabPath, direction, from: groupId)
+        case .moveToOtherGroup: moveToOtherGroup(tabPath, from: groupId)
+        case .closeGroup: await closeGroup(groupId)
         case .copy(let text):
             workspace.tell(
                 copyText(text)

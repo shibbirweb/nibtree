@@ -2,6 +2,18 @@ import AppKit
 import NibtreeTokens
 import SwiftUI
 
+private struct KeyboardTurnKey: EnvironmentKey {
+    static let defaultValue = 0
+}
+
+extension EnvironmentValues {
+    /// Another number gives the tab strip below the keyboard, as when the app moves to an editor group without a text.
+    public var nibtreeKeyboardTurn: Int {
+        get { self[KeyboardTurnKey.self] }
+        set { self[KeyboardTurnKey.self] = newValue }
+    }
+}
+
 /// The strip's keyboard: one focus for all its tabs, as one for each would cost as much as the tabs do. It moves from
 /// spot to spot by itself and gives the Tab key back at both ends.
 struct NTabStripKeyboard: ViewModifier {
@@ -10,6 +22,7 @@ struct NTabStripKeyboard: ViewModifier {
     let gained: (Bool) -> Void
     let pressed: (KeyPress) -> KeyPress.Result
     @FocusState private var focused: Bool
+    @Environment(\.nibtreeKeyboardTurn) private var turn
 
     func body(content: Content) -> some View {
         content
@@ -20,6 +33,11 @@ struct NTabStripKeyboard: ViewModifier {
             .onChange(of: focused) { _, isFocused in
                 if isFocused {
                     gained(Self.isBackward(NSApplication.shared.currentEvent))
+                }
+            }
+            .onChange(of: turn) {
+                if isUsable {
+                    focused = true
                 }
             }
             .onKeyPress(phases: .down) { pressed($0) }

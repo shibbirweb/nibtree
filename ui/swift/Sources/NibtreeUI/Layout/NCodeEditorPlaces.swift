@@ -55,34 +55,6 @@ extension NCodeEditorText {
         cg.fillPath()
     }
 
-    // MARK: Edits of the app
-
-    /// Makes edits, which are in the order of the text, as one step to undo.
-    func make(_ edits: [NCodeDocument.Edit], selection: NSRange) {
-        guard !edits.isEmpty else {
-            return
-        }
-        let ranges = edits.map { NSRange(location: $0.range.lowerBound, length: $0.range.count) }
-        breakUndoCoalescing()
-        guard shouldChangeText(inRanges: ranges.map { NSValue(range: $0) }, replacementStrings: edits.map(\.text))
-        else {
-            return
-        }
-        storage.beginEditing()
-        // From the end, so that the places before stay as they are.
-        for (range, edit) in zip(ranges, edits).reversed() {
-            storage.replaceCharacters(
-                in: range, with: NSAttributedString(string: edit.text, attributes: attributes(.plain)))
-        }
-        storage.endEditing()
-        didChangeText()
-        breakUndoCoalescing()
-        let start = min(selection.location, storage.length)
-        let next = NSRange(location: start, length: min(selection.length, storage.length - start))
-        setSelectedRange(next)
-        head = NSMaxRange(next)
-    }
-
     // MARK: Places
 
     var lineCount: Int { starts.count }
@@ -90,18 +62,7 @@ extension NCodeEditorText {
     private var activeLine: Int { line(at: min(head, storage.length)) }
 
     /// The line that has the unit at `index`.
-    func line(at index: Int) -> Int {
-        var (low, high) = (0, starts.count - 1)
-        while low < high {
-            let middle = (low + high + 1) / 2
-            if starts[middle] <= index {
-                low = middle
-            } else {
-                high = middle - 1
-            }
-        }
-        return low
-    }
+    func line(at index: Int) -> Int { store.line(at: index) }
 
     /// The row that has the character at `index`, in the view.
     private func row(at index: Int) -> CGRect {

@@ -32,8 +32,9 @@ The brackets hold the state, the library part that reported it, and the part her
   panel cuts it off. Without such a view it is drawn in the tree, as before.
 - G13 (closed in part 16; from part 35): `NTabStrip` takes the Tab key: each tab's name, then its close button, where
   Return and Space press, with a ring. The + after the tabs (`onNew`) takes none yet; nothing uses it before part 58.
-- G14 (open; from part 37; closed in part 18): `NSplitGrid.onFocus` may not hear an AppKit editor that gets the
-  keyboard without a click.
+- G14 (closed in part 18; from part 37): `NSplitGrid.onFocus` may not hear an AppKit editor that gets the keyboard
+  without a click. An `NCodePane` says it itself now, by `onfocus`. A strip takes the keyboard when the environment's
+  `nibtreeKeyboardTurn` changes.
 - G15 (open; from part 50; closed in part 19, 20): `NCodeLanguage` has 10 names; the current app has 23 grammars
   (`src/lib/editor/languages.ts`), so 14 are missing: PHP, YAML, SQL, Go, Java, XML, C and C++, Kotlin, C#, Swift,
   Ruby, Shell, TOML and Dockerfile.
@@ -82,7 +83,8 @@ The brackets hold the state, the library part that reported it, and the part her
   sees; a system drag needs an AppKit drag source under the rows, with the tree as the target of its own drag. The
   current app cannot do it either.
 - G37 (closed in part 17): `NCodeEditor` lost its caret, view and undo with its view, and gave its whole text after each
-  key. An `NCodeDocument` holds them now, says only that the text is another one, and compares it without a copy.
+  key. An `NCodeDocument` holds the text and its undo now, says only that it is another one, and compares it without a
+  copy. Since part 18 each `NCodePane` of it has the caret and the view.
 
 ## Likely bugs in the web components, copied so both match
 

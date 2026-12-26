@@ -11,9 +11,11 @@ const DEMOS = ["clean", "messy"] as const;
 const AREAS = ["staged", "unstaged"] as const;
 const MENUS = ["workspace", "repository"] as const;
 const GROUPS = ["clean", "conflicts", "staged", "unstaged"] as const;
+const DIRECTIONS = ["right", "down"] as const;
 const KINDS = ["info", "success", "warning", "error"] as const;
 const WELCOME_PAGES = ["projects", "customize", "learn"] as const;
 
+export type SplitDirection = (typeof DIRECTIONS)[number];
 type Area = (typeof AREAS)[number];
 export type HeaderMenu = (typeof MENUS)[number];
 export type FoldGroup = (typeof GROUPS)[number];
@@ -53,6 +55,8 @@ export type SceneStep =
   /** A text in the question that is open, in place of what it holds. */
   | { do: "typeText"; text: string }
   | OpenFilesStep
+  /** Split Right or Split Down with the tab that shows; the new group is the focused one then. */
+  | { do: "split"; direction: SplitDirection }
   /** File > New File: an Untitled tab. */
   | { do: "newFile" }
   /** Another text in the editor that shows, which is not saved. */
@@ -217,6 +221,8 @@ function parseStep(place: string, value: unknown): SceneStep {
         preview: step.optionalText("preview"),
       };
     }
+    case "split":
+      return { do: "split", direction: fields("direction").oneOf("direction", DIRECTIONS) };
     case "typeText":
       return { do: "typeText", text: fields("text").text("text") };
     case "newFile":

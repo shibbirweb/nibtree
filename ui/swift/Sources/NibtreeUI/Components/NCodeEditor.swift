@@ -24,7 +24,7 @@ public struct NCodeEditorExtension {
 ///
 /// `value` always comes back with "\n" at the end of its lines, as on the web. Without a `value` the editor keeps its
 /// text itself. `onchange` hears edits made here, not a `value` set from outside. `extensions` are read once. An
-/// app that keeps files open gives it an `NCodeDocument`, which holds the text, its caret and its undo.
+/// app that keeps files open gives it an `NCodePane` with the caret, of an `NCodeDocument` with the text and its undo.
 public struct NCodeEditor: View {
     @Binding private var value: String
     private let language: NCodeLanguage
@@ -35,7 +35,7 @@ public struct NCodeEditor: View {
     private let label: String
     private let extensions: [NCodeEditorExtension]
     private let onchange: ((String) -> Void)?
-    private let document: NCodeDocument?
+    private let pane: NCodePane?
     @State private var live = false
     /// It became live by the keyboard or a click, so the text view takes the keyboard.
     @State private var takesKeyboard = false
@@ -55,16 +55,16 @@ public struct NCodeEditor: View {
         self.label = label
         self.extensions = extensions
         self.onchange = onchange
-        document = nil
+        pane = nil
     }
 
-    /// Shows a document, which fills the room it is given. It is a text view from the start.
+    /// Shows a document in one of its panes, which fills the room it is given. It is a text view from the start.
     public init(
-        document: NCodeDocument, language: NCodeLanguage = .plain, readOnly: Bool = false, lineNumbers: Bool = true,
+        pane: NCodePane, language: NCodeLanguage = .plain, readOnly: Bool = false, lineNumbers: Bool = true,
         wrap: Bool = false, label: String
     ) {
         _value = .constant("")
-        self.document = document
+        self.pane = pane
         self.language = language
         self.readOnly = readOnly
         self.lineNumbers = lineNumbers
@@ -77,8 +77,8 @@ public struct NCodeEditor: View {
 
     public var body: some View {
         Group {
-            if let document {
-                NCodeDocumentMount(document: document, props: props)
+            if let pane {
+                NCodeDocumentMount(pane: pane, props: props)
             } else if live {
                 NCodeEditorMount(props: props, height: height.points, takesKeyboard: takesKeyboard)
             } else {
@@ -126,7 +126,7 @@ public struct NCodeEditor: View {
     }
 
     private var props: NCodeEditorProps {
-        guard document == nil else {
+        guard pane == nil else {
             return NCodeEditorProps(
                 value: "", language: language, readOnly: readOnly, lineNumbers: lineNumbers, wrap: wrap,
                 label: label, extensions: [], onedit: nil)

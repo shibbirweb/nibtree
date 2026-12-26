@@ -49,7 +49,7 @@ struct NCodeEditorMount: NSViewRepresentable {
 }
 
 final class NCodeEditorView: NSView {
-    let text = NCodeEditorText()
+    let text: NCodeEditorText
     var wantsKeyboard = false
     /// Its height may come from its code, so SwiftUI must hear when that changes.
     var growsWithCode = false
@@ -67,10 +67,13 @@ final class NCodeEditorView: NSView {
     private var wantedTop: Double?
     /// The line at the top when the editor left its window.
     private var lastTop: Double?
+    /// The start of the line at the top and how much of it is out of view, while another view changes the text.
+    private var held: (place: Int, part: Double, isAtEnd: Bool)?
 
-    /// `text` is what it holds at first when the props do not say it.
-    init(props: NCodeEditorProps, palette: Palette, text first: String? = nil) {
+    /// `store` is a text that is there already, which others may show too; without one it is the props' value.
+    init(props: NCodeEditorProps, palette: Palette, store: NCodeEditorStore? = nil) {
         self.props = props
+        text = NCodeEditorText(store: store ?? NCodeEditorStore())
         numbers = NCodeEditorNumbers(text: text)
         super.init(frame: .zero)
         scroll.borderType = .noBorder
@@ -86,10 +89,14 @@ final class NCodeEditorView: NSView {
             self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification, object: scroll.contentView)
         text.onredraw = { [weak self] in self?.numbers.needsDisplay = true }
         text.onresize = { [weak self] in self?.resized() }
+        text.onhold = { [weak self] in self?.hold() }
+        text.onrelease = { [weak self] in self?.letGo($0, followsEnd: $1) }
         self.palette = palette
         text.paint(palette)
         text.language = props.language
-        text.load(first ?? props.value)
+        if store == nil {
+            text.load(props.value)
+        }
         show(props, palette: palette)
     }
 
@@ -210,6 +217,29 @@ final class NCodeEditorView: NSView {
 
     func showEnd() {
         show(top: Double(text.lineCount))
+    }
+
+    private func hold() {
+        held = topLine.map { top in
+            let line = min(max(0, Int(top)), text.lineCount - 1)
+            return (text.starts[line], top - Double(line), isAtEnd)
+        }
+    }
+
+    /// Another view changed the text: what was at the top is there again.
+    private func letGo(_ swaps: [NCodeSwap], followsEnd: Bool) {
+        guard let held else {
+            return
+        }
+        self.held = nil
+        if followsEnd, held.isAtEnd {
+            showEnd()
+            return
+        }
+        let next = Double(text.line(at: NCodeSwap.moved(held.place, by: swaps))) + held.part
+        if abs((topLine ?? 0) - next) > 0.01 {
+            show(top: next)
+        }
     }
 
     /// Takes the keyboard, once it is in a window.

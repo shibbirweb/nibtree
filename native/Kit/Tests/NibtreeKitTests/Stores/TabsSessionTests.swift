@@ -125,25 +125,56 @@ struct TabsSessionTests {
         #expect(window.names == ["a", "d"])
     }
 
-    @Test("a split session shows as one group and stays whole until something changes")
+    /// a.ts on the left with a place, b.ts and a.ts below each other on the right.
+    private func grid(_ window: TabsPlayer) -> TabSession {
+        let position = TabPosition(line: 7, column: 3, topLine: 2.5)
+        let a = TabSession.Tab(path: "/w/a.ts", position: position)
+        let session = TabSession(
+            [
+                TabSession.Group(tabs: [a], active: "/w/a.ts"),
+                TabSession.Group(tabs: [TabSession.Tab(path: "/w/b.ts")], active: "/w/b.ts"),
+                TabSession.Group(tabs: [a], active: "/w/a.ts"),
+            ], layout: .split(.right, ratio: 0.3, .group(0), .split(.down, ratio: 0.6, .group(1), .group(2))),
+            focused: 1)
+        window.settings.update { $0.openTabs.save(session, for: "/w") }
+        return session
+    }
+
+    @Test("a split session comes back with its groups, their sizes and the focused one")
     func split() async throws {
         let window = try await TabsPlayer([])
         defer { window.stop() }
-        let position = TabPosition(line: 7, column: 3, topLine: 2.5)
-        let left = TabSession.Group(tabs: [TabSession.Tab(path: "/w/a.ts", position: position)], active: "/w/a.ts")
-        let right = TabSession.Group(tabs: [TabSession.Tab(path: "/w/b.ts")], active: "/w/b.ts")
-        let session = TabSession([left, right], layout: .row([0, 1]), focused: 1)
-        window.settings.update { $0.openTabs.save(session, for: "/w") }
+        let session = grid(window)
         await window.open(["/w"])
-        #expect(window.names == ["a", "b"])
+        #expect(window.strips == ["a", "b", "a"])
         #expect(window.tabs.shown == "/w/b.ts")
+        #expect(window.tabs.position(of: "/w/a.ts")?.line == 7)
         window.tabs.saveNow()
         #expect(window.settings.state.openTabs["/w"] == session)
-        window.tabs.setPinned("/w/b.ts", true)
-        window.tabs.saveNow()
-        let saved = window.settings.state.openTabs["/w"]
-        #expect(saved?.groups.count == 1)
-        #expect(saved?.groups[0].tabs.last?.position == position)
+        window.tabs.setRatio(0.5, at: "", isDone: true)
+        await window.open(["/v"])
+        #expect(window.strips == [""])
+        await window.open(["/w"])
+        #expect(window.tabs.groups.layout.rects()[1]?.x == 0.5)
+    }
+
+    @Test("a group whose files are gone is left out; with Split editor off all of them come back as one")
+    func splitLeftOut() async throws {
+        let window = try await TabsPlayer([])
+        defer { window.stop() }
+        _ = grid(window)
+        window.player.entries["/w"] = Samples.entries("a.ts")
+        await window.open(["/w"])
+        #expect(window.strips == ["a", "a"])
+        #expect(window.tabs.groups.layout == .split(.right, ratio: 0.3, .group(0), .group(1)))
+
+        let single = try await TabsPlayer([])
+        defer { single.stop() }
+        _ = grid(single)
+        single.settings.set(Preferences.splitEditor, to: false)
+        await single.open(["/w"])
+        #expect(single.strips == ["a b"])
+        #expect(single.tabs.shown == "/w/b.ts")
     }
 
     @Test("more tabs than the core looks at in one call all come back")
@@ -179,7 +210,9 @@ struct TabsSessionTests {
         defer { window.stop() }
         var inputs = MenuInputs()
         inputs.read(window.tabs)
-        #expect(inputs == MenuInputs())
+        var nothing = MenuInputs()
+        nothing.groups.isEnabled = true
+        #expect(inputs == nothing)
         window.openAll("a")
         window.tabs.openFile("/v/v.ts", pin: true)
         window.tabs.setPinned("/v/v.ts", true)

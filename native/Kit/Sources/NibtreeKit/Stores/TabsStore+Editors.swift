@@ -4,6 +4,8 @@ extension TabsStore {
     struct Editors {
         /// Other tabs are open, or another one shows.
         var changed: () -> Void = {}
+        /// This group gets the keyboard: the text it shows, else its strip.
+        var focus: (_ groupId: Int) -> Void = { _ in }
         /// These tabs closed, and what they held is thrown away.
         var closed: ([String]) -> Void = { _ in }
         /// The workspace goes with all of its tabs. Their texts are kept.

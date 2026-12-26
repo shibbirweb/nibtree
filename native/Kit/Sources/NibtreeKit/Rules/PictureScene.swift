@@ -54,6 +54,8 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         /// A text in the question that is open, in place of what it holds.
         case typeText(String)
         case openFiles(SceneFiles)
+        /// Split Right or Split Down with the tab that shows; the new group is the focused one then.
+        case split(GroupLayout.Direction)
         /// File > New File.
         case newFile
         /// Another text in the editor that shows, which is not saved.
@@ -86,7 +88,7 @@ public struct PictureScene: Decodable, Equatable, Sendable {
 extension PictureScene.Step: Decodable {
     private enum Key: String, CodingKey {
         case action = "do"
-        case folder, folders, menu, repository, path, area, group, width, height, page, text, x, y, label
+        case folder, folders, menu, repository, path, area, group, width, height, page, text, x, y, label, direction
     }
 
     public init(from decoder: any Decoder) throws {
@@ -139,6 +141,8 @@ extension PictureScene.Step: Decodable {
             self = .chooseItem(try values.decode(String.self, forKey: .label))
         case "openFiles":
             self = .openFiles(try SceneFiles(from: decoder))
+        case "split":
+            self = .split(try values.decode(GroupLayout.Direction.self, forKey: .direction))
         case "newFile":
             self = .newFile
         case "editText":

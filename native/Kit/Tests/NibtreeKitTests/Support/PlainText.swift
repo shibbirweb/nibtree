@@ -1,22 +1,41 @@
 @testable import NibtreeKit
 
-/// Stands in for the text view: a text with a caret and what Undo gives back.
+/// Stands in for the text of an editor: a text with what Undo gives back, and a view for each group.
 @MainActor
 final class PlainText: EditorText {
-    private(set) var text: String
-    var caret = 0
-    var topLine: Double?
-    private(set) var focused = 0
-    private var before: [String] = []
-    private weak var editor: OpenEditor?
-
-    init(_ text: String, _ position: TabPosition?, _ editor: OpenEditor) {
-        self.text = text
-        self.editor = editor
-        topLine = position?.topLine
+    /// The one view of a window that has the keyboard.
+    final class Keyboard {
+        weak var holder: PlainPane?
     }
 
-    static let make: OpenEditor.MakeText = { content, _, position, editor in PlainText(content, position, editor) }
+    private(set) var text: String
+    private(set) var panes: [PlainPane] = []
+    private var before: [String] = []
+    private weak var editor: OpenEditor?
+    fileprivate let keyboard: Keyboard
+
+    init(_ text: String, _ editor: OpenEditor, _ keyboard: Keyboard) {
+        self.text = text
+        self.editor = editor
+        self.keyboard = keyboard
+    }
+
+    /// For the texts of one window.
+    static var make: OpenEditor.MakeText {
+        let keyboard = Keyboard()
+        return { content, _, editor in PlainText(content, editor, keyboard) }
+    }
+
+    /// Of the only view, or the first one.
+    var caret: Int {
+        get { panes.first?.caret ?? 0 }
+        set { panes.first?.caret = newValue }
+    }
+    var topLine: Double? {
+        get { panes.first?.topLine }
+        set { panes.first?.topLine = newValue }
+    }
+    var focused: Int { panes.map(\.focused).reduce(0, +) }
 
     var length: Int { text.utf16.count }
 
@@ -24,19 +43,13 @@ final class PlainText: EditorText {
 
     func isSame(as text: String) -> Bool { EditorLines.isSame(self.text, text) }
 
-    var caretLines: Set<Int> {
-        [text.utf16.prefix(caret).filter { $0 == UInt16(ascii: "\n") }.count + 1]
-    }
-
-    func apply(_ changes: [TextChange]) {
+    func apply(_ changes: [TextChange], followsEnd: Bool) {
         before.append(text)
-        caret = TextChange.moved(caret, by: changes)
+        for pane in panes {
+            pane.caret = TextChange.moved(pane.caret, by: changes)
+        }
         text = TextChange.applied(changes, to: text)
         editor?.edited()
-    }
-
-    func reload(_ change: TextChange) {
-        apply([change])
     }
 
     /// Someone types at the end.
@@ -52,13 +65,62 @@ final class PlainText: EditorText {
         }
     }
 
-    func position(last: TabPosition?) -> TabPosition {
-        TabPosition(line: caretLines.first.map { $0 - 1 } ?? 0, column: 0, topLine: topLine ?? last?.topLine ?? 0)
+    func indent(as style: IndentStyle) {}
+
+    func makePane(at position: TabPosition?, in editor: OpenEditor) -> any EditorPane {
+        let pane = PlainPane(of: self, at: position, in: editor)
+        panes.append(pane)
+        return pane
     }
 
-    func indent(as style: IndentStyle) {}
+    fileprivate func close(_ pane: PlainPane) {
+        panes.removeAll { $0 === pane }
+    }
+}
+
+@MainActor
+final class PlainPane: EditorPane {
+    private let text: PlainText
+    private weak var editor: OpenEditor?
+    var caret = 0
+    var topLine: Double?
+    private(set) var focused = 0
+
+    fileprivate init(of text: PlainText, at position: TabPosition?, in editor: OpenEditor) {
+        self.text = text
+        self.editor = editor
+        topLine = position?.topLine
+        if let position {
+            let lines = text.text.split(separator: "\n", omittingEmptySubsequences: false).map(\.utf16.count)
+            caret = lines.prefix(position.line).reduce(0) { $0 + $1 + 1 } + position.column
+        }
+    }
+
+    private var before: [UInt16] { Array(text.text.utf16.prefix(caret)) }
+
+    var place: EditorPlace {
+        let before = before
+        let newline = UInt16(ascii: "\n")
+        let start = before.lastIndex(of: newline).map { $0 + 1 } ?? 0
+        return EditorPlace(line: before.filter { $0 == newline }.count + 1, column: before.count - start + 1)
+    }
+
+    func position(last: TabPosition?) -> TabPosition {
+        TabPosition(line: place.line - 1, column: place.column - 1, topLine: topLine ?? last?.topLine ?? 0)
+    }
+
+    var hasKeyboard: Bool { text.keyboard.holder === self }
 
     func focus() {
         focused += 1
+        text.keyboard.holder = self
+        editor?.focused(self)
+    }
+
+    func close() {
+        if hasKeyboard {
+            text.keyboard.holder = nil
+        }
+        text.close(self)
     }
 }

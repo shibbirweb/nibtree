@@ -53,7 +53,7 @@ extension CommandSpec {
         case .windowFocusRightGroup where groups.count > 1:
             reason = "Already in the second group"
         case .windowSplitRight, .windowSplitDown:
-            let most = Self.mostGroups
+            let most = GroupLayout.mostGroups
             reason = groups.count >= most ? "No room for more than \(most) groups" : "No tab is shown"
         case .windowFocusRightGroup, .windowMoveTabToOtherGroup:
             reason = "No tab is shown"
@@ -62,9 +62,6 @@ extension CommandSpec {
         }
         return groups.isEnabled ? reason : "Split editor is off in Settings"
     }
-
-    /// `MAX_GROUPS` in `src/lib/stores/groupLayout.ts`.
-    static let mostGroups = 8
 
     private func gitReason(_ inputs: MenuInputs) -> String {
         guard let repository = inputs.repository else {

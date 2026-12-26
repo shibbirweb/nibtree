@@ -41,10 +41,12 @@ public final class FileStore {
     @ObservationIgnored private(set) var isClosed = false
     /// Counts what makes the answer to an older read useless.
     @ObservationIgnored var reads = 0
+    /// How many reads are under way.
+    @ObservationIgnored var reading = 0
     /// It changed while nobody looked, or while it was written.
     @ObservationIgnored var isStale = false
     @ObservationIgnored var autoSaving: Task<Void, Never>?
-    @ObservationIgnored private var noting: Task<Void, Never>?
+    @ObservationIgnored var noting: Task<Void, Never>?
     @ObservationIgnored private var starting: Task<Void, Never>?
     @ObservationIgnored private let queue = ReadQueue()
 
@@ -58,6 +60,7 @@ public final class FileStore {
                 await self?.autoSave(.focus)
             }
         }
+        editor.onFocus = { [weak host] in host?.tabs.focus($0) }
     }
 
     public var name: String { FilePath.split(path).name }
@@ -117,6 +120,8 @@ public final class FileStore {
         guard let folder = host.folder(of: path) else {
             return
         }
+        reading += 1
+        defer { reading -= 1 }
         reads += 1
         let turn = reads
         let known = reason == .refresh && details != nil ? version : nil
@@ -168,8 +173,8 @@ public final class FileStore {
         if let kept, !EditorLines.isSame(kept.text, diskText), kept.base != base {
             (otherBase, outside) = (kept.base ?? "", .changed)
         }
-        let text = host.makeText(kept?.text ?? diskText, path, host.tabs.position(of: path), editor)
-        editor.show(text, host.settings.preferences)
+        editor.show(host.makeText(kept?.text ?? diskText, path, editor), host.settings.preferences)
+        host.settle(editor, of: path)
         updateDirty()
     }
 
@@ -269,23 +274,6 @@ public final class FileStore {
         }
     }
 
-    // MARK: The place
-
-    private func notePositionSoon() {
-        noting?.cancel()
-        noting = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(500))
-            if !Task.isCancelled, let self, let position = self.position {
-                self.host.tabs.note(position, of: self.path)
-            }
-        }
-    }
-
-    /// Where the caret and the view are now.
-    var position: TabPosition? {
-        editor.text?.position(last: host.tabs.position(of: path))
-    }
-
     // MARK: The tab
 
     func follow(to newPath: String) {
@@ -294,6 +282,7 @@ public final class FileStore {
 
     func close() {
         isClosed = true
+        editor.close()
         autoSaving?.cancel()
         noting?.cancel()
     }

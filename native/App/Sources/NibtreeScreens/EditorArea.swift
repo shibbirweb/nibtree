@@ -3,9 +3,95 @@ import NibtreeTokens
 import NibtreeUI
 import SwiftUI
 
-/// The room of the editors (`src/lib/views/EditorGroupContent.svelte`): the tabs over what the one in front shows, or
-/// ways to start while nothing is open. Only it looks at the tabs, so opening and closing one draws no panel again.
+/// The room of the editors: its groups, each with its place in the split tree and a line to drag between two of them
+/// (`src/lib/views/Workspace.svelte`). Only it looks at the tabs, so opening and closing one draws no panel again.
 struct EditorArea: View {
+    let store: WorkspaceStore
+    let tabs: TabsStore
+    let files: FilesInEditor
+    let settings: SettingsStore
+    let chrome: WindowChrome
+    let commands: @MainActor () -> CommandRunner?
+    @State private var size = CGSize.zero
+
+    /// A group in the grid.
+    private struct Cell: NGridGroup {
+        let group: EditorGroup
+        let rect: NGridRect
+
+        var id: String { String(group.id) }
+    }
+
+    var body: some View {
+        let groups = tabs.groups
+        let rects = groups.layout.rects()
+        let lines = groups.layout.splitters()
+        NSplitGrid(
+            groups: groups.groups.map { Cell(group: $0, rect: NGridRect(rects[$0.id] ?? GroupRect())) },
+            splitters: lines.map { NGridSplitter($0) },
+            look: settings.preferences[Preferences.roundedPanels] ? .rounded : .flat,
+            focused: String(groups.focused.id), onFocus: { focus($0) }
+        ) { cell, _ in
+            EditorGroupContent(
+                group: cell.group, isFocused: groups.groups.count == 1 || cell.group.id == groups.focused.id,
+                store: store, tabs: tabs, files: files, settings: settings, chrome: chrome, commands: commands)
+        } splitter: { place in
+            if let line = lines.first(where: { $0.path == place.id }) {
+                handle(line)
+            }
+        }
+        .onGeometryChange(for: CGSize.self) { proxy in
+            proxy.size
+        } action: { next in
+            size = next
+        }
+    }
+
+    private func focus(_ cellId: String) {
+        if let groupId = Int(cellId) {
+            tabs.focus(groupId)
+        }
+    }
+
+    /// Of a split side by side it moves the left side's width, of the other the lower side's height.
+    private func handle(_ line: GroupSplitter) -> some View {
+        let length = line.length(width: size.width, height: size.height)
+        let isAcross = line.direction == .right
+        let least = GroupSplitter.least(of: length)
+        let resize = { (points: Double, isDone: Bool) in
+            if length > 0 {
+                let share = points / length
+                tabs.setRatio(isAcross ? share : 1 - share, at: line.path, isDone: isDone)
+            }
+        }
+        return NResizeHandle(
+            size: (length * (isAcross ? line.ratio : 1 - line.ratio)).rounded(), side: isAcross ? .left : .bottom,
+            preset: .pane, max: max(least, length.rounded() - least), min: least,
+            defaultSize: (length / 2).rounded(), label: "Resize editor groups", inPanel: true,
+            onresize: { resize($0, false) }, oncommit: { resize($0, true) })
+    }
+}
+
+extension NGridRect {
+    init(_ rect: GroupRect) {
+        self.init(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
+    }
+}
+
+extension NGridSplitter {
+    init(_ line: GroupSplitter) {
+        self.init(
+            id: line.path, direction: line.direction == .right ? .right : .down, rect: NGridRect(line.rect),
+            ratio: line.ratio)
+    }
+}
+
+/// A group (`src/lib/views/EditorGroupContent.svelte`): its tabs over what the one in front shows, or ways to start
+/// while nothing is open.
+private struct EditorGroupContent: View {
+    let group: EditorGroup
+    /// The strips of the others are dimmed.
+    let isFocused: Bool
     let store: WorkspaceStore
     let tabs: TabsStore
     let files: FilesInEditor
@@ -14,14 +100,13 @@ struct EditorArea: View {
     let commands: @MainActor () -> CommandRunner?
 
     var body: some View {
-        // One group until part 18.
-        let group = tabs.groups.focused
         NStack(gap: .none, grow: true, surface: .editor) {
             if group.tabs.isEmpty {
                 StartScreen(store: store, settings: settings, commands: commands)
             } else {
                 EditorTabs(
-                    tabs: tabs, group: group, titles: files.unsaved.titles, settings: settings, chrome: chrome)
+                    tabs: tabs, group: group, isFocused: isFocused, titles: files.unsaved.titles, settings: settings,
+                    chrome: chrome)
                 if let shown = group.active {
                     TabContent(
                         tabPath: shown, group: group, store: store, tabs: tabs, files: files, settings: settings
@@ -44,9 +129,9 @@ private struct TabContent: View {
 
     var body: some View {
         if let file = files.file(at: tabPath) {
-            FileView(file: file, files: files, store: store, settings: settings) { close() }
+            FileView(file: file, groupId: group.id, files: files, store: store, settings: settings) { close() }
         } else if let text = files.untitled(at: tabPath) {
-            UntitledView(text: text, settings: settings)
+            UntitledView(text: text, groupId: group.id, settings: settings)
         } else if FileLanguage.isMedia(tabPath), TabKind.isFile(tabPath) {
             MediaPlaceholder(path: tabPath)
         } else {

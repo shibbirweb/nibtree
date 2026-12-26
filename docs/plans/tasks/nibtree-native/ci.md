@@ -99,6 +99,8 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
 - `{"do": "openFiles", "files": ["apps/web/README.md"], "pinned": [], "preview": "apps/web/src/theme.ts"}`: tabs that
   stay, in this order, by their paths in the demo; then the pinned ones, then a single click, which opens the preview
   tab and shows it. `pinned` and `preview` may be left out.
+- `{"do": "split", "direction": "right"}`, or `down`: the tab that shows opens in a new group too, which is the focused
+  one then.
 - `{"do": "typeText", "text": "theme.ts"}`: a text in the question that is open.
 - `{"do": "newFile"}`: File > New File, an Untitled tab.
 - `{"do": "editText", "text": "one\ntwo\n"}`: this text in the editor that shows, in place of its own, not saved. Set

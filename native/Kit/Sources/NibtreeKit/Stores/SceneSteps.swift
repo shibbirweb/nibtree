@@ -56,11 +56,13 @@ extension FilesInEditor {
 
     /// What a picture still waits for, in words, or nil.
     public var unfinished: String? {
-        if let file = tabs.shown.flatMap({ file(at: $0) }) {
-            return file.details == nil && file.problem == nil ? "reading \(file.name)" : nil
-        }
-        if let text = tabs.shown.flatMap({ untitled(at: $0) }) {
-            return text.editor.text == nil && text.problem == nil ? "opening an Untitled tab" : nil
+        for active in tabs.groups.groups.compactMap(\.active) {
+            if let file = file(at: active), file.details == nil, file.problem == nil {
+                return "reading \(file.name)"
+            }
+            if let text = untitled(at: active), text.editor.text == nil, text.problem == nil {
+                return "opening an Untitled tab"
+            }
         }
         return nil
     }

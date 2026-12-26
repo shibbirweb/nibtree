@@ -8,37 +8,51 @@ import Testing
 @Suite("Code document", .serialized)
 @MainActor
 struct CodeDocumentTests {
-    /// A window with an editor of a document, laid out.
-    private func window(with document: NCodeDocument, height: CGFloat = 200) -> NSWindow {
-        let host = NSHostingView(rootView: NCodeEditor(document: document, label: "Text"))
+    /// A window with an editor for each pane, laid out side by side.
+    private func window(
+        with panes: [NCodePane], language: NCodeLanguage = .plain, height: CGFloat = 200
+    ) -> NSWindow {
+        let editors = HStack(spacing: 0) {
+            ForEach(panes.indices, id: \.self) { index in
+                NCodeEditor(pane: panes[index], language: language, label: "Text")
+            }
+        }
+        let host = NSHostingView(rootView: editors)
         host.sizingOptions = []
-        host.frame = CGRect(x: 0, y: 0, width: 400, height: height)
+        host.frame = CGRect(x: 0, y: 0, width: 400 * CGFloat(panes.count), height: height)
         let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = host
         host.layoutSubtreeIfNeeded()
-        document.view.layoutSubtreeIfNeeded()
+        for pane in panes {
+            pane.view.layoutSubtreeIfNeeded()
+        }
         return window
     }
 
-    private func undo(_ document: NCodeDocument) {
-        document.view.text.history.undo()
+    private func type(_ words: String, in pane: NCodePane) {
+        pane.view.text.insertText(words, replacementRange: pane.view.text.selectedRange())
     }
 
     @Test("several edits are one step to undo, and only say that the text is another one")
     func edits() {
         let document = NCodeDocument("one  \r\ntwo\t\nthree")
+        let pane = NCodePane(of: document)
         #expect(document.text == "one  \ntwo\t\nthree")
         var heard = 0
         document.onedit = { heard += 1 }
-        document.make([NCodeDocument.Edit(3..<5, ""), NCodeDocument.Edit(9..<10, "")], selection: 5..<5)
+        pane.selection = 7..<7
+        document.make([NCodeDocument.Edit(3..<5, ""), NCodeDocument.Edit(9..<10, "")])
         #expect(document.text == "one\ntwo\nthree")
-        #expect(document.selection == 5..<5)
+        #expect(pane.selection == 5..<5)
         #expect(heard == 1)
         #expect(document.isSame(as: "one\ntwo\nthree") && !document.isSame(as: "one\ntwo\nThree"))
-        undo(document)
+        pane.undo()
         #expect(document.text == "one  \ntwo\t\nthree")
+        #expect(pane.selection == 7..<7)
         #expect(heard == 2)
+        pane.redo()
+        #expect(document.text == "one\ntwo\nthree")
         #expect(document.start(3) == "one" && document.start(100) == document.text)
     }
 
@@ -61,8 +75,9 @@ struct CodeDocumentTests {
         #expect(document.place(line: 0, column: 99) == 3)
         #expect(document.place(line: 1, column: 5) == 4)
         #expect(document.place(line: 99, column: 99) == 10)
-        document.selection = 4..<99
-        #expect(document.selection == 4..<10)
+        let pane = NCodePane(of: document)
+        pane.selection = 4..<99
+        #expect(pane.selection == 4..<10)
     }
 
     @Test("the lines are the same after any edit as when they are counted anew")
@@ -84,59 +99,158 @@ struct CodeDocumentTests {
         }
     }
 
+    private let long = (0..<4000).map { "line \($0)" }.joined(separator: "\n")
+
     @Test("the view, the caret and undo are there again in the next editor")
     func outlives() async throws {
-        let lines = (0..<4000).map { "line \($0)" }.joined(separator: "\n")
-        let document = NCodeDocument(lines)
-        document.show(top: 1500.5)
-        #expect(document.topLine == 1500.5)
-        let first = window(with: document)
+        let document = NCodeDocument(long)
+        let pane = NCodePane(of: document)
+        pane.show(top: 1500.5)
+        #expect(pane.topLine == 1500.5)
+        let first = window(with: [pane])
         try await Task.sleep(for: .milliseconds(100))
-        let top = try #require(document.topLine)
+        let top = try #require(pane.topLine)
         #expect(abs(top - 1500.5) < 0.1)
-        #expect(!document.isAtEnd)
+        #expect(!pane.isAtEnd)
         let height = NCodeEditorLook.line.height
-        let scrolled = document.view.text.visibleRect.minY
+        let scrolled = pane.view.text.visibleRect.minY
         #expect(abs(scrolled - (NCodeEditorLook.paddingY + 1500.5 * height)) < 1)
         let caret = document.place(line: 1503, column: 4)
-        document.make([NCodeDocument.Edit(caret..<caret, "!")], selection: (caret + 1)..<(caret + 1))
+        pane.selection = caret..<caret
+        type("!", in: pane)
         first.contentView = NSView()
         first.close()
-        #expect(document.view.window == nil)
-        #expect(abs((document.topLine ?? 0) - 1500.5) < 0.1)
+        #expect(pane.view.window == nil)
+        #expect(abs((pane.topLine ?? 0) - 1500.5) < 0.1)
 
-        let second = window(with: document)
+        let second = window(with: [pane])
         defer { second.close() }
         try await Task.sleep(for: .milliseconds(100))
-        #expect(document.view.window === second)
-        #expect(abs((document.topLine ?? 0) - 1500.5) < 0.1)
-        #expect(document.head == caret + 1)
-        undo(document)
-        #expect(document.isSame(as: lines))
-        document.showEnd()
-        #expect(document.isAtEnd)
+        #expect(pane.view.window === second)
+        #expect(abs((pane.topLine ?? 0) - 1500.5) < 0.1)
+        #expect(pane.head == caret + 1)
+        pane.undo()
+        #expect(document.isSame(as: long))
+        #expect(pane.head == caret)
+        pane.showEnd()
+        #expect(pane.isAtEnd)
+    }
+
+    @Test("the places are right again after the colors came, which change every line")
+    func colored() async throws {
+        let code = (0..<3000).map { "const value\($0) = \"text\"; // note" }.joined(separator: "\n")
+        let pane = NCodePane(of: NCodeDocument(code))
+        pane.show(top: 2000)
+        let shown = window(with: [pane], language: .ts)
+        defer { shown.close() }
+        try await Task.sleep(for: .seconds(1))
+        let height = NCodeEditorLook.line.height
+        #expect(abs(pane.view.text.visibleRect.minY - (NCodeEditorLook.paddingY + 2000 * height)) < 1)
+        #expect(abs((pane.topLine ?? 0) - 2000) < 0.1)
+    }
+
+    @Test("two panes show one text: what one types and undoes leaves the caret and the view of the other on their text")
+    func twoPanes() async throws {
+        let document = NCodeDocument(long)
+        let (one, other) = (NCodePane(of: document), NCodePane(of: document))
+        let shown = window(with: [one, other])
+        defer { shown.close() }
+        one.selection = 0..<0
+        let place = document.place(line: 2005, column: 2)
+        other.selection = place..<(place + 3)
+        other.show(top: 2000.5)
+        try await Task.sleep(for: .milliseconds(100))
+        type("a\nb\n", in: one)
+        #expect(document.text.hasPrefix("a\nb\nline 0"))
+        #expect(one.selection == 4..<4)
+        #expect(other.selection == (place + 4)..<(place + 7))
+        #expect(abs((other.topLine ?? 0) - 2002.5) < 0.1)
+        // Its own edit, above which the first one's stays.
+        other.selection = (place + 4)..<(place + 4)
+        type("x", in: other)
+        #expect(one.selection == 4..<4)
+        #expect((one.topLine ?? 9) < 0.1)
+        // One history: the last edit goes first, whoever asks.
+        other.undo()
+        #expect(one.selection == 4..<4 && (one.topLine ?? 9) < 0.1)
+        #expect(other.selection == (place + 4)..<(place + 4))
+        one.undo()
+        #expect(document.isSame(as: long))
+        #expect(one.selection == 0..<0)
+        #expect(other.selection == place..<place)
+        #expect(abs((other.topLine ?? 0) - 2000.5) < 0.1)
+        one.redo()
+        #expect(document.lineCount == 4002)
+    }
+
+    @Test("a pane that closed is gone from memory, while the other one goes on")
+    func closes() async throws {
+        let document = NCodeDocument(long)
+        let staying = NCodePane(of: document)
+        weak var view: NCodeEditorView?
+        weak var text: NCodeEditorText?
+        do {
+            let closing = NCodePane(of: document)
+            view = closing.view
+            text = closing.view.text
+            let shown = window(with: [staying, closing])
+            try await Task.sleep(for: .milliseconds(100))
+            type("typed ", in: closing)
+            closing.close()
+            #expect(closing.view.superview == nil)
+            shown.contentView = NSView()
+            shown.close()
+        }
+        for _ in 0..<100 where view != nil || text != nil {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(view == nil)
+        #expect(text == nil)
+        #expect(document.store.storage.layoutManagers.count == 1)
+        staying.undo()
+        #expect(document.isSame(as: long))
+    }
+
+    @Test("a pane says when it gets the keyboard, without a click")
+    func keyboard() async throws {
+        let document = NCodeDocument("one\n")
+        let (one, other) = (NCodePane(of: document), NCodePane(of: document))
+        var heard: [String] = []
+        one.onfocus = { heard.append("one") }
+        other.onfocus = { heard.append("other") }
+        one.onblur = { heard.append("left one") }
+        let shown = window(with: [one, other])
+        defer { shown.close() }
+        one.takeKeyboard()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(one.hasKeyboard && !other.hasKeyboard)
+        other.takeKeyboard()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(other.hasKeyboard)
+        #expect(heard == ["one", "left one", "other"])
     }
 
     /// Not a limit that a slow machine can miss: it prints what a key costs, for `measurements.md`.
-    @Test("a key in a long text, and opening one", arguments: [4000, 14_000])
-    func speed(lineCount: Int) async throws {
+    @Test("a key in a long text, in one editor and in two", arguments: [4000, 14_000], [1, 2])
+    func speed(lineCount: Int, paneCount: Int) async throws {
         let words = "The quick brown fox jumps over the lazy dog, again and again and again."
         let text = (0..<lineCount).map { "\($0) \(words)" }.joined(separator: "\n")
         let clock = ContinuousClock()
-        var document = NCodeDocument("")
-        let opening = clock.measure { document = NCodeDocument(text) }
-        let shown = window(with: document)
+        let start = clock.now
+        let document = NCodeDocument(text)
+        let panes = (0..<paneCount).map { _ in NCodePane(of: document) }
+        let shown = window(with: panes)
+        let opening = clock.now - start
         defer { shown.close() }
         try await Task.sleep(for: .milliseconds(500))
-        document.selection = 100..<100
-        let view = document.view.text
+        panes[0].selection = 100..<100
         let typing = clock.measure {
             for _ in 0..<50 {
-                view.insertText("x", replacementRange: view.selectedRange())
+                type("x", in: panes[0])
             }
         }
         #expect(document.length == text.utf16.count + 50)
-        let size = "\(lineCount) lines, \(text.utf8.count) bytes"
+        let size = "\(lineCount) lines, \(text.utf8.count) bytes, \(paneCount) panes"
         print("Code document of \(size): opens in \(opening), a key \(typing / 50)")
     }
 }

@@ -46,6 +46,12 @@ struct FileViewTests {
         return try #require(window.texts.file(at: path)?.editor.text as? EditorDocument)
     }
 
+    /// The view of a document in the first group, once it shows.
+    private func pane(of name: String, _ window: MainWindow) throws -> NCodePane {
+        let path = "\(try #require(window.store.folders.first).root)/\(name)"
+        return try #require(window.texts.file(at: path)?.editor.panes[0] as? EditorCodePane).code
+    }
+
     private func type(_ words: String, into document: EditorDocument) {
         document.apply([TextChange(from: 0, to: 0, insert: words)])
     }
@@ -59,7 +65,8 @@ struct FileViewTests {
         let state = { MenuState(window.menuInputs) }
         let document = try await open("a.ts", window)
         #expect(!state().isEnabled(.fileSave) && state().isEnabled(.fileRevert))
-        document.code.selection = 1..<5
+        let pane = try pane(of: "a.ts", window)
+        pane.selection = 1..<5
         let editor = try #require(window.texts.editor(of: window.tabs.shown))
         #expect(editor.place.text == "Ln 2, Col 2 (4 selected, 2 lines)")
         type("zero\n", into: document)
@@ -73,7 +80,7 @@ struct FileViewTests {
         #expect(try Data(contentsOf: URL(fileURLWithPath: "\(folder)/a.ts")) == Data("zero\r\none\r\ntwo".utf8))
         // The same text view as before the other tab.
         #expect(window.texts.editor(of: window.tabs.shown)?.text === document)
-        #expect(document.code.selection == 6..<10)
+        #expect(pane.selection == 6..<10)
     }
 
     @Test("a change outside keeps the line at the top, and a log at its end is followed")
@@ -84,14 +91,15 @@ struct FileViewTests {
         let window = try await openWindow(folder)
         defer { window.close() }
         let document = try await open("a.txt", window)
-        try await wait { document.code.topLine != nil }
-        document.code.show(top: 100)
+        let pane = try pane(of: "a.txt", window)
+        try await wait { pane.topLine != nil }
+        pane.show(top: 100)
         document.reload(TextChange(from: 0, to: 0, insert: "new\nnew\n"))
-        #expect(abs((document.code.topLine ?? 0) - 102) < 0.1)
-        document.code.showEnd()
+        #expect(abs((pane.topLine ?? 0) - 102) < 0.1)
+        pane.showEnd()
         document.reload(TextChange(from: document.length, to: document.length, insert: lines))
-        #expect(document.code.isAtEnd)
-        #expect((document.code.topLine ?? 0) > 500)
+        #expect(pane.isAtEnd)
+        #expect((pane.topLine ?? 0) > 500)
     }
 
     @Test("a window with an unsaved text closes once it is kept, and the text is there in the next one")
@@ -113,7 +121,10 @@ struct FileViewTests {
         #expect(try await open("a.txt", next).text == "mine one\n")
         let saved = await next.texts.file(at: try #require(next.tabs.shown))?.save()
         #expect(saved == true)
-        #expect(!next.texts.mustFinish)
+        // The text that was kept is taken back a moment later, for the core too.
+        try await wait { !next.texts.mustFinish }
+        let root = try #require(next.store.folders.first).root
+        #expect(try await client.unsavedRead(tabPath: "\(root)/a.txt") == nil)
     }
 
     @Test(

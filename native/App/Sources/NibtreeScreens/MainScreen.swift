@@ -180,6 +180,9 @@ public final class WindowChrome {
     /// The menu that a right click opened.
     public internal(set) var contextMenu: WindowContextMenu?
 
+    /// Counts how often each group's strip was given the keyboard.
+    var stripTurns: [Int: Int] = [:]
+
     /// The window was just made, and what it is for did not open yet.
     var isStarting = false
 
