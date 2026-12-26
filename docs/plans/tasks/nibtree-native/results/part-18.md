@@ -60,7 +60,8 @@ Run 51989680962 (`1a163ed5`): both packages compiled. Two tests failed, both fix
   save. It waits for that now, and asks the core that the copy is gone.
 
 It also printed the speed of one editor: 3.0 ms for a key in 4000 lines and 5.6 ms in 14000; 81 and 248 ms to open them.
-Its pictures of both apps were drawn too, which the advisor looks at; its Rust job on macOS was dropped once and waits for a runner again.
+Its pictures of both apps were drawn too, which the advisor looks at; its Rust job on macOS was dropped once and waits for
+another runner.
 
 ## Done
 
