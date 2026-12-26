@@ -35,6 +35,7 @@
     "the status bar's Keep Awake and memory (parts 59, 64)",
     "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
     "the room between the parts of the list (G29, part 28)",
-    "the Navigation Bar over the editor and the empty editor's list of actions (parts 16, 27)"
+    "the Navigation Bar over the editor and the empty editor's list of actions (parts 16, 27)",
+    "the banner of the merge that is stopped (part 39)"
   ]
 }

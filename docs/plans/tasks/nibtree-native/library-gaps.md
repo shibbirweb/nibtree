@@ -73,6 +73,9 @@ The brackets hold the state, the library part that reported it, and the part her
 - G34 (part done; from part 11): macOS gives the first field of a new window the keyboard by itself, and a field that
   has it is one being typed in now. The web focuses nothing. The welcome screen's search has the keyboard in both apps
   (part 13), and a window with something to open shows no field before it. Left: Changes (part 28).
+- G35 (open; from part 14): `NTree` knows its rows by a `String`, which takes two spellings of an accent for the same.
+  Two files whose names differ only in that, possible on a network or case-sensitive disk, are selected and opened
+  together. The app's own rules tell them apart (`PathKey`).
 
 ## Likely bugs in the web components, copied so both match
 
