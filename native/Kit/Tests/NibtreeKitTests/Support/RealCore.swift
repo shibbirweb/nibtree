@@ -40,8 +40,7 @@ enum RealCore {
     /// The folder the core keeps the settings in.
     static let settingsFolder = home.appendingPathComponent(AppInfo.settingsFolderName, isDirectory: true)
 
-    /// As on the first start.
-    /// The unsaved texts stay: the tests that keep some run at the same time.
+    /// As on the first start. The unsaved texts stay: the tests that keep some run at the same time.
     static func removeSettings() throws {
         let files = (try? FileManager.default.contentsOfDirectory(atPath: settingsFolder.path)) ?? []
         for file in files where file != "unsaved" {
