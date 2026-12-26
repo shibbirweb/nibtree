@@ -29,6 +29,9 @@ screen Clone, Settings, All settings and What's New do nothing yet (parts 44, 52
 - Move the activity bars, drag every panel edge, switch rounded panels, try three color themes in the settings file.
 - Switch repositories with the keyboard.
 
+The owner said yes on 2026-12-26 to merging this into `develop`. Parts 14 and 15, the Files panel and its file operations,
+go along; what to try in them is in their results files, under "By hand".
+
 ## M3, after part 24: files and the editor (run: )
 
 - Browse a large project in the Files panel; rename, copy, move and trash files; drag with Finder.
