@@ -2,8 +2,9 @@ import NibtreeKit
 import NibtreeUI
 import SwiftUI
 
-/// Everything inside a main window (`src/lib/views/Workspace.svelte`): the header, both activity bars, a panel at each
-/// side, the editor area and the status bar.
+/// Everything inside a main window: the welcome screen while no folder is open, else the shell
+/// (`src/lib/views/Workspace.svelte`) with the header, both activity bars, a panel at each side, the editor area and
+/// the status bar.
 public struct MainScreen: View {
     private let store: WorkspaceStore
     private let changes: ChangesStore
@@ -15,7 +16,7 @@ public struct MainScreen: View {
     private let pickRepository: @MainActor () -> Void
     private let openLink: @MainActor (HelpLink) -> Void
 
-    /// `perform` does what the header's menus and the buttons of an empty window say.
+    /// `perform` does what the header's menus and the welcome screen say.
     init(
         store: WorkspaceStore, changes: ChangesStore = ChangesStore(), settings: SettingsStore,
         chrome: WindowChrome = WindowChrome(), dialogs: WindowDialogs = WindowDialogs(),
@@ -36,7 +37,7 @@ public struct MainScreen: View {
     }
 
     public var body: some View {
-        shell
+        content
         .overlay { OpeningCard(card: store.openingCard) }
         .overlay {
             if chrome.isShortcutsOpen {
@@ -56,7 +57,21 @@ public struct MainScreen: View {
         .environment(\.nibtreeStill, chrome.isStill)
     }
 
-    private var isOpen: Bool { !store.folders.isEmpty }
+    @ViewBuilder
+    private var content: some View {
+        if !store.folders.isEmpty {
+            shell
+        } else if chrome.isStarting {
+            // What the window is for is on its way: no welcome screen flashes before it.
+            WelcomeFrame(chrome: chrome) { EmptyView() }
+        } else {
+            WelcomeScreen(
+                store: store, settings: settings, chrome: chrome, messages: messages,
+                isCovered: chrome.isShortcutsOpen || dialogs.active != nil || store.openingCard != nil,
+                perform: perform, openLink: openLink)
+        }
+    }
+
     private var isRounded: Bool { settings.preferences[Preferences.roundedPanels] }
 
     /// The project's color, in the header and behind the rounded panels.
@@ -80,10 +95,10 @@ public struct MainScreen: View {
             rightLabel: settings.state.rightPanel.resizeLabel, bottomLabel: "Resize terminal panel",
             oncommit: { [settings] in settings.keepLayout() },
             header: { MainHeader(store: store, settings: settings, chrome: chrome, tint: tint, perform: perform) },
-            banners: { banners },
+            banners: { WindowBanners(store: store, settings: settings) },
             leftBar: { bar(.left, isShown: settings.state.isLeftBarVisible) },
             sidebar: { panel(.left) },
-            editor: { EditorArea(store: store) { perform(.openFolder) } },
+            editor: { EditorArea(store: store) },
             right: { panel(.right) },
             rightBar: { bar(.right, isShown: settings.state.isRightBarVisible) },
             statusBar: { statusBar }
@@ -105,27 +120,17 @@ public struct MainScreen: View {
         }
     }
 
-    @ViewBuilder
-    private var banners: some View {
-        if let problem = settings.problem {
-            ProblemBanner(title: problem.title, detail: problem.detail) { settings.dismissProblem() }
-        }
-        if let problem = store.banner {
-            ProblemBanner(title: problem.title, detail: problem.detail) { store.dismiss(problem) }
-        }
-    }
-
     /// What a side shows; nothing leaves its room to the editors.
     @ViewBuilder
     private func panel(_ side: WindowSide) -> some View {
-        if isOpen, let panel = settings.state.panels[side] {
+        if let panel = settings.state.panels[side] {
             PanelContent(panel: panel, store: store, changes: changes, settings: settings, messages: messages)
         }
     }
 
     @ViewBuilder
     private func bar(_ side: WindowSide, isShown: Bool) -> some View {
-        if isOpen, isShown {
+        if isShown {
             WindowActivityBar(side: side, inputs: activity, settings: settings, chrome: chrome)
         }
     }
@@ -158,6 +163,12 @@ public final class WindowChrome {
     /// The menu that a right click opened.
     public internal(set) var contextMenu: WindowContextMenu?
 
+    /// The window was just made, and what it is for did not open yet.
+    var isStarting = false
+
+    /// What shows while no folder is open.
+    public let welcome = WelcomeState()
+
     /// Help > Keyboard Shortcuts is open.
     public var isShortcutsOpen = false
 
@@ -169,7 +180,22 @@ public final class WindowChrome {
     }
 }
 
-/// Something that went wrong, over the panels until it works again or is closed.
+/// What went wrong and stands in the window until it works again or is closed.
+struct WindowBanners: View {
+    let store: WorkspaceStore
+    let settings: SettingsStore
+
+    var body: some View {
+        if let problem = settings.problem {
+            ProblemBanner(title: problem.title, detail: problem.detail) { settings.dismissProblem() }
+        }
+        if let problem = store.banner {
+            ProblemBanner(title: problem.title, detail: problem.detail) { store.dismiss(problem) }
+        }
+    }
+}
+
+/// One of them, over the panels.
 private struct ProblemBanner: View {
     let title: String
     let detail: String
@@ -212,7 +238,6 @@ private struct OpeningCard: View {
 /// The room of the editors, which come with later parts.
 private struct EditorArea: View {
     let store: WorkspaceStore
-    let openFolder: () -> Void
 
     var body: some View {
         NStack(gap: .none, grow: true, surface: .editor) {
@@ -222,11 +247,7 @@ private struct EditorArea: View {
 
     @ViewBuilder
     private var content: some View {
-        if store.folders.isEmpty {
-            NEmptyState(title: "Open a folder to start") {
-                NButton("Open Folder...", variant: .primary, action: openFolder)
-            }
-        } else if store.repositories.isEmpty {
+        if store.repositories.isEmpty {
             NEmptyState(title: "This folder has no git repository yet.", titleTone: .dim)
         } else if store.changeCount > 0 || store.statuses.count < store.repositories.count {
             NSpacer()

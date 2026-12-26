@@ -39,11 +39,16 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         case prompt(ScenePrompt)
         /// The status bar's list of repositories.
         case pickRepository
+        /// A page of the welcome screen.
+        case openWelcomePage(WelcomePage)
+        /// A text in the welcome screen's search field.
+        case searchProjects(String)
     }
 
     public let demo: Demo
-    /// The folder that is opened, by its path in the demo; empty for the demo itself.
-    public let folder: String
+    /// The folder that is opened, by its path in the demo; empty for the demo itself. Left out, nothing opens: the
+    /// welcome screen.
+    public let folder: String?
     /// The window's content in points.
     public let width: Int
     public let height: Int
@@ -66,7 +71,7 @@ public struct PictureScene: Decodable, Equatable, Sendable {
 extension PictureScene.Step: Decodable {
     private enum Key: String, CodingKey {
         case action = "do"
-        case folder, folders, menu, repository, path, area, group, width, height
+        case folder, folders, menu, repository, path, area, group, width, height, page, text
     }
 
     public init(from decoder: any Decoder) throws {
@@ -103,6 +108,10 @@ extension PictureScene.Step: Decodable {
             self = .prompt(try ScenePrompt(from: decoder))
         case "pickRepository":
             self = .pickRepository
+        case "openWelcomePage":
+            self = .openWelcomePage(try values.decode(WelcomePage.self, forKey: .page))
+        case "searchProjects":
+            self = .searchProjects(try values.decode(String.self, forKey: .text))
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .action, in: values, debugDescription: "There is no step \"\(action)\"")

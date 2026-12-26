@@ -131,7 +131,9 @@ public final class MainWindow: NSWindow {
 
     /// Opens what the window was made for.
     func begin(_ start: WindowStart, launchPath: String?) async {
+        chrome.isStarting = true
         await opener.begin(start, launchPath: launchPath, loading: readSettings())
+        chrome.isStarting = false
     }
 
     /// The Window menu lists it by this name. AppKit moves the buttons when it changes.
@@ -206,6 +208,9 @@ public final class MainWindow: NSWindow {
         get { chrome.openMenu }
         set { chrome.openMenu = newValue }
     }
+
+    /// The welcome screen's page and search.
+    public var welcome: WelcomeState { chrome.welcome }
 
     /// Help > Keyboard Shortcuts.
     public var isShortcutsOpen: Bool {

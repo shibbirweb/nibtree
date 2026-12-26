@@ -16,8 +16,12 @@ struct NStackLayout: Layout {
     var height: CGFloat?
     var minHeight: CGFloat?
     var width: CGFloat?
+    /// Never wider than this, whatever is on offer.
+    var maxWidth: CGFloat?
     /// Exactly the room on offer: content too long for it goes off the end.
     var boxed = false
+    /// Every child that grows may be shorter than its content, as `min-height: 0` lets it.
+    var squeezes = false
 
     private func main(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.width : size.height }
     private func cross(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.height : size.width }
@@ -118,7 +122,8 @@ struct NStackLayout: Layout {
 
     /// The offer with the set width and height in place of the parent's.
     private func set(_ proposal: ProposedViewSize) -> ProposedViewSize {
-        ProposedViewSize(width: width ?? proposal.width, height: height ?? proposal.height)
+        ProposedViewSize(
+            width: width ?? proposal.width.map { min($0, maxWidth ?? $0) }, height: height ?? proposal.height)
     }
 
     private func flexSize(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
@@ -166,7 +171,7 @@ struct NStackLayout: Layout {
             let fixed = zip(sizes, grows).reduce(0) { $0 + ($1.1 ? 0 : main($1.0)) }
             // Scrolling children give way only when the content does not fit.
             let short = sizes.reduce(gaps) { $0 + main($1) } > main(box.size) + 0.01
-            let shrinks = subviews.map { short && $0[NStackShrinks.self] }
+            let shrinks = subviews.map { short && (squeezes || $0[NStackShrinks.self]) }
             let shares = shares(
                 free: max(0, main(box.size) - fixed - gaps), sizes: sizes, grows: grows, shrinks: shrinks)
             sizes = zip(sizes, shares).map { child, share in

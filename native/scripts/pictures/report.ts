@@ -35,9 +35,10 @@ function section(result: PictureResult): string {
   const file = encodeURIComponent(fileName);
   const steps = scene.steps.map((step) => `<li><code>${escapeHtml(JSON.stringify(step))}</code></li>`).join("");
   const missing = scene.missing.map((words) => `<li>${escapeHtml(words)}</li>`).join("");
+  const opened = scene.folder === null ? "no folder" : `folder "${scene.folder}"`;
   return `<section>
 <h2>${escapeHtml(scene.name)}, ${theme}: ${percent(match)}</h2>
-<p>${escapeHtml(scene.demo)} demo, folder "${escapeHtml(scene.folder)}", ${scene.width} x ${scene.height}</p>
+<p>${escapeHtml(scene.demo)} demo, ${escapeHtml(opened)}, ${scene.width} x ${scene.height}</p>
 ${steps ? `<ol>${steps}</ol>` : ""}
 <p><a href="web/${file}">Current app</a> | <a href="native/${file}">Native app</a> | difference in magenta</p>
 <a href="both/${file}"><img src="both/${file}" loading="lazy" alt="${escapeHtml(scene.name)}, ${theme}"></a>

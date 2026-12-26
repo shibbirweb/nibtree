@@ -30,7 +30,8 @@ public enum NRowActionsShown: String, CaseIterable, Sendable {
 /// on its left edge, a `line` under it, and `actions` that show under the pointer. The content is the caller's views
 /// (texts, icons, tags; an `NSpacer` pushes what follows to the end). Icons with no tone of their own take the row's
 /// color, faint when `disabled` (an `NText` keeps its own, as the web's Text does). The web's `title` is SwiftUI's own
-/// `.help(...)`; `cursor`, `id` and `item` belong to the web's lists. In an `NList` it lights up without an `action`,
+/// `.help(...)`; `cursor`, `id` and `item` belong to the web's lists, and
+/// `onhover` and `oncontextmenu` are `hearsPointer(...)`. In an `NList` it lights up without an `action`,
 /// takes the strong selected color while the list has the keyboard, and its clicks select it. In an `NListRegion` it
 /// takes that color too, and its clicks give the region the keyboard.
 public struct NRow<Content: View, Actions: View>: View {
@@ -106,7 +107,7 @@ private struct NRowHovering<Content: View, Actions: View>: View {
         let row = NRowBody(look: look, hovering: hovering, content: content, actions: actions)
             .onHover { hovering = $0 }
         if action != nil || doubleAction != nil {
-            row.modifier(NRowTaps(single: press, double: pressTwice))
+            row.modifier(NRowTaps(single: press, double: doubleAction == nil ? nil : { pressTwice() }))
         } else {
             // Its list's own gesture takes the clicks.
             row

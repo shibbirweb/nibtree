@@ -32,6 +32,7 @@ indirect enum ResolvedNode: Sendable {
         let wrap: Bool
         let grow: Bool
         let scroll: NStackScroll
+        let maxWidth: NStackMaxWidth
         let surface: NStackSurface
         let line: NStackLine
         let responsive: Bool
@@ -71,6 +72,7 @@ indirect enum ResolvedNode: Sendable {
                     justify: node.string("justify").flatMap(NStackJustify.init(rawValue:)) ?? .start,
                     wrap: node.flag("wrap"), grow: node.flag("grow"),
                     scroll: node.string("scroll").flatMap(NStackScroll.init(rawValue:)) ?? .none,
+                    maxWidth: node.string("maxWidth").flatMap(NStackMaxWidth.init(rawValue:)) ?? .none,
                     surface: node.string("surface").flatMap(NStackSurface.init(rawValue:)) ?? .none,
                     line: node.string("line").flatMap(NStackLine.init(rawValue:)) ?? .none,
                     responsive: node.flag("responsive"),
@@ -147,8 +149,8 @@ struct ScenarioView: View {
             NStack(
                 direction: props.direction, gap: props.gap, padding: props.padding, paddingX: props.paddingX,
                 paddingY: props.paddingY, align: props.align, justify: props.justify, wrap: props.wrap,
-                grow: props.grow, scroll: props.scroll, surface: props.surface, line: props.line,
-                responsive: props.responsive, hideAt: props.hideAt
+                grow: props.grow, scroll: props.scroll, maxWidth: props.maxWidth, surface: props.surface,
+                line: props.line, responsive: props.responsive, hideAt: props.hideAt
             ) {
                 ScenarioChildren.content(children)
             }

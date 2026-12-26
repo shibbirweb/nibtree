@@ -23,7 +23,8 @@ struct PictureSceneTests {
             {"do": "fold", "repository": "apps/api", "group": "unstaged"},
             {"do": "resize", "width": 960, "height": 600},
             {"do": "openFolders", "folders": ["apps", ""]}, {"do": "activate", "repository": "apps/api"},
-            {"do": "openMenu", "menu": "repository"}, {"do": "openShortcuts"}, {"do": "pickRepository"}
+            {"do": "openMenu", "menu": "repository"}, {"do": "openShortcuts"}, {"do": "pickRepository"},
+            {"do": "openWelcomePage", "page": "customize"}, {"do": "searchProjects", "text": "日本"}
             """)
         #expect(
             scene.steps == [
@@ -32,9 +33,10 @@ struct PictureSceneTests {
                 .fold(.cleanRepositories), .fold(.repository("apps/api")),
                 .fold(.group(.unstaged, repository: "apps/api")), .resize(width: 960, height: 600),
                 .openFolders(["apps", ""]), .activate("apps/api"), .openMenu(.repository),
-                .openShortcuts, .pickRepository,
+                .openShortcuts, .pickRepository, .openWelcomePage(.customize), .searchProjects("日本"),
             ])
         #expect(scene.demo.folderName == "messy demo")
+        #expect(scene.folder?.isEmpty == true)
         #expect(scene.missing == ["the log"])
     }
 
@@ -78,6 +80,12 @@ struct PictureSceneTests {
             + #""waitFor":"a","missing":[]}"#
         let scene = try CoreJSON.decode(PictureScene.self, from: Data(json.utf8))
         #expect(scene.settings == ["uiFontSize": .number(16)])
+    }
+
+    @Test("a scene without a folder is the welcome screen")
+    func welcome() throws {
+        let json = #"{"demo":"clean","width":1,"height":1,"steps":[],"waitFor":"a","missing":[]}"#
+        #expect(try CoreJSON.decode(PictureScene.self, from: Data(json.utf8)).folder == nil)
     }
 
     @Test("the right side is closed unless the scene's layout opens it")

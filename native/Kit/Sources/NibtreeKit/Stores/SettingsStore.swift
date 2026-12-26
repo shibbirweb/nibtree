@@ -140,6 +140,11 @@ public final class SettingsStore {
         change(&state)
     }
 
+    /// The same for a preference, as a slider does: it applies at once.
+    public func adjust<Value: Sendable>(_ key: SettingKey<Value>, to value: Value) {
+        preferences[key] = value
+    }
+
     /// The drag is over: one save.
     public func keepLayout() {
         save()

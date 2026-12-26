@@ -42,7 +42,7 @@ enum NInputKey: Equatable {
     }
 
     /// What AppKit sends for a key with no binding, such as Cmd+Return.
-    @MainActor private static let unbound = Selector(("noop:"))
+    @MainActor static let unbound = Selector(("noop:"))
 
     var isEnter: Bool {
         if case .list(let input) = self {
@@ -57,6 +57,8 @@ final class NInputBoxField: NSTextField, NSTextFieldDelegate {
     var onInput: ((String) -> Void)?
     var onFocus: ((Bool) -> Void)?
     var onKey: ((NInputKey) -> Bool)?
+    /// Hears every key of a list before `onKey`: true when it used the key.
+    var onPress: ((NFieldKey) -> Bool)?
     var usesEscape = false
     /// SwiftUI is taking it out of the window.
     var isLeaving = false
@@ -100,6 +102,7 @@ final class NInputBoxField: NSTextField, NSTextFieldDelegate {
         onInput = nil
         onFocus = nil
         onKey = nil
+        onPress = nil
     }
 
     func show(_ text: String, font: NSFont, color: CGColor) {
@@ -187,7 +190,11 @@ final class NInputBoxField: NSTextField, NSTextFieldDelegate {
     func undoManager(for editor: NSTextView) -> UndoManager? { undo }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
-        guard let key = NInputKey(commandSelector, event: NSApp?.currentEvent) else {
+        let event = NSApp?.currentEvent
+        if let onPress, let press = NFieldKey(commandSelector, event: event), onPress(press) {
+            return true
+        }
+        guard let key = NInputKey(commandSelector, event: event) else {
             return false
         }
         if let onKey, onKey(key) {

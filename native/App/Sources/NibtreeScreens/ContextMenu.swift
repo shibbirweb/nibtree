@@ -1,3 +1,4 @@
+import AppKit
 import NibtreeUI
 import SwiftUI
 
@@ -16,6 +17,17 @@ extension WindowChrome {
     /// Opens a menu in place of the one that is open. One without items does not open.
     func openContextMenu(_ items: [NMenuItem], at point: CGPoint, byKeyboard: Bool = false) {
         contextMenu = items.isEmpty ? nil : WindowContextMenu(items: items, point: point, byKeyboard: byKeyboard)
+    }
+
+    /// Opens a menu where the pointer is, for a button that was clicked.
+    func openContextMenuAtPointer(_ items: [NMenuItem]) {
+        guard let window = NSApplication.shared.currentEvent?.window ?? NSApplication.shared.keyWindow,
+            let content = window.contentView
+        else {
+            return
+        }
+        let spot = window.mouseLocationOutsideOfEventStream
+        openContextMenu(items, at: CGPoint(x: spot.x, y: content.bounds.height - spot.y))
     }
 }
 

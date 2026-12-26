@@ -31,6 +31,12 @@ const DESKTOP_HEADER = `
     padding-left: var(--app-header-controls-inset) !important;
   }
   .header.with-menu .menu-row { display: none !important; }
+  /* The welcome screen has no header: its menus stand where the desktop app has a strip for the window's buttons. */
+  .menu-bar:not(.bare) {
+    height: var(--app-header-height) !important;
+    border: none !important;
+    visibility: hidden;
+  }
 `;
 
 /** Added to every page the tab loads, as a step may load another. */
@@ -71,7 +77,7 @@ async function drawScene(
   theme: Theme,
 ): Promise<Uint8Array> {
   const home = makeHome(scene, theme);
-  const folder = realpathSync(sceneFolder(demoFolder, scene.folder));
+  const folder = realpathSync(sceneFolder(demoFolder, scene.folder ?? ""));
   const env = {
     ...process.env,
     HOME: home,
@@ -86,9 +92,13 @@ async function drawScene(
     page = await openPage(browser, scene, theme);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(await server.url);
-    await page.getByRole("banner").waitFor();
     const steps = new WebSteps(page, demoFolder, folder);
+    if (scene.folder === null) {
+      await steps.openWelcome(await server.url);
+    } else {
+      await page.goto(await server.url);
+      await page.getByRole("banner").waitFor();
+    }
     await steps.run(scene);
     await page.getByText(scene.waitFor).first().waitFor({ state: "attached", timeout: 20_000 });
     const shown = page;

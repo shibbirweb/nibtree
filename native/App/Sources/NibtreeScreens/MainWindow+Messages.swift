@@ -59,7 +59,9 @@ extension MainWindow {
     public var wordsOverShell: [String] {
         let isPanelShown = messages.notifications.isShown
         let entries = isPanelShown ? messages.notifications.list.entries.map(\.title) : []
-        return entries + (isPanelShown && entries.isEmpty ? ["No notifications"] : [])
+        let welcome = store.folders.isEmpty
+            ? WelcomeList.shownWords(settings.state, page: chrome.welcome.page, query: chrome.welcome.query) : []
+        return welcome + entries + (isPanelShown && entries.isEmpty ? ["No notifications"] : [])
             + messages.toasts.items.map(\.title) + [dialogs.active?.title].compactMap { $0 }
     }
 }

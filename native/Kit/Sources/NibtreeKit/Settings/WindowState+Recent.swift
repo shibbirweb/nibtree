@@ -17,6 +17,17 @@ extension WindowState {
         }
     }
 
+    /// Takes one thing off the list it is in (`removeRecent`, `removeRecentWorkspace`, `removeRecentWorkspaceFile`).
+    public mutating func forgetRecent(_ content: WindowContent) {
+        if let file = content.workspaceFile {
+            recentWorkspaceFiles.removeAll { $0 == file }
+        } else if content.folderPaths.count > 1 {
+            recentWorkspaces.removeAll { $0 == content.folderPaths }
+        } else {
+            recentFolders.removeAll { [$0] == content.folderPaths }
+        }
+    }
+
     /// File > Open Recent > Clear Recent.
     public mutating func clearRecent() {
         recentFolders = []

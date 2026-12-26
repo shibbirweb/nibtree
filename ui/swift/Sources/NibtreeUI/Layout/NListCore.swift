@@ -146,11 +146,12 @@ extension EnvironmentValues {
 
 /// A row's clicks. In a list they go to the list too, which selects the row, and a double click is the second of two
 /// clicks, so selecting never waits. In an `NListRegion` they give it the keyboard, and a double click is told the same
-/// way. Alone, a row has its own two gestures. `single` gets the spot in the row (its `x` is the list's too, as rows
-/// start at the list's edge) and returns whether the click was the row's, not a control's.
+/// way. Alone, a row has its own two gestures, or one without a `double`, whose click then never waits.
+/// `single` gets the spot in the row (its `x` is the list's too, as rows start at the list's edge) and returns whether
+/// the click was the row's, not a control's.
 struct NRowTaps: ViewModifier {
     let single: @MainActor (CGPoint) -> Bool
-    let double: @MainActor () -> Void
+    let double: (@MainActor () -> Void)?
     @Environment(\.nibtreeList) private var list
     @Environment(\.nibtreeRegion) private var region
 
@@ -163,7 +164,7 @@ struct NRowTaps: ViewModifier {
                     return
                 }
                 if NListCore.clicks == 2 {
-                    double()
+                    double?()
                 }
                 if let list {
                     list.press?(spot)
@@ -171,10 +172,12 @@ struct NRowTaps: ViewModifier {
                     region?.takeFocus?()
                 }
             }
-        } else {
+        } else if let double {
             content
                 .onTapGesture(count: 2, perform: double)
                 .onTapGesture(coordinateSpace: .local) { spot in _ = single(spot) }
+        } else {
+            content.onTapGesture(coordinateSpace: .local) { spot in _ = single(spot) }
         }
     }
 }
