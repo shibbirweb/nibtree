@@ -59,7 +59,8 @@ extension TabsStore {
             }
             // The tabs may be others by now. One that got its edits meanwhile was not asked about, so it stays.
             let known = Set(unsaved.map(\.key))
-            let edited = Set(all.filter { $0.isDirty && !known.contains($0.key) }.map(\.key))
+            let edited = Set(
+                closed(by: tabPaths, in: groupId).filter { $0.isDirty && !known.contains($0.key) }.map(\.key))
             closing = tabPaths.filter { !edited.contains(PathKey($0)) }
         }
         return closing

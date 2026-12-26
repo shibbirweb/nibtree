@@ -29,7 +29,7 @@ public struct EditorGroups: Equatable, Sendable {
 
     public var focusedIndex: Int { groups.firstIndex { $0.id == focused.id } ?? 0 }
 
-    /// Every tab once, the first group's first.
+    /// Every tab once, the first group's first. Edits are marked alike in all of them.
     var allTabs: [EditorTab] {
         if groups.count == 1 {
             return groups[0].tabs
@@ -97,7 +97,14 @@ public struct EditorGroups: Equatable, Sendable {
             }
         }
         focusedId = target
-        change(target) { $0.open(tabPath, pin: pin) }
+        // Edits belong to the file: a tab of it that is new here has them too, or closing the other would lose them.
+        let isDirty = allTabs.contains { $0.isDirty && $0.key == PathKey(tabPath) }
+        change(target) { strip in
+            strip.open(tabPath, pin: pin)
+            if isDirty {
+                strip.setDirty(tabPath, true)
+            }
+        }
     }
 
     mutating func focus(_ groupId: Int) {

@@ -53,7 +53,7 @@ struct SleepingTabsTests {
         window.tabs.activate("/w/a.ts", in: 0)
         window.tabs.activate("/w/b.ts", in: 1)
         window.tabs.activate("/w/a.ts", in: 0)
-        try await window.open("c.ts")
+        window.tabs.openFile("/w/c.ts", pin: true)
         #expect(window.window.strips[1] == "b")
         pass(100, window)
         #expect(isAwake("a.ts", window))

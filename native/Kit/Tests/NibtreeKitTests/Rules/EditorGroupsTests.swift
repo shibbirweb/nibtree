@@ -115,6 +115,11 @@ struct EditorGroupsTests {
         #expect(next.focusedId == 1)
         #expect(next.layout.rects()[1] == GroupRect(x: 0.5, width: 0.5))
         #expect(with(groups) { $0.split(nil, .right) } == groups)
+        let dirty = with(groups) { groups in
+            groups.change(nil) { $0.setDirty("/b", true) }
+            groups.split("/b", .right)
+        }
+        #expect(dirty.groups.map { $0.tabs.last?.isDirty } == [true, true])
         let hidden = with(groups) { $0.split("/a", .down) }
         #expect(paths(hidden) == [["/a", "/b"], ["/a"]])
         #expect(hidden.groups[0].active == "/b")

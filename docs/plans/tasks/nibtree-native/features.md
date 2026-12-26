@@ -9,14 +9,14 @@ Missing says what the native app does not do yet, or `none`.
 | `welcome-screen` | 13 | part done | Clone (44), Settings and All settings (52), What's New (63); the keys, the pointer, a dropped folder and Finder were not tried by hand yet |
 | `workspaces` | 4, 7, 8, 9 | part done | picking a repository in Changes (28); the dialogs of macOS were not tried by hand yet |
 | `files-panel` | 14 | part done | the LFS tag (48); clicks, keys and scrolling were not tried by hand yet |
-| `file-operations` | 15 | part done | the menu's items of parts 18, 28, 39, 49 and 57; dragging out to Finder (G36); drags and keys were not tried by hand yet |
+| `file-operations` | 15 | part done | the menu's items of parts 28, 39, 49 and 57; dragging out to Finder (G36); drags and keys were not tried by hand yet |
 | `file-icons` | 14 | part done | the lists of a commit's files (35, 36, 45), Settings (52) |
 | `editor` | 16, 17 | part done | the Navigation Bar's popups (27), the Diff tab (31), change arrows (32, 33), Blame (34), pictures and PDF (56), the click on the indentation (52); typing, dialogs and quitting were not tried by hand yet |
-| `tab-strip` | 16 | part done | the menu's items of parts 18 and 57, the Diff tab (31); drags, keys and clicks were not tried by hand yet |
+| `tab-strip` | 16 | part done | the menu's items of part 57, the Diff tab (31); drags, keys and clicks were not tried by hand yet |
 | `single-tab-title` | 16 | part done | the switch in the settings (52); not tried by hand yet |
-| `split-editor` | 18 | open | all |
+| `split-editor` | 18 | part done | the switch in the settings (52), the first group beside the Diff tab and the Log (31, 35); drags of the line, keys and clicks were not tried by hand yet |
 | `new-file-and-unsaved-changes` | 17 | part done | the switch in the settings (52); the save dialog, quitting and log out were not tried by hand yet |
-| `unload-hidden-tabs` | 18 | open | all |
+| `unload-hidden-tabs` | 18 | part done | the switch in the settings (52), the memory readout (64) and what it saves in the app (66) |
 | `code-editing` | 21, 23 | open | all |
 | `code-appearance` | 19, 20, 22, 23 | open | all |
 | `markdown` | 54, 55 | open | all |
