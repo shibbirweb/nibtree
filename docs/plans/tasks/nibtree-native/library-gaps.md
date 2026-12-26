@@ -30,7 +30,8 @@ The brackets hold the state, the library part that reported it, and the part her
 - G11 (closed in part 10; from part 39): `NAppShell` rounds every banner itself.
 - G12 (closed in part 15; from part 20): The drag ghost of `NTree` goes up to the view with `.nibtreePopovers()`, so no
   panel cuts it off. Without such a view it is drawn in the tree, as before.
-- G13 (open; from part 35; closed in part 16): `NEditorTab` takes no keyboard focus.
+- G13 (closed in part 16; from part 35): `NTabStrip` takes the Tab key: each tab's name, then its close button, where
+  Return and Space press, with a ring. The + after the tabs (`onNew`) takes none yet; nothing uses it before part 58.
 - G14 (open; from part 37; closed in part 18): `NSplitGrid.onFocus` may not hear an AppKit editor that gets the
   keyboard without a click.
 - G15 (open; from part 50; closed in part 19, 20): `NCodeLanguage` has 10 names; the current app has 23 grammars
@@ -76,7 +77,7 @@ The brackets hold the state, the library part that reported it, and the part her
   (part 13), and a window with something to open shows no field before it. Left: Changes (part 28).
 - G35 (open; from part 14): `NTree` knows its rows by a `String`, which takes two spellings of an accent for the same.
   Two files whose names differ only in that, possible on a network or case-sensitive disk, are selected and opened
-  together. The app's own rules tell them apart (`PathKey`).
+  together. The app's own rules tell them apart (`PathKey`). `NTabStrip` knows its tabs the same way (part 16).
 - G36 (open; from part 15): `NTree` rows cannot be dragged out to Finder. Its drag is a SwiftUI gesture that no other app
   sees; a system drag needs an AppKit drag source under the rows, with the tree as the target of its own drag. The
   current app cannot do it either.
@@ -88,6 +89,12 @@ both twins together, in a pull request of its own into `develop`.
 
 - Files from Finder cannot be dropped on the Files panel unless they lie in the workspace: `file_copy` refuses the
   others, though `File-Operations.md` promises them. The command `file_copy_in` of part 15 takes them (part 15).
+- When the core cannot say which files exist, no tab opens again, and leaving the workspace then forgets the saved tabs
+  (`restoreTabs` and `saveTabSession` in `repo.svelte.ts`; part 16 keeps them).
+- `files_exist` looks at 64 paths only: of a split session with more tabs, the ones after that do not come back
+  (part 16 asks several times).
+- A renamed file counts as a closed tab under its old path, so Reopen Closed Tab is on without anything to reopen
+  (`applyGroups` in `repo.svelte.ts`).
 - A double click in `MergeFrame` sets a half, not even thirds (part 54).
 - An inline `DiffFrame` gives its label and find bar only half of the width (part 51).
 - `MarkdownPreview` drops a table column's alignment (part 47); a nested list has 16 points under it (part 46).

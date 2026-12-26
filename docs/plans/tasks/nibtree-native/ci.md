@@ -96,6 +96,9 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
 - `{"do": "openFileMenu", "path": "apps/web/a.ts", "x": 1120, "y": 300}`: a right click on such a row, with the menu at
   this point of the window in both apps, open in the picture.
 - `{"do": "chooseItem", "label": "Rename..."}`: an item of that menu.
+- `{"do": "openFiles", "files": ["apps/web/README.md"], "pinned": [], "preview": "apps/web/src/theme.ts"}`: tabs that
+  stay, in this order, by their paths in the demo; then the pinned ones, then a single click, which opens the preview
+  tab and shows it. `pinned` and `preview` may be left out.
 - `{"do": "typeText", "text": "theme.ts"}`: a text in the question that is open.
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
