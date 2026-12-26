@@ -114,6 +114,7 @@ recent project matches" are the same, and so are Cmd+Return, Escape and Cmd+Back
 | 51872132259 | `1b8ad0ad` | L | did not compile: a closure beside `nil` in a `?:` of `NRow`, fixed |
 | 51872547376 | `b21d0aee` | L | passed |
 | 51872547376 | `b21d0aee` | A | the app's 45 window tests passed; 2 of 325 kit tests failed, fixed |
+| 51874727284 | `2d9e1c50` | A, L, P | passed: 325 kit tests, 45 window tests; the welcome scenes match at 99.8 to 99.99 % |
 
 What the first run on macOS showed, parts 12 and 13, and what was put right:
 
@@ -122,4 +123,6 @@ What the first run on macOS showed, parts 12 and 13, and what was put right:
 - The end of each line of a long notification was cut off where macOS always shows scroll bars: the text was wrapped for
   the width without one (`NNotificationDetail`, from part 12).
 - The search field had the keyboard in the pictures: a window for a picture gives it to nobody now.
+- The texts of a question were half a point too low, as it starts at a share of the window's height: it stands on a
+  whole pixel now (`NDialogRoom`). Under a prompt's checkbox 1.5 points were missing (`NInlineRoom`).
 - Reading the settings always ended with a save, which could fall into a drag: only what changed meanwhile is saved.

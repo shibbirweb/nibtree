@@ -43,3 +43,9 @@ struct NStackMargin: LayoutValueKey, Equatable {
 struct NExactHeight: LayoutValueKey {
     static let defaultValue: CGFloat? = nil
 }
+
+/// The room under an `inline-flex` control that stands alone in a CSS block, such as a checkbox in a question's body:
+/// it sits on the line's baseline like a word, and the line keeps room for letters that go below.
+struct NInlineRoom: LayoutValueKey {
+    static let defaultValue: CGFloat = 0
+}

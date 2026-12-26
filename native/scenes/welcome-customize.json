@@ -24,5 +24,8 @@
     }
   ],
   "waitFor": "Rounded panels",
-  "missing": ["Clone, Settings and What's New open nothing yet (parts 44, 52, 63)"]
+  "missing": [
+    "Clone, Settings and What's New open nothing yet (parts 44, 52, 63)",
+    "the scroll bar, which is macOS's own here and is not drawn in a picture"
+  ]
 }

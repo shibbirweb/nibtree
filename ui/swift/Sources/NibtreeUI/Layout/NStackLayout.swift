@@ -22,6 +22,8 @@ struct NStackLayout: Layout {
     var boxed = false
     /// Every child that grows may be shorter than its content, as `min-height: 0` lets it.
     var squeezes = false
+    /// A column that is a CSS block, not a flexbox: what stands in it like a word keeps its `NInlineRoom`.
+    var block = false
 
     private func main(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.width : size.height }
     private func cross(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.height : size.width }
@@ -52,7 +54,8 @@ struct NStackLayout: Layout {
     private func measure(_ subview: LayoutSubview, _ offer: ProposedViewSize) -> CGSize {
         let size = subview.sizeThatFits(offer)
         if axis == .vertical {
-            return CGSize(width: size.width, height: min(size.height, subview[NExactHeight.self] ?? size.height))
+            let height = min(size.height, subview[NExactHeight.self] ?? size.height)
+            return CGSize(width: size.width, height: height + (block ? subview[NInlineRoom.self] : 0))
         }
         guard let exact = subview[NExactWidth.self], exact <= size.width else {
             return size
