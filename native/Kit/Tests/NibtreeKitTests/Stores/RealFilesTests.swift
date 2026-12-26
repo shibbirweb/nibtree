@@ -124,7 +124,9 @@ struct RealFilesTests {
         defer { close(files) }
         #expect(files.shownEntries.map(\.name) == ["link", "real é", "broken"])
         try await openFolders(["link", "link/up", "link/up/link", "link/up/link/up"], files)
-        #expect(try row("link/up/link/up/real é", files).isDir)
+        // By its name: Foundation writes "é" as two characters on a Mac, which are other bytes.
+        let deep = try row("link/up/link/up", files).path
+        #expect(files.tree.children[PathKey(deep)]?.map(\.name) == ["link", "real é", "broken"])
         #expect(files.tree.children.count == 5)
         files.activate(try row("link", files))
         #expect(files.tree.children.count == 1)

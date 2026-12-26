@@ -3,8 +3,8 @@
 ## Check list
 
 "Kit" is a test of `native/Kit` (job K, Linux), "real core" one of them with the Rust core on the messy demo or in a
-folder of its own. "Window" is a test with a real window in `native/App` and "scene" a picture of both apps: both need
-macOS, whose jobs did not run yet (D18). A line with only those is written, but not checked.
+folder of its own. "Window" is a test with a real window in `native/App` (job A), "library" one of `ui/swift` (job L)
+and "scene" a picture of both apps (job P), looked at beside the current app's.
 
 The tree:
 
@@ -15,7 +15,7 @@ The tree:
 - [x] Letters, their words, and the strongest color on each folder: kit, with every case of the web tests.
 - [x] A repository in a repository has its own colors; its branch, or its commit without one: kit, real core.
 - [x] Ignored files are marked: real core.
-- [ ] How they look: not checked, scenes `files-clean` and `files-messy`.
+- [x] How they look: scenes `files-clean` and `files-messy`.
 - [x] A file that comes or goes on disk shows by itself, after one read for many changes: kit, real core.
 - [x] A workspace folder that is gone says why, and Refresh brings it back: kit.
 - [x] Folders added to the workspace and taken out: kit.
@@ -31,19 +31,20 @@ What a person does:
 - [x] Select Opened File opens the folders down to it, and tells when it is not listed: kit, real core.
 - [ ] It scrolls the row to the middle: not checked, by hand.
 - [x] Collapse All: kit.
-- [ ] The buttons in the panel's title: not checked, scene `files-clean` and by hand.
-- [ ] Cmd+B and View > File Icons: window, not checked.
-- [ ] The panel moves to the other side with its rows: kit for the store; window, not checked.
+- [x] The buttons in the panel's title: scene `files-clean`, for how they look.
+- [ ] Pressing them: not checked, by hand.
+- [x] The commands of Cmd+B and View > File Icons: window.
+- [x] The panel moves to the other side with its rows: kit, window, scene `shell-icons-moved`.
 
 Icons:
 
 - [x] The name first, then the longest extension, light icons in a light theme: kit, with every case of the web tests.
 - [x] A set is read only while it is chosen, the other one goes first, and a late read never wins: kit.
 - [x] Every icon that a set names has its picture, and every color of Minimal is the one of `minimal.css`: kit.
-- [ ] Every color of Minimal is a token of the library: window, not checked.
-- [ ] The pictures of a set that was left are let go: library (`IconTests`), not checked.
-- [ ] How they look, in the panel and in Changes: scenes `files-minimal` and `files-material`, not checked.
-- [ ] The app has the sets in its bundle: `build-app.sh` and `--check`, not checked.
+- [x] Every color of Minimal is a token of the library: window.
+- [x] The pictures of a set that was left are let go: library (`IconTests`).
+- [x] How they look, in the panel: scenes `files-minimal` and `files-material`.
+- [x] The app has the sets in its bundle: `build-app.sh` and `--check` (job A).
 
 Edge cases of the plan:
 
@@ -54,8 +55,8 @@ Edge cases of the plan:
 - [x] Names in every script: real core.
 - [x] Two names that differ only in how é is written are two rows with their own colors: kit, and real core on Linux. In
   `NTree` they are one (G35).
-- [ ] A small window: window, not checked.
-- [ ] Light and dark: scenes, not checked.
+- [x] A small window: window, scene `shell-narrow`.
+- [x] Light and dark: window, scenes.
 
 Compared with the current app's source: the labels "Add Folder to Workspace...", "Select Opened File (open a file
 first)" and "This folder is empty." are the same, and so are Cmd+B, Return and Shift+Down.
@@ -78,6 +79,7 @@ first)" and "This folder is empty." are the same, and so are Cmd+B, Return and S
 - Refresh also reads a workspace folder that could not be read the first time; there it stays gone until it is opened
   again.
 - With nested workspace folders, taking the outer one out keeps the inner one's rows.
+- The branch beside a repository stands half a point higher.
 - An answer for a folder that was closed meanwhile is dropped; there it stays in memory.
 
 ## Left
@@ -120,12 +122,17 @@ first)" and "This folder is empty." are the same, and so are Cmd+B, Return and S
 | 51888212553 | `feat` commit | F, W | passed |
 | 51888212608 | `feat` commit | K | passed: 398 tests, none of this part's skipped |
 | 51888212608 | `feat` commit | S | passed: the current app draws the four new scenes; one look of each was looked at |
+| 51889168728 | `fe6d5aab` | F, W | passed |
+| 51889169145 | `fe6d5aab` | K, L, P | passed; `NTree` and `NFileIcon` still match |
+| 51889169145 | `fe6d5aab` | A | the app compiled, its 51 window tests passed, the scenes were drawn, the packed app answered ok; 1 of 398 kit tests failed, fixed |
+| 51889169145 | `fe6d5aab` | S | `files-messy-dark` was not drawn, fixed |
 
-**The macOS jobs A, L and P did not run yet**, so `native/App` and the change in `ui/swift` were never compiled: they
-were only read. What waits for them:
+- The kit test looked for "é" as one character, but Foundation writes a folder's name with two on a Mac.
+- The scene's click went to a point. Most likely a deleted file's row came in between and moved the rows; it goes to
+  the row itself now and waits until the folder is open.
 
-- That the app and the library compile without a warning.
-- `FilesPanelTests`, the icon test in `IconTests`, and the kit's tests on macOS.
-- The match of `NTree`, `NFileIcon` and `NTreeRow`, and the pictures of the four scenes beside the current app's; the
-  scenes `shell-*` show the panel too.
-- The packed app with its icon sets, and its `--check`.
+The panel's rows were compared in the four new scenes: the same but for the half point above. The whole pictures match
+at 93 to 95 %, because the banner of the merge (part 39) moves everything below it, and what else `missing` names.
+
+**Not checked on macOS yet:** the last commit, with these two fixes. It changes no code of the app or the library, only
+that kit test and the current app's scene step.
