@@ -199,7 +199,7 @@ struct RealTextsTests {
         let second = try await open(root)
         defer { second.close() }
         #expect(second.tabs.all.count == 2)
-        #expect(second.tabs.all.allSatisfy(\.isDirty))
+        #expect(second.tabs.all.allSatisfy { $0.isDirty })
         let file = try await second.open("a.txt")
         #expect(file.isDirty)
         #expect(file.editor.text?.text == "one\ntwo é 🌳")
