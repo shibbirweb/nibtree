@@ -59,7 +59,7 @@ struct WaitingCommandsTests {
             .editSelectAll, .viewThemeLight, .viewThemeDark, .viewThemeSystem, .viewZoomIn, .viewZoomOut,
             .viewZoomReset, .viewChanges, .viewSidebar, .viewLeftActivityBar, .viewRightActivityBar, .helpDocs,
             .helpShortcuts, .helpReleaseNotes, .helpStar, .helpReportBug, .helpRequestFeature, .viewNotifications,
-            .viewDoNotDisturb,
+            .viewDoNotDisturb, .viewFilesPanel, .viewFileIconsOff, .viewFileIconsMinimal, .viewFileIconsMaterial,
         ]
         let waiting = Set(CommandId.waiting.keys)
         #expect(waiting.isDisjoint(with: working))

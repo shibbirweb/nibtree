@@ -34,6 +34,8 @@ public final class WorkspaceStore {
     /// How often HEAD, the index, entries or attributes of each repository may have changed. Edits of a file's content
     /// do not count.
     public internal(set) var treeVersions: [String: Int] = [:]
+    /// How often entries were created, deleted or renamed, or ignore rules changed: what a folder lists may differ.
+    public internal(set) var listingVersion = 0
     var running: [RunningWork] = []
 
     /// The background problems that were told and did not work again since.
@@ -131,6 +133,7 @@ public final class WorkspaceStore {
         let session = self.session
         await findRepositories()
         if session == self.session {
+            listingVersion += 1
             treeChanged(repositories.map(\.root))
             await readEverything()
         }

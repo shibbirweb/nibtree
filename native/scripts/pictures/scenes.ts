@@ -40,7 +40,9 @@ export type SceneStep =
   /** A page of the welcome screen. */
   | { do: "openWelcomePage"; page: WelcomePage }
   /** A text in the welcome screen's search field. */
-  | { do: "searchProjects"; text: string };
+  | { do: "searchProjects"; text: string }
+  /** A click on a row of the Files panel, by its path in the demo. */
+  | { do: "clickFile"; path: string };
 
 /** A message, as a toast that stays or in the Notifications panel. */
 export interface NotifyStep {
@@ -226,6 +228,8 @@ function parseStep(place: string, value: unknown): SceneStep {
       return { do: "openWelcomePage", page: fields("page").oneOf("page", WELCOME_PAGES) };
     case "searchProjects":
       return { do: "searchProjects", text: fields("text").text("text") };
+    case "clickFile":
+      return { do: "clickFile", path: fields("path").text("path") };
     default:
       throw new Error(`${place} has no step called "${String(data.do)}"`);
   }

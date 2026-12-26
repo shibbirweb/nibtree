@@ -115,6 +115,16 @@ export class WebSteps {
       case "searchProjects":
         await this.page.getByLabel("Search projects").fill(step.text);
         break;
+      case "clickFile": {
+        const row = this.page.locator(`[data-tree-id="${join(this.demoFolder, step.path)}"]`);
+        const wasOpen = await row.getAttribute("aria-expanded");
+        // To the row itself, not to a point: a deleted file that shows up meanwhile moves the rows.
+        await row.dispatchEvent("click", { detail: 1 });
+        if (wasOpen !== null) {
+          await row.and(this.page.locator(`[aria-expanded="${wasOpen !== "true"}"]`)).waitFor();
+        }
+        break;
+      }
     }
   }
 

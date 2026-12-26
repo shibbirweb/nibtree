@@ -8,8 +8,10 @@ struct PanelContent: View {
     let panel: SidePanel
     let store: WorkspaceStore
     let changes: ChangesStore
+    let files: FilesStore
     let settings: SettingsStore
     let messages: WindowMessages
+    let addFolder: () -> Void
 
     var body: some View {
         switch panel {
@@ -17,7 +19,9 @@ struct PanelContent: View {
             ChangesPanel(store: store, changes: changes, settings: settings)
         case .notifications:
             NotificationsPanel(messages: messages, settings: settings)
-        case .branches, .scripts, .files, .ai:
+        case .files:
+            FilesPanel(store: store, files: files, settings: settings, addFolder: addFolder)
+        case .branches, .scripts, .ai:
             NStack(gap: .none, grow: true) {
                 NPanelHeader(title: panel.heading(workspaceName: store.workspace?.name)) {
                     HidePanelButton(panel: panel, settings: settings)

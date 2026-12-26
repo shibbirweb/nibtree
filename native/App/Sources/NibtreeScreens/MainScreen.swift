@@ -8,6 +8,7 @@ import SwiftUI
 public struct MainScreen: View {
     private let store: WorkspaceStore
     private let changes: ChangesStore
+    private let files: FilesStore
     private let settings: SettingsStore
     private let chrome: WindowChrome
     private let dialogs: WindowDialogs
@@ -18,7 +19,8 @@ public struct MainScreen: View {
 
     /// `perform` does what the header's menus and the welcome screen say.
     init(
-        store: WorkspaceStore, changes: ChangesStore = ChangesStore(), settings: SettingsStore,
+        store: WorkspaceStore, changes: ChangesStore = ChangesStore(), files: FilesStore? = nil,
+        settings: SettingsStore,
         chrome: WindowChrome = WindowChrome(), dialogs: WindowDialogs = WindowDialogs(),
         messages: WindowMessages? = nil,
         perform: @escaping @MainActor (HeaderMenuItem.Action) -> Void = { _ in },
@@ -31,6 +33,7 @@ public struct MainScreen: View {
         self.openLink = openLink
         self.store = store
         self.changes = changes
+        self.files = files ?? FilesStore(workspace: store)
         self.settings = settings
         self.chrome = chrome
         self.perform = perform
@@ -124,7 +127,9 @@ public struct MainScreen: View {
     @ViewBuilder
     private func panel(_ side: WindowSide) -> some View {
         if let panel = settings.state.panels[side] {
-            PanelContent(panel: panel, store: store, changes: changes, settings: settings, messages: messages)
+            PanelContent(
+                panel: panel, store: store, changes: changes, files: files, settings: settings, messages: messages,
+                addFolder: { perform(.addFolder) })
         }
     }
 

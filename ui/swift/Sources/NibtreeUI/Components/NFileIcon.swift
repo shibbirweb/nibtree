@@ -22,6 +22,11 @@ public struct NFileIcon: View {
         self.plain = plain
     }
 
+    /// Lets go of the pictures that were drawn, such as when the app changes to another icon set.
+    public static func forgetPictures() {
+        NFileIconImages.forget()
+    }
+
     public var body: some View {
         if let view {
             NFileIconFace(view: view).frame(width: size.points, height: size.points).accessibilityHidden(true)

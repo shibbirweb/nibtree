@@ -14,6 +14,7 @@ struct ChangesRow: View {
     let select: (FileSelection) -> Void
     /// Makes the repository with this root the active one.
     let activate: (String) -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         switch row {
@@ -70,7 +71,8 @@ struct ChangesRow: View {
         let (name, directory) = FilePath.split(file.path)
         return NFileRow(
             kind: letter(kind), name: name, directory: directory, note: note,
-            badge: file.submodule == nil ? "" : "submodule", selected: isSelected, nested: isNested,
+            badge: file.submodule == nil ? "" : "submodule", icon: FileIcons.view(for: name, in: colorScheme),
+            selected: isSelected, nested: isNested,
             title: ChangeWords.rowTitle(file, kind: kind, note: note),
             onSelect: {
                 // A conflict opens the merge tool, which comes later.

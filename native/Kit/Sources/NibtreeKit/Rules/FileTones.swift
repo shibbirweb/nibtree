@@ -1,0 +1,159 @@
+/// The color that git's status gives a file in the Files panel, and a folder by what is in it.
+public enum FileTone: Int, Hashable, Sendable {
+    // The stronger ones come later: a folder takes the strongest.
+    case deleted, added, modified, conflict
+}
+
+/// The status letter of a changed file.
+public struct FileMark: Hashable, Sendable {
+    public let tone: FileTone
+    /// U, A, M, D, R, T or C.
+    public let letter: String
+    /// The staged and the unstaged state in words.
+    public let title: String
+}
+
+/// What git's status says in the Files panel (`src/lib/views/files/tones.ts`).
+enum FileTones {
+    static func tone(of file: FileStatus) -> FileTone {
+        if file.conflicted {
+            return .conflict
+        }
+        if isDeleted(file) {
+            return .deleted
+        }
+        if file.unstaged == .untracked || (file.staged == .added && file.unstaged == nil) {
+            return .added
+        }
+        return .modified
+    }
+
+    private static func isDeleted(_ file: FileStatus) -> Bool {
+        file.unstaged == .deleted || (file.staged == .deleted && file.unstaged == nil)
+    }
+
+    /// The work tree wins over the index, as it is what the file looks like now.
+    private static func letter(of file: FileStatus) -> String {
+        if file.conflicted {
+            return "C"
+        }
+        if let unstaged = file.unstaged, unstaged == .untracked || unstaged == .deleted {
+            return letter(unstaged)
+        }
+        return letter(file.staged ?? file.unstaged ?? .modified)
+    }
+
+    private static func letter(_ kind: ChangeKind) -> String {
+        switch kind {
+        case .added: "A"
+        case .modified, .unknown: "M"
+        case .deleted: "D"
+        case .renamed: "R"
+        case .typechange: "T"
+        case .untracked: "U"
+        }
+    }
+
+    private static func word(_ kind: ChangeKind) -> String {
+        kind == .typechange ? "type changed" : kind.word
+    }
+
+    private static func title(of file: FileStatus) -> String {
+        if file.conflicted {
+            return "Conflicted"
+        }
+        var parts: [String] = []
+        if let staged = file.staged {
+            parts.append("\(word(staged)) (staged)")
+        }
+        if let unstaged = file.unstaged {
+            parts.append(unstaged == .untracked ? "untracked" : "\(word(unstaged)) (not staged)")
+        }
+        if let origPath = file.origPath {
+            parts.append("from \(origPath)")
+        }
+        let text = parts.joined(separator: ", ")
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+
+    static func marks(_ files: [FileStatus]) -> [PathKey: FileMark] {
+        var marks: [PathKey: FileMark] = [:]
+        for file in files {
+            marks[PathKey(file.path)] = FileMark(tone: tone(of: file), letter: letter(of: file), title: title(of: file))
+        }
+        return marks
+    }
+
+    /// The tone of every changed file, and of every folder above one the strongest in it.
+    static func tones(_ files: [FileStatus]) -> [PathKey: FileTone] {
+        var tones: [PathKey: FileTone] = [:]
+        for file in files {
+            let tone = tone(of: file)
+            var path = file.path[...]
+            // A folder that has this tone or a stronger one already: then so has every folder above it.
+            while tones[PathKey(String(path))].map({ $0.rawValue < tone.rawValue }) ?? true {
+                tones[PathKey(String(path))] = tone
+                guard let slash = path.utf8.lastIndex(of: UInt8(ascii: "/")), slash > path.startIndex else {
+                    break
+                }
+                path = path[..<slash]
+            }
+        }
+        return tones
+    }
+
+    /// The files that are gone from the work tree, by their folder; empty for the top.
+    static func deletedByFolder(_ files: [FileStatus]) -> [PathKey: [PathKey]] {
+        var folders: [PathKey: [PathKey]] = [:]
+        for file in files where isDeleted(file) && !file.conflicted {
+            folders[PathKey(FilePath.split(file.path).directory), default: []].append(PathKey(file.path))
+        }
+        return folders
+    }
+}
+
+/// Tones, marks and deleted files of one repository, by absolute paths.
+struct RepoTones: Sendable {
+    var tones: [PathKey: FileTone] = [:]
+    var marks: [PathKey: FileMark] = [:]
+    var deleted: [PathKey: [PathKey]] = [:]
+}
+
+extension RepoTones {
+    init(_ files: [FileStatus], repoRoot: String) {
+        let absolute = files.compactMap { file -> FileStatus? in
+            // A repository inside this one shows up here as an untracked "folder/".
+            if file.path.utf8.last == UInt8(ascii: "/") {
+                return nil
+            }
+            return FileStatus(
+                path: WorkspacePaths.join(repoRoot, file.path),
+                origPath: file.origPath.map { WorkspacePaths.join(repoRoot, $0) }, staged: file.staged,
+                unstaged: file.unstaged, conflicted: file.conflicted, submodule: file.submodule)
+        }
+        self.init(
+            tones: FileTones.tones(absolute), marks: FileTones.marks(absolute),
+            deleted: FileTones.deletedByFolder(absolute))
+    }
+}
+
+/// What the Files panel looks up for each row in every repository of the workspace. The same answers as all files in
+/// one list would give: a folder has the strongest tone, and the mark of a later repository wins.
+public struct WorkspaceTones: Sendable {
+    let repos: [RepoTones]
+
+    public func tone(of path: String) -> FileTone? {
+        let key = PathKey(path)
+        return repos.compactMap { $0.tones[key] }.max { $0.rawValue < $1.rawValue }
+    }
+
+    public func mark(of path: String) -> FileMark? {
+        let key = PathKey(path)
+        return repos.last { $0.marks[key] != nil }?.marks[key]
+    }
+
+    func deleted(in dirPath: String) -> [PathKey] {
+        let key = PathKey(dirPath)
+        return repos.flatMap { $0.deleted[key] ?? [] }
+    }
+}

@@ -11,6 +11,7 @@ public final class MainWindow: NSWindow {
 
     public let store: WorkspaceStore
     public let changes = ChangesStore()
+    public let files: FilesStore
     public let settings: SettingsStore
     public let opener: WindowOpener
     /// What it asks, and what it tells.
@@ -42,6 +43,7 @@ public final class MainWindow: NSWindow {
         self.isPicture = isPicture
         chrome = WindowChrome(isStill: isPicture)
         store = WorkspaceStore(client: client, windowLabel: windowLabel)
+        files = FilesStore(workspace: store)
         settings = SettingsStore(client: client, windowLabel: windowLabel)
         opener = WindowOpener(client: client, windowLabel: windowLabel, store: store, settings: settings)
         messages = WindowMessages(store: store, settings: settings)
@@ -55,7 +57,7 @@ public final class MainWindow: NSWindow {
         // Swift owns the window: AppKit must not release it a second time when it closes.
         isReleasedWhenClosed = false
         let screen = MainScreen(
-            store: store, changes: changes, settings: settings, chrome: chrome, dialogs: dialogs,
+            store: store, changes: changes, files: files, settings: settings, chrome: chrome, dialogs: dialogs,
             messages: messages, perform: { [weak self] in self?.perform($0) },
             pickRepository: { [weak self] in
                 Task { [weak self] in
@@ -78,6 +80,7 @@ public final class MainWindow: NSWindow {
         NotificationCenter.default.addObserver(
             self, selector: #selector(becameActive(_:)), name: NSWindow.didBecomeKeyNotification, object: self)
         opener.showTitle = { [weak self] in self?.showTitle($0) }
+        files.openFile = { [weak self] path, pin in self?.openFile(path, pin: pin) }
         followSettings()
         followScreen()
     }
@@ -155,13 +158,14 @@ public final class MainWindow: NSWindow {
     }
 
     /// What SwiftUI cannot do for the whole window: light or dark, which its menus and sheets follow too, and the
-    /// fonts, which all windows share. The screen takes the color themes itself.
+    /// fonts and file icons, which all windows share. The screen takes the color themes itself.
     private func apply(_ preferences: Preferences, areRead: Bool) {
         // The defaults of a window that is still reading would change the letters of all the others for a moment.
         if areRead {
             NTypography.use(
                 codeFont: preferences[Preferences.editorFontFamily],
                 uiSize: CGFloat(preferences[Preferences.uiFontSize]))
+            FileIcons.store.use(preferences[Preferences.fileIcons])
         }
         // A picture is drawn in both.
         guard !isPicture else {

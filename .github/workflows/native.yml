@@ -47,7 +47,7 @@ jobs:
           {
             echo "library=$(touched ui/swift)"
             echo "rust=$(touched src-tauri)"
-            echo "pictures=$(touched 'native/scenes|native/scripts|scripts|src|ui/web')"
+            echo "pictures=$(touched 'native/scenes|native/scripts|scripts|src|static|ui/web')"
           } | tee -a "$GITHUB_OUTPUT"
 
   kit:
@@ -301,8 +301,8 @@ jobs:
         with:
           path: ${{ runner.temp }}/web
           key: >-
-            native-web-pictures-${{ hashFiles('src/**', 'ui/web/src/**', 'native/scenes/**', 'native/scripts/**',
-            'scripts/make-*.sh', 'scripts/ui-test/server.ts', 'bun.lock') }}
+            native-web-pictures-${{ hashFiles('src/**', 'static/**', 'ui/web/src/**', 'native/scenes/**',
+            'native/scripts/**', 'scripts/make-*.sh', 'scripts/ui-test/server.ts', 'bun.lock') }}
 
       - name: Install
         run: |

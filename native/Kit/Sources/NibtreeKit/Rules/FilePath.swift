@@ -11,6 +11,12 @@ public enum FilePath {
         return (String(filePath[filePath.utf8.index(after: cut)...]), String(filePath[..<cut]))
     }
 
+    /// The folder that holds an absolute path; "/" for one at the top, and for "/" itself.
+    static func parent(of absolutePath: String) -> String {
+        let directory = split(absolutePath).directory
+        return directory.isEmpty ? "/" : directory
+    }
+
     static func withoutTrailingSlashes(_ path: String) -> String {
         guard let last = path.utf8.lastIndex(where: { $0 != slash }) else {
             return ""

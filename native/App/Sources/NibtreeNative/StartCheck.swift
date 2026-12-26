@@ -2,7 +2,8 @@ import AppKit
 import NibtreeKit
 import NibtreeScreens
 
-/// `--check`: makes the main window without showing it and answers `ok`, so CI knows that the built app starts.
+/// `--check`: makes the main window without showing it and answers `ok`, so CI knows that the built app starts and has
+/// its files.
 /// `--check <folder>` also opens the folder and first prints a line for each repository: how many files changed, a tab
 /// and its path in the folder.
 @MainActor
@@ -15,6 +16,9 @@ enum StartCheck {
         let client = CoreClient()
         let window = MainWindow(named: AppInfo.name, client: client)
         window.layoutIfNeeded()
+        if Bundle.main.bundlePath.hasSuffix(".app"), FileIcons.bundled == nil {
+            return fail("The app has no file icons")
+        }
         guard let content = window.contentView, content.frame.width > 0, content.frame.height > 0 else {
             return fail("The main window has no content")
         }

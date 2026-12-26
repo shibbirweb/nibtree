@@ -20,6 +20,10 @@ final class StorePlayer {
     /// What each `write_workspace_file` wrote: the file, then its folders.
     var written: [[String]] = []
     var canWrite = true
+    /// What each folder holds, by its absolute path; none is a folder that is gone.
+    var entries: [String: [DirEntry]] = [:]
+    /// What each `list_directories` asked for.
+    var listed: [ListCall] = []
     /// What `get_status` fails with; nil answers it.
     var statusFailure: String?
     private var playing: Task<Void, Never>?
@@ -77,6 +81,8 @@ final class StorePlayer {
             } else {
                 core.fail(call, #"{"kind":"io","message":"Disk full"}"#)
             }
+        case "list_directories":
+            answerListing(call)
         case "init_repository":
             let folderPath = argument("folderPath", of: call)
             folders[folderPath] = [Samples.repo(folderPath)]

@@ -283,7 +283,8 @@ extension NTree {
 
     private func activate(_ row: NTreeRowData<Node>) {
         if row.isFolder {
-            setOpen(row.node.id, !row.expanded)
+            // As it is now: the click before may have opened or closed it, and this body's row does not know yet.
+            setOpen(row.node.id, !expanded.contains(row.node.id))
         } else {
             onopen?(row.node)
         }
