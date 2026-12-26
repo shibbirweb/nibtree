@@ -25,8 +25,8 @@ Questions:
 - [x] Two asked at once are shown one after the other, each with its own answer; a double click answers once: kit.
 - [x] A window that closes answers all that wait with "cancelled": kit.
 - [x] A prompt with its check, second field and checkbox; spaces around a text go: kit.
-- [ ] Return confirms and Escape cancels: not checked, library (`DialogTests`), then by hand.
-- [ ] A prompt opens with the named part selected: not checked, library (`InputWindowTests`).
+- [x] Return confirms and Escape cancels: library (`DialogTests`); trying it by hand is left.
+- [x] A prompt opens with the named part selected: library (`InputWindowTests`).
 - [ ] The menu bar and its keys rest while a question is open: not checked, window.
 
 Status bar:
@@ -116,6 +116,8 @@ so are the keys Escape (cancels), Return (confirms) and Cmd+Return (submits).
 | 51866487266 | `feat` commit | K | a test did not compile, fixed |
 | 51866487266 | `feat` commit | S | passed: the current app draws the six new scenes too |
 | 51867403120 | `fix` commit | K | passed: 309 tests in 50 suites |
+| 51868388066 | last commit | L | passed (read in part 13) |
+| 51868388066 | last commit | A | cancelled: no macOS runner took it; part 13's job A builds and tests the same code |
 
 The run of the last commit is on pull request 285. Nothing of `native/App` and `ui/swift` has been compiled when this
 part ended: jobs A, L and P wait for a macOS runner. Whoever reads them starts with the window and library lines above.

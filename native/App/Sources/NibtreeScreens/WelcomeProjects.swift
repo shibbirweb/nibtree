@@ -14,15 +14,12 @@ struct WelcomeProjects: View {
     @State private var rows = NStackControl()
 
     var body: some View {
-        let entries = RecentEntry.all(settings.state, besides: nil)
         let isUnreadable = settings.loadErrors[.state] != nil
-        if entries.isEmpty, !isUnreadable {
+        if !settings.state.hasRecent, !isUnreadable {
             greeting
         } else {
-            let shown = WelcomeList.filterEntries(entries, by: chrome.welcome.query)
-            let picked = min(chrome.welcome.selected, max(0, shown.count - 1))
             NStack(gap: .lg, paddingX: .xxl, paddingY: .xxl, grow: true) {
-                toolbar(shown, picked: picked)
+                toolbar
                 if isUnreadable {
                     NNotice(
                         "Recent projects could not be loaded because state.json could not be read.", tone: .warning
@@ -31,9 +28,16 @@ struct WelcomeProjects: View {
                         NLink("Open Settings") {}
                     }
                 }
-                list(shown, picked: picked)
+                list
             }
         }
+    }
+
+    /// The projects that match the search, and which of them is picked.
+    private var found: (shown: [RecentEntry], picked: Int) {
+        let shown = WelcomeList.filterEntries(
+            RecentEntry.all(settings.state, besides: nil), by: chrome.welcome.query)
+        return (shown, min(chrome.welcome.selected, max(0, shown.count - 1)))
     }
 
     // MARK: Before anything was opened
@@ -56,7 +60,7 @@ struct WelcomeProjects: View {
 
     // MARK: The search and the buttons
 
-    private func toolbar(_ shown: [RecentEntry], picked: Int) -> some View {
+    private var toolbar: some View {
         NStack(direction: .row, gap: .mdPlus, align: .center) {
             NStack(grow: true) {
                 NSearchField(
@@ -64,7 +68,7 @@ struct WelcomeProjects: View {
                     // No caret in a picture.
                     autofocus: !chrome.isStill, size: .large, width: .fill
                 )
-                .onKey { press($0, in: shown, picked: picked) }
+                .onKey { press($0) }
             }
             NButton("Open") { perform(.openFolder) }
                 .help("Open Folder...")
@@ -92,7 +96,9 @@ struct WelcomeProjects: View {
     }
 
     /// The search field keeps the keyboard: the arrows pick a project, Return opens it, Delete forgets it.
-    private func press(_ key: NFieldKey, in shown: [RecentEntry], picked: Int) -> Bool {
+    private func press(_ key: NFieldKey) -> Bool {
+        // As they are now: a second key may come before the list is drawn again.
+        let (shown, picked) = found
         let effect = WelcomeList.effect(
             of: Self.key(key.name), command: key.command, control: key.control, at: picked, of: shown.count,
             query: chrome.welcome.query)
@@ -126,8 +132,9 @@ struct WelcomeProjects: View {
 
     private static func rowId(_ index: Int) -> String { "welcome-project-\(index)" }
 
-    private func list(_ shown: [RecentEntry], picked: Int) -> some View {
-        NStack(gap: .none, grow: true, scroll: .y) {
+    private var list: some View {
+        let (shown, picked) = found
+        return NStack(gap: .none, grow: true, scroll: .y) {
             // By place, as a row under the pointer stays lit when another project takes its place.
             ForEach(Array(shown.enumerated()), id: \.offset) { index, entry in
                 row(entry, at: index, isPicked: index == picked)

@@ -17,7 +17,7 @@ public struct NSearchField: View {
     private let look: NSearchFieldLook
     private let autofocus: Bool
     private let onInput: ((String) -> Void)?
-    private var onKey: ((NFieldKey) -> Bool)?
+    private var ownerUses: ((NFieldKey) -> Bool)?
     private let origin = NTextState()
     @State private var use = NInputUse()
 
@@ -35,7 +35,7 @@ public struct NSearchField: View {
     /// arrows pick while the field keeps the keyboard. True keeps a key from the text.
     public func onKey(_ use: @escaping (NFieldKey) -> Bool) -> NSearchField {
         var field = self
-        field.onKey = use
+        field.ownerUses = use
         return field
     }
 
@@ -94,7 +94,7 @@ public struct NSearchField: View {
                 NInputBox(
                     hand: hand, text: typed, font: look.font, line: look.line, label: look.label,
                     placeholder: look.placeholder, usesEscape: !value.isEmpty, onFocus: { use.heard(focus: $0) },
-                    onKey: { press($0) }, onPress: onKey)
+                    onKey: { press($0) }, onPress: ownerUses)
             }
             if !value.isEmpty {
                 NSearchFieldClear(side: look.clearSide, action: clear)

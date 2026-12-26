@@ -3,29 +3,116 @@
 ## Check list
 
 "Kit" is a test of `native/Kit` (job K, Linux). "Window" is a test with a real window in `native/App` (job A), "library"
-one of `ui/swift` (job L) and "scene" a picture of both apps (jobs A and P): these need macOS.
+one of `ui/swift` (job L) and "scene" a picture of both apps (jobs A and P): these three need macOS. A line that is open
+names what will prove it.
 
 Projects:
 
-- [ ] Workspace files, workspaces and folders in one list, each kind with the last one first
-- [ ] Two letters and a color for each, the color that glows in the header once it is open
-- [ ] Type to filter by every word, in the name and in the path; nothing matches; Escape clears
-- [ ] Up, Down, Home, End, also past both ends; a new search starts at the top; the picked row scrolls into view
-- [ ] Return opens, Cmd+Return in a new window; Delete and Cmd+Backspace on an empty search remove
-- [ ] The pointer picks, a list that scrolls under it does not; click opens, Cmd+click in a new window
-- [ ] The menu of a right click and of "...": Open, Open in New Window, Reveal in Finder, Copy Path, Remove
-- [ ] Open, and "..." beside the search: Open Workspace from File, Open Folder in New Window
-- [ ] A folder, several folders, a workspace file and another file dropped on the window
-- [ ] No recent projects: the greeting with three tiles; a `state.json` that cannot be read: its notice
+- [x] Workspace files, workspaces and folders in one list, each kind with the last one first: kit.
+- [x] Two letters and a color for each, the color that glows in the header once it is open: kit (the entry's id is
+  `OpenWorkspace.id` for all three kinds).
+- [x] Type to filter by every word, in the name and in the path; nothing matches: kit.
+- [ ] Escape clears the search: not checked, library (`SearchKeysTests`).
+- [x] Up, Down, Home, End, also past both ends; Return, Cmd+Return, Delete, Cmd+Backspace, and which of them only work
+  while the search is empty: kit, as rules.
+- [ ] The same keys in a real field; a new search starts at the top: not checked, window (`WelcomeTests`).
+- [ ] The picked row scrolls into view: not checked, by hand.
+- [ ] The pointer picks, a list that scrolls under it does not: not checked, library for the rule, by hand for the rest.
+- [ ] Click opens, Cmd+click opens in a new window: not checked, by hand.
+- [ ] The menu's items and what each does: not checked, window. That a right click and "..." open it: by hand.
+- [ ] Open, and "..." beside the search: not checked, window for the items, by hand for the dialogs of macOS.
+- [x] A folder, several, a workspace file and another file dropped: kit, for what opens and what is said.
+- [ ] The drop itself, from Finder: not checked, by hand.
+- [ ] No recent projects: the greeting with three tiles: not checked, scene `welcome-first`.
+- [ ] A `state.json` that cannot be read shows its notice, also with an empty list: not checked, by hand.
 
 Customize, Learn, the sidebar:
 
-- [ ] Theme, color theme, both font sizes, rounded panels: at once and saved, a slider once at the end of its drag
-- [ ] Documentation and Keyboard Shortcuts open
-- [ ] The version, Star on GitHub, Report a Bug, Request a Feature
+- [x] A slider's steps apply at once and are written once, at the end of its drag: kit.
+- [ ] The slider tells that end once: not checked, library.
+- [ ] Theme, color theme and rounded panels at once: not checked, by hand; the list of themes: window.
+- [ ] Documentation and Keyboard Shortcuts, the three links under the sidebar: not checked, by hand.
 
-Edge cases:
+Edge cases of the plan:
 
-- [ ] No recent folders; 100 of them; names over 80 characters; one that is gone; two with the same name
-- [ ] A small window; light and dark; non-ASCII names; another window that changes the list
-- [ ] A window that opens a folder at the start shows no welcome screen before it
+- [ ] No recent folders: scene `welcome-first`.
+- [x] 100 of them: both apps keep 12 of each kind, so 36 at most: kit; how they look: scene `welcome-many`.
+- [ ] Names over 80 characters, non-ASCII names: scenes `welcome`, `welcome-small`.
+- [x] A recent folder that is gone is told in a toast and stays in the list: kit.
+- [x] Two folders with the same name differ by their paths: kit.
+- [ ] A small window: scene `welcome-small`, window for every page.
+- [x] Another window that changes the list changes it here: kit.
+- [ ] A window that opens a folder at the start shows no search field before it: window.
+
+Compared with the current app's source: the labels "Remove from Recent Projects", "Open Folder in New Window..." and "No
+recent project matches" are the same, and so are Cmd+Return, Escape and Cmd+Backspace.
+
+## Done
+
+- Kit: `WelcomeList` (with `WelcomePage`, `WelcomeKey`, `WelcomeEffect`), `DroppedItems`, `RecentEntry.id`,
+  `WindowState.forgetRecent`, `SettingsStore.adjust(_:to:)`.
+- App: `WelcomeScreen`, `WelcomeProjects`, `WelcomeCustomize`, `WelcomeLearn`, `ColorThemePicker` (for part 52 too),
+  `SystemActions` (Finder and the clipboard, which a test can replace). `EditorArea`'s "Open a folder to start" is gone.
+- Library: `NSearchField.onKey` with `NFieldKey` (G33), `NStack(maxWidth:)`, `NStack.windowHeight()`,
+  `NStack.control(_:)`, `NRow.hearsPointer(onPoint:onContextMenu:)`, `NSlider.onCommit`,
+  `NThemeSwatchColors(themeId:)`. A stack that grows and scrolls now gives way when its column is short of room, as in
+  CSS. A row alone with no `doubleAction` answers its click at once.
+- Scenes `welcome`, `welcome-small`, `welcome-many`, `welcome-first`, `welcome-customize`, `welcome-learn` and
+  `welcome-search`. A scene without `folder` is the welcome screen.
+
+## Differences from the current app
+
+- Folders and workspace files can be dropped on the screen: an addition of the plan. Folders go before a workspace file.
+- While a window starts with something to open, it stays empty until that is there. There the welcome screen shows
+  first.
+- In a small window Customize and Learn scroll; there nothing scrolls them (read in its source).
+- A slider is saved once at the end of its drag; there, a moment after the last step.
+- A pointer that rests does not pick when the list scrolls under it.
+- What went wrong with the settings files stands in a banner here too, until part 52.
+- "Clone", "Settings", "All settings...", "Open Settings" and "What's New" look the same but do nothing yet: turned off
+  they would look different.
+
+## Left
+
+- Clone (part 44), Settings and All settings (52), What's New (63).
+- `NInput` does not offer its keys to an owner yet (G33); no screen needs it.
+- `results/part-08.md` to `part-10.md`: recent folders are in the header's menu already, and now on the welcome
+  screen. Nothing of those lines is left for this part.
+
+## Decisions
+
+- The rows are no lazy ones: there are 36 at most, and a plain stack keeps their true height with larger letters, which
+  a virtual list cannot.
+- `windowHeight()`, `control`, `onCommit` and `hearsPointer` are methods: a scenario cannot show them.
+- The pictures of the current app show version 0.0.0, which the native app says outside of its bundle, and a strip in
+  place of the browser's menus.
+
+## By hand
+
+- Hold Down in a long list: the picked row stays in view, and the row under the resting pointer does not take over.
+- Click a project, Cmd+click one, right-click one and press its "...".
+- Drop on the window: a folder, two folders, a `.nibtree-workspace` file, a text file. Drop a folder on the search field
+  too: macOS may type its path there.
+- Drag both sliders; look into `~/.nibtree-native/settings.json` before and after letting go.
+- Press each theme and color theme; turn Rounded panels off and open a folder.
+- Quit with a folder open and start again: no welcome screen flashes. Close Folder: it comes back on Projects.
+- Write a mistake into `state.json` while the app is closed: the notice shows.
+- Tab through the screen, and listen to it with VoiceOver.
+
+## Open questions
+
+- None.
+
+## CI runs
+
+| Run | Commit | Job | Result |
+|---|---|---|---|
+| 51870413555 | `feat` commit | F, W | passed |
+| 51870413599 | `feat` commit | S | passed: the current app draws the seven new scenes; looked at, light or dark |
+| 51870413599 | `feat` commit | K | 323 of 324 tests passed; one test did not wait for the save after reading, fixed |
+
+The runs of the last commit are on pull request 286. **Not compiled yet when this file was written:** everything in
+`native/App` and `ui/swift`, part 12's app code too, as job A of its pull request was cancelled without a runner. Its
+job L passed. This part ends milestone 2, so it is merged only after jobs A and P passed on its last commit. Whoever
+reads them ticks the window, library and scene lines above and in `part-12.md`, looks at the pictures of the new scenes
+of both parts, and writes the run id into `milestones.md`.

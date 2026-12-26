@@ -41,10 +41,18 @@ struct WelcomeTests {
         guard let view else {
             return nil
         }
-        return view as? NSTextField ?? view.subviews.lazy.compactMap { field($0) }.first
+        if let found = view as? NSTextField {
+            return found
+        }
+        for child in view.subviews {
+            if let found = field(child) {
+                return found
+            }
+        }
+        return nil
     }
 
-    private func editor(of window: NSWindow) -> NSTextView? { window.firstResponder as? NSTextView }
+    private func typed(in window: NSWindow) -> NSTextView? { window.firstResponder as? NSTextView }
 
     private func commands(_ items: [NMenuItem]) -> [NMenuCommand] {
         items.compactMap { item in
@@ -56,8 +64,8 @@ struct WelcomeTests {
     func keys() async throws {
         let (window, _) = try openWindow()
         defer { window.close() }
-        try await wait { editor(of: window) != nil }
-        let editor = try #require(editor(of: window))
+        try await wait { typed(in: window) != nil }
+        let editor = try #require(typed(in: window))
         let (up, down) = (#selector(NSResponder.moveUp(_:)), #selector(NSResponder.moveDown(_:)))
         editor.doCommand(by: up)
         #expect(window.welcome.selected == 0)

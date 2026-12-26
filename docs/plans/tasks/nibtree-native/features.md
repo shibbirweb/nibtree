@@ -6,7 +6,7 @@ Missing says what the native app does not do yet, or `none`.
 
 | Feature | Parts | State | Missing |
 |---|---|---|---|
-| `welcome-screen` | 13 | open | all |
+| `welcome-screen` | 13 | part done | Clone (44), Settings and All settings (52), What's New (63); the keys, the pointer, a dropped folder and Finder were not tried by hand yet |
 | `workspaces` | 4, 7, 8, 9 | part done | picking a repository in Changes and Files (14, 28), Auto for file tabs (16), the questions about unsaved text (17); the dialogs of macOS were not tried by hand yet |
 | `files-panel` | 14 | open | all |
 | `file-operations` | 15 | open | all |
