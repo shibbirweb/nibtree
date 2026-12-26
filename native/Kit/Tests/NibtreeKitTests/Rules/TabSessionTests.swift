@@ -138,6 +138,7 @@ struct TabSessionTests {
     func saving() {
         var open = EditorGroups()
         open.open("/w/a.ts", in: 0, pin: true)
+        open.open("terminal:1", in: 0, pin: true)
         open.open("/w/b.ts", in: 0, pin: false)
         open.open("terminal:1", in: 0, pin: true)
         let position = TabPosition(line: 1, column: 0, topLine: 0)

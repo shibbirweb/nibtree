@@ -12,7 +12,11 @@ extension MainWindow {
     func connectFiles() {
         tabs.dialogs = dialogs
         tabs.copyText = { SystemActions.copy($0) }
-        tabs.settingsRead = { [weak self] in await self?.readSettings().value }
+        tabs.settingsRead = { [weak self] in
+            if let reading = self?.readSettings() {
+                await reading.value
+            }
+        }
         tabs.serve(files)
         files.host.dialogs = dialogs
         files.host.asksBeforeMoving = { [weak settings] in
