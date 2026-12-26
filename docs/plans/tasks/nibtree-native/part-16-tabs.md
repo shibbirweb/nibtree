@@ -30,7 +30,62 @@ All read 2026-12-25 at `1cc0235e` unless a line says otherwise.
 
 ## Code
 
-To be written just before this part starts.
+Read 2026-12-26 while part 15 ended. Names are fixed; what is inside may change when the compiler says so.
+
+- Kit, `Rules/`, each with the cases of its web test: `EditorTab` and `TabStripState` (`tabs.ts`), `TabHints`,
+  `TabLimit` (`tabsToEvict`; the setting is read already by `SettingValues.tabLimit`), `ClosedTabs`, `TabSession`.
+  Compare paths with `PathKey`, never as `String`: two spellings of "é" are two files.
+- Kinds of tabs: one `TabKind` read from a path (`pseudoTabs.ts` and the files it imports), with a case for each kind,
+  so that parts 17, 18, 31, 36, 37, 45, 49 and 57 only fill in a name, an icon and a tooltip. Now only files open. The
+  prefixes must be the current app's.
+- One group now, several in part 18: the store holds a list of groups with ids and the focused one, as
+  `editorGroups.ts`, and its functions take a group id from the start. Port only what one group needs: opening, closing,
+  `mapGroups`, `closedBetween`. No layout, no split.
+- Kit, `Stores/TabsStore` (`repo.svelte.ts` 1156 to 1970, the parts about tabs), in several files:
+  - Every change goes through one door as `applyGroups`: pinned tabs first, closed ones onto the stack, told to
+    listeners, the shown tab counts as used, the session saved after `TABS_SAVE_DELAY_MS`.
+  - `openFile(path, pin)`: only a new file tab meets the limit, a click on a tab does not. `setDirty` is ready for part
+    17, and a test turns it on: closing then asks "Unsaved Changes" with the current app's words, and the tab limit
+    passes over it.
+  - While that question is open the tabs may change: close what is there after the answer, not what was before it. The
+    same close asked for twice asks once.
+  - Restore: `files_exist` (part 15 left it), then again a check that it is the same workspace and that no tab was
+    opened meanwhile. A file that is gone or outside the workspace is skipped without a word. If the core fails nothing
+    is restored, and then the saved session must not be overwritten by an empty one: say what the current app does.
+  - The caret's place in a session is read and written back as it was until part 17 sets it.
+  - Leaving a workspace saves its session at once; so do closing the window and quitting. Look at how
+    `SettingsStore` waits for its last write.
+- `openTabs` in `state.json` is one of `WindowState.later`: take it out of there with its own type, checked as
+  `parseTabSessions` does (50 tabs, 30 workspaces, the most recent last). JSON objects have an order in the web's file
+  and none in a Swift dictionary: keep it, or the wrong workspace is dropped. A session with several groups is kept
+  whole when nothing changed; when it is shown in one group, merge as `mergeGroups` does.
+  - Two windows write the same file. Only the workspace that a window has open may be changed by it.
+- Fill `FilesHost.Tabs` from part 15 (`unsaved`, `follow`, `close`), and make `MainWindow.openFile` the store's. The
+  Files panel's `openedFile` is then the active file tab, in one place, not two.
+- A file renamed or deleted outside the app: the current app keeps its tab. Do the same, and show in the plain view
+  that it is not there.
+- Plain file view: the name and path in the editor area, or its text without editing if `read_worktree_file` makes that
+  a few lines. No editor: part 17 replaces it. The empty screen (`EditorArea`) comes back when the last tab closes.
+- App, `EditorTabs`: `NTabStrip` with `scroll`, `wrap` and `single` (`showsTabAsTitle`), look by `roundedPanels`, icons
+  and tooltips from `editorTabInfo.ts`. File icons: look at what the current app draws in a tab with the setting on; it
+  gives "file" for every file here.
+  - `onReorder` gives places, `moveTab` wants gaps: one more when it lands past its own place (`EditorTabs.svelte`).
+  - The Diff tab comes with part 31; leave its place in front, and count it in `showsTabAsTitle`.
+- The tab menu as in `editorTabMenu.ts`, its lines made in the kit as `FilesMenu` is, items of later parts off: Split
+  Right, Split Down and the move to a group (18), Show Local History and the Compare items (57).
+- Commands: take `fileCloseTab`, `fileReopenClosedTab`, `windowNextTab`, `windowPreviousTab` and `windowPinTab` out of
+  `CommandId.waiting` and give them to `CommandRunner`; fill `tabCount`, `closedTabCount` and `isTabPinned` in
+  `MenuInputs`. Cmd+W is a stand-in for Close Window now (`CommandRunner.standIns`): it closes the shown tab, and with
+  none it does nothing in a window with a folder (`closeTab` in `menuActions.ts`); look at the welcome screen's case.
+- G13: in the web a tab is two plain buttons (`EditorTab.svelte`): Tab reaches the name and then the close button,
+  Return and Space press them, and there are no arrows and no Delete. Give the same, with the focus ring, and no more.
+  The strip must stay as fast: its events are handled by the strip, not by each tab.
+- Scenes, both apps, light and dark: `tabs-many`, `tabs-wrapped`, `tabs-single`, on the messy demo with two files of
+  the same name in two repositories, a preview tab and a pinned one. A step `openFiles` for both apps; the web's
+  double click pins.
+- Speed: 40 tabs with long names, one closed and one opened: only the strip and the view are drawn again, not the
+  panels. Labels are made once for a change of the tabs, not for every tab.
+- Tests never touch the owner's or the runner's real files, and post no clicks or keys to the system.
 
 ## Steps
 
