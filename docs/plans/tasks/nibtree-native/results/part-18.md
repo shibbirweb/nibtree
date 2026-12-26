@@ -50,12 +50,10 @@ and the keys Cmd+\\, Cmd+1 and Cmd+2, are the same.
 Run 51989680962 (`1a163ed5`): both packages compiled. Two tests failed, both fixed here:
 
 - Library, "the view, the caret and undo are there again in the next editor": **a real bug.** Line 1500 of 4000 stood
-  about 4,700 points down, not 24,387. The layout was not contiguous, so macOS only guesses the height of what is not
-  laid out. The colors of a long text come a moment later and took back the layout of all of it; from then on the
-  places above the view were guesses. `topLine` asked the same guesses, so it could not see it. People would have met
-  jumps and a wrong scroll bar in files over 20,000 characters. Now the layout is contiguous, and plain text is not
-  laid out again for its colors. The check is as it was, with a second one for a text whose colors change every line.
-  The cause is worked out from the numbers and the code; the next macOS run has to prove it.
+  about 4,700 points down, not 24,387. **What this file said about the cause and the fix was wrong; part 19 measured
+  it.** The new colors take back the layout, and macOS guesses the places after a gap: that much is so. But a layout
+  without gaps, which this part chose, moved the text view itself up by the height of its whole text, and took 0.6 s
+  for 4000 lines and 3.8 s for 14,000. `results/part-19.md` has the numbers and what is done now.
 - Window, "a window with an unsaved text closes once it is kept": the test. The kept copy is removed a moment after the
   save. It waits for that now, and asks the core that the copy is gone.
 
@@ -117,6 +115,13 @@ anything: part 66.
 - Type Japanese or an accent with a dead key in one of two groups, then Cmd+Z.
 - Drag a selected word to another place, in one group and into the other one; Cmd+Z.
 - Leave tabs hidden for 15 minutes (or 5, in `settings.json`), then click them.
+
+## What its macOS run showed
+
+Run 51996202932 (`d7da60af`), read in part 19. The library: 3 of 788 tests failed, all about places in long texts. The
+window tests: 3 of 71 failed, two for the same reason. The third, and all pictures, showed that **the editor area was
+blank**: `onGeometryChange` around the split grid hid from the shell that the grid grows, so it had no height. Part 19
+fixed both.
 
 ## Not checked on macOS yet
 

@@ -155,4 +155,28 @@ extension NCodeScript {
             take()
         }
     }
+
+    /// Whether the braces at hand give a name without a colon a default.
+    var hasShortDefault: Bool {
+        guard isNext("{") else {
+            return false
+        }
+        var index = at + 1
+        while index < closers[at] {
+            let isName = tokens[index].kind == .word && (isToken(index - 1, "{") || isToken(index - 1, ","))
+            if isName, isToken(index + 1, "=") {
+                return true
+            }
+            let isOpen = tokens[index].kind == .sign && ["(", "[", "{"].contains(tokens[index].text)
+            index = isOpen ? max(index, closers[index]) + 1 : index + 1
+        }
+        return false
+    }
+
+    mutating func skipType() {
+        while !done, !isNext("="), !isNext(","), !isNext(";") {
+            at = ["(", "[", "{"].contains(peek().text) ? closers[at] : at
+            take()
+        }
+    }
 }

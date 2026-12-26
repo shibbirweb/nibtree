@@ -16,6 +16,7 @@ bun run ui:migration           # what each app .svelte file still owns instead o
 bun run ui:swift               # the Swift UI library showcase (ui/swift); --render <dir> in ui/swift draws stories
 bun run ui:swift:test          # Swift Testing tests of ui/swift (works with the Command Line Tools, no Xcode)
 bun run ui:swift:coverage      # ui/web components that have no Swift twin yet
+bun run ui:swift:inks          # what the web colors in the code samples of ui/swift, for its tests
 bun run ui:swift:parity        # every Swift component vs its web twin: at least 99% match and faster (CI gate)
 bun run ui:swift:compare       # web and Swift side by side with editable props, match and speed (localhost:1433)
 cd src-tauri && cargo test --workspace     # Rust unit and git integration tests (app and cli/)

@@ -107,6 +107,7 @@ extension NCodeEditorText {
 
     /// Lays out everything down to a height in the view.
     func layOut(downTo bottom: CGFloat) {
+        let bottom = min(bottom, Self.endless.height)
         guard wraps else {
             layOut(through: Int(((bottom - textContainerOrigin.y) / NCodeEditorLook.line.height).rounded(.up)))
             return
