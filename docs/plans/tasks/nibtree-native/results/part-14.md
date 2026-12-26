@@ -43,7 +43,7 @@ Icons:
 - [x] Every icon that a set names has its picture, and every color of Minimal is the one of `minimal.css`: kit.
 - [x] Every color of Minimal is a token of the library: window.
 - [x] The pictures of a set that was left are let go: library (`IconTests`).
-- [x] How they look, in the panel: scenes `files-minimal` and `files-material`.
+- [x] How they look, in the panel and in Changes: scenes `files-minimal` and `files-material`.
 - [x] The app has the sets in its bundle: `build-app.sh` and `--check` (job A).
 
 Edge cases of the plan:
@@ -113,7 +113,12 @@ first)" and "This folder is empty." are the same, and so are Cmd+B, Return and S
 
 ## Open questions
 
-- None.
+- For the owner: a bug of the shared core on Linux, so of the current app there. notify 8.2 also reports a file that is
+  only opened (`Access(Open)`), and `attribute` in `src-tauri/src/watcher.rs` takes every event of a `.gitignore` for a
+  change. Each status reads that file, so status and events follow each other without end, about ten times a second on
+  CI. The Files panel, whose wait begins again with each event, may then never refresh. macOS does not report opened
+  files. Recommended: leave out `EventKind::Access` in a pull request of its own into `develop`, as this plan only adds
+  to `src-tauri`.
 
 ## CI runs
 
@@ -126,6 +131,10 @@ first)" and "This folder is empty." are the same, and so are Cmd+B, Return and S
 | 51889169145 | `fe6d5aab` | K, L, P | passed; `NTree` and `NFileIcon` still match |
 | 51889169145 | `fe6d5aab` | A | the app compiled, its 51 window tests passed, the scenes were drawn, the packed app answered ok; 1 of 398 kit tests failed, fixed |
 | 51889169145 | `fe6d5aab` | S | `files-messy-dark` was not drawn, fixed |
+| 51947001897 | `1008fe65` | F, W, S | passed |
+| 51947001897 | `1008fe65` | K | the messy demo's test waited for the watcher to rest, see Open questions |
+| 51947967440 | `cdad27bf` | K | repeated, to see what it waited for |
+| 51948618456 | `5d095bc9` | K | passed, and 60 times more in a loop that is gone again |
 
 - The kit test looked for "é" as one character, but Foundation writes a folder's name with two on a Mac.
 - The scene's click went to a point. Most likely a deleted file's row came in between and moved the rows; it goes to
@@ -134,5 +143,8 @@ first)" and "This folder is empty." are the same, and so are Cmd+B, Return and S
 The panel's rows were compared in the four new scenes: the same but for the half point above. The whole pictures match
 at 93 to 95 %, because the banner of the merge (part 39) moves everything below it, and what else `missing` names.
 
-**Not checked on macOS yet:** the last commit, with these two fixes. It changes no code of the app or the library, only
-that kit test and the current app's scene step.
+The test waits for the folders it asked for now. That a change on disk is read after its wait is tested with a played
+core, and with a real folder in "a file written meanwhile shows by itself".
+
+**Not checked on macOS yet:** the commits after `fe6d5aab`. In the app and the kit they change only the words of
+`FilesStore.unfinished`; the rest is tests and the current app's scene step.
