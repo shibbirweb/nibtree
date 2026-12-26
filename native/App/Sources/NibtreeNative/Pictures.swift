@@ -102,7 +102,9 @@ final class Pictures: NSObject, NSApplicationDelegate {
         window.setContentSize(NSSize(width: scene.width, height: scene.height))
         window.orderFrontRegardless()
         let demo = "\(arguments.demosFolder)/\(scene.demo.folderName)"
-        try await open([scene.folder], of: demo, in: window)
+        if let folder = scene.folder {
+            try await open([folder], of: demo, in: window)
+        }
         for step in scene.steps {
             switch step {
             case .openFolder(let folder): try await open([folder], of: demo, in: window)
@@ -118,6 +120,8 @@ final class Pictures: NSObject, NSApplicationDelegate {
             case .confirm(let confirm): Task { await window.dialogs.confirm(confirm.question) }
             case .prompt(let prompt): Task { await window.dialogs.prompt(prompt.question) }
             case .pickRepository: Task { await window.pickRepository() }
+            case .openWelcomePage(let page): window.welcome.page = page
+            case .searchProjects(let text): window.welcome.search(text)
             }
         }
         let picture = try await pictureAtRest(of: window, showing: scene.waitFor)

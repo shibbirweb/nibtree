@@ -5,7 +5,7 @@ import { basename, join } from "node:path";
 import type { Locator, Page } from "playwright";
 import { tabUrl } from "../../../src/lib/browser/tabs";
 import { rowElementId } from "../../../src/lib/views/changes/fileStatus";
-import type { FoldGroup, HeaderMenu, Scene, SceneStep } from "./scenes";
+import type { FoldGroup, HeaderMenu, Scene, SceneStep, WelcomePage } from "./scenes";
 import { askOnPage, notifyOnPage } from "./webMessages";
 
 const GROUP_TITLES: Record<FoldGroup, string> = {
@@ -14,6 +14,15 @@ const GROUP_TITLES: Record<FoldGroup, string> = {
   staged: "Staged",
   unstaged: "Changes",
 };
+
+const PAGE_TITLES: Record<WelcomePage, string> = {
+  projects: "Projects",
+  customize: "Customize",
+  learn: "Learn",
+};
+
+/** What the native app says when it is not started from its bundle, as for the pictures. */
+const NATIVE_VERSION = "0.0.0";
 
 export function sceneFolder(demoFolder: string, folder: string): string {
   return folder === "" ? demoFolder : join(demoFolder, folder);
@@ -99,7 +108,26 @@ export class WebSteps {
         await this.page.getByTitle(/^Repository .* Click to select a repository\.$/).click();
         await this.page.getByRole("dialog", { name: "Select a Repository" }).waitFor();
         break;
+      case "openWelcomePage":
+        await this.page.getByRole("navigation", { name: "Welcome sections" }).getByText(PAGE_TITLES[step.page]).click();
+        await this.page.getByRole("tabpanel", { name: PAGE_TITLES[step.page] }).waitFor();
+        break;
+      case "searchProjects":
+        await this.page.getByLabel("Search projects").fill(step.text);
+        break;
     }
+  }
+
+  /** The welcome screen, before anything opened: a folder that opens first would be a recent one. */
+  async openWelcome(address: string): Promise<void> {
+    // Only for the cookie that lets the page in.
+    await this.page.request.get(address);
+    await this.page.goto(tabUrl(address, { folderPaths: [], workspaceFile: null }));
+    const version = this.page.getByText(/^\d+\.\d+\.\d+\S*$/).first();
+    await version.waitFor();
+    await version.evaluate((line, text) => {
+      line.textContent = text;
+    }, NATIVE_VERSION);
   }
 
   private async open(folders: string[]): Promise<void> {

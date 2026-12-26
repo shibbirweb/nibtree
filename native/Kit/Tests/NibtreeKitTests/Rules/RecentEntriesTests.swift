@@ -50,6 +50,31 @@ struct RecentEntriesTests {
         #expect(state.lastSession == ["/a"])
     }
 
+    @Test("one thing leaves the list it is in, and only that one")
+    func forget() {
+        var state = self.state
+        state.recentFolders.append("/w/1")
+        let entries = RecentEntry.all(state, besides: nil)
+        for label in ["old", "1, 2, 3 +1", "日本 é"] {
+            if let entry = entries.first(where: { $0.label == label }) {
+                state.forgetRecent(entry.content)
+            }
+        }
+        #expect(RecentEntry.all(state, besides: nil).map(\.label) == ["team", "a, b", "git-merger", "1"])
+        state.forgetRecent(WindowContent(folderPaths: ["/nowhere"]))
+        #expect(state.recentFolders == ["/Users/me/git-merger", "/w/1"])
+    }
+
+    @Test("of 100 of each kind the file keeps the first 12, as in the current app")
+    func many() {
+        let paths = (1...100).map { JSONValue.string("/work/\($0)") }
+        let pairs = (1...100).map { JSONValue.texts(["/a/\($0)", "/b/\($0)"]) }
+        let file: JSONValue = .object([
+            "recentFolders": .array(paths), "recentWorkspaces": .array(pairs), "recentWorkspaceFiles": .array(paths),
+        ])
+        #expect(RecentEntry.all(WindowState(reading: file), besides: nil).count == 36)
+    }
+
     @Test("the header's menu has them first, and again for a new window")
     func header() {
         let recent = RecentEntry.all(state, besides: nil)

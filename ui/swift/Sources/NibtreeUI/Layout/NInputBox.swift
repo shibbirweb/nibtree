@@ -19,6 +19,8 @@ struct NInputBox: NSViewRepresentable {
     let onFocus: (Bool) -> Void
     /// Whether the owner used the key.
     var onKey: ((NInputKey) -> Bool)?
+    /// The owner's own keys, heard first.
+    var onPress: ((NFieldKey) -> Bool)?
 
     func makeNSView(context: Context) -> NInputBoxView {
         let view = NInputBoxView(frame: .zero)
@@ -52,6 +54,7 @@ struct NInputBox: NSViewRepresentable {
             }
         }
         field.usesEscape = usesEscape
+        field.onPress = onPress
         field.onKey = { key in
             if let onKey, onKey(key) {
                 return true

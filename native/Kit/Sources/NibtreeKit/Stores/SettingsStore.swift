@@ -58,9 +58,15 @@ public final class SettingsStore {
         _ = await (settings, state)
         isLoaded = true
         reportUnreadable()
-        // What someone changed meanwhile.
-        save()
+        // Only what someone changed meanwhile: a save without a reason could end in the middle of a drag.
+        if [ConfigName.state, .settings].contains(where: { isChanged($0) }) {
+            save()
+        }
         listen(to: events)
+    }
+
+    private func isChanged(_ file: ConfigName) -> Bool {
+        !ConfigPatch.diff(from: synced[file] ?? [:], to: json(of: file)).isEmpty
     }
 
     /// Reads a file again after someone corrected it by hand.
@@ -138,6 +144,11 @@ public final class SettingsStore {
     /// Changes the layout on the screen, as a drag does many times. `keepLayout` saves it, or any other change.
     public func adjust(_ change: (inout WindowState) -> Void) {
         change(&state)
+    }
+
+    /// The same for a preference, as a slider does: it applies at once.
+    public func adjust<Value: Sendable>(_ key: SettingKey<Value>, to value: Value) {
+        preferences[key] = value
     }
 
     /// The drag is over: one save.

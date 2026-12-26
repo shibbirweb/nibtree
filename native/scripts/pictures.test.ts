@@ -32,6 +32,8 @@ describe("scenes", () => {
       { do: "openMenu", menu: "workspace" },
       { do: "openShortcuts" },
       { do: "pickRepository" },
+      { do: "openWelcomePage", page: "learn" },
+      { do: "searchProjects", text: "日本" },
       { do: "notify", kind: "error", title: "Could not push", detail: "rejected", source: "web", minutesAgo: 2 },
       { do: "confirm", title: "Discard?", message: "Gone", confirmLabel: "Discard", danger: true },
       {
@@ -64,6 +66,12 @@ describe("scenes", () => {
     const settings = { darkColorTheme: "dracula" };
     expect(parseScene("changes", { ...DATA, settings }).settings).toEqual(settings);
     expect(scene().settings).toEqual({});
+  });
+
+  it("is the welcome screen without a folder", () => {
+    expect(parseScene("welcome", { ...DATA, folder: undefined }).folder).toBeNull();
+    expect(scene().folder).toBe("");
+    expect(() => scene([{ do: "openWelcomePage", page: "news" }])).toThrow('has no "page" called "news"');
   });
 
   it("closes the right side unless the scene's layout opens it", () => {

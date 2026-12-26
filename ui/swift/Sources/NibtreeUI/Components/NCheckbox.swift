@@ -67,6 +67,12 @@ extension NCheckbox {
             .toggleStyle(.checkbox)
             .disabled(disabled)
         }
+        .layoutValue(key: NInlineRoom.self, value: words.map { Self.roomBelow($0.line) } ?? 0)
+    }
+
+    /// Its baseline is the box's lower edge, which is lower than the baseline of the words.
+    private static func roomBelow(_ line: NLineBox) -> CGFloat {
+        max(0, (line.height + NCheckboxBox.side) / 2 - line.baseline)
     }
 
     private func flip() {

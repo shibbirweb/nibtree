@@ -1,4 +1,5 @@
 import AppKit
+import NibtreeTokens
 import SwiftUI
 import Testing
 
@@ -20,7 +21,7 @@ struct StackTests {
     }
 
     private func rows(_ count: Int) -> some View {
-        NStack(gap: .xs, scroll: .y) {
+        NStack(gap: .xs, grow: true, scroll: .y) {
             ForEach(0..<count, id: \.self) { row in
                 NText("Row \(row)")
             }
@@ -35,6 +36,47 @@ struct StackTests {
     @Test("a scroll region taller than its space scrolls")
     func overflowScrolls() {
         #expect(hasScrollView(hosted(rows(40), width: 200, height: 100)))
+    }
+
+    @Test("a page is at most as wide as its preset, and as wide as the room in a narrow one")
+    func maxWidth() {
+        let page = NStack(maxWidth: .page) { NText("Customize") }
+        let width = { (room: CGFloat) in
+            NSHostingController(rootView: page).sizeThatFits(in: CGSize(width: room, height: 100)).width
+        }
+        #expect(width(1000) == GMViewWidth.page)
+        #expect(width(300) == 300)
+    }
+
+    @Test("a long text in the growing part of a row does not make the row wider than its room")
+    func longText() {
+        let long = String(repeating: "a-long-name-", count: 60)
+        let row = NStack(direction: .row, gap: .md) {
+            NText("Side")
+            NStack(gap: .none, grow: true) {
+                NText(long, truncate: true)
+            }
+        }
+        let size = NSHostingController(rootView: row).sizeThatFits(in: CGSize(width: 300, height: 100))
+        #expect(size.width == 300)
+    }
+
+    @Test("a list under a toolbar scrolls in the room of a whole window")
+    func window() {
+        let screen = { (count: Int) in
+            NStack(gap: .none) {
+                NText("Title")
+                NStack(direction: .row, gap: .none, grow: true) {
+                    NStack(gap: .none, grow: true) {
+                        NText("Search")
+                        rows(count)
+                    }
+                }
+            }
+            .windowHeight()
+        }
+        #expect(!hasScrollView(hosted(screen(3), width: 200, height: 200)))
+        #expect(hasScrollView(hosted(screen(40), width: 200, height: 200)))
     }
 
     @Test("a wrapping row breaks before the child that has no room, and keeps one that is too wide")

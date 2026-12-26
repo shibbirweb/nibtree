@@ -65,7 +65,8 @@ extension Preferences {
     public static let darkColorTheme = SettingKey("darkColorTheme", ColorTheme.usualDark) {
         ColorTheme.pick($0.text, dark: true)
     }
-    public static let uiFontSize = SettingKey<Double>("uiFontSize", 13, in: 11...16)
+    public static let uiFontSizes = 11.0...16.0
+    public static let uiFontSize = SettingKey<Double>("uiFontSize", 13, in: uiFontSizes)
     public static let fileIcons = SettingKey<FileIconMode>("fileIcons", .off)
     public static let roundedPanels = SettingKey("roundedPanels", true)
     /// The project's color at the left of the header.

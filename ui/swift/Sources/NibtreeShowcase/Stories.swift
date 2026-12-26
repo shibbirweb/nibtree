@@ -52,6 +52,10 @@ enum Stories {
                     NBadge(count: 5, tone: .quiet, hideAt: .tiny)
                 }
                 .frame(width: 300)
+                NText("at most as wide as a page", variant: .sectionLabel)
+                NStack(padding: .sm, maxWidth: .page, surface: .alt) {
+                    NText("Customize")
+                }
                 NText("column on a panel surface, padding lg, line bottom", variant: .sectionLabel)
                 NStack(gap: .xs, padding: .lg, surface: .panel, line: .bottom) {
                     NText("First")

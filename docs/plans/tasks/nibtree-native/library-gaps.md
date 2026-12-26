@@ -66,11 +66,13 @@ The brackets hold the state, the library part that reported it, and the part her
   `movable`, `onMove` and `onContextMenu` now. The library, like the web's, has no icon that is off.
 - G32 (open; from part 11): The pointer over a field nobody used is an arrow, not the text cursor of the web. SwiftUI
   has a pointer style from macOS 15 on; watching the pointer on every field costs time.
-- G33 (open; from part 11): `NList.onKeyDown` does not hear the keys of an `NInput` or `NSearchField` above the list,
-  only a SwiftUI field's: `KeyPress` cannot be made from an AppKit event. The list's own keys work.
-- G34 (open; from part 11): macOS gives the first field of a new window the keyboard by itself, and a field that has
-  it is one being typed in now. The web focuses nothing. The first screen with a field that is always there (parts 13,
-  28) must open its window with nothing focused.
+- G33 (part done; from part 11): `NList.onKeyDown` does not hear the keys of an `NInput` or `NSearchField` above the
+  list, only a SwiftUI field's: `KeyPress` cannot be made from an AppKit event. The list's own keys work. Since part 13
+  `NSearchField.onKey` offers an `NFieldKey` to its owner first, whatever is under it. Left: the same for `NInput`,
+  when a screen needs it.
+- G34 (part done; from part 11): macOS gives the first field of a new window the keyboard by itself, and a field that
+  has it is one being typed in now. The web focuses nothing. The welcome screen's search has the keyboard in both apps
+  (part 13), and a window with something to open shows no field before it. Left: Changes (part 28).
 
 ## Likely bugs in the web components, copied so both match
 

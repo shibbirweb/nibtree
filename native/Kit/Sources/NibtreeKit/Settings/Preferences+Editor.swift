@@ -16,7 +16,8 @@ public enum EditorCursorBlinking: String, SettingWord {
 
 /// Settings > Editor: how code looks and what typing does.
 extension Preferences {
-    public static let editorFontSize = SettingKey<Double>("editorFontSize", 13, in: 10...20)
+    public static let editorFontSizes = 10.0...20.0
+    public static let editorFontSize = SettingKey<Double>("editorFontSize", 13, in: editorFontSizes)
     /// A multiple of the font's size.
     public static let editorLineHeight = SettingKey<Double>("editorLineHeight", 1.25, in: 1...2.5, step: 0.05)
     /// A CSS `font-family` list. Hashes and paths use it too.

@@ -102,9 +102,6 @@ struct SettingsStoreTests {
     func dragged() async throws {
         let player = try Player()
         await player.store.load()
-        // Reading ends with a save of its own.
-        try await Task.sleep(for: .milliseconds(100))
-        #expect(player.writes.isEmpty)
         for width in stride(from: 261.0, through: 300, by: 1) {
             player.store.adjust { $0.leftWidth = width }
         }
@@ -146,6 +143,33 @@ struct SettingsStoreTests {
         #expect(player.store.problem == nil)
         #expect(player.store.preferences[Preferences.tabSize] == 8)
         #expect(player.store.preferences[Preferences.theme] == .system)
+    }
+
+    @Test("a slider's steps apply at once and are written once, when its drag ends")
+    func slider() async throws {
+        let player = try Player()
+        await player.store.load()
+        for size in [13.5, 14, 14.5] {
+            player.store.adjust(Preferences.uiFontSize, to: size)
+        }
+        #expect(player.store.preferences[Preferences.uiFontSize] == 14.5)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(player.writes.isEmpty)
+        player.store.keepLayout()
+        #expect(await eventually { player.writes.count == 1 })
+        #expect(try player.patch(0) == change("uiFontSize", .number(14.5)))
+    }
+
+    @Test("another window that opens or removes something recent changes the list here")
+    func recentOfOthers() async throws {
+        let player = try Player()
+        player.files = ["state": .success(#"{"recentFolders":["/a","/b"]}"#)]
+        await player.store.load()
+        try player.send(change("recentFolders", .texts(["/c é", "/a"])), file: .state)
+        #expect(
+            await eventually {
+                RecentEntry.all(player.store.state, besides: nil).map(\.label) == ["c é", "a"]
+            })
     }
 
     @Test("a reset replaces a file that cannot be read")

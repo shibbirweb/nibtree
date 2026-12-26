@@ -11,10 +11,12 @@ const AREAS = ["staged", "unstaged"] as const;
 const MENUS = ["workspace", "repository"] as const;
 const GROUPS = ["clean", "conflicts", "staged", "unstaged"] as const;
 const KINDS = ["info", "success", "warning", "error"] as const;
+const WELCOME_PAGES = ["projects", "customize", "learn"] as const;
 
 type Area = (typeof AREAS)[number];
 export type HeaderMenu = (typeof MENUS)[number];
 export type FoldGroup = (typeof GROUPS)[number];
+export type WelcomePage = (typeof WELCOME_PAGES)[number];
 
 /** What is done before the picture. A repository is named by its path in the open folder. */
 export type SceneStep =
@@ -34,7 +36,11 @@ export type SceneStep =
   | ConfirmStep
   | PromptStep
   /** The status bar's list of repositories, which stays open in the picture. */
-  | { do: "pickRepository" };
+  | { do: "pickRepository" }
+  /** A page of the welcome screen. */
+  | { do: "openWelcomePage"; page: WelcomePage }
+  /** A text in the welcome screen's search field. */
+  | { do: "searchProjects"; text: string };
 
 /** A message, as a toast that stays or in the Notifications panel. */
 export interface NotifyStep {
@@ -70,8 +76,8 @@ export interface PromptStep {
 export interface Scene {
   name: string;
   demo: (typeof DEMOS)[number];
-  /** The folder that is opened, by its path in the demo; empty for the demo itself. */
-  folder: string;
+  /** The folder that is opened, by its path in the demo; empty for the demo itself, null for the welcome screen. */
+  folder: string | null;
   /** The window's content in points. */
   width: number;
   height: number;
@@ -216,6 +222,10 @@ function parseStep(place: string, value: unknown): SceneStep {
     case "pickRepository":
       fields();
       return { do: "pickRepository" };
+    case "openWelcomePage":
+      return { do: "openWelcomePage", page: fields("page").oneOf("page", WELCOME_PAGES) };
+    case "searchProjects":
+      return { do: "searchProjects", text: fields("text").text("text") };
     default:
       throw new Error(`${place} has no step called "${String(data.do)}"`);
   }
@@ -234,7 +244,7 @@ export function parseScene(name: string, value: unknown): Scene {
   return {
     name,
     demo: fields.oneOf("demo", DEMOS),
-    folder: fields.text("folder"),
+    folder: fields.optionalText("folder"),
     width: fields.size("width"),
     height: fields.size("height"),
     steps: fields.list("steps").map((step, index) => parseStep(`${place}, step ${index + 1},`, step)),

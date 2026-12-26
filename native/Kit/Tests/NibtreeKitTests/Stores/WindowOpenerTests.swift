@@ -146,6 +146,19 @@ struct WindowOpenerTests {
         #expect(player.settings.state.lastSession.isEmpty)
     }
 
+    @Test("something recent that is gone is told and stays in the list")
+    func recentGone() async throws {
+        let player = try Player()
+        defer { player.stop() }
+        player.settings.update { $0.recentFolders = ["/x/gone", "/a"] }
+        let entry = try #require(RecentEntry.all(player.settings.state, besides: nil).first)
+        #expect(await player.store.open(entry.content) == false)
+        #expect(player.notes.map(\.title) == ["Could not open gone"])
+        #expect(player.settings.state.recentFolders == ["/x/gone", "/a"])
+        #expect(await player.store.open(WindowContent(folderPaths: ["/a"])))
+        #expect(player.settings.state.recentFolders == ["/a", "/x/gone"])
+    }
+
     @Test("without folders of its own it opens the command line's, else the last session, once that is read")
     func starts() async throws {
         let launched = try Player()

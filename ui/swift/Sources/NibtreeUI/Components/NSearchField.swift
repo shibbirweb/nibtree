@@ -11,12 +11,13 @@ public enum NSearchFieldSize: String, CaseIterable, Sendable {
 /// A filter box with a magnifier and a clear button, like Settings' search: the Swift side of ui/web `SearchField`
 /// (docs/components/SearchField.md). Escape clears it, then leaves it. One canvas draws the box, the magnifier and the
 /// text (or the placeholder); from the first press, Tab or `autofocus` on it has an `NInputBox` for the text being
-/// typed, as `NInput` does. `element` and `onkeydown` are web-only (the DOM element and raw key events).
+/// typed, as `NInput` does. `element` is web-only (the DOM element); its `onkeydown` is `onKey(_:)`.
 public struct NSearchField: View {
     @Binding private var value: String
     private let look: NSearchFieldLook
     private let autofocus: Bool
     private let onInput: ((String) -> Void)?
+    private var ownerUses: ((NFieldKey) -> Bool)?
     private let origin = NTextState()
     @State private var use = NInputUse()
 
@@ -28,6 +29,14 @@ public struct NSearchField: View {
         look = NSearchFieldLook(placeholder: placeholder, label: label, size: size, width: width)
         self.autofocus = autofocus
         self.onInput = onInput
+    }
+
+    /// The field with an owner that hears the keys of a list first, such as the welcome screen's projects, which the
+    /// arrows pick while the field keeps the keyboard. True keeps a key from the text.
+    public func onKey(_ use: @escaping (NFieldKey) -> Bool) -> NSearchField {
+        var field = self
+        field.ownerUses = use
+        return field
     }
 
     /// The keyboard goes to the field, or stays there.
@@ -85,7 +94,7 @@ public struct NSearchField: View {
                 NInputBox(
                     hand: hand, text: typed, font: look.font, line: look.line, label: look.label,
                     placeholder: look.placeholder, usesEscape: !value.isEmpty, onFocus: { use.heard(focus: $0) },
-                    onKey: { press($0) })
+                    onKey: { press($0) }, onPress: ownerUses)
             }
             if !value.isEmpty {
                 NSearchFieldClear(side: look.clearSide, action: clear)

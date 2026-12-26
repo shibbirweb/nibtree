@@ -16,8 +16,14 @@ struct NStackLayout: Layout {
     var height: CGFloat?
     var minHeight: CGFloat?
     var width: CGFloat?
+    /// Never wider than this, whatever is on offer.
+    var maxWidth: CGFloat?
     /// Exactly the room on offer: content too long for it goes off the end.
     var boxed = false
+    /// Every child that grows may be shorter than its content, as `min-height: 0` lets it.
+    var squeezes = false
+    /// A column that is a CSS block, not a flexbox: what stands in it like a word keeps its `NInlineRoom`.
+    var block = false
 
     private func main(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.width : size.height }
     private func cross(_ size: CGSize) -> CGFloat { axis == .horizontal ? size.height : size.width }
@@ -48,7 +54,8 @@ struct NStackLayout: Layout {
     private func measure(_ subview: LayoutSubview, _ offer: ProposedViewSize) -> CGSize {
         let size = subview.sizeThatFits(offer)
         if axis == .vertical {
-            return CGSize(width: size.width, height: min(size.height, subview[NExactHeight.self] ?? size.height))
+            let height = min(size.height, subview[NExactHeight.self] ?? size.height)
+            return CGSize(width: size.width, height: height + (block ? subview[NInlineRoom.self] : 0))
         }
         guard let exact = subview[NExactWidth.self], exact <= size.width else {
             return size
@@ -118,7 +125,8 @@ struct NStackLayout: Layout {
 
     /// The offer with the set width and height in place of the parent's.
     private func set(_ proposal: ProposedViewSize) -> ProposedViewSize {
-        ProposedViewSize(width: width ?? proposal.width, height: height ?? proposal.height)
+        ProposedViewSize(
+            width: width ?? proposal.width.map { min($0, maxWidth ?? $0) }, height: height ?? proposal.height)
     }
 
     private func flexSize(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
@@ -128,8 +136,10 @@ struct NStackLayout: Layout {
         var content = sizes.reduce(0) { $0 + main($1) } + gaps
         let offered = axis == .horizontal ? inner.width : inner.height
         if let offered, content > offered {
-            // A child that scrolls does not push the stack past its room.
-            for (subview, size) in zip(subviews, sizes) where subview[NStackShrinks.self] {
+            // A child that scrolls does not push the stack past its room, nor does one that grows in a row, which
+            // starts from nothing there: a long text in it is cut.
+            for (subview, size) in zip(subviews, sizes)
+            where subview[NStackShrinks.self] || (axis == .horizontal && subview[NStackGrows.self]) {
                 content -= main(size)
             }
         }
@@ -166,7 +176,7 @@ struct NStackLayout: Layout {
             let fixed = zip(sizes, grows).reduce(0) { $0 + ($1.1 ? 0 : main($1.0)) }
             // Scrolling children give way only when the content does not fit.
             let short = sizes.reduce(gaps) { $0 + main($1) } > main(box.size) + 0.01
-            let shrinks = subviews.map { short && $0[NStackShrinks.self] }
+            let shrinks = subviews.map { short && (squeezes || $0[NStackShrinks.self]) }
             let shares = shares(
                 free: max(0, main(box.size) - fixed - gaps), sizes: sizes, grows: grows, shrinks: shrinks)
             sizes = zip(sizes, shares).map { child, share in

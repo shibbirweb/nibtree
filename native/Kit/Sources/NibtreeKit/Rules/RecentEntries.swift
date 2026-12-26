@@ -1,10 +1,15 @@
 /// A workspace or folder that was open before, for File > Open Recent and the header's menu
 /// (`src/lib/views/recentEntries.ts`).
-public struct RecentEntry: Hashable, Sendable {
+public struct RecentEntry: Hashable, Identifiable, Sendable {
     public let label: String
     public let hint: String
     /// What opens.
     public let content: WindowContent
+
+    /// Its file, its folder or its folders: what `OpenWorkspace.id` says once it is open, so both have one color.
+    public var id: String {
+        content.workspaceFile ?? content.folderPaths.joined(separator: "\n")
+    }
 
     /// One line for a menu of macOS, which has no room for a hint.
     public var menuText: String {

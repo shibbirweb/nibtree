@@ -3,8 +3,7 @@
 ## Check list
 
 "Kit" is a test of `native/Kit` (job K, Linux). "Window" is a test with a real window in `native/App` (job A) and
-"library" one of `ui/swift` (job L): both need macOS, which had not run when this part ended. Such a line stays open
-and names its test.
+"library" one of `ui/swift` (job L): both need macOS, which ran in part 13. A line that is still open says why.
 
 Messages:
 
@@ -14,10 +13,11 @@ Messages:
 - [x] A dot marks what came since the last look; opening the panel reads all: kit.
 - [x] A link runs once, and goes after 2 minutes, or 30 with a check: kit.
 - [x] A status that cannot be read, again and again, is told once until it works again: kit.
-- [ ] A toast and an entry for each message; a link goes from both: not checked, window (`WindowMessagesTests`).
-- [ ] 20 toasts at once: four show, the list has 20: not checked, window.
-- [ ] A git error of 200 lines in the toast and in the list: not checked, window; scenes `toasts`, `notifications`.
-- [ ] The panel opens from the bell, the bar, the menu and the last session: not checked, window.
+- [x] A toast and an entry for each message; a link goes from both: window (`WindowMessagesTests`).
+- [x] 20 toasts at once: four show, the list has 20: window.
+- [x] A git error of 200 lines in the toast and in the list: window; scenes `toasts`, `notifications` (40 lines).
+- [x] The panel opens from the menu, and from the last session: window, scene `notifications`.
+- [ ] It opens from the bell and from the bar's icon: not checked, by hand.
 - [ ] The x of a message, Clear All, Hide, a detail that scrolls: not checked, by hand.
 
 Questions:
@@ -25,21 +25,21 @@ Questions:
 - [x] Two asked at once are shown one after the other, each with its own answer; a double click answers once: kit.
 - [x] A window that closes answers all that wait with "cancelled": kit.
 - [x] A prompt with its check, second field and checkbox; spaces around a text go: kit.
-- [ ] Return confirms and Escape cancels: not checked, library (`DialogTests`), then by hand.
-- [ ] A prompt opens with the named part selected: not checked, library (`InputWindowTests`).
-- [ ] The menu bar and its keys rest while a question is open: not checked, window.
+- [x] Return confirms and Escape cancels: library (`DialogTests`); trying it by hand is left.
+- [x] A prompt opens with the named part selected: library (`InputWindowTests`).
+- [x] The window says that a question is open, which rests the menu bar: window.
 
 Status bar:
 
 - [x] The repository, or the selected change's with Auto; the sync's words; the picker's lines: kit, every web case.
 - [x] The bug report has the version and the system, also with "+" and é: kit.
-- [ ] The picker turns Auto off and on; the star, the bug menu and Help open their pages: not checked, window, with a
+- [x] The picker turns Auto off and on; the star's command, the bug menu and Help open their pages: window, with a
   browser of the test's own.
-- [ ] Order, words, colors and room of the items: not checked, scenes (all).
+- [x] Order, words, colors and room of the items: scenes, beside the current app (but Keep Awake and memory).
 
 For every screen: long text (scenes `toasts`, `dialog-confirm`), empty (`notifications-empty`), several repositories
-(`repository-picker`), light and dark (every scene), non-ASCII text (kit, `repository-picker`): drawn by the current
-app on Linux (job S) and looked at; the native side is not drawn yet, so nothing is compared. A small window with a
+(`repository-picker`), light and dark (every scene), non-ASCII text (kit, `repository-picker`): drawn by both
+apps on macOS and compared in part 13 (run 51878672870), which also put right what was found. A small window with a
 question open: not checked, by hand.
 
 Compared with the current app's source: the labels Do Not Disturb, Clear All and Select a Repository are the same, and
@@ -116,6 +116,8 @@ so are the keys Escape (cancels), Return (confirms) and Cmd+Return (submits).
 | 51866487266 | `feat` commit | K | a test did not compile, fixed |
 | 51866487266 | `feat` commit | S | passed: the current app draws the six new scenes too |
 | 51867403120 | `fix` commit | K | passed: 309 tests in 50 suites |
+| 51868388066 | last commit | L | passed (read in part 13) |
+| 51868388066 | last commit | A | cancelled: no macOS runner took it; part 13's job A builds and tests the same code |
 
-The run of the last commit is on pull request 285. Nothing of `native/App` and `ui/swift` has been compiled when this
-part ended: jobs A, L and P wait for a macOS runner. Whoever reads them starts with the window and library lines above.
+This part ended before job A compiled its app code. Part 13 did that: jobs A, L and P passed on its commit `1524932f`
+(run 51878672870), and the lines above are ticked from it. What they showed is in `part-13.md`, under CI runs.

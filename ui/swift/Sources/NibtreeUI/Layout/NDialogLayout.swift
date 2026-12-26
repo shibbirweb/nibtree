@@ -54,7 +54,7 @@ struct NDialogFlow: Sendable {
         let row = look.variant == .view
         return NStackLayout(
             axis: row ? .horizontal : .vertical, spacing: look.bodyGap, align: .stretch, justify: .start,
-            insets: look.bodyInsets, fills: row)
+            insets: look.bodyInsets, fills: row, block: look.variant == .message)
     }
 
     /// The title's box at `corner`, as high as its lines.
@@ -146,6 +146,8 @@ struct NDialogRoom: Layout {
     let watch: NDialogWatch
     /// How far the dialog was moved.
     let offset: CGSize
+    /// Pixels for each point.
+    let scale: CGFloat
     /// How far the canvas reaches past the box, for the shadow.
     let reach: CGFloat
     let overflow: NOptionListOverflow?
@@ -161,8 +163,10 @@ struct NDialogRoom: Layout {
         let measured = look.fixed ? nil : flow.measure(subviews, width: width, height: most)
         let size = CGSize(width: width, height: measured?.height ?? most ?? 0)
         let box = look.box(size, in: room)
+        // On a whole pixel, as a share of the room's height rarely is: WebKit starts the texts in it there too.
+        let pixel = { (place: CGFloat) in (place * scale).rounded() / scale }
         let corner = CGPoint(
-            x: bounds.minX + box.minX + offset.width, y: bounds.minY + box.minY + offset.height)
+            x: pixel(bounds.minX + box.minX + offset.width), y: pixel(bounds.minY + box.minY + offset.height))
         let watch = watch
         MainActor.assumeIsolated {
             watch.room = room

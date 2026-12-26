@@ -48,6 +48,7 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
     private var move: NDialogMove? { get { kept.move } nonmutating set { kept.move = newValue } }
     @FocusState private var focused: Bool
     @Environment(\.nibtreePalette) private var palette
+    @Environment(\.displayScale) private var displayScale
 
     public init(
         open: Binding<Bool>, title: String, variant: NDialogVariant = .message, subtitle: String = "",
@@ -63,9 +64,7 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
         self.open = open
         self.title = title
         self.variant = variant
-        self.subtitle = subtitle
-        self.icon = icon
-        self.iconTone = iconTone
+        (self.subtitle, self.icon, self.iconTone) = (subtitle, icon, iconTone)
         self.width = width
         self.dismissible = dismissible
         self.urgent = urgent
@@ -119,7 +118,8 @@ public struct NDialog<Content: View, Toolbar: View, Sidebar: View, Footnote: Vie
         let shadow = move == nil ? GMShadows.popup : GMShadows.lifted
         let flow = NDialogFlow(look: look, drawsTitle: drawsTitle && !look.fixed, scrolls: scrolls)
         return NDialogRoom(
-            flow: flow, watch: watch, offset: offset, reach: NDialogFace.reach(shadow), overflow: overflow
+            flow: flow, watch: watch, offset: offset, scale: max(1, displayScale), reach: NDialogFace.reach(shadow),
+            overflow: overflow
         ) {
             palette.color(.overlay)
                 .contentShape(Rectangle())
