@@ -98,7 +98,7 @@ If the fix needs a code change, it goes into the next release: a published npm v
 
 ## Design decisions
 
-**Rehearse on `develop`, not on every pull request.** Release builds on six platforms take about half an hour.
+**Rehearse on `develop`, not on pull requests.** Release builds on six platforms take about half an hour.
 `develop` is where every beta starts, so a rehearsal there runs before any release can, while pull requests stay
 on the faster debug builds.
 

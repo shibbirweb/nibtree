@@ -79,7 +79,7 @@ The rules from `CLAUDE.md` that keep all three platforms building:
 ```mermaid
 flowchart TB
   CI["ci.yml: macOS, Windows and Linux jobs"]
-  PR["every pull request:<br/>macos-app, windows-installer, linux-packages"]
+  PR["pull requests that touch the app:<br/>macos-app, windows-installer, linux-packages"]
   Release["release.yml: build-macos,<br/>build-windows, build-linux"]
   Assets["one asset per platform<br/>on the GitHub release"]
   Pick["releases.ts picks the asset<br/>for the running platform"]

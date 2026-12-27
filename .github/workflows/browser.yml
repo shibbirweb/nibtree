@@ -56,8 +56,36 @@ defaults:
     shell: bash
 
 jobs:
+  # Jobs run only when the change touches files they read. scripts/ciAreas.ts has the list.
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      browser: ${{ steps.areas.outputs.browser }}
+    steps:
+      # A pull request is checked out as its merge commit, whose first parent is the base branch.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Which areas changed
+        id: areas
+        env:
+          # A release and its rehearsal name what to build, which needs all of it. This job runs for them too: GitHub
+          # would skip the publish jobs at the end if one before them was skipped.
+          EVENT: ${{ inputs.tag && 'release' || github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: bun scripts/ci-areas.ts .github/workflows/browser.yml
+
   platform:
     name: ${{ matrix.title }}
+    needs: changes
+    if: needs.changes.outputs.browser == 'true'
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false

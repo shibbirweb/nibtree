@@ -37,7 +37,7 @@ platform package works on its own, without the launcher.
 
 ## CI on every platform: `browser.yml`
 
-`.github/workflows/browser.yml` runs on every pull request and every push to `master`, on six runners:
+`.github/workflows/browser.yml` runs on pull requests and pushes to `master` that touch it, on six runners:
 `macos-latest` (Apple silicon), `macos-15-intel`, `ubuntu-22.04`, `ubuntu-22.04-arm`, `windows-latest` and
 `windows-11-arm`. Each one:
 

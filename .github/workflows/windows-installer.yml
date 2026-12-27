@@ -21,8 +21,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Jobs run only when the change touches files they read. scripts/ciAreas.ts has the list.
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      windowsInstaller: ${{ steps.areas.outputs.windowsInstaller }}
+    steps:
+      # A pull request is checked out as its merge commit, whose first parent is the base branch.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Which areas changed
+        id: areas
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: bun scripts/ci-areas.ts .github/workflows/windows-installer.yml
+
   installer:
     name: Build, install and keep the Windows installer
+    needs: changes
+    if: needs.changes.outputs.windowsInstaller == 'true'
     runs-on: windows-latest
     timeout-minutes: 60
     defaults:

@@ -23,15 +23,44 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Pull requests into the common branches of the Swift UI library and of the native macOS app hold one part each and
-# change little or no Rust, so they skip the Rust and Swift jobs and run the frontend one on Linux: macOS runners are
-# few. native.yml runs what a native part needs. A common branch's own pull request into develop runs everything.
+# Never give this workflow `paths`: a release waits for a run on its very commit of develop. The run always starts, and
+# its first job says which others the change needs. A release, a call and a run by hand need all of them.
+# Pull requests into the common branches of the Swift UI library and of the native macOS app hold one part each and skip
+# the Rust and Swift jobs: native.yml runs what a native part needs. The common branch's own pull request has them.
 jobs:
+  # Jobs run only when the change touches files they read. scripts/ciAreas.ts has the list.
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      frontend: ${{ steps.areas.outputs.frontend }}
+      windowsFrontend: ${{ steps.areas.outputs.windowsFrontend }}
+      rust: ${{ steps.areas.outputs.rust }}
+      swiftParity: ${{ steps.areas.outputs.swiftParity }}
+    steps:
+      # A pull request is checked out as its merge commit, whose first parent is the base branch.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Which areas changed
+        id: areas
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: bun scripts/ci-areas.ts .github/workflows/ci.yml
+
   frontend:
     name: Frontend (check + Vitest)
-    runs-on: >-
-      ${{ contains(fromJSON('["feat/GM-146-swift-ui-library", "feat/GM-216-nibtree-native"]'), github.base_ref)
-      && 'ubuntu-latest' || 'macos-latest' }}
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    # Linux and not macOS: the page is the same there (POSIX paths, WebKit), and macOS runners are few.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -57,13 +86,20 @@ jobs:
       - name: Unit tests (Vitest)
         run: bun run test
 
+      # The Rust jobs build it too, but do not run for a change of the page alone.
+      - name: Build
+        run: bun run build
+
       # Every feature has its usage page, developer chapter and screenshots, and every link works.
       - name: Wiki docs are complete
         run: bun scripts/build-wiki.ts --check
 
   rust:
     name: Rust (cargo test + clippy)
-    if: ${{ !contains(fromJSON('["feat/GM-146-swift-ui-library", "feat/GM-216-nibtree-native"]'), github.base_ref) }}
+    needs: changes
+    if: >-
+      needs.changes.outputs.rust == 'true'
+      && !contains(fromJSON('["feat/GM-146-swift-ui-library", "feat/GM-216-nibtree-native"]'), github.base_ref)
     # The backend has macOS-only code (memory readout); Windows and Linux have their own jobs below.
     runs-on: macos-latest
     defaults:
@@ -101,9 +137,11 @@ jobs:
     name: Swift UI library (build, test)
     # Component pull requests skip the macOS jobs (runners are scarce): the common branch's own pull request runs them.
     # The branch that tests every component at the end is the exception: it runs the Swift jobs on each push.
+    needs: changes
     if: >-
-      !contains(fromJSON('["feat/GM-146-swift-ui-library", "feat/GM-216-nibtree-native"]'), github.base_ref)
-      || github.head_ref == 'feat/GM-215-swift-test-everything'
+      needs.changes.outputs.swiftParity == 'true'
+      && (!contains(fromJSON('["feat/GM-146-swift-ui-library", "feat/GM-216-nibtree-native"]'), github.base_ref)
+      || github.head_ref == 'feat/GM-215-swift-test-everything')
     # The SwiftUI components (ui/swift) that the native app is built from; the tokens they use are checked fresh by
     # the frontend job's Vitest run.
     runs-on: macos-latest
@@ -135,9 +173,11 @@ jobs:
   # (paused, see below) also time on a runner that is not taking pictures at the same time.
   swift-parity:
     name: Swift UI parity (${{ matrix.label }})
+    needs: changes
     if: >-
-      !contains(fromJSON('["feat/GM-146-swift-ui-library", "feat/GM-216-nibtree-native"]'), github.base_ref)
-      || github.head_ref == 'feat/GM-215-swift-test-everything'
+      needs.changes.outputs.swiftParity == 'true'
+      && (!contains(fromJSON('["feat/GM-146-swift-ui-library", "feat/GM-216-nibtree-native"]'), github.base_ref)
+      || github.head_ref == 'feat/GM-215-swift-test-everything')
     runs-on: macos-latest
     strategy:
       fail-fast: false
@@ -181,6 +221,8 @@ jobs:
   # Windows runs as two jobs, like macOS, so the frontend checks and the slower Rust build run side by side.
   windows-frontend:
     name: Windows frontend (check + Vitest)
+    needs: changes
+    if: needs.changes.outputs.windowsFrontend == 'true'
     runs-on: windows-latest
     defaults:
       run:
@@ -212,7 +254,10 @@ jobs:
 
   windows-rust:
     name: Windows Rust (cargo test + clippy)
-    if: ${{ !contains(fromJSON('["feat/GM-146-swift-ui-library", "feat/GM-216-nibtree-native"]'), github.base_ref) }}
+    needs: changes
+    if: >-
+      needs.changes.outputs.rust == 'true'
+      && !contains(fromJSON('["feat/GM-146-swift-ui-library", "feat/GM-216-nibtree-native"]'), github.base_ref)
     runs-on: windows-latest
     defaults:
       run:
@@ -252,10 +297,12 @@ jobs:
         working-directory: src-tauri
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
-  # Linux needs no frontend job of its own: the page is the same as on macOS (POSIX paths, WebKit).
   linux-rust:
     name: Linux Rust (cargo test + clippy)
-    if: ${{ !contains(fromJSON('["feat/GM-146-swift-ui-library", "feat/GM-216-nibtree-native"]'), github.base_ref) }}
+    needs: changes
+    if: >-
+      needs.changes.outputs.rust == 'true'
+      && !contains(fromJSON('["feat/GM-146-swift-ui-library", "feat/GM-216-nibtree-native"]'), github.base_ref)
     runs-on: ubuntu-22.04
     defaults:
       run:

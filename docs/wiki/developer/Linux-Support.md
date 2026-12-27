@@ -19,8 +19,8 @@ Both are x64 only for now. They are built on `ubuntu-22.04`, the oldest runner G
 
 ## CI and releases
 
-- `ci.yml` runs `linux-rust` on every push and pull request: `cargo test --workspace` and clippy with the WebKitGTK libraries installed. There is no Linux frontend job: the page runs the same way as on macOS (POSIX paths, a WebKit web view), so the macOS frontend job covers it.
-- `linux-packages.yml` builds both packages for every pull request, installs the `.deb` with `apt-get`, runs `nibtree cli status` from it and from the AppImage (both must answer "not running" with exit code 2), and keeps both files under the run's Artifacts for 14 days. The runner has no FUSE (the AppImage's way of mounting itself), so `APPIMAGE_EXTRACT_AND_RUN=1` makes it unpack itself first.
+- `ci.yml` runs `linux-rust` when Rust code changed: `cargo test --workspace` and clippy with the WebKitGTK libraries installed. The frontend job runs on Linux too, and covers macOS: the page runs the same way there (POSIX paths, a WebKit web view).
+- `linux-packages.yml` builds both packages for every pull request that touches the app, installs the `.deb` with `apt-get`, runs `nibtree cli status` from it and from the AppImage (both must answer "not running" with exit code 2), and keeps both files under the run's Artifacts for 14 days. The runner has no FUSE (the AppImage's way of mounting itself), so `APPIMAGE_EXTRACT_AND_RUN=1` makes it unpack itself first.
 - `build-linux` in `release.yml` builds them the same way, finishes the `.deb` and attaches both with `gh release upload` (not `tauri-action`, which uploads as soon as it has built), but only when the repository variable `LINUX_RELEASES` is `true`, like `WINDOWS_RELEASES` for Windows.
 
 The Linux build needs these packages, on CI and on your own machine: `libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev pkg-config`.

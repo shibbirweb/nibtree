@@ -19,41 +19,39 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Jobs run only when the change touches files they read. scripts/ciAreas.ts has the list.
   changes:
     name: Changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      library: ${{ steps.folders.outputs.library }}
-      code: ${{ steps.folders.outputs.code }}
-      rust: ${{ steps.folders.outputs.rust }}
-      pictures: ${{ steps.folders.outputs.pictures }}
+      swiftLibrary: ${{ steps.areas.outputs.swiftLibrary }}
+      code: ${{ steps.areas.outputs.code }}
+      rust: ${{ steps.areas.outputs.rust }}
+      scenes: ${{ steps.areas.outputs.scenes }}
+      nativeKit: ${{ steps.areas.outputs.nativeKit }}
+      nativeApp: ${{ steps.areas.outputs.nativeApp }}
     steps:
       # A pull request is checked out as its merge commit, whose first parent is the base branch.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
 
-      - name: Which folders changed
-        id: folders
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Which areas changed
+        id: areas
         env:
           EVENT: ${{ github.event_name }}
-        run: |
-          files="$(git diff --name-only HEAD^1 HEAD)"
-          echo "$files"
-          # A run started by hand checks everything.
-          touched() {
-            if [ "$EVENT" != "pull_request" ] || grep -qE "^($1)/" <<< "$files"; then echo true; else echo false; fi
-          }
-          {
-            echo "library=$(touched ui/swift)"
-            echo "code=$(touched 'ui/swift|src/lib/editor|ui/web/src/lib/editor')"
-            echo "rust=$(touched src-tauri)"
-            echo "pictures=$(touched 'native/scenes|native/scripts|scripts|src|static|ui/web')"
-          } | tee -a "$GITHUB_OUTPUT"
+          BEFORE: ${{ github.event.before }}
+        run: bun scripts/ci-areas.ts .github/workflows/native.yml
 
   kit:
     name: Native kit (build, test)
+    needs: changes
+    if: needs.changes.outputs.nativeKit == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -146,7 +144,8 @@ jobs:
 
   app:
     name: Native app (build, test, artifact)
-    if: github.event.pull_request.draft == false
+    needs: changes
+    if: github.event.pull_request.draft == false && needs.changes.outputs.nativeApp == 'true'
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -290,7 +289,7 @@ jobs:
   scenes:
     name: Scenes of the current app
     needs: changes
-    if: needs.changes.outputs.pictures == 'true'
+    if: needs.changes.outputs.scenes == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -341,7 +340,7 @@ jobs:
     name: Screen pictures (both apps)
     needs: app
     if: >-
-      !cancelled() && github.event.pull_request.draft == false
+      !cancelled() && needs.app.result != 'skipped' && github.event.pull_request.draft == false
       && contains(github.event.pull_request.labels.*.name, 'native-pictures')
     runs-on: macos-latest
     timeout-minutes: 60
@@ -407,7 +406,7 @@ jobs:
     needs: changes
     if: >-
       github.event.pull_request.draft == false && github.base_ref != 'develop'
-      && needs.changes.outputs.library == 'true'
+      && needs.changes.outputs.swiftLibrary == 'true'
     runs-on: macos-latest
     timeout-minutes: 90
     steps:

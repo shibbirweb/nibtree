@@ -43,29 +43,22 @@ gitGraph
 
 | Workflow | Started by | What it does |
 | --- | --- | --- |
-| `ci.yml` (CI) | push to `develop` or `master`, any pull request, a call, or a manual run | the checks below |
+| `ci.yml` (CI) | push to `develop` or `master`, any pull request, a call, or a manual run | [the checks](Continuous-Integration.md) |
 | `beta.yml` (Beta release) | Run workflow on `develop` | bumps to the next beta and opens a release pull request |
 | `beta-publish.yml` (Publish beta) | CI finishing on `develop` | publishes an unpublished beta as a GitHub pre-release |
 | `stable.yml` (Stable release) | Run workflow on `develop` | finishes the beta, dates the changelog, opens a release pull request |
 | `stable-promote.yml` (Promote stable) | CI finishing on `develop` | opens the `develop` to `master` pull request |
 | `stable-publish.yml` (Publish stable) | CI finishing on `master` | publishes the stable release as the latest one |
 | `release.yml` (Release) | a call, a release published by hand, or a manual run | builds the macOS app and attaches it |
-| `browser.yml` (Browser version) | push to `master`, any pull request, a call from `release.yml` | tests the browser version on six platforms and in Docker, and on Linux x64 runs the [Git Menu UI Tests](Git-Menu-UI-Tests.md); publishes it to npm and Docker for a release, then checks it |
-| `browser-rehearsal.yml` (Browser release rehearsal) | push to `develop`, or a manual run | the browser version's whole release path, uploading nothing |
+| `browser.yml` (Browser version) | push to `master` or a pull request that touches it, a call from `release.yml` | tests the browser version on six platforms and in Docker, and on Linux x64 runs the [Git Menu UI Tests](Git-Menu-UI-Tests.md); publishes it to npm and Docker for a release, then checks it |
+| `browser-rehearsal.yml` (Browser release rehearsal) | push to `develop` that touches it, or a manual run | the browser version's whole release path, uploading nothing |
 | `browser-verify.yml` (Browser release check) | a call from `release.yml`, or a manual run | installs and runs the published npm packages and Docker image |
-| `windows-installer.yml`, `macos-app.yml`, `linux-packages.yml` | any pull request | build, check and keep the Windows, macOS and Linux apps |
+| `windows-installer.yml`, `macos-app.yml`, `linux-packages.yml` | a pull request that touches that app | build, check and keep the Windows, macOS and Linux apps |
 | `wiki.yml` (Wiki) | push to `master` that touches the docs, or a manual run | publishes `docs/wiki` to the GitHub wiki |
 
 ## CI
 
-`ci.yml` runs two jobs on `macos-latest`, the same two on Windows, and the Rust one on Linux.
-
-- **Frontend:** `bun install --frozen-lockfile`, `bun scripts/version.ts check`, `bun scripts/file-icons.ts --check` (see [How file icons work](How-File-Icons-Work.md)), `bun run check`, `bun run test` and, in the step "Wiki docs are complete", `bun scripts/build-wiki.ts --check`.
-- **Rust:** builds the frontend first (`tauri::generate_context!` embeds it, so it must exist), then `cargo test --locked --workspace` and `cargo clippy --locked --workspace --all-targets -- -D warnings`.
-- **Windows:** the same checks in `windows-frontend` and `windows-rust`, side by side on `windows-latest`; a failed check never skips the next. Both must pass ([Windows Support](Windows-Support.md)).
-- **Linux:** the Rust checks in `linux-rust` on `ubuntu-22.04`, with the WebKitGTK libraries installed ([Linux Support](Linux-Support.md)).
-
-`--frozen-lockfile` and `--locked` fail when `bun.lock` or `Cargo.lock` is out of date, so always commit them.
+What `ci.yml` checks, and how a change starts only the jobs it needs, is in [Continuous Integration](Continuous-Integration.md).
 
 ## A beta release
 

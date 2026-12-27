@@ -33,21 +33,23 @@ A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <r
 
 ## Jobs of `.github/workflows/native.yml` (made in part 1)
 
-- **C**, Changes: which folders the PR touches. Runner: Linux. Runs: Always.
+- **C**, Changes: which areas the PR touches, by the lists in `scripts/ciAreas.ts`. A job that is skipped has none of
+  its files in the PR. Runner: Linux. Runs: Always.
 - **K**, Native kit: builds the core, makes the messy demo, builds and tests `native/Kit`. Runner: Linux. Runs:
-  Always, on drafts too.
+  `native/Kit`, `native/scripts` or `src-tauri` changed, on drafts too.
 - **A**, Native app: builds the core, the kit and the app (warnings are errors), tests the kit on the messy demo and
   the app, draws the scenes (`nibtree-native-window`), keeps the app as an artifact. A failed test does not stop the
   steps after it. Then it starts the packed app in the background and tries the command line tool on it
-  (`native/scripts/check-mcp.sh`, made in part 61). Runner: macOS. Runs: Every part, once ready.
+  (`native/scripts/check-mcp.sh`, made in part 61). Runner: macOS. Runs: Ready, and `native`,
+  `ui/swift` or `src-tauri` changed.
 - **S**, Scenes of the current app: draws `native/scenes` with the browser version, to prove that steps and texts are
-  right before a Mac is needed. Runner: Linux. Runs: scenes, scripts, `src` or `ui/web` changed, on drafts too.
+  right before a Mac is needed. Runner: Linux. Runs: scenes, demo scripts, `src` or `ui/web` changed, on drafts too.
 - **L**, Swift UI library: build, tests, stories, and the match of the components touched. Runner: macOS. Runs: Ready,
   and `ui/swift` changed.
 - **H**, Code colors: writes what the current app colors in the samples of `ui/swift` (`bun run ui:swift:inks`), tests
   the target `NibtreeCode` against it, and fails when the committed `*.inks.json` are old. They are in the artifact
-  `code-inks`, so nobody has to run the script on the laptop. Runner: Linux. Runs: `ui/swift` or a folder
-  `lib/editor` of the current app changed, on drafts too (made in part 19).
+  `code-inks`, so nobody has to run the script on the laptop. Runner: Linux. Runs: `NibtreeCode`, a
+  folder `lib/editor` of the current app or `bun.lock` changed, on drafts too (made in part 19).
 - **R**, Rust: tests and clippy. Runner: Linux, Windows. Runs: `src-tauri` changed, on drafts too.
 - **RM**, Rust: tests and clippy. Runner: macOS. Runs: Ready, and `src-tauri` changed (made in part 2).
 - **P**, Screen pictures of both apps side by side: the page `index.html` in the artifact `native-screen-pictures`, and
@@ -62,8 +64,8 @@ A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <r
 
 | Code | Job | Runner | Runs when |
 |---|---|---|---|
-| F | Frontend (check + Vitest), wiki check | Linux | Always |
-| W | Windows frontend | Windows | Always |
+| F | Frontend (check + Vitest), wiki check | Linux | `src`, `ui`, `scripts`, the wiki or fixtures changed |
+| W | Windows frontend | Windows | the same but words and `.swift` files |
 
 So a normal part costs **one** macOS job per ready push, two when it also changes `ui/swift`.
 
