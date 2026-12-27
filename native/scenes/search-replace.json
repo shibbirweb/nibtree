@@ -1,8 +1,8 @@
 {
   "demo": "messy",
   "folder": "",
-  "width": 1400,
-  "height": 880,
+  "width": 960,
+  "height": 600,
   "steps": [
     {
       "do": "openFiles",
@@ -11,10 +11,10 @@
     {
       "do": "openPopup",
       "popup": "replaceInFiles",
-      "text": "export"
+      "text": "clamp"
     }
   ],
-  "waitFor": "render.ts",
+  "waitFor": "math.ts",
   "missing": [
     "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
     "the commit box layout in the panel's title, and the commit box under the list (part 29)",

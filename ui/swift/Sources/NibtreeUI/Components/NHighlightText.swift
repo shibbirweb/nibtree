@@ -34,8 +34,8 @@ public struct NHighlightText: View {
         .accessibilityLabel(look.text)
     }
 
-    /// One line with an ellipsis, as in the web's `<Text truncate>` around it: the matches marked for `mark`, else bold.
-    /// In a row a folder `givesWay`: it shortens before the name. `mono` is for a line of code.
+    /// One line with an ellipsis, as in the web's `<Text truncate>` around it: the matches marked for `mark`, else
+    /// bold. In a row a folder `givesWay`: it shortens before the name. `mono` is for a line of code.
     public func line(
         tone: NText.Tone = .default, size: NText.Size = .ui, mono: Bool = false, givesWay: Bool = false
     ) -> some View {

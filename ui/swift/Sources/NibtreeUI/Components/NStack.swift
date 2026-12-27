@@ -131,8 +131,8 @@ public struct NStack<Content: View>: View {
     private var layout: NStackLayout {
         NStackLayout(
             axis: direction == .row ? .horizontal : .vertical, spacing: gap.points, align: align, justify: justify,
-            insets: insets, fills: grow, width: width.points, maxWidth: maxWidth == .page ? GMViewWidth.page : nil, boxed: fillsWindow,
-            squeezes: fillsWindow)
+            insets: insets, fills: grow, width: width.points, maxWidth: maxWidth == .page ? GMViewWidth.page : nil,
+            boxed: fillsWindow, squeezes: fillsWindow)
     }
 
     @ViewBuilder

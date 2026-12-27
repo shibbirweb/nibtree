@@ -6,9 +6,9 @@ import Testing
 @Suite("Symbols in the popups", .serialized)
 @MainActor
 struct SymbolSearchTests {
-    private func start(retry: Duration = .milliseconds(20)) async throws -> (window: TextsPlayer, sources: PopupSources) {
+    private func start() async throws -> (window: TextsPlayer, sources: PopupSources) {
         let window = try await TextsPlayer()
-        return (window, PopupSources(texts: window.texts, retryDelay: retry))
+        return (window, PopupSources(texts: window.texts, retryDelay: .milliseconds(20)))
     }
 
     private func search(_ tab: SearchTab, _ query: String, _ sources: PopupSources) -> SearchEverywhere {
@@ -72,7 +72,8 @@ struct SymbolSearchTests {
     func grows() async throws {
         let (window, sources) = try await start()
         defer { window.stop() }
-        window.player.search.symbols.progress = SymbolSearchProgress(files: 2, symbols: 0, done: false, truncated: false)
+        window.player.search.symbols.progress = SymbolSearchProgress(
+            files: 2, symbols: 0, done: false, truncated: false)
         window.player.search.symbols.items = []
         let popup = search(.symbols, "add", sources)
         #expect(await eventually { window.player.search.symbols.asked.count > 2 })

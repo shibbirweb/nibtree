@@ -22,6 +22,13 @@ struct NPaletteRich: Sendable {
     /// Marks each run's ink in the attributed string.
     nonisolated static let inkKey = NSAttributedString.Key("NibtreePaletteInk")
 
+    /// A line begins at the left also when its first letter is an Arabic one, as in the page.
+    @MainActor private static let leftToRight: NSParagraphStyle = {
+        let style = NSMutableParagraphStyle()
+        style.baseWritingDirection = .leftToRight
+        return style.copy() as? NSParagraphStyle ?? style
+    }()
+
     let pieces: [Piece]
     let size: CGFloat
     /// In the font of code.
@@ -100,6 +107,8 @@ struct NPaletteRich: Sendable {
                 built.append(run(part.text, ink: part.match ? found : piece.dim ? .dim : .base))
             }
         }
+        built.addAttribute(
+            .paragraphStyle, value: Self.leftToRight, range: NSRange(location: 0, length: built.length))
         return built
     }
 

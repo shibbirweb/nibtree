@@ -19,7 +19,7 @@ import { compare } from "../../ui/swift/scripts/parity/compare";
 import { decodePng } from "../../ui/swift/scripts/parity/png";
 import { pairPictures } from "./pictures/pairs";
 import { percent, type PictureResult, reportPage, summaryTable } from "./pictures/report";
-import { readScenes } from "./pictures/scenes";
+import { readScenes } from "./pictures/readScenes";
 import { drawWebPictures } from "./pictures/webPictures";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));

@@ -9,7 +9,7 @@ final class NCommandPaletteWatch: NLayer {
     var typing = false
     /// Whether the palette used the key.
     var onKey: ((NSEvent) -> Bool)?
-    /// Whether the caller used a key of a field of its own, such as the Replace field: the palette's keys are not there.
+    /// Whether the caller used a key of a field of its own, such as the Replace field, where the palette has none.
     var onOtherKey: ((NSEvent) -> Bool)?
     /// Gives the palette's field the keyboard.
     var takeKeyboard: (() -> Void)?

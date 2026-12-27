@@ -32,14 +32,14 @@ extension WindowPopups {
         if case .searchEverywhere(let popup)? = current, popup.isBusy { "the search: \(popup.status)" } else { nil }
     }
 
-    /// The names of the files and symbols it shows, to find a scene's `waitFor`.
+    /// The names of the files it shows and the places of the symbols, to find a scene's `waitFor`.
     public var shownWords: [String] {
         switch current {
         case .quickOpen(let popup)?:
             return popup.list.entries.compactMap { entry in
                 switch entry.row {
                 case .file(let file): file.name.text
-                case .symbol(let symbol): symbol.name.text
+                case .symbol(let symbol): symbol.location
                 case .outline(let symbol): symbol.name.text
                 case .command, .line, .help: nil
                 }
@@ -48,7 +48,7 @@ extension WindowPopups {
             return popup.rows.compactMap { row in
                 switch row {
                 case .file(let file, _): file.name.text
-                case .symbol(let symbol, _): symbol.name.text
+                case .symbol(let symbol, _): symbol.location
                 case .textFile(let file): file.name
                 case .header, .more, .textLine: nil
                 }

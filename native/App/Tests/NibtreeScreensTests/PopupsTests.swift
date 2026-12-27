@@ -37,7 +37,8 @@ struct PopupsTests {
         defer { window.close() }
         let popups: [(CommandId, String)] = [
             (.editGoToFile, "quickOpen"), (.viewCommandPalette, "quickOpen"), (.editSearchEverywhere, "fileSearch"),
-            (.searchFiles, "fileSearch"), (.editRecentFiles, "recentFiles"),
+            (.searchFiles, "fileSearch"), (.editRecentFiles, "recentFiles"), (.editGoToClass, "fileSearch"),
+            (.editGoToSymbol, "fileSearch"), (.editFindInFiles, "fileSearch"), (.editReplaceInFiles, "fileSearch"),
         ]
         for (command, kind) in popups {
             window.commands.run(command)
@@ -61,5 +62,40 @@ struct PopupsTests {
         window.isShortcutsOpen = true
         window.commands.run(.editGoToFile)
         #expect(window.popups.current == nil)
+    }
+
+    @Test("Replace in Files shows its field")
+    func replace() async throws {
+        let window = try await openWindow()
+        defer { window.close() }
+        window.commands.run(.editReplaceInFiles)
+        guard case .searchEverywhere(let popup)? = window.popups.current else {
+            Issue.record("Search Everywhere is not open")
+            return
+        }
+        #expect(popup.tab == .text && popup.isReplaceOpen && !popup.canReplace)
+        popup.toggleReplace()
+        #expect(!popup.isReplaceOpen)
+    }
+
+    @Test("Replace in Files of one window knows what is not saved in the others")
+    func unsaved() async throws {
+        let windows = #"[{"label":"main","open":{"folderPaths":[],"workspaceFile":null},"position":null,"size":null},"#
+            + #"{"label":"other","open":{"folderPaths":[],"workspaceFile":null},"position":null,"size":null}]"#
+        let client = CoreClient(
+            transport: AnsweringCore([
+                "native_window_restore": windows, "open_workspace": #"{"root":"/x","name":"x","repos":[]}"#,
+            ]))
+        try client.start()
+        let controller = WindowController(client: client, shareLook: { _ in })
+        defer { controller.windows.forEach { $0.close() } }
+        await controller.start(launchPath: nil)
+        let first = try #require(controller.window(labeled: "main"))
+        let other = try #require(controller.window(labeled: "other"))
+        #expect(first.popups.replace.unsavedPaths() == [])
+        await other.store.open(folderPath: "/x")
+        other.tabs.openFile("/x/a.ts", pin: true)
+        other.tabs.setDirty("/x/a.ts", true)
+        #expect(first.popups.replace.unsavedPaths() == ["/x/a.ts"])
     }
 }

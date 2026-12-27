@@ -60,11 +60,13 @@ struct SearchPopup: View {
     @ViewBuilder
     private var replaceRow: some View {
         if model.tab == .text, model.isReplaceOpen {
-            NInput(
-                value: Binding { model.replacement } set: { model.replacement = $0 }, width: .fill,
-                placeholder: "Replace with", label: "Replace with"
-            )
-            .control(replaceField)
+            NStack(grow: true) {
+                NInput(
+                    value: Binding { model.replacement } set: { model.replacement = $0 }, width: .fill,
+                    placeholder: "Replace with", label: "Replace with"
+                )
+                .control(replaceField)
+            }
             NButton(
                 model.isReplacing ? "Stop" : "Replace All", variant: model.isReplacing ? .default : .danger,
                 size: .small, disabled: !model.isReplacing && !model.canReplace
@@ -120,8 +122,8 @@ struct SearchPopup: View {
         popups.open(pick.path, at: pick.place, isPreview: isPreview)
     }
 
-    /// Tab, the keys of the tabs and those of the toggles, also in the Replace field. The list has the arrows and Return
-    /// of the search field.
+    /// Tab, the keys of the tabs and those of the toggles, also in the Replace field. The list has the arrows and
+    /// Return of the search field.
     private func press(_ event: NSEvent) -> Bool {
         let held = event.modifierFlags.intersection([.command, .control, .option, .shift])
         if model.tab == .text, held.contains(.option), held.isDisjoint(with: [.command, .control]),

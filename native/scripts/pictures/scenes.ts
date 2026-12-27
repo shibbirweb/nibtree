@@ -1,7 +1,5 @@
 // The screens that are drawn with both apps: native/scenes/<name>.json. The native app reads the same files in
 // native/Kit/Sources/NibtreeKit/Rules/PictureScene.swift: a word added here is added there too.
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { Fields, object } from "./fields";
 
 export const THEMES = ["light", "dark"] as const;
@@ -293,15 +291,4 @@ export function parseScene(name: string, value: unknown): Scene {
     waitFor,
     missing: missing.map((words) => (typeof words === "string" ? words : fields.fail("has a missing that is no text"))),
   };
-}
-
-export function readScenes(folder: string): Scene[] {
-  const names = readdirSync(folder)
-    .filter((file) => file.endsWith(".json"))
-    .map((file) => file.slice(0, -".json".length))
-    .sort();
-  if (names.length === 0) {
-    throw new Error(`No scenes in ${folder}`);
-  }
-  return names.map((name) => parseScene(name, JSON.parse(readFileSync(join(folder, `${name}.json`), "utf8"))));
 }

@@ -187,6 +187,27 @@ extension Windowed {
             #expect(!watch.passes(down))
         }
 
+        @Test("in a field of the caller only the caller hears the keys")
+        func otherField() throws {
+            let window = NSWindow(
+                contentRect: CGRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled], backing: .buffered,
+                defer: false)
+            window.isReleasedWhenClosed = false
+            let field = NSTextField(string: "amber")
+            window.contentView?.addSubview(field)
+            let watch = NCommandPaletteWatch()
+            watch.start(in: window)
+            defer { watch.stop() }
+            watch.onKey = { _ in true }
+            watch.onOtherKey = { NCrumbKey($0) == .escape }
+            try #require(window.makeFirstResponder(field))
+            #expect(watch.editor != nil)
+            #expect(watch.passes(try key(125, in: window)))
+            #expect(!watch.passes(try key(53, in: window)))
+            watch.typing = true
+            #expect(!watch.passes(try key(125, in: window)))
+        }
+
         @Test("while the field is on its way keys wait, and Escape closes")
         func waits() throws {
             let window = NSWindow(
