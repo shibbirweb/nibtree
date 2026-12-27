@@ -1,6 +1,6 @@
-# Part 21 results: several carets, the Code menu and Go to Line
+# Part 21 results: several carets, the Code menu, Go to Line and typing aids
 
-The part stopped at its clean stop, after carets (1) and commands (2). Typing aids (3) and completion (4) are left.
+Two sessions did carets (1), commands (2) and typing aids (3). Completion (4) did not fit and is not begun.
 
 ## Check list
 
@@ -29,11 +29,11 @@ Several carets:
 - [x] Work at many carets grows with the text and not with its square: `CodeSpeedTests`, Linux. With a caret in every
   second line, 5000 and 20,000 lines: a letter 0.0002 and 0.0008 s, comments 0.0007 and 0.0029 s, copying lines 0.0011
   and 0.0047 s, sorting 0.0029 and 0.0144 s. This is the pure work, without drawing.
-- [ ] The growth of Cmd+D: not measured.
+- [x] The growth of Cmd+D: 0.00005 s for 5000 lines and 0.0002 s for 20,000, `CodeSpeedTests`, Linux.
 - [ ] Words of an input method and dead keys at several carets: not checked by hand, as `test_key` has no input method.
-  Test `composing`: macOS.
+  Test `composing`: macOS. It failed in run 52056625459, see "Repaired"; its new run is not there yet.
 - [ ] The cross of the pointer while Option is held: not checked, a screenshot has no pointer.
-- [ ] Page Up and Page Down with several carets: only the main one stays. The current app moves all.
+- [x] Page Up and Page Down move all carets by the rows in view, also with Shift: app. Test `pages`: macOS.
 
 The Code menu:
 
@@ -53,7 +53,25 @@ The Code menu:
 For every screen: long text, two panes, light and dark, non-ASCII: app. A small window, word wrap with several carets
 (its command comes in part 22) and a change on disk meanwhile: not checked.
 
-Not begun: closing brackets and quotes, bracket matching, indent on input, drag of selected text, completion.
+Typing aids (second session):
+
+- [x] A bracket gets its other side only before space, a closer or the end; typing over it; Backspace between both; a
+  selection in brackets and quotes, at three carets: app and Linux.
+- [x] Quotes: not behind a word (`it's`), not in a string; `"""` in Python, letters before a string: Linux.
+- [x] `}` goes under the line of its opening bracket, `else:` under its `if`, `</div>` under its `<div>`: app
+  (TypeScript, Go with tabs, Python, HTML). `case`, `default:`, `end`, `endif`, XML and tags in `.tsx`: Linux.
+- [x] The bracket beside the caret and its other side are marked, green, and red without another side: app.
+- [x] Two panes of one text type brackets in turns; each keeps its caret; undo and redo give the exact text: app.
+- [x] 12 rounds of 30 random edits with brackets, quotes and `else`, six in a `.txt` and six in a `.ts` file, each
+  undone and done again to the same text: app.
+- [x] A `}` at the end of 13,000 lines: 0.17 s with the tool's own 0.1 s, and Undo gives the same text: app. The work
+  alone is 0.0005 s for 5000 lines and 0.0019 s for 20,000: Linux.
+- [ ] Turning the settings for closing and matching brackets off while an editor is open: not checked in the app, as it
+  has no settings screen yet. Test `off`: macOS.
+- [ ] Drag of selected text: not checked. A drag would take hold of the owner's real pointer. By the code all that
+  macOS changes in one drop is one step (test `together`: macOS).
+
+Not begun: completion.
 
 ## What I saw in the pictures (D21)
 
@@ -66,12 +84,29 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 - The scenes show their text from line 1, colored, as before.
 - A caret at the start of a line was cut in half: macOS leaves a clip behind. Fixed, and looked at again.
 
+- Second session, dark and light: the two marked brackets, first drawn too wide to the left, then as wide as a letter.
+  Three wrapped words, selected, with their quotes outside. Two panes with a stray `)` in red in the one with the
+  keyboard only.
+
+## Repaired
+
+- Undo of composed words at several carets left the first letter ("ak"), found by the macOS test `composing`. A
+  composed step did not join the one before it when there were several carets.
+- With one caret too, a word committed long after the last key could become a step of its own: whether something is
+  composed was asked when macOS may have ended it already. It is noted before now.
+- Composing that is given up leaves the steps as they were, those to do again too. Composing is a step of its own, also
+  right after a typed letter; CodeMirror joins it to that one. All four are in `CodeHistoryTests`, Linux.
+- A plain click in the other pane moved its caret but not the keyboard in a window that is not in front.
+
 ## Done
 
 - `NCodeCarets`, `NCodeChanges`, `NCodeEdits` (now for all carets), `NCodeWords`, `NCodeColumns` and `NCodeHistory`.
   They are in `NibtreeCode` and not in `Logic/` of `NibtreeUI`, as the part said: there Linux tests them.
 - `NCodeEditorCarets`, `NCodeEditorCaretPaint`, `NCodeEditorMouse`, `NCodeEditorClipboard`: the text view. All carets
   are drawn in `NCodeEditorCaretPaint`, the main one too, for part 22.
+- `NCodeSource` (the text piece by piece, with its inks), `NCodeClosing`, `NCodeOutdent`, `NCodeTags`, `NCodeBrackets`
+  and `NCodeTyped`, all pure. `NCodeEditorTyping` and `NCodeEditorMoves`: the text view. `NCodeAids` on `NCodePane` says
+  what is on; `FileView` sets it from the settings.
 - `NCodePane.run`, `onkey`, `carets`, `caretLines`, `selectsColumns`, `pasteboard`.
 - Kit: `LineTarget`, `FilesInEditor.run` and `goToLine`, `KeyboardOwner.codeEditor`, `EditorSelection`. The tool
   `get_editor_selection` gives all carets, as in the current app.
@@ -88,7 +123,16 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 - `NavigationTests` are not here: `navigation.ts` jumps between change marks, which part 33 brings.
 - The status bar with several carets shows the main one, as `editorStatusOf` does.
 
+- Typing aids look at the inks, as there is no syntax tree. A letter that cannot matter costs a look at its line.
+- The two colors of the marked brackets are constants from CodeMirror's base theme, as on the web, not tokens.
+- `test_type` puts its whole text in at once, so typing aids need one call for each letter.
+
 ## Not the same as the current app
+
+- Names of HTML and XML tags beside the caret are not matched. The current app marks both names.
+- `{` on a line of its own in Rust stays; the current app moves it a step deeper.
+- A line whose right place cannot be told from brackets, first words or tags stays as it is. The current app moves it.
+- A bracket whose other side is more than 10,000 units away has no mark. In most languages the current app finds it.
 
 - Move Line at the end of the text: CodeMirror drops the carets of the lines that cannot move. Here they stay.
 - Toggle Case with two carets in one word changes it once; CodeMirror puts it in twice.
@@ -98,15 +142,20 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 
 ## Left
 
-- Section 3, typing aids: each follows its setting.
-- Section 4, completion. Escape must close its list before it takes carets away (`NCodeEditorText.doCommand`).
-- G16 stays open for bracket matching and syntax selection.
+- Section 4, completion, all of it: the words near the caret, the lists of the languages' own words and their Bun
+  script, the order of the list, the list as a component, and its keys. Escape must close it before it takes carets away
+  (`NCodeEditorText.doCommand`). An accepted word goes through `NCodeSource.typed`'s way of indenting too, as on the
+  web.
+- `WordCompletionTests` are missing with it.
+- G16 stays open for syntax selection and the names of tags.
 
 ## By hand
 
 - With the app in front: Cmd+/, Option+Up, Cmd+D and Cmd+L each do their work once.
 - Two carets, then Option+E and E: "é" at both.
 - Hold Option over the text: the pointer is a cross.
+- Select a word and drag it to another line, then Cmd+Z once: it is back. Also from one pane to the other.
+- Write a word with an input method, wait a second before you choose it, then Cmd+Z once.
 - Edit a real file for a few minutes with the usual keys.
 
 ## CI runs
@@ -118,6 +167,9 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 | 52055732373 | first of the PR | H | did not build: its tests are built for release, so without `@testable` |
 | 52056120921 | `793b3205` | F, W | passed |
 | 52056120946 | `793b3205` | K, H | passed, 686 tests of the kit and 44 of `NibtreeCode` |
+| 52056625459 | `ec5aff53` | K, H, A | passed |
+| 52056625459 | `ec5aff53` | L | 831 of 832 tests, `composing` failed; no match ran because of it |
+| 52058926895 | `a82d8451` | K, H | passed, 59 tests of `NibtreeCode` |
 
-The run of the last push is on the pull request (#298). Nothing of macOS was there when this was written: the tests
-`CodeCaretsViewTests` and those of `native/App`, and the match of `CodeEditor`, are not checked yet.
+The run of the last push is on the pull request (#298). Not checked yet, as only macOS can: `composing` and `pages`
+in `CodeCaretsViewTests`, all of `CodeTypingViewTests`, and the match of `CodeEditor`.

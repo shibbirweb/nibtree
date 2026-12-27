@@ -100,16 +100,10 @@ extension NCodeEditorText {
 
     /// The room of one letter, as high as the web's background of it.
     private func letterBox(at place: Int) -> CGRect {
-        guard let layoutManager, let textContainer else {
-            return .zero
-        }
-        layOut(through: line(at: place))
-        let glyph = layoutManager.glyphIndexForCharacter(at: place)
-        let box = layoutManager.boundingRect(forGlyphRange: NSRange(location: glyph, length: 1), in: textContainer)
-        let row = row(at: place)
-        let height = NCodeEditorLook.letterHeight
+        // From caret to caret: the box macOS gives for one glyph may begin far before it.
+        let (start, end, height) = (caretBox(at: place), caretBox(at: place + 1), NCodeEditorLook.letterHeight)
         return CGRect(
-            x: box.minX + textContainerOrigin.x, y: row.midY - height / 2, width: box.width, height: height
+            x: start.minX, y: start.midY - height / 2, width: max(0, end.minX - start.minX), height: height
         ).onPixels(window?.backingScaleFactor ?? 2)
     }
 

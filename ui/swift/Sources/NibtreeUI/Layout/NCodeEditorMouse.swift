@@ -13,15 +13,16 @@ extension NCodeEditorText {
     override func mouseDown(with event: NSEvent) {
         let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
         let adds = flags == [.option, .shift]
+        // macOS does it only in the window in front.
+        if window?.firstResponder !== self {
+            window?.makeFirstResponder(self)
+        }
         guard adds || flags == .option else {
             if !others.isEmpty, !flags.contains(.shift) {
                 select(NCodeCarets(carets.main))
             }
             super.mouseDown(with: event)
             return
-        }
-        if window?.firstResponder !== self {
-            window?.makeFirstResponder(self)
         }
         if hasMarkedText() {
             inputContext?.discardMarkedText()

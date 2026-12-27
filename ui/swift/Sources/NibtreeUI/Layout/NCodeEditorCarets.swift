@@ -24,7 +24,7 @@ extension NCodeEditorText {
         onselect?()
     }
 
-    private func place(_ caret: NCodeCaret) {
+    func place(_ caret: NCodeCaret) {
         isPlacing = true
         setSelectedRange(NSRange(location: caret.range.lowerBound, length: caret.range.count))
         isPlacing = false
@@ -140,6 +140,10 @@ extension NCodeEditorText {
         if name == "deleteBackward:", deletePair() {
             return
         }
+        if let page = Self.pages[name], !hasMarkedText() {
+            movePage(isDown: page.isDown, extends: page.extends)
+            return
+        }
         if others.isEmpty {
             super.doCommand(by: selector)
         } else if name.hasPrefix("delete") {
@@ -223,53 +227,5 @@ extension NCodeEditorText {
             return change ?? NCodeChange(at: caret.head, "")
         }
         return NCodeChange(step, "")
-    }
-
-    // MARK: Moving
-
-    /// Each goes where macOS would take it. With Shift only the head moves, from where it is.
-    private func moveAll(_ name: String, _ move: () -> Void) {
-        let extends = name.hasSuffix("AndModifySelection:")
-        let all = carets
-        let isVertical = ["moveUp", "moveDown"].contains(name.prefix { $0 != ":" && $0 != "A" })
-        let columns = columns?.carets == all ? columns?.places ?? [] : []
-        var places: [CGFloat] = []
-        let next = all.all.enumerated().map { index, caret in
-            if isVertical {
-                let isDown = name.hasPrefix("moveDown")
-                if !caret.isEmpty, !extends {
-                    places.append(caretBox(at: isDown ? caret.range.upperBound : caret.range.lowerBound).minX)
-                    return NCodeCaret(isDown ? caret.range.upperBound : caret.range.lowerBound)
-                }
-                places.append(columns.indices.contains(index) ? columns[index] : caretBox(at: caret.head).minX)
-                let head = place(from: caret.head, isDown: isDown, column: places[index])
-                return NCodeCaret(anchor: extends ? caret.anchor : head, head: head)
-            }
-            place(extends ? NCodeCaret(caret.head) : caret)
-            isPlacing = true
-            move()
-            isPlacing = false
-            let now = selection
-            let head = now.lowerBound == caret.head && extends ? now.upperBound : now.lowerBound
-            return NCodeCaret(anchor: extends ? caret.anchor : head, head: head)
-        }
-        let moved = NCodeCarets(next, main: all.mainIndex)
-        select(moved)
-        self.columns = isVertical && moved.all.count == places.count ? (carets, places) : nil
-        showCaret()
-    }
-
-    /// The place a row above or below, in the same column.
-    private func place(from place: Int, isDown: Bool, column: CGFloat) -> Int {
-        let box = caretBox(at: place)
-        let y = box.midY + (isDown ? 1 : -1) * NCodeEditorLook.line.height
-        if y < textContainerOrigin.y {
-            return 0
-        }
-        layOut(downTo: y)
-        if y > lineBox(lineCount - 1).maxY {
-            return storage.length
-        }
-        return characterIndexForInsertion(at: CGPoint(x: column, y: y))
     }
 }
