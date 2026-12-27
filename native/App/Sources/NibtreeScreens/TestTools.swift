@@ -35,7 +35,7 @@ enum TestTools {
         },
         McpTool(
             "test_click", "Click", in: "App", .writes,
-            "Clicks at a point of the window, in points from its top left, or drags from it. For tests of the app only.",
+            "Clicks at a point of the window, in points from its top left, or drags from it. For tests only.",
             McpSchema.object(
                 [
                     "x": McpSchema.whole("From the left.", least: 0),

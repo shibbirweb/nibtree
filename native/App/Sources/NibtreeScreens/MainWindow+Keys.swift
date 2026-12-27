@@ -30,7 +30,8 @@ extension MainWindow {
             commands.run(command)
             return true
         }
-        if route == .system, let more = Self.moreKeys.first(where: { press.matches($0.keys) }), isEnabled(more.command) {
+        if route == .system, let more = Self.moreKeys.first(where: { press.matches($0.keys) }),
+            isEnabled(more.command) {
             commands.run(more.command)
             return true
         }

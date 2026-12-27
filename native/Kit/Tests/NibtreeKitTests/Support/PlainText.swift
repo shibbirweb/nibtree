@@ -69,6 +69,10 @@ final class PlainText: EditorText {
 
     func indent(as style: IndentStyle) {}
 
+    func keyboardGoesAway() {
+        keyboard.holder = nil
+    }
+
     func makePane(at position: TabPosition?, in editor: OpenEditor) -> any EditorPane {
         let pane = PlainPane(of: self, at: position, in: editor)
         panes.append(pane)

@@ -2,7 +2,7 @@
 extension FilesInEditor {
     /// The editor of the tab that shows.
     private var shownEditor: OpenEditor? {
-        tabs.shown.flatMap { file(at: $0)?.editor ?? untitled(at: $0)?.editor }
+        editor(of: tabs.shown)
     }
 
     /// The view with the keyboard.

@@ -103,8 +103,8 @@ package struct NCodeCarets: Hashable, Sendable {
             main: mainIndex)
     }
 
-    /// Where they are after changes. A caret where something was put in stays before it, or with `after` goes behind it;
-    /// a selection never takes in what was put at its ends.
+    /// Where they are after changes. A caret where something was put in stays before it, or with `after` goes behind
+    /// it; a selection never takes in what was put at its ends.
     package func moved(by changes: NCodeChanges, after: Bool = false) -> NCodeCarets {
         NCodeCarets(
             all.map { caret in

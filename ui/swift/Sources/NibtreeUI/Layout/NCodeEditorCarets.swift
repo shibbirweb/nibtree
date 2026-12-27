@@ -127,12 +127,14 @@ extension NCodeEditorText {
 
     /// In the space before a line Backspace takes a whole step of it, as on the web.
     override func deleteBackward(_ sender: Any?) {
-        guard isEditable, asked == nil, selection.isEmpty, !hasMarkedText(), let step = step(before: head), step.count > 1
+        guard isEditable, asked == nil, selection.isEmpty, !hasMarkedText(), let step = step(before: head),
+            step.count > 1
         else {
             super.deleteBackward(sender)
             return
         }
-        make(NCodeEdit(NCodeChanges([NCodeChange(step, "")]), NCodeCarets(NCodeCaret(step.lowerBound))), joining: .soon)
+        let caret = NCodeCarets(NCodeCaret(step.lowerBound))
+        make(NCodeEdit(NCodeChanges([NCodeChange(step, "")]), caret), joining: .soon)
     }
 
     /// The step of indentation before a caret; nil when something else than space is before it.
