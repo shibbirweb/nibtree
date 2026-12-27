@@ -115,8 +115,8 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 
 - With scroll bars that take room (macOS "always", or a plain mouse) the editor's text could end as high as its room,
   and did not scroll: a bar came while the text was sized. A completion list then closed as soon as it opened, which
-  the test `arrows` found on CI. Seen with a small program that has the editor's sizes, not in the app, as this laptop has
-  the other bars. The editor now always has overlay bars, as `NTextArea` has. The diff and the merge panes are G41.
+  the test `arrows` found on CI. Seen with a small program that has the editor's sizes, not in the app, as this laptop
+  has the other bars. The editor now always has overlay bars, as `NTextArea` has. The diff and the merge panes are G41.
 - Page Up and Down of an editor without a window stopped the program: `visibleRect` is far larger than an `Int` there. A
   page is now the height of the scroll view. The advisor asked for a repair of the test only, but the code before gave a
   wrong page outside a scroll view; in the app both are the same.
