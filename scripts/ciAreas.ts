@@ -3,11 +3,7 @@
  * missing here is a job that does not run. `except` takes files out again.
  */
 const PAGE = [/^src\//, /^static\//, /^ui\/web\/(src\/lib\/|package\.json$)/, /^ui\/design-tokens\//];
-const APP = [
-  ...PAGE,
-  /^src-tauri\//,
-  /^(package\.json|bun\.lock|vite\.config\.js|svelte\.config\.js|tsconfig\.json)$/,
-];
+const APP = [...PAGE, /^src-tauri\//, /^(package\.json|bun\.lock|vite\.config\.js|svelte\.config\.js|tsconfig\.json)$/];
 const TESTS_AND_DOCS = [/\.test\.ts$/, /^ui\/web\/src\/lib\/docs\//];
 /** The native app's bridge is in no build of the current app. */
 const NOT_IN_APP = [/^src-tauri\/native\//, ...TESTS_AND_DOCS];
@@ -107,15 +103,13 @@ const DECIDERS = [/^scripts\/ciAreas\.ts$/, /^scripts\/ci-areas\.ts$/];
  * release, and `workflowPath` is the workflow that asks: both a change of that and of what decides here need all jobs.
  */
 export function touchedAreas(changedFiles: string[] | null, workflowPath: string): Record<AreaName, boolean> {
-  const needsAll =
-    changedFiles === null ||
-    changedFiles.some((filePath) => filePath === workflowPath || DECIDERS.some((decider) => decider.test(filePath)));
+  const files = changedFiles ?? [];
+  const isDecider = (filePath: string): boolean =>
+    filePath === workflowPath || DECIDERS.some((decider) => decider.test(filePath));
+  const needsAll = changedFiles === null || files.some(isDecider);
   const isTouched = ({ reads, except = [] }: Area): boolean =>
-    needsAll ||
-    changedFiles.some(
-      (filePath) => reads.some((read) => read.test(filePath)) && !except.some((left) => left.test(filePath)),
-    );
-  return Object.fromEntries(Object.entries(AREAS).map(([name, area]) => [name, isTouched(area)])) as Record<
+    files.some((filePath) => reads.some((read) => read.test(filePath)) && !except.some((left) => left.test(filePath)));
+  return Object.fromEntries(Object.entries(AREAS).map(([name, area]) => [name, needsAll || isTouched(area)])) as Record<
     AreaName,
     boolean
   >;
