@@ -159,6 +159,8 @@ tool takes 40 ms alone.
 | the same | the menu | S | `search-files-messy`, dark, did not show "file-0002.txt" in 20 seconds; the light one did |
 | 52121530016, 52121530091 | 8ef8485e | F, W, K, S | passed |
 | 52123036705 | 8ef8485e | L | 1 of 989 tests failed, `InputWindowTests`: a field still had the keyboard a fixed moment after it was taken. This part does not change `NInput`, and nothing of it gives the keyboard back there, so it looks like timing: the test waits for it now. The story and the match did not run |
+| of the pull request | 644ec636 | K, S | passed, 776 tests |
+| of the pull request | 644ec636 | F, W, L | F and W: a line of 122 columns. L: the new test of the order of keys took them out of the app's own queue, which ended the test program; it has a queue of its own now |
 
 Why that one picture was not drawn is not known. The scene waits for "file.txt" now.
 

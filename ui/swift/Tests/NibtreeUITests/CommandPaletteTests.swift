@@ -208,18 +208,6 @@ extension Windowed {
             #expect(keys == [53])
         }
 
-        /// The next key of the test's window in the app's queue.
-        private func nextKey(of window: NSWindow) -> UInt16? {
-            while let event = NSApplication.shared.nextEvent(
-                matching: .keyDown, until: .distantPast, inMode: .default, dequeue: true)
-            {
-                if event.windowNumber == window.windowNumber {
-                    return event.keyCode
-                }
-            }
-            return nil
-        }
-
         @Test("the keys that waited come before one that is in the queue already, and only their own wait ends")
         func order() throws {
             let window = NSWindow(
@@ -237,10 +225,10 @@ extension Windowed {
             // The time of the first opening is up.
             watch.endWaiting(first)
             #expect(!watch.passes(keys.1))
-            NSApplication.shared.postEvent(try key(2, in: window), atStart: false)
+            var queue: [UInt16] = [2]
+            watch.post = { key, atStart in queue.insert(key.keyCode, at: atStart ? 0 : queue.count) }
             watch.endWaiting(watch.waits)
-            let order = [nextKey(of: window), nextKey(of: window), nextKey(of: window), nextKey(of: window)]
-            #expect(order == [0, 1, 2, nil])
+            #expect(queue == [0, 1, 2])
         }
     }
 }

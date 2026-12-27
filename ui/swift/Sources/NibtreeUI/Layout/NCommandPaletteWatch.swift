@@ -26,6 +26,8 @@ final class NCommandPaletteWatch: NLayer {
     private var waiting: (selects: Bool, keys: [NSEvent])?
     /// Counts the waits, as a palette may open again while the time of the last one still runs.
     private(set) var waits = 0
+    /// Puts a key into the app's queue; a test has one of its own.
+    var post: (_ key: NSEvent, _ atStart: Bool) -> Void = { NSApplication.shared.postEvent($0, atStart: $1) }
 
     /// Without a window (a picture being drawn) there is nothing to watch.
     /// `selects` is whether the text in the field is, once that has the keyboard; nil waits for no field.
@@ -63,7 +65,9 @@ final class NCommandPaletteWatch: NLayer {
         waiting = (selects, [])
         waits += 1
         // Without the keyboard, whatever the reason, the keys go on.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self, waits = self.waits] in self?.endWaiting(waits) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self, waits = self.waits] in
+            self?.endWaiting(waits)
+        }
     }
 
     /// The field has the keyboard. AppKit selects a field's whole text then; the caret goes to the end instead, so that
@@ -89,7 +93,7 @@ final class NCommandPaletteWatch: NLayer {
             return
         }
         waiting = nil
-        keys.reversed().forEach { NSApplication.shared.postEvent($0, atStart: true) }
+        keys.reversed().forEach { post($0, true) }
     }
 
     /// Closes the palette for whoever left it. The keyboard goes back once it is out of the window.
