@@ -41,14 +41,20 @@ extension RealCoreTests {
         try disk.createSymbolicLink(atPath: "\(root)/out", withDestinationPath: outside)
         try disk.createSymbolicLink(atPath: "\(root)/way", withDestinationPath: root)
 
-        let label = "mcp tools"
+        // The core only asks windows that it has in its book.
+        try RealCore.removeSettings()
+        let screens = [WindowBounds(x: 0, y: 0, width: 1440, height: 900)]
+        let label = try #require(try await client.restoreWindows(screens: screens, launchFolder: false).first).label
         let store = WorkspaceStore(client: client, windowLabel: label, scanDelay: .milliseconds(200))
         let settings = SettingsStore(client: client, windowLabel: label)
         let tabs = TabsStore(workspace: store, settings: settings)
         let texts = FilesInEditor(tabs: tabs, makeText: PlainText.make)
         let files = FilesStore(workspace: store)
         tabs.serve(files)
+        await settings.load()
         await store.open(folderPath: root)
+        try await client.windowShown(WindowContent(folderPaths: [root]), title: "tools", window: label)
+        try await client.windowFocused(label)
         let window = McpWindow(files: files, texts: texts, dialogs: WindowDialogs())
         var ran: [CommandId] = []
         window.has = { _ in true }
@@ -113,9 +119,12 @@ extension RealCoreTests {
 
         bridge.close()
         store.close()
+        await settings.close()
+        try await client.windowClosed(label)
         client.releaseWindow(label)
         await hearing.value
         try await client.mcpRegisterUiTools([])
         try await turnOff(client)
+        try RealCore.removeSettings()
     }
 }

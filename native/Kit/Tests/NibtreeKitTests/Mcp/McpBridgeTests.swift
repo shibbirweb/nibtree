@@ -52,10 +52,10 @@ struct McpBridgeTests {
             return
         }
         #expect(tabs.first?["dirty"] == .bool(true) && tabs.first?["kind"] == .string("file"))
-        #expect(repositories.map { $0["root"] } == [.string("/w"), .string("/v")])
-        #expect(state["activeRepository"]?["root"] == .string("/w"))
-        let next = try await player.call("set_active_repository", ["repoPath": .string("/v")])
-        #expect(next.structured?["activeRepository"] == .string("/v"))
+        #expect(repositories.map { $0["root"] } == [.string("/v"), .string("/w")])
+        #expect(state["activeRepository"]?["root"] == .string("/v"))
+        let next = try await player.call("set_active_repository", ["repoPath": .string("/w")])
+        #expect(next.structured?["activeRepository"] == .string("/w"))
         #expect(
             try await player.refusal("set_active_repository", ["repoPath": .string("/x")])
                 == "Not an open repository; get_app_state lists them under repositories")

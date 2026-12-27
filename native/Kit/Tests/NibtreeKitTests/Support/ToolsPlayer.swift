@@ -22,6 +22,11 @@ final class ToolsPlayer {
         files.host.dialogs = window.window.dialogs
         window.tabs.serve(files)
         tools = McpWindow(files: files, texts: window.texts, dialogs: window.window.dialogs)
+        tools.menuInputs = { [tabs = window.tabs] in
+            var inputs = MenuInputs()
+            inputs.read(tabs)
+            return inputs
+        }
         bridge = McpBridge(window: tools, tools: McpTools.all + extra)
         window.player.holdsAlso.insert("mcp_ui_respond")
     }
