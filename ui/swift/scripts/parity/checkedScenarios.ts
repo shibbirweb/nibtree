@@ -15,7 +15,9 @@ export function checkedScenarios(swiftRoot: string): { scenarios: Scenario[]; pr
   const seen = new Set<string>();
   const problems: string[] = [];
   const scenarios: Scenario[] = [];
-  for (const file of readdirSync(scenarioDir).filter((name) => name.endsWith(".json"))) {
+  // By name: Linux gives them in any order.
+  const files = readdirSync(scenarioDir).filter((name) => name.endsWith(".json"));
+  for (const file of files.sort()) {
     const content: unknown = JSON.parse(readFileSync(join(scenarioDir, file), "utf8"));
     problems.push(...scenarioProblems(file, content, known, seen));
     scenarios.push(...(content as Scenario[]));

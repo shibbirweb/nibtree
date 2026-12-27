@@ -90,15 +90,17 @@ export function triedValues(scenarios: Scenario[], component: string): Map<strin
 
 /**
  * The harness's `case "<component>":` that turns a scenario node into the Swift twin's values, or "". It ends at the
- * next label at the start of a line: an argument such as `default: true` is not one.
+ * next label at the start of a line: an argument such as `default: true` is not one. Another file may have a case of
+ * the same name, so all of them count, whatever order the files come in.
  */
 function harnessCase(component: string, harness: string): string {
-  const caseStart = harness.indexOf(`case "${component}":`);
-  if (caseStart < 0) {
-    return "";
-  }
-  const nextCase = harness.slice(caseStart + 1).search(/^\s*(?:case "|default:)/m);
-  return harness.slice(caseStart, nextCase < 0 ? undefined : caseStart + 1 + nextCase);
+  const parts = harness.split(`case "${component}":`).slice(1);
+  return parts
+    .map((part) => {
+      const nextCase = part.search(/^\s*(?:case "|default:)/m);
+      return nextCase < 0 ? part : part.slice(0, nextCase);
+    })
+    .join("\n");
 }
 
 /** The scenario props the Swift harness reads for `component` (`node.string("tone")` and the like). */

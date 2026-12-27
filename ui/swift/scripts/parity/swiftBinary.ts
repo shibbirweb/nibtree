@@ -24,6 +24,7 @@ export function harnessSource(swiftRoot: string): string {
     join(parity, "ScenarioView.swift"),
     ...readdirSync(groups)
       .filter((name) => name.endsWith(".swift"))
+      .sort()
       .map((name) => join(groups, name)),
   ];
   return files.map((file) => readFileSync(file, "utf8")).join("\n");
