@@ -72,7 +72,9 @@ extension NCodeEditorText {
         // Not while macOS composes, not for a letter that takes the place of another one, as a held key does, and not
         // for a drop.
         let isPlain = replacementRange.location == NSNotFound || replacementRange == selectedRange()
-        if isEditable, !hasMarkedText(), isPlain, store.oneStep == nil, let letter = string as? String, typeWithAids(letter) {
+        if isEditable, !hasMarkedText(), isPlain, store.oneStep == nil, let letter = string as? String,
+            typeWithAids(letter)
+        {
             return
         }
         guard !others.isEmpty, isEditable else {
