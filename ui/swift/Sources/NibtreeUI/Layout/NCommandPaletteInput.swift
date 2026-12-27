@@ -28,16 +28,7 @@ struct NCommandPaletteInput: View {
         .onKeyPress(phases: [.down, .repeat]) { press in list?.core?.fieldKey?(press) ?? .ignored }
         .onAppear {
             typing = true
-            // AppKit selects a field's whole text when it takes the focus; the caret goes to the end instead, so
-            // typing goes on after a prefix such as ">".
-            DispatchQueue.main.async {
-                let editor = watch.window?.firstResponder as? NSTextView
-                if selects {
-                    editor?.selectAll(nil)
-                } else {
-                    editor?.moveToEndOfDocument(nil)
-                }
-            }
+            watch.placeCaret(selects: selects)
         }
         .onChange(of: typing) { _, now in watch.typing = now }
     }

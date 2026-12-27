@@ -13,6 +13,7 @@ import {
   newFileOnPage,
   notifyOnPage,
   openFilesOnPage,
+  openPopupOnPage,
   splitOnPage,
 } from "./webMessages";
 
@@ -179,6 +180,9 @@ export class WebSteps {
         break;
       case "find":
         await findOnPage(this.page, step);
+        break;
+      case "openPopup":
+        await openPopupOnPage(this.page, step.popup, step.text);
         break;
       case "typeText":
         await this.page.getByRole("dialog").getByRole("textbox").first().fill(step.text);

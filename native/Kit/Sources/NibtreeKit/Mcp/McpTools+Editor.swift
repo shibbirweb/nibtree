@@ -66,8 +66,8 @@ extension McpWindow {
         ])
     }
 
-    /// Shows a file in a tab that stays, and returns once its text is on the screen with the caret at a place. It throws
-    /// with what the tab says when that is not a text.
+    /// Shows a file in a tab that stays, and returns once its text is on the screen with the caret at a place. It
+    /// throws with what the tab says when that is not a text.
     @discardableResult
     func show(_ filePath: String, at place: TextPlace?) async throws -> EditorPlace {
         do {

@@ -33,7 +33,7 @@ public enum SearchTab: String, Sendable {
     }
 
     /// The tab that a command goes to while the popup is open. Elsewhere Go to File opens Quick Open.
-    init?(for command: CommandId) {
+    public init?(for command: CommandId) {
         switch command {
         case .editGoToFile, .searchFiles: self = .files
         case .editGoToClass: self = .classes

@@ -3,7 +3,7 @@
 // Files panel must be near the rows in view, and `src/` has no door for it.
 import { basename, join } from "node:path";
 import type { Page } from "playwright";
-import type { ConfirmStep, NotifyStep, OpenFilesStep, PromptStep, SplitDirection } from "./scenes";
+import type { ConfirmStep, NotifyStep, OpenFilesStep, PromptStep, ScenePopup, SplitDirection } from "./scenes";
 
 /** As `SceneNote.margin` in the native app: a picture taken a moment later still says the same minutes. */
 const MARGIN_MS = 35_000;
@@ -201,5 +201,18 @@ export async function findOnPage(
     await bar.getByRole("textbox", { name: "Replace", exact: true }).fill(step.replacement);
   }
   // Neither a ring nor a caret, as in the native app's picture.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+}
+
+/** By its keys, wherever the keyboard is. Then the field loses it: the native app's picture has no caret either. */
+export async function openPopupOnPage(page: Page, popup: ScenePopup, text: string): Promise<void> {
+  if (popup === "fileSearch") {
+    await page.keyboard.press("Shift");
+    await page.keyboard.press("Shift");
+  } else {
+    await page.keyboard.press(popup === "quickOpen" ? "ControlOrMeta+p" : "ControlOrMeta+e");
+  }
+  const field = page.getByRole("dialog").getByRole("textbox").first();
+  await field.fill(text);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 }

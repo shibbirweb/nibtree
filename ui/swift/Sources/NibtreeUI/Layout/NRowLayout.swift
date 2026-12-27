@@ -64,8 +64,11 @@ struct NRowLayout: Layout {
         let shrink = shortens.enumerated().map { index, shortens -> CGFloat in
             shortens ? (first?[index] == true ? 1000 : 1) : 0
         }
-        return NCrumbMath.widths(
-            basis: basis, least: zip(basis, shortens).map { $1 ? 0 : $0 }, shrink: shrink, available: max(0, room))
+        // It keeps a little room, unlike on the web: two files with one long name differ only in their folder.
+        let least = basis.enumerated().map { index, width in
+            !shortens[index] ? width : first?[index] == true ? min(width, max(0, room) / 5) : 0
+        }
+        return NCrumbMath.widths(basis: basis, least: least, shrink: shrink, available: max(0, room))
     }
 
     private func contentHeight(_ line: Line) -> CGFloat {

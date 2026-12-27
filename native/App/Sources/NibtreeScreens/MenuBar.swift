@@ -121,7 +121,10 @@ public final class MenuBar: NSObject, NSMenuDelegate, NSMenuItemValidation {
     // MARK: The window in front
 
     private func now() -> Moment {
-        let front = window()
+        var front = window()
+        #if DEBUG
+        front = front ?? TestTools.clicked
+        #endif
         let custom = front.map { $0.settings.preferences[Preferences.keybindings] } ?? [:]
         return Moment(
             window: front, state: MenuState(front?.menuInputs ?? MenuInputs()),

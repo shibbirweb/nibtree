@@ -76,7 +76,7 @@ private struct QuickOpenPopup: View {
 
     private func pick(_ item: NPaletteItem) {
         // Read now: the keys may be up later.
-        let toSide = NSEvent.modifierFlags.contains(.command)
+        let toSide = PopupKeys.held.contains(.command)
         guard let pick = model.pick(item.id) else {
             return
         }
@@ -100,7 +100,7 @@ private struct QuickOpenPopup: View {
             }
             return true
         }
-        return event.keyCode == KeyNumber.tab
+        return event.keyCode == PopupKeys.tab
     }
 }
 
@@ -112,8 +112,14 @@ extension CommandId {
     }
 }
 
-/// The numbers of the keys that a popup hears itself.
-enum KeyNumber {
+/// The numbers of the keys that a popup hears itself, and the ones held.
+enum PopupKeys {
+    /// With the key or click under way. By the time it is looked at, the keyboard may be another.
+    @MainActor
+    static var held: NSEvent.ModifierFlags {
+        NSApplication.shared.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
+    }
+
     static let tab: UInt16 = 48
     static let backspace: UInt16 = 51
     static let delete: UInt16 = 117

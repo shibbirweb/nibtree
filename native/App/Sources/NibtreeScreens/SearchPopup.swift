@@ -53,7 +53,7 @@ struct SearchPopup: View {
 
     /// Return or a click; with Shift or Command the file opens in the preview tab.
     private func activate(_ row: SearchPopupRow) {
-        let isPreview = !NSEvent.modifierFlags.isDisjoint(with: [.shift, .command])
+        let isPreview = !PopupKeys.held.isDisjoint(with: [.shift, .command])
         guard let pick = model.pick(row) else {
             return
         }
@@ -64,7 +64,7 @@ struct SearchPopup: View {
     /// Tab and the keys of the tabs. The list has the arrows and Return.
     private func press(_ event: NSEvent) -> Bool {
         let held = event.modifierFlags.intersection([.command, .control, .option, .shift])
-        if event.keyCode == KeyNumber.tab {
+        if event.keyCode == PopupKeys.tab {
             model.step(held.contains(.shift) ? -1 : 1)
             return true
         }

@@ -150,6 +150,10 @@ final class Pictures: NSObject, NSApplicationDelegate {
                 try await SceneWait.untilDone(within: Self.limit) {
                     window.show(find) ? nil : "no editor to find something in"
                 }
+            case .openPopup(let popup, let text):
+                try await SceneWait.untilDone(within: Self.limit) {
+                    window.popups.open(popup, typing: text) ? nil : "the popup does not open"
+                }
             case .typeText(let text):
                 try await SceneWait.untilDone(within: Self.limit) {
                     window.dialogs.active == nil ? "no question to type into" : nil

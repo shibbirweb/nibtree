@@ -59,7 +59,10 @@ public final class SearchEverywhere {
     }
 
     private var texts: SearchTexts {
-        SearchTexts(tab: tab, hasQuery: hasQuery, files: search.results, index: search.index, error: search.error)
+        let index = search.index.map { index in
+            FileSearchProgress(indexed: index.indexed, done: !search.isIndexing, truncated: index.truncated)
+        }
+        return SearchTexts(tab: tab, hasQuery: hasQuery, files: search.results, index: index, error: search.error)
     }
 
     public var status: String { texts.status }

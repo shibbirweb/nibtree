@@ -33,7 +33,9 @@ extension FilesInEditor {
         } else {
             tabs.openFile(filePath, pin: pin)
         }
-        let isShown = { @MainActor [tabs = self.tabs] in tabs.shownFile.map { WorkspacePaths.isSame($0, filePath) } ?? false }
+        let isShown = { @MainActor [tabs = self.tabs] in
+            tabs.shownFile.map { WorkspacePaths.isSame($0, filePath) } ?? false
+        }
         guard isShown() else {
             throw ShowProblem.isElsewhere
         }

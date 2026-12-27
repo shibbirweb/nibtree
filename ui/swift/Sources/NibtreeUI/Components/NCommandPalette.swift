@@ -10,8 +10,8 @@ import SwiftUI
 /// move the highlight, Return picks, Escape or a press outside closes and gives the keyboard back.
 ///
 /// With `results` the caller draws its own list in place of `items`, such as an `NList` with the same `field`: the
-/// arrows and Return go to it, also with Shift or Command. The web's `step()` and `highlighted()` are on `NCommandPaletteControl`
-/// (`control(_:)`). `onpick` runs on a click or Return: read `NSEvent.modifierFlags` there to open to the side.
+/// arrows and Return go to it, also with Shift or Command. The web's `step()` and `highlighted()` are on
+/// `NCommandPaletteControl` (`control(_:)`). `onpick` runs on a click or Return: read `NSEvent.modifierFlags` there to open to the side.
 /// `onkeydown` runs before the palette's own keys; true keeps the key from the palette and the field, like the web's
 /// `preventDefault`.
 public struct NCommandPalette<
@@ -111,7 +111,6 @@ public struct NCommandPalette<
         palette.controller = control
         return palette
     }
-
     /// The palette opens with its text selected, so that typing replaces it (the web's `field.select()`).
     public func selectingQuery() -> Self {
         var palette = self
@@ -272,7 +271,8 @@ public struct NCommandPalette<
                 .layoutValue(key: NCommandPalettePart.self, value: .start)
             if editing {
                 NCommandPaletteInput(
-                    look: look, label: label, query: query ?? $kept.ownQuery, list: field, watch: watch, selects: selects
+                    look: look, label: label, query: query ?? $kept.ownQuery, list: field, watch: watch,
+                    selects: selects
                 )
                 .layoutValue(key: NCommandPalettePart.self, value: .query)
             }

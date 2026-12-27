@@ -74,8 +74,9 @@ struct FileSearchTests {
         #expect(await eventually { search.answered == "a" })
         player.holdsAlso = ["file_search_query"]
         search.ask("b")
+        try #require(await eventually { player.held.count == 1 })
         search.ask("c")
-        #expect(await eventually { player.held.count == 2 })
+        try #require(await eventually { player.held.count == 2 })
         #expect(search.results.rows.map(\.path) == ["/w/a.ts"])
         player.answer(player.held[1])
         #expect(await eventually { search.answered == "c" })

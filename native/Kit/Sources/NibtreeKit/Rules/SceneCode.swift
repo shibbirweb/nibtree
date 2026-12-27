@@ -1,3 +1,44 @@
+/// A popup that a scene opens, as the current app's tools call it.
+public enum ScenePopup: String, Decodable, Sendable {
+    case quickOpen, fileSearch, recentFiles
+}
+
+extension WindowPopups {
+    /// Does a scene's `openPopup`: false while the window has none yet.
+    public func open(_ popup: ScenePopup, typing text: String) -> Bool {
+        if current == nil {
+            switch popup {
+            case .quickOpen: openQuickOpen()
+            case .fileSearch: openSearch()
+            case .recentFiles: openRecentFiles()
+            }
+        }
+        switch current {
+        case .quickOpen(let popup)?: popup.typed = text
+        case .searchEverywhere(let popup)?: popup.query = text
+        case .recentFiles(let popup)?: popup.query = text
+        case nil: return false
+        }
+        return true
+    }
+
+    /// The names of the files it shows, to find a scene's `waitFor`.
+    public var shownWords: [String] {
+        switch current {
+        case .quickOpen(let popup)?:
+            return popup.list.entries.compactMap { entry in
+                if case .file(let file) = entry.row { file.name.text } else { nil }
+            }
+        case .searchEverywhere(let popup)?:
+            return popup.rows.compactMap { row in
+                if case .file(let file, _) = row { file.name.text } else { nil }
+            }
+        case .recentFiles(let popup)?: return popup.rows.map(\.name.text)
+        case nil: return []
+        }
+    }
+}
+
 /// The find bar of a scene's editor.
 public struct SceneFind: Hashable, Decodable, Sendable {
     public let text: String

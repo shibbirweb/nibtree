@@ -25,7 +25,8 @@ enum TestTools {
             "Presses a key in the window. For tests of the app only; run_menu_command does what the menu's keys do.",
             McpSchema.object(
                 [
-                    "key": McpSchema.text("A character, shift, or one of: \(special.keys.sorted().joined(separator: ", "))."),
+                    "key": McpSchema.text(
+                        "A character, shift, or one of: \(special.keys.sorted().joined(separator: ", "))."),
                     "modifiers": McpSchema.text("Any of cmd, shift, alt and ctrl, with + between them."),
                 ], needs: ["key"])
         ) { window, arguments in
@@ -62,7 +63,7 @@ enum TestTools {
     ]
 
     /// The window that is tried now.
-    @MainActor fileprivate static weak var clicked: MainWindow?
+    @MainActor static private(set) weak var clicked: MainWindow?
 
     /// Does something and says what had the keyboard before and after.
     @MainActor

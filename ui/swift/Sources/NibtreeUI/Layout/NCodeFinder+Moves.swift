@@ -158,7 +158,7 @@ extension NCodeFinder {
         run(.moving) { text, limit in
             try find.replacing(selection, in: text, limit: limit)
         } then: { [weak self] result in
-            guard let self, let step = answer(result) else {
+            guard let self, let found = answer(result), let step = found else {
                 return
             }
             guard let change = step.change else {

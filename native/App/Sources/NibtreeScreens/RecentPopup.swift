@@ -82,7 +82,7 @@ struct RecentPopup: View {
     }
 
     private func pick(_ item: NPaletteItem) {
-        let toSide = NSEvent.modifierFlags.contains(.command)
+        let toSide = PopupKeys.held.contains(.command)
         control.dismiss()
         popups.openRecent(item.id, toSide: toSide)
     }
@@ -96,16 +96,16 @@ struct RecentPopup: View {
             model.remove(item.id)
             return true
         }
-        return event.keyCode == KeyNumber.tab
+        return event.keyCode == PopupKeys.tab
     }
 
     /// Delete, only when it has no letter to take in the field. A keyboard without that key has Cmd+Backspace.
     private func removesRow(_ event: NSEvent) -> Bool {
         let held = event.modifierFlags
-        if event.keyCode == KeyNumber.delete {
+        if event.keyCode == PopupKeys.delete {
             return held.isDisjoint(with: [.option, .shift]) && control.isCaretAtEnd
         }
-        return event.keyCode == KeyNumber.backspace && held.contains(.command) && model.query.isEmpty
+        return event.keyCode == PopupKeys.backspace && held.contains(.command) && model.query.isEmpty
     }
 }
 

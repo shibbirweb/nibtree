@@ -1,8 +1,8 @@
 import Observation
 
 /// What a popup asks the core for files (`src/lib/quickOpen/quickOpenSearch.svelte.ts`): the index of the window's
-/// files, which is made or taken again when the popup opens, and the files that match. Rows stay until the next ones are
-/// there, and only the answer to the last question counts. One for each window; one popup at a time uses it.
+/// files, which is made or taken again when the popup opens, and the files that match. Rows stay until the next ones
+/// are there, and only the answer to the last question counts. One for each window; one popup at a time uses it.
 @MainActor
 @Observable
 public final class FileSearch {
@@ -13,6 +13,8 @@ public final class FileSearch {
     private(set) var answered = ""
     private(set) var index: FileSearchProgress?
     private(set) var error: String?
+    /// The index was not done when it gave `results`, so there may be more.
+    private var isPartial = false
 
     private let workspace: WorkspaceStore
     /// While the index grows it is asked again after so long, also when a message is missed.
@@ -41,7 +43,7 @@ public final class FileSearch {
 
     private var roots: [String] { workspace.folders.map(\.root) }
 
-    var isIndexing: Bool { index.map { !$0.done } ?? false }
+    var isIndexing: Bool { isPartial || index.map { !$0.done } ?? false }
 
     /// A popup opens.
     func open(onChange: @escaping () -> Void) {
@@ -86,7 +88,7 @@ public final class FileSearch {
         listening?.cancel()
         (asking, listening, isAsking, hasNews, text) = (nil, nil, false, false, "")
         question += 1
-        (results, answered, index, error) = (SourceResults(), "", nil, nil)
+        (results, answered, isPartial, index, error) = (SourceResults(), "", false, nil, nil)
         guard isOpen else {
             return
         }
@@ -107,7 +109,7 @@ public final class FileSearch {
             asking?.cancel()
             isAsking = false
             question += 1
-            (results, answered) = (SourceResults(), typed)
+            (results, answered, isPartial) = (SourceResults(), typed, false)
         } else {
             send()
         }
@@ -149,6 +151,7 @@ public final class FileSearch {
         results = SourceResults(
             rows: SearchRow.rows(found.items, in: workspace.folders), matched: found.matched)
         answered = typed
+        isPartial = !found.done
         index = FileSearchProgress(indexed: found.indexed, done: found.done, truncated: found.truncated)
         error = nil
         onChange()

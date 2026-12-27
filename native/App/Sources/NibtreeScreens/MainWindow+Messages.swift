@@ -62,6 +62,6 @@ extension MainWindow {
         let welcome = store.folders.isEmpty
             ? WelcomeList.shownWords(settings.state, page: chrome.welcome.page, query: chrome.welcome.query) : []
         return welcome + entries + (isPanelShown && entries.isEmpty ? ["No notifications"] : [])
-            + messages.toasts.items.map(\.title) + menuWords + [dialogs.active?.title].compactMap { $0 }
+            + messages.toasts.items.map(\.title) + menuWords + popups.shownWords + [dialogs.active?.title].compactMap { $0 }
     }
 }

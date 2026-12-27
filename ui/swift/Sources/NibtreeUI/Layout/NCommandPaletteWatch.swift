@@ -45,7 +45,30 @@ final class NCommandPaletteWatch: NLayer {
 
     /// What types in the palette's field: the window's shared editor of text fields.
     var editor: NSTextView? {
-        typing ? window?.firstResponder as? NSTextView : nil
+        // The view that had the keyboard before may be a text too, such as a code editor.
+        (window?.firstResponder as? NSTextView).flatMap { $0.isFieldEditor ? $0 : nil }
+    }
+
+    /// AppKit selects a field's whole text when it takes the focus. Here the caret goes to the end instead, so that
+    /// typing goes on after a prefix such as ">", unless the palette `selects` its text. The field gets the keyboard
+    /// in one of the next turns.
+    func placeCaret(selects: Bool, tries: Int = 20) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, isRunning else {
+                return
+            }
+            guard typing, let editor else {
+                if tries > 0 {
+                    placeCaret(selects: selects, tries: tries - 1)
+                }
+                return
+            }
+            if selects {
+                editor.selectAll(nil)
+            } else {
+                editor.moveToEndOfDocument(nil)
+            }
+        }
     }
 
     /// Closes the palette for whoever left it. The keyboard goes back once it is out of the window.

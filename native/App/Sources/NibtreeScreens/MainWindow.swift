@@ -76,7 +76,8 @@ public final class MainWindow: NSWindow {
         isReleasedWhenClosed = false
         let screen = MainScreen(
             store: store, changes: changes, files: files, tabs: tabs, texts: texts, settings: settings,
-            chrome: chrome, dialogs: dialogs, messages: messages, popups: popups, perform: { [weak self] in self?.perform($0) },
+            chrome: chrome, dialogs: dialogs, messages: messages, popups: popups,
+            perform: { [weak self] in self?.perform($0) },
             pickRepository: { [weak self] in
                 Task { [weak self] in
                     await self?.pickRepository()

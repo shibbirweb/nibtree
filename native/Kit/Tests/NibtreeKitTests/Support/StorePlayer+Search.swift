@@ -27,17 +27,18 @@ extension StorePlayer {
         case "file_search_query":
             let query = argument("query", of: call)
             search.asked.append(query)
-            answer(call, found(for: query))
+            let arguments = try? CoreJSON.decode(JSONValue.self, from: call.arguments)
+            answer(call, found(for: query, in: arguments?["workspaceRoots"]?.texts ?? []))
         default:
             search.calls.append("close")
             core.answer(call, "null")
         }
     }
 
-    /// Every file whose name has the text.
-    private func found(for query: String) -> FileSearchResults {
+    /// Every file of these folders whose name has the text.
+    private func found(for query: String, in roots: [String]) -> FileSearchResults {
         let text = TypedPlace(query).text
-        let items = entries.sorted { $0.key < $1.key }.flatMap { root, entries in
+        let items = entries.filter { roots.contains($0.key) }.flatMap { root, entries in
             entries.filter { $0.name.contains(text) }.map { entry in
                 FileSearchItem(
                     path: "\(root)/\(entry.name)", root: root, relativePath: entry.name, indices: [0], score: 1)
