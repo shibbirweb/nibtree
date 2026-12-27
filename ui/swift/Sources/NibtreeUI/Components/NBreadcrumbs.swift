@@ -59,8 +59,8 @@ public struct NBreadcrumbs: View {
     }
 
     /// The list of the `open` crumb, an `NCrumbPopup`: `list` gets the crumb's frame for its `anchor`. It hangs from
-    /// the crumb over the view with `.nibtreePopovers()`, which every window's content has once, and stays there when the
-    /// bar gets narrower or moves. A press on another crumb does not count as one outside of it.
+    /// the crumb over the view with `.nibtreePopovers()`, which every window's content has once, and stays there when
+    /// the bar gets narrower or moves. A press on another crumb does not count as one outside of it.
     public func list(@ViewBuilder _ list: @escaping @MainActor (CGRect) -> some View) -> Self {
         var bar = self
         bar.list = { AnyView(list($0)) }
