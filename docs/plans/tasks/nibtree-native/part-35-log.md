@@ -34,6 +34,7 @@ To be written just before this part starts.
 4. Add the scenes `log` and `log-messy`.
 5. Finish as `ci.md` says: draft PR, Linux jobs, read the Swift code as the compiler would, ready, macOS jobs, results
    file, `features.md`.
+6. Add `log` to the panels of the MCP tool `show_panel`.
 
 ## Done when
 

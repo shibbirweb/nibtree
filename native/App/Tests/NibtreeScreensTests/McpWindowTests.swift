@@ -8,7 +8,7 @@ import Testing
 /// settings, whose files they share.
 extension WindowSettingsTests {
     /// Calls a tool as an agent does: its answer, as JSON.
-    private func callTool(_ name: String, _ arguments: [String: String], _ status: McpStatus) async throws -> Data {
+    private func callTool(_ name: String, _ arguments: [String: Any], _ status: McpStatus) async throws -> Data {
         var request = URLRequest(url: try #require(URL(string: status.url)))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -84,6 +84,48 @@ extension WindowSettingsTests {
         second.settings.set(Preferences.mcpTools, to: [:])
         await second.saveSettings()
         await controller.server.finish()
+    }
+
+    @Test("tools open, type, undo and click in a window behind others, and only a debug build can type")
+    func toolsOfTheWindow() async throws {
+        let client = try AppCore.client()
+        try await client.saveConfig(configName: .state, value: .object([:]))
+        try await client.saveConfig(configName: .settings, value: .object([:]))
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("wörk 日本 \(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let lines = (1...3000).map { "line \($0)" }.joined(separator: "\n")
+        try Data(lines.utf8).write(to: folder.appendingPathComponent("long.txt"))
+        let controller = WindowController(client: client, shareLook: looks.use)
+        defer { controller.windows.forEach { $0.close() } }
+        await controller.start(launchPath: folder.path)
+        let main = try #require(controller.windows.first)
+        let status = try await turnOn(main, controller.server)
+        #expect(await eventually { main.store.folders.count == 1 })
+        let root = try #require(main.store.folders.first?.root)
+
+        func call(_ name: String, _ arguments: [String: Any] = [:]) async throws -> Answer.Result {
+            try JSONDecoder().decode(Answer.self, from: await callTool(name, arguments, status)).result
+        }
+        let opened = try await call("open_file", ["filePath": "\(root)/long.txt", "line": 2500])
+        #expect(opened.isError != true, "\(opened)")
+        let editor = try #require(main.texts.editor(of: "\(root)/long.txt"))
+        #expect(editor.place.line == 2500 && editor.panes.values.contains { $0.hasKeyboard })
+        let names = MainWindow.toolList.map(\.name)
+        #if DEBUG
+        #expect(names.contains("test_type"))
+        _ = try await call("test_type", ["text": "é "])
+        #expect(main.tabs.all.first?.isDirty == true)
+        _ = try await call("run_menu_command", ["action": "edit.undo"])
+        #expect(await eventually { main.tabs.all.first?.isDirty == false })
+        #else
+        #expect(!names.contains { $0.hasPrefix("test_") })
+        #endif
+        main.isShortcutsOpen = true
+        #expect(try await call("run_menu_command", ["action": "file.newFile"]).isError == true)
+        #expect(try await call("close_dialog").isError != true && !main.isShortcutsOpen)
+        main.settings.set(Preferences.mcpEnabled, to: false)
+        #expect(await eventually { controller.server.status?.running == false })
+        await main.saveSettings()
     }
 
     @Test("a clone that a tool made opens in the window, or beside its folders")

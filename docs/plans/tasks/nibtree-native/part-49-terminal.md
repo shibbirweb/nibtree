@@ -39,6 +39,9 @@ To be written just before this part starts.
 4. Build the panel. Add the scene `terminal`.
 5. Finish as `ci.md` says: draft PR, Linux jobs, read the Swift code as the compiler would, ready, macOS jobs, results
    file, `features.md`.
+6. Add the MCP tools `list_terminals`, `new_terminal` and `send_terminal_text` (`McpTools` in `native/Kit`,
+   `src/lib/mcp/`), and take them out of `later` in `ToolDefsTests`. Add `terminal` to the panels of the MCP tool
+   `show_panel`. Add `terminals` and `bottomPanel` to the MCP tool `get_app_state`.
 
 ## Done when
 

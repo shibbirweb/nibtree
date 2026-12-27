@@ -38,6 +38,8 @@ To be written just before this part starts.
 4. Add the scenes `settings-appearance` and `settings-editor`.
 5. Finish as `ci.md` says: draft PR, Linux jobs, read the Swift code as the compiler would, ready, macOS jobs, results
    file, `features.md`.
+6. Add the MCP tool `open_settings` (`McpTools` in `native/Kit`, `src/lib/mcp/`), and take it out of `later` in
+   `ToolDefsTests`.
 
 ## Done when
 

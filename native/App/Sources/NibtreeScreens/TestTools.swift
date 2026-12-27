@@ -3,8 +3,7 @@ import AppKit
 import NibtreeKit
 
 /// Tools to try the app with, as if someone typed and clicked in one of its windows. No released app has them. What
-/// they make goes through the app's own queue to this window, never to the system: a click once landed in the browser of
-/// whoever worked.
+/// they make goes to this window alone, never to the system: a click once landed in the browser of whoever worked.
 enum TestTools {
     static let all: [McpTool] = [
         McpTool(
@@ -48,18 +47,25 @@ enum TestTools {
             let y = try arguments.neededWhole("y", in: 0...100_000)
             let clicks = try arguments.whole("clicks", in: 1...3) ?? 1
             let isRight = try arguments.word("button", of: ["left", "right"]) == "right"
-            return try await act(in: window) { try click(CGPoint(x: x, y: y), clicks, isRight: isRight, in: $0) }
+            return try await act(in: window) { try await click(CGPoint(x: x, y: y), clicks, isRight: isRight, in: $0) }
         },
     ]
 
+    /// The window that is tried now.
+    @MainActor fileprivate static weak var clicked: MainWindow?
+
     /// Does something and says what had the keyboard before and after.
     @MainActor
-    private static func act(in window: McpWindow, _ work: (MainWindow) throws -> Void) async throws -> JSONValue {
+    private static func act(
+        in window: McpWindow, _ work: @MainActor (MainWindow) async throws -> Void
+    ) async throws -> JSONValue {
         guard let host = window.host as? MainWindow else {
             throw McpToolError("The window closed")
         }
         let before = keyboard(of: host)
-        try work(host)
+        clicked = host
+        defer { clicked = nil }
+        try await work(host)
         // What was put into the queue comes in the next turns.
         try await Task.sleep(for: .milliseconds(100))
         return .object(["keyboardBefore": .string(before), "keyboardAfter": .string(keyboard(of: host))])
@@ -149,7 +155,7 @@ enum TestTools {
     // MARK: Clicks
 
     @MainActor
-    private static func click(_ point: CGPoint, _ clicks: Int, isRight: Bool, in window: MainWindow) throws {
+    private static func click(_ point: CGPoint, _ clicks: Int, isRight: Bool, in window: MainWindow) async throws {
         guard let content = window.contentView, content.bounds.contains(point) else {
             throw McpToolError("That point is not in the window")
         }
@@ -160,13 +166,29 @@ enum TestTools {
                     NSEvent.mouseEvent(
                         with: kind, location: place, modifierFlags: [],
                         timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-                        context: nil, eventNumber: 0, clickCount: count, pressure: 1)
+                        context: nil, eventNumber: 0, clickCount: count, pressure: 0)
                 }
             guard events.count == 2 else {
                 throw McpToolError("No event for a click")
             }
+            guard let hit = content.hitTest(content.superview?.convert(place, from: nil) ?? place) else {
+                throw McpToolError("Nothing takes a click there")
+            }
             events.forEach { post($0) }
+            let isCovered = window.isDialogOpen || window.chrome.contextMenu != nil || window.openMenu != nil
+            if hit is NSText || hit is NSControl, !isRight, !isCovered {
+                // It takes no first click in a window behind others, so it gets this one itself. It follows the mouse
+                // and takes the end from the queue.
+                NSApplication.shared.discardEvents(matching: .leftMouseDown, before: nil)
+                hit.mouseDown(with: events[0])
+            }
+            try await Task.sleep(for: .milliseconds(50))
         }
     }
+}
+
+extension MainWindow {
+    /// macOS gives a view no click in a window behind others, where the app stays while it is tried.
+    public override var isKeyWindow: Bool { super.isKeyWindow || TestTools.clicked === self }
 }
 #endif

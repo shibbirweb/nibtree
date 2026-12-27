@@ -36,6 +36,8 @@ To be written just before this part starts.
 4. Build the split view. Add the scenes `markdown-split` and `markdown-mermaid`.
 5. Finish as `ci.md` says: draft PR, Linux jobs, read the Swift code as the compiler would, ready, macOS jobs, results
    file, `features.md`.
+6. Add the MCP tool `set_markdown_mode` (`McpTools` in `native/Kit`, `src/lib/mcp/`), and take it out of `later` in
+   `ToolDefsTests`. Add `markdownMode` to the MCP tool `get_app_state`.
 
 ## Done when
 

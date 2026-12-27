@@ -80,7 +80,7 @@ public final class MainWindow: NSWindow {
                 }
             },
             openLink: { [weak self] in self?.open($0) }, commands: { [weak self] in self?.commands })
-        let hostingView = NSHostingView(rootView: screen)
+        let hostingView = WindowContentView(rootView: screen)
         // The window sets its own sizes; by default the hosting view would replace them with the content's.
         hostingView.sizingOptions = []
         contentView = hostingView

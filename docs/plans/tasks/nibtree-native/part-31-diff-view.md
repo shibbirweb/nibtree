@@ -38,6 +38,8 @@ To be written just before this part starts.
 4. Add the scenes `diff-side`, `diff-aligned` and `diff-inline` on the messy demo.
 5. Finish as `ci.md` says: draft PR, Linux jobs, read the Swift code as the compiler would, ready, macOS jobs, results
    file, `features.md`.
+6. Add the MCP tool `show_changes_diff` (`McpTools` in `native/Kit`, `src/lib/mcp/`), and take it out of `later` in
+   `ToolDefsTests`. Add `diffSelection` to the MCP tool `get_app_state`.
 
 ## Done when
 
