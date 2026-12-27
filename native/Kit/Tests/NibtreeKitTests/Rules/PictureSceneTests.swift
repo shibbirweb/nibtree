@@ -31,7 +31,8 @@ struct PictureSceneTests {
             {"do": "openFiles", "files": ["a.ts"]},
             {"do": "openFiles", "files": ["a.ts", "é.ts"], "pinned": ["a.ts"], "preview": "c.ts"},
             {"do": "newFile"}, {"do": "editText", "text": "é"}, {"do": "editText", "text": ["a", ""]},
-            {"do": "split", "direction": "down"}
+            {"do": "split", "direction": "down"}, {"do": "showCode"},
+            {"do": "showCode", "folds": [3], "rows": 9, "marks": [{"from": 1, "to": 2, "kind": "added"}]}
             """)
         #expect(
             scene.steps == [
@@ -44,7 +45,8 @@ struct PictureSceneTests {
                 .clickFile("apps/web"), .addFile("apps/a.ts"), .openFileMenu("apps/a.ts", x: 900, y: 300),
                 .chooseItem("Cut"), .typeText("b.ts"), .openFiles(SceneFiles(files: ["a.ts"])),
                 .openFiles(SceneFiles(files: ["a.ts", "é.ts"], pinned: ["a.ts"], preview: "c.ts")),
-                .newFile, .editText("é"), .editText("a\n"), .split(.down),
+                .newFile, .editText("é"), .editText("a\n"), .split(.down), .showCode(SceneCode()),
+                .showCode(SceneCode(folds: [3], rows: 9, marks: [SceneCode.Mark(from: 1, to: 2, kind: "added")])),
             ])
         #expect(scene.demo.folderName == "messy demo")
         #expect(scene.folder?.isEmpty == true)

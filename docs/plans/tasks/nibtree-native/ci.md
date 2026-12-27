@@ -122,6 +122,9 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
 - `{"do": "newFile"}`: File > New File, an Untitled tab.
 - `{"do": "editText", "text": "one\ntwo\n"}`, or a list of its lines: this text in the editor that shows, in place of its own, not saved. Set
   `rememberUnsaved` to false in the scene's `settings`, or later scenes get the text back.
+- `{"do": "showCode", "folds": [7], "rows": 12, "marks": [{"from": 3, "to": 5, "kind": "added"}]}`: presses the fold
+  arrows of these lines of the editor that shows, which must be in view, then scrolls until so many rows are above it.
+  All may be left out. `marks` are made up and for the native app only, on the strip beside its scroll bar.
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
 `webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a

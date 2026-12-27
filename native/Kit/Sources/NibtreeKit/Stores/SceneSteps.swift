@@ -54,6 +54,9 @@ extension FilesInEditor {
         return true
     }
 
+    /// The view of the text that shows; nil while there is none.
+    public var paneForScene: (any EditorPane)? { editor(of: tabs.shown)?.panes.values.first }
+
     /// What a picture still waits for, in words, or nil.
     public var unfinished: String? {
         for active in tabs.groups.groups.compactMap(\.active) {

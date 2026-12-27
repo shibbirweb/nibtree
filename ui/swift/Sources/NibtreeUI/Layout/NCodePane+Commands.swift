@@ -96,6 +96,19 @@ extension NCodePane {
         set { code.marks = newValue }
     }
 
+    /// Does what a click on the arrow of a line does. Lines count from 0.
+    public func fold(line: Int) {
+        let row = code.codeRows.row(ofLine: min(max(0, line), code.lineCount - 1))
+        if let arrow = code.foldArrows(ofRows: row..<row + 1, isClosedOnly: false)[row] {
+            code.press(arrow)
+        }
+    }
+
+    /// Scrolls until so many rows are above the view.
+    public func scroll(rows: Int) {
+        view.scroll(to: rows == 0 ? 0 : NCodeEditorLook.paddingY + CGFloat(rows) * code.rowLine.height)
+    }
+
     /// Lines to mark on the strip beside the scroll bar, which `marks` turns on. They stay on their text through edits
     /// until others come.
     public var lineMarks: [NCodeLineMark] {

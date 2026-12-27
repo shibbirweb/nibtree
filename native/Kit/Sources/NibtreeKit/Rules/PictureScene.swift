@@ -60,6 +60,8 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         case newFile
         /// Another text in the editor that shows, which is not saved.
         case editText(String)
+        /// Folds lines of the editor that shows and scrolls it.
+        case showCode(SceneCode)
     }
 
     public let demo: Demo
@@ -149,6 +151,8 @@ extension PictureScene.Step: Decodable {
             // A long text is given as its lines.
             let lines = try? values.decode([String].self, forKey: .text)
             self = .editText(try lines?.joined(separator: "\n") ?? values.decode(String.self, forKey: .text))
+        case "showCode":
+            self = .showCode(try SceneCode(from: decoder))
         case "typeText":
             self = .typeText(try values.decode(String.self, forKey: .text))
         default:

@@ -142,6 +142,10 @@ final class Pictures: NSObject, NSApplicationDelegate {
                 try await SceneWait.untilDone(within: Self.limit) {
                     window.texts.edit(forScene: text) ? nil : "no editor to change the text of"
                 }
+            case .showCode(let code):
+                try await SceneWait.untilDone(within: Self.limit) {
+                    window.show(code) ? nil : "no editor to scroll"
+                }
             case .typeText(let text):
                 try await SceneWait.untilDone(within: Self.limit) {
                     window.dialogs.active == nil ? "no question to type into" : nil

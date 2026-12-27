@@ -31,6 +31,6 @@
     "the commit box layout in the panel's title, and the commit box under the list (part 29)",
     "the status bar's Keep Awake and memory (parts 59, 64)",
     "the Navigation Bar over the editor (part 27), and the actions of the empty editor that are off (parts 25, 27, 35)",
-    "the arrows between changes, Blame, change marks and folding beside the text (parts 23, 32, 33, 34)"
+    "the arrows between changes, Blame and change marks beside the text (parts 32, 33, 34)"
   ]
 }
