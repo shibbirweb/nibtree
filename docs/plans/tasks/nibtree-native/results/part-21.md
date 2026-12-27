@@ -26,7 +26,10 @@ Several carets:
 - [x] Cmd+D ten times takes ten whole words "cat" and leaves "cats" alone; round at the end: app, Linux.
 - [x] Two panes of one text with two and three carets: each keeps its own while the other types; undo and redo: app.
 - [x] A caret in each of 40 lines by a drag, in a file of 20,000 lines, a letter and Undo: app.
-- [x] Work at many carets grows with the text and not with its square: `CodeSpeedTests`, Linux.
+- [x] Work at many carets grows with the text and not with its square: `CodeSpeedTests`, Linux. With a caret in every
+  second line, 5000 and 20,000 lines: a letter 0.0002 and 0.0008 s, comments 0.0007 and 0.0029 s, copying lines 0.0011
+  and 0.0047 s, sorting 0.0029 and 0.0144 s. This is the pure work, without drawing.
+- [ ] The growth of Cmd+D: not measured.
 - [ ] Words of an input method and dead keys at several carets: not checked by hand, as `test_key` has no input method.
   Test `composing`: macOS.
 - [ ] The cross of the pointer while Option is held: not checked, a screenshot has no pointer.
@@ -65,10 +68,10 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 
 ## Done
 
-- `NCodeCarets`, `NCodeChanges`, `NCodeEdits` (now for all carets), `NCodeWords`, `NCodeColumns` and `NCodeHistory`. They
-  are in `NibtreeCode` and not in `Logic/` of `NibtreeUI`, as the part said: there Linux tests them.
-- `NCodeEditorCarets`, `NCodeEditorCaretPaint`, `NCodeEditorMouse`, `NCodeEditorClipboard`: the text view. All carets are
-  drawn in `NCodeEditorCaretPaint`, the main one too, for part 22.
+- `NCodeCarets`, `NCodeChanges`, `NCodeEdits` (now for all carets), `NCodeWords`, `NCodeColumns` and `NCodeHistory`.
+  They are in `NibtreeCode` and not in `Logic/` of `NibtreeUI`, as the part said: there Linux tests them.
+- `NCodeEditorCarets`, `NCodeEditorCaretPaint`, `NCodeEditorMouse`, `NCodeEditorClipboard`: the text view. All carets
+  are drawn in `NCodeEditorCaretPaint`, the main one too, for part 22.
 - `NCodePane.run`, `onkey`, `carets`, `caretLines`, `selectsColumns`, `pasteboard`.
 - Kit: `LineTarget`, `FilesInEditor.run` and `goToLine`, `KeyboardOwner.codeEditor`, `EditorSelection`. The tool
   `get_editor_selection` gives all carets, as in the current app.
@@ -113,6 +116,8 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 | 52055732776 | first of the PR | F, W | passed |
 | 52055732373 | first of the PR | K | 685 of 686 tests: the list of working commands in `MenuSpecTests` lacked the new ones |
 | 52055732373 | first of the PR | H | did not build: its tests are built for release, so without `@testable` |
+| 52056120921 | `793b3205` | F, W | passed |
+| 52056120946 | `793b3205` | K, H | passed, 686 tests of the kit and 44 of `NibtreeCode` |
 
 The run of the last push is on the pull request (#298). Nothing of macOS was there when this was written: the tests
 `CodeCaretsViewTests` and those of `native/App`, and the match of `CodeEditor`, are not checked yet.
