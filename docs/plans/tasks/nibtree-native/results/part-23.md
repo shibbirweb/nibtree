@@ -6,7 +6,7 @@ All five pieces of the Code section are there: rows, folding, sticky scroll, min
 
 "Linux" is a test in job H (`NibtreeCode`) or K (the kit). "App" is the native app on the laptop, on the messy demo in
 a home of its own, through its MCP server. "Picture" is a scene drawn on the laptop. "macOS" is a test that only a
-macOS runner runs, in `CodeFoldsViewTests`; it was written but never compiled or run yet.
+macOS runner runs, in `CodeFoldsViewTests`; run 52089915850 passed them, all but `end`, which came after it.
 
 Folding:
 
@@ -75,7 +75,7 @@ whole text grows with its length: test `folds` of `CodeSpeedTests`, Linux.
 - Beside the current app's pictures, as job S draws them: the same rows, numbers, arrows, minimap, slider and strip at
   the same places, with the room of the change bars. The sign "…" differs, see below. The current app pinned two lines
   in `editor-overlays` and this one four: the scene stood right at the edge of a row, where a fraction says which line
-  is the first. It scrolls half a row more now; the current app's picture of that was not looked at again.
+  is the first. It scrolls half a row more now, and both pin the same four lines over the same rows.
 
 ## Done
 
@@ -95,6 +95,15 @@ whole text grows with its length: test `folds` of `CodeSpeedTests`, Linux.
   low.
 - With two folds in one row the second one drew over the first: macOS lays out again from the line that changed, which
   was in the middle of a row.
+- "invalid glyph index" in the log of macOS, always in pairs, found by the advisor. After an edit the editor asked for
+  the row of the caret to show it below the pinned lines, also at the very end of the text, where no letter is: with
+  wrapped lines it got an empty box, and the view could have gone to the top. It asks for the caret's own box now. Test
+  `end`, macOS.
+- The other one of the pair: macOS set the selection near the end of a text whose lines above were not laid out, and laid
+  out the last line first. Expand All and a change of the whole text leave such gaps. All lines above a selection are laid
+  out before it is set now, and during a change, when that cannot be, macOS does not place its own caret, which nobody
+  sees. No test: only macOS' log shows it.
+- The minimap painted its colors in another order each time, so pixels where two of them touch flickered.
 
 ## Decisions
 
@@ -130,6 +139,7 @@ whole text grows with its length: test `folds` of `CodeSpeedTests`, Linux.
 | 52086236008 | sticky scroll, minimap | F, W | passed |
 | 52087149538 | `a93e9675` | K, H, S | passed |
 | 52087149544 | `a93e9675` | F, W | passed |
+| 52088767301 | `e074ce3f` | K, H, S | passed |
+| 52089915850 | `e074ce3f` | A, L, macOS | passed, with the view tests |
 
-The run of the last commit is on the pull request. No macOS job has run yet, so `CodeFoldsViewTests` was never compiled;
-the library and the app were, on the laptop.
+The run of the last commit is on the pull request.

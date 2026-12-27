@@ -10,6 +10,11 @@ extension NCodeEditorText {
     ) {
         let last = selectedRange()
         let ranges = isPlacing || folds.isEmpty ? ranges : overFolds(ranges, from: last)
+        // macOS asks for the rows of a selection, and must not lay them out before those above them. While it takes in
+        // a change nothing can be laid out; it moves the selection then too.
+        if storage.editedMask.isEmpty, let end = ranges.map({ NSMaxRange($0.rangeValue) }).max() {
+            layOut(through: line(at: min(end, storage.length)))
+        }
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
         guard !isPlacing else {
             return
@@ -141,7 +146,8 @@ extension NCodeEditorText {
     override func scrollRangeToVisible(_ range: NSRange) {
         layOut(through: line(at: min(NSMaxRange(range), storage.length)))
         super.scrollRangeToVisible(range)
-        onreveal?(row(at: min(range.location, storage.length)))
+        // The end of the text has no letter to ask for.
+        onreveal?(caretBox(at: range.location))
     }
 
     /// The lines between two heights, with their numbers. One behind a fold is in the row of the first.

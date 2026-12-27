@@ -136,6 +136,32 @@ struct CodeFoldsViewTests {
         #expect(one.code.codeRows.count + 7 == other.code.codeRows.count)
     }
 
+    @Test("the caret at the very end of wrapped lines keeps the view there, below the pinned lines")
+    func end() {
+        let shown = shown("a {\n" + String(repeating: "  some words\n", count: 100))
+        defer { close(shown) }
+        let (pane, code) = (shown.panes[0], shown.panes[0].code)
+        pane.marks.hasStickyScroll = true
+        code.wraps = true
+        shown.window.contentView?.layoutSubtreeIfNeeded()
+        pane.showEnd()
+        #expect(pane.view.pinned?.lines == [0])
+        let top = pane.view.clip.minY
+        #expect(top > 0)
+        var rows: [CGRect] = []
+        let reveal = code.onreveal
+        code.onreveal = { row in
+            rows.append(row)
+            reveal?(row)
+        }
+        code.select(NCodeCarets(NCodeCaret(code.storage.length)))
+        code.showCaret()
+        // The row of a letter behind the last one would be an empty box at the top of the text.
+        #expect(rows.count == 1)
+        #expect(rows.allSatisfy { abs($0.minY - code.lineBox(code.lineCount - 1).minY) < 1 })
+        #expect(pane.view.clip.minY >= top)
+    }
+
     @Test("the arrows are buttons that say what they do")
     func voice() {
         let shown = shown(Self.code)

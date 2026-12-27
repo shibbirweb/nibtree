@@ -69,7 +69,11 @@ extension NCodeEditorText {
 
     /// macOS calls this when the keyboard comes or goes, the window goes to the front or back, and the caret moves.
     override func updateInsertionPointStateAndRestartTimer(_ restartFlag: Bool) {
-        super.updateInsertionPointStateAndRestartTimer(restartFlag)
+        // During a change it would lay out the caret's row before those above it, for a caret that nobody sees: all of
+        // them are drawn here.
+        if storage.editedMask.isEmpty {
+            super.updateInsertionPointStateAndRestartTimer(restartFlag)
+        }
         restartBlink()
         needsDisplay = true
     }

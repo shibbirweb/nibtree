@@ -170,7 +170,8 @@ private final class NCodeMapPicture: NSView {
                         width: Double(run.length) * NCodeMap.letter, height: NCodeMap.row - 0.5))
             }
         }
-        for (tone, strokes) in strokes {
+        // Always in one order: strokes that touch share a pixel.
+        for (tone, strokes) in strokes.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
             cg.setFillColor(NCodeEditorText.share(0.8, of: text.palette.cgColor(tone.color)))
             cg.fill(strokes)
         }
