@@ -9,6 +9,12 @@ final class KeyedMenu: NSMenu {
     var onKey: ((NSEvent) -> Bool?)?
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        #if DEBUG
+        nonisolated(unsafe) let key = event
+        if MainActor.assumeIsolated({ TestTools.deliver(key) }) {
+            return true
+        }
+        #endif
         if let answer = onKey?(event) {
             return answer
         }

@@ -111,7 +111,7 @@ final class PlainPane: EditorPane {
         TabPosition(line: place.line - 1, column: place.column - 1, topLine: topLine ?? last?.topLine ?? 0)
     }
 
-    var selection: (range: Range<Int>, head: Int) { (caret..<caret, caret) }
+    var selection: EditorSelection { EditorSelection([EditorSelection.Caret(anchor: caret, head: caret)]) }
 
     func show(line: Int, column: Int) {
         let lines = text.text.split(separator: "\n", omittingEmptySubsequences: false).map(\.utf16.count)

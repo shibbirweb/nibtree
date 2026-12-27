@@ -31,6 +31,12 @@ extension NCodePane {
         }
     }
 
+    /// All carets and selections in the order of the text, and the index of the main one, which `selection` is.
+    public var carets: (all: [(anchor: Int, head: Int)], main: Int) {
+        let carets = code.carets
+        return (carets.all.map { ($0.anchor, $0.head) }, carets.mainIndex)
+    }
+
     /// The lines with a caret, counted from 0.
     public var caretLines: Set<Int> { Set(code.carets.all.map { document.store.line(at: $0.head) }) }
 

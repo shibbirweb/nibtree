@@ -1,6 +1,7 @@
 #if DEBUG
 import AppKit
 import NibtreeKit
+import NibtreeUI
 
 /// Tools to try the app with, as if someone typed and clicked in one of its windows. No released app has them. What
 /// they make goes to this window alone, never to the system: a click once landed in the browser of whoever worked.
@@ -147,51 +148,48 @@ enum TestTools {
             throw McpToolError("Unknown key \"\(key)\"")
         }
         let typed = held.contains(.shift) ? plain.uppercased() : plain
-        // The time tells it apart in the queue.
-        for kind in [NSEvent.EventType.keyDown, .keyUp] {
-            guard
-                let event = NSEvent.keyEvent(
-                    with: kind, location: .zero, modifierFlags: held, timestamp: ProcessInfo.processInfo.systemUptime,
-                    windowNumber: window.windowNumber, context: nil, characters: typed,
-                    charactersIgnoringModifiers: typed, isARepeat: false, keyCode: code)
-            else {
-                throw McpToolError("No event for \"\(key)\"")
-            }
-            send(event, to: window)
+        guard
+            let event = NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: held, timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil, characters: typed,
+                charactersIgnoringModifiers: typed, isARepeat: false, keyCode: code)
+        else {
+            throw McpToolError("No event for \"\(key)\"")
         }
+        send(event, to: window)
     }
 
-    /// Through the app's queue, where dialogs and menus hear a key first. What they leave goes to the window from here:
-    /// macOS would drop it, as the window is not in front.
+    /// Through the app's queue, where dialogs and menus hear a key first. What they leave comes to the menu bar, which
+    /// calls `deliver`: macOS would drop it, as the window is not in front.
     @MainActor
     private static func send(_ event: NSEvent, to window: MainWindow) {
-        keys.append((event.timestamp, window))
-        if monitor == nil {
-            monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { event in
-                nonisolated(unsafe) let event = event
-                let isDone = MainActor.assumeIsolated { deliver(event) }
-                return isDone ? nil : event
-            }
-        }
+        keys = [(event.keyCode, window)]
         post(event)
     }
 
-    @MainActor private static var keys: [(time: TimeInterval, window: MainWindow)] = []
-    @MainActor private static var monitor: Any?
+    /// The key under way. One that a dialog took is never asked for.
+    @MainActor private static var keys: [(code: UInt16, window: MainWindow)] = []
+    private static let clipboard: [String: Selector] = [
+        "c": #selector(NSText.copy(_:)), "x": #selector(NSText.cut(_:)), "v": #selector(NSText.paste(_:)),
+    ]
 
-    /// As the app does it: a key with Command or Control may be one of a view or the menu bar.
+    /// Gives a key of `test_key` to its window, as macOS does in front: the menu bar, then the views, then the text.
     @MainActor
-    private static func deliver(_ event: NSEvent) -> Bool {
-        guard let index = keys.firstIndex(where: { $0.time == event.timestamp }) else {
+    static func deliver(_ event: NSEvent) -> Bool {
+        guard let key = keys.first, key.code == event.keyCode, event.windowNumber == key.window.windowNumber else {
             return false
         }
-        let window = keys.remove(at: index).window
-        let isShortcut = event.type == .keyDown && !event.modifierFlags.isDisjoint(with: [.command, .control])
-        if isShortcut, window.performKeyEquivalent(with: event)
-            || NSApplication.shared.mainMenu?.performKeyEquivalent(with: event) == true {
-            return true
+        keys = []
+        let responder = key.window.firstResponder
+        if event.modifierFlags.contains(.command), NCodePane.isEditor(responder),
+            let action = clipboard[event.charactersIgnoringModifiers ?? ""] {
+            // The menu bar asks the window in front. Only editors have a clipboard of their own while the app is tried.
+            return responder?.tryToPerform(action, with: nil) ?? false
         }
-        window.sendEvent(event)
+        if NSApplication.shared.mainMenu?.performKeyEquivalent(with: event) != true,
+            !key.window.performKeyEquivalent(with: event) {
+            key.window.sendEvent(event)
+        }
         return true
     }
 

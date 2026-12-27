@@ -82,7 +82,10 @@ final class EditorCodePane: EditorPane {
         return TabPosition(line: caret.line, column: caret.column, topLine: (top * 100).rounded() / 100)
     }
 
-    var selection: (range: Range<Int>, head: Int) { (code.selection, code.head) }
+    var selection: EditorSelection {
+        let (all, main) = code.carets
+        return EditorSelection(all.map { EditorSelection.Caret(anchor: $0.anchor, head: $0.head) }, main: main)
+    }
 
     func show(line: Int, column: Int) {
         let caret = document.place(line: line, column: column)

@@ -183,14 +183,15 @@ extension McpWindow {
             let place = EditorLines.place(of: offset, in: units)
             return .object(["line": .count(place.line), "column": .count(place.column)])
         }
-        let (range, head) = (selection.range.clamped(to: 0..<units.count), selection.head)
-        let anchor = head == range.lowerBound ? range.upperBound : range.lowerBound
-        let marked: JSONValue = .object([
-            "anchor": place(anchor), "head": place(head), "from": .count(range.lowerBound),
-            "to": .count(range.upperBound), "text": .string(String(decoding: units[range], as: UTF16.self)),
-        ])
+        let marked = selection.all.map { caret -> JSONValue in
+            let range = caret.range.clamped(to: 0..<units.count)
+            return .object([
+                "anchor": place(caret.anchor), "head": place(caret.head), "from": .count(range.lowerBound),
+                "to": .count(range.upperBound), "text": .string(String(decoding: units[range], as: UTF16.self)),
+            ])
+        }
         return .object([
-            "filePath": .string(tabPath), "ranges": .array([marked]), "main": .number(0),
+            "filePath": .string(tabPath), "ranges": .array(marked), "main": .count(selection.main),
             "lineCount": .count(EditorLines.count(in: content)),
         ])
     }
