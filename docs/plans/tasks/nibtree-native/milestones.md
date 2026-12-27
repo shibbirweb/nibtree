@@ -40,6 +40,18 @@ go along; what to try in them is in their results files, under "By hand".
 - Quit with unsaved text and start again. Change an open file in another editor.
 - Split the editor with the same file on both sides. Type with an accent, and in Bangla.
 
+What parts 14 to 24 checked themselves, each line above (2026-12-27; no macOS run has part 24 yet, so its app was the
+one built on the laptop):
+
+- Files panel: tested in the kit and seen in pictures. Clicks, drags and Finder were never tried by hand.
+- Typing, undo, several carets, folding, completion, find and replace: tried in the running app through its tools, with
+  random edits that gave the exact text back. Nobody worked in it for half an hour.
+- The 4000-line file: opened, searched, replaced and paged through. Never scrolled with a wheel.
+- Unsaved text and a new start: tested in windows (part 17). A change on disk: also tried in the app, with the find bar
+  open (part 24).
+- The split: tried, with folds and Replace All. An accent as pasted text only; no input method, and Bangla only in the
+  tests of the search.
+
 ## M4, after part 34: a day of git (run: )
 
 - Go to File over all repositories, Find in Files, symbols, Recent Files.

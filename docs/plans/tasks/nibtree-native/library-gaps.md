@@ -117,3 +117,13 @@ both twins together, in a pull request of its own into `develop`.
   `TabStrip`s bring a tab into view only when another one becomes active (read in the code of the web, part 20).
 - The sign "…" of a fold has CodeMirror's own gray, a white box in the dark themes: its base theme wins over
   `foldGutterTheme` in `panelThemes.ts`, so the tokens `editorFold.placeholder*` do nothing (seen in part 23).
+- Replace with a pattern writes the word "undefined" into the text for a group that took part in nothing: `(a)|b` with
+  `$1` on "b" (`getReplacement` of `@codemirror/search`). The native app puts in nothing (part 24).
+- With a pattern that has `\s`, `\W`, `\D`, `\n` or `[^`, Exclude or Words stops the search: nothing is found or
+  replaced after the first match that does not count (`MultilineRegExpCursor`, read in the code). Some empty matches
+  are missing there too, which the fixture shows (part 24).
+- Find Next takes the caret for the start of a line in such a pattern, and Find Previous takes it for the end of one, so
+  they go to places that the counter does not count (read in the code, part 24).
+- Without Match Case "ΟΔΟΣ" is not found in its own text, as the search is written with a last sigma (read in the code, part 24).
+- In a text over 200,000 characters "12 replaced" goes away after 120 ms, as the count comes later (read in the code,
+  part 24).

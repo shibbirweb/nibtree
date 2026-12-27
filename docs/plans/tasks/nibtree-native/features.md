@@ -24,7 +24,7 @@ Missing says what the native app does not do yet, or `none`.
 | `search-everywhere` | 25, 26 | open | all |
 | `recent-files` | 25, 26 | open | all |
 | `navigation-bar` | 27 | open | all |
-| `find-replace` | 24, 26 | open | all |
+| `find-replace` | 24, 26 | part done | in a file: the bar, patterns, counter, marks, Replace, Replace All, Exclude, Select All Occurrences, tried in the running app; missing: the bar in diffs (31) and the merge tool (40), Replace in Files (26); not tried by hand: an input method in the fields, VoiceOver |
 | `changes` | 28, 29 | open | all |
 | `sign-in-prompts` | 30 | open | all |
 | `commit-box-layout` | 29 | open | all |

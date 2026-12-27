@@ -48,7 +48,8 @@ A macOS job dropped with "not acquired by Runner" is run again (`gh run rerun <r
   and `ui/swift` changed.
 - **H**, Code colors: writes what the current app colors in the samples of `ui/swift` (`bun run ui:swift:inks`), tests
   the target `NibtreeCode` against it, and fails when the committed `*.inks.json` are old. They are in the artifact
-  `code-inks`, so nobody has to run the script on the laptop. Runner: Linux. Runs: `NibtreeCode`, a
+  `code-inks`, so nobody has to run the script on the laptop. The files `find.*.inks.json` among them hold what the
+  current app finds and replaces (`code-find-cases.ts`). Runner: Linux. Runs: `NibtreeCode`, a
   folder `lib/editor` of the current app or `bun.lock` changed, on drafts too (made in part 19).
 - **R**, Rust: tests and clippy. Runner: Linux, Windows. Runs: `src-tauri` changed, on drafts too.
 - **RM**, Rust: tests and clippy. Runner: macOS. Runs: Ready, and `src-tauri` changed (made in part 2).
@@ -126,6 +127,9 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
   fold arrows of these lines of the editor that shows, which must be in view, then scrolls until so many rows and half
   of the next one are above it. All may be left out. `marks` are made up and for the native app only, on the strip
   beside its scroll bar.
+- `{"do": "find", "text": "item", "regex": true, "replacement": "entry"}`: opens the find bar of the editor that shows
+  and looks for a text; with `replacement` the Replace row is open too. `regex` and `replacement` may be left out. The
+  fields have no keyboard in the picture.
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
 `webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a
