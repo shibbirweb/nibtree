@@ -8,6 +8,8 @@ struct Sample: Sendable, CustomTestStringConvertible {
     let language: NCodeLanguage
     /// The lines of broken code that the web's parser repairs in a way of its own.
     var known: Set<Int> = []
+    /// The lines where a bracket has another color than on the web, with the reason beside each.
+    var knownBrackets: Set<Int> = []
 
     var testDescription: String { ending }
 
@@ -31,6 +33,8 @@ struct Sample: Sendable, CustomTestStringConvertible {
     struct Inks: Decodable {
         let inks: [String]
         let styles: [String]?
+        /// 1 to 3 for the color of each bracket, `x` for one that nothing opened.
+        let brackets: [String]?
     }
 
     private static let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent()

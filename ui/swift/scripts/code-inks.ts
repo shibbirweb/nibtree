@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { highlightTree } from "@lezer/highlight";
+import { bracketDecorations } from "../../../src/lib/editor/bracketColors";
 import { languageFor } from "../../../src/lib/editor/languages";
 import { codeHighlighters } from "../../web/src/lib/editor/highlighter";
 
@@ -63,6 +64,11 @@ async function inksOf(fileName: string): Promise<string> {
     letters.fill(letterOf(classes), from, to);
     styles.fill(styleOf(classes), from, to);
   });
+  // The colors of the brackets, 1 to 3, and x for one that nothing opened.
+  const brackets: string[] = Array(source.length).fill(" ");
+  bracketDecorations(state, [{ from: 0, to: source.length }]).between(0, source.length, (from, _to, mark) => {
+    brackets[from] = String(mark.spec.class).endsWith("unmatched") ? "x" : String(mark.spec.class).slice(-1);
+  });
   const byLine = (marks: string[]): string[] => {
     let start = 0;
     return source.split("\n").map((line) => {
@@ -73,7 +79,11 @@ async function inksOf(fileName: string): Promise<string> {
   };
   // Only Markdown has styles of its own: a comment is always italic.
   const hasStyles = styles.some((style, index) => style !== " " && letters[index] !== "m");
-  const result = hasStyles ? { inks: byLine(letters), styles: byLine(styles) } : { inks: byLine(letters) };
+  const result = {
+    inks: byLine(letters),
+    ...(hasStyles ? { styles: byLine(styles) } : {}),
+    brackets: byLine(brackets),
+  };
   return `${JSON.stringify(result, null, 1)}\n`;
 }
 

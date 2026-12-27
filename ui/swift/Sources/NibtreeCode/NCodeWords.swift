@@ -26,7 +26,7 @@ package struct NCodeWords: Sendable {
     }
 
     /// The scalar that ends before a place, and where it starts.
-    private func before(_ place: Int, _ text: [UInt16]) -> (scalar: Unicode.Scalar, start: Int) {
+    func before(_ place: Int, _ text: [UInt16]) -> (scalar: Unicode.Scalar, start: Int) {
         let unit = text[place - 1]
         if UTF16.isTrailSurrogate(unit), place > 1, UTF16.isLeadSurrogate(text[place - 2]) {
             return (UTF16.decode(UTF16.EncodedScalar([text[place - 2], unit])), place - 2)
@@ -34,7 +34,7 @@ package struct NCodeWords: Sendable {
         return (Unicode.Scalar(unit) ?? "\u{FFFD}", place - 1)
     }
 
-    private func after(_ place: Int, _ text: [UInt16]) -> (scalar: Unicode.Scalar, end: Int) {
+    func after(_ place: Int, _ text: [UInt16]) -> (scalar: Unicode.Scalar, end: Int) {
         let unit = text[place]
         if UTF16.isLeadSurrogate(unit), place + 1 < text.count, UTF16.isTrailSurrogate(text[place + 1]) {
             return (UTF16.decode(UTF16.EncodedScalar([unit, text[place + 1]])), place + 2)
