@@ -133,3 +133,9 @@ both twins together, in a pull request of its own into `develop`.
   newer one is there and answers it with nothing, marked as done, and two calls may reach it in the other order: then the
   last one is given up (`search_index` in `file_search.rs`, `#queryFiles`). Likely the same for symbols, whose code
   looks alike. The native app asks one after the other (part 25).
+- With Auto save on "when the editor is left", a leave while the save before still runs saves nothing, and nothing asks
+  again: what was typed since then stays unsaved until the next leave (`fileSave.svelte.ts`). The native app asks once
+  more when that save has ended (part 26).
+- Replace in Files writes a file with unsaved edits when its tab spells the path in another way than the search does, in
+  other upper and lower case or through a linked folder: the core compared them as text. Repaired in the core for both
+  apps (`replace.rs`, part 26). The current app also skips the unsaved files of its own window only.

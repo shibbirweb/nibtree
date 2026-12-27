@@ -164,6 +164,37 @@ fn skips_unsaved_files_and_limits_to_given_files() {
     assert!(read(&dir, "src/cart.ts").contains("class Cart"));
 }
 
+#[cfg(unix)]
+#[test]
+fn skips_an_unsaved_file_that_a_tab_has_through_a_linked_folder() {
+    let dir = sample();
+    let links = TestDir::new();
+    std::os::unix::fs::symlink(dir.file("src"), links.file("linked")).unwrap();
+    let mut skipping = request("cart", "basket", TextSearchOptions::default());
+    skipping.skip_paths = vec![links.file_string("linked/cart.ts"), links.file_string("gone.ts")];
+    let outcome = run(&dir, &skipping);
+    assert_eq!(counts(&outcome), ["src/order.ts:2"]);
+    let skipped: Vec<_> = outcome.skipped.iter().map(|file| (file.relative_path.as_str(), file.reason)).collect();
+    assert_eq!(skipped, [("src/cart.ts", SkipReason::Unsaved)]);
+    assert!(read(&dir, "src/cart.ts").contains("class Cart"));
+}
+
+#[test]
+fn skips_an_unsaved_file_that_a_tab_spells_in_other_letters() {
+    let dir = sample();
+    let other = dir.file("SRC/Cart.ts");
+    if !other.exists() {
+        // This disk tells upper from lower case, so it is no spelling of that file.
+        return;
+    }
+    let mut skipping = request("cart", "basket", TextSearchOptions::default());
+    skipping.skip_paths = vec![other.to_string_lossy().into_owned()];
+    let outcome = run(&dir, &skipping);
+    assert_eq!(counts(&outcome), ["src/order.ts:2"]);
+    assert_eq!(outcome.skipped.len(), 1);
+    assert!(read(&dir, "src/cart.ts").contains("class Cart"));
+}
+
 #[test]
 fn skips_binary_and_too_big_files() {
     let dir = TestDir::new();

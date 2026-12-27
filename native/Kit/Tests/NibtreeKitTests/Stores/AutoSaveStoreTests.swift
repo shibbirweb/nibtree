@@ -45,6 +45,59 @@ struct AutoSaveStoreTests {
         #expect(window.window.dialogs.active == nil)
     }
 
+    @Test("a leave during a save saves once more after it, unless that save failed")
+    func leftWhileSaving() async throws {
+        let window = try await TextsPlayer { $0.set(Preferences.autoSave, to: .onFocusChange) }
+        defer { window.stop() }
+        let text = try await window.open("a.ts")
+        let file = try window.file("a.ts")
+        window.player.holdsAlso = ["write_worktree_file"]
+        text.type("1")
+        window.texts.windowLeft()
+        try #require(await eventually { window.player.held.count == 1 })
+        text.type("2")
+        window.texts.windowLeft()
+        #expect(await eventually { file.askedMeanwhile == .focus })
+        window.player.answer(window.player.held[0])
+        try #require(await eventually { window.player.held.count == 2 })
+        #expect(window.onDisk("a.ts") == "one\ntwo\n1")
+        window.player.answer(window.player.held[1])
+        #expect(await eventually { window.onDisk("a.ts") == "one\ntwo\n12" && !file.isSaving })
+        #expect(!file.isDirty)
+
+        text.type("3")
+        window.texts.windowLeft()
+        try #require(await eventually { window.player.held.count == 3 })
+        text.type("4")
+        window.texts.windowLeft()
+        #expect(await eventually { file.askedMeanwhile == .focus })
+        window.player.writeFailure = "Disk full"
+        window.player.answer(window.player.held[2])
+        #expect(await eventually { !file.isSaving })
+        #expect(file.askedMeanwhile == nil && file.isDirty)
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(window.player.held.count == 3)
+    }
+
+    @Test("a pause that ends during a save by hand saves after it")
+    func pauseWhileSaving() async throws {
+        let window = try await TextsPlayer { settings in
+            settings.set(Preferences.autoSave, to: .afterDelay)
+            settings.set(Preferences.autoSaveDelayMs, to: 100)
+        }
+        defer { window.stop() }
+        let text = try await window.open("a.ts")
+        let file = try window.file("a.ts")
+        window.player.holdsAlso = ["write_worktree_file"]
+        text.type("1")
+        try #require(await eventually { window.player.held.count == 1 })
+        text.type("2")
+        #expect(await eventually { file.askedMeanwhile == .delay })
+        window.player.holdsAlso = []
+        window.player.answer(window.player.held[0])
+        #expect(await eventually { window.onDisk("a.ts") == "one\ntwo\n12" && !file.isDirty })
+    }
+
     @Test("Save All writes every file and says it once, then asks for each Untitled text")
     func saveAll() async throws {
         let window = try await TextsPlayer()

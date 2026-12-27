@@ -27,6 +27,13 @@ extension FileStore {
         let isSaved = await write(text, in: folder, isQuiet: isQuiet, isAuto: isAuto)
         isSaving = false
         reads += 1
+        let asked = askedMeanwhile
+        askedMeanwhile = nil
+        if isSaved, let asked {
+            Task {
+                await autoSave(asked)
+            }
+        }
         if isStale {
             Task {
                 await refresh()
@@ -132,9 +139,14 @@ extension FileStore {
     /// After a pause in typing, or when the editor is left: for another tab, another part of the window or another app.
     func autoSave(_ trigger: AutoSave.Trigger) async {
         autoSaving?.cancel()
+        guard !isSaving else {
+            // What was typed since that save began would wait for the next time the editor is left.
+            askedMeanwhile = trigger
+            return
+        }
         let check = AutoSave(
             mode: host.settings.preferences[Preferences.autoSave], trigger: trigger, isDirty: isDirty,
-            isEditable: isEditable, isSaving: isSaving, isConflicted: host.workspace.tone(of: path) == .conflict,
+            isEditable: isEditable, isConflicted: host.workspace.tone(of: path) == .conflict,
             isChangedOutside: outside != nil)
         guard !isClosed, check.isAllowed else {
             return
