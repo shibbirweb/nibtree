@@ -92,6 +92,24 @@ struct RealSearchTests {
         #expect(slowest < .seconds(1))
     }
 
+    @Test("typed fast, the last answer is never an empty one that was given up")
+    func fast() async throws {
+        let folder = try await RealCore.newFolder(try RealCore.client())
+        for number in 0..<300 {
+            try RealCore.write("", to: "\(folder)/datei-\(number).txt")
+        }
+        let (search, store) = try await open([folder])
+        defer { close(search, store) }
+        #expect(await find("datei", search).count == FileSearch.mostRows)
+        for _ in 0..<100 {
+            for query in ["d", "da", "dat"] {
+                search.ask(query)
+                await Task.yield()
+            }
+            #expect(await find("date", search).count == FileSearch.mostRows)
+        }
+    }
+
     @Test("the messy demo: a file of every repository, also of one in another", .enabled(if: RealCore.messyDemo != nil))
     func demo() async throws {
         let demo = try #require(RealCore.messyDemo)

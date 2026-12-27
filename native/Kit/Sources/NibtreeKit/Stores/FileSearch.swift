@@ -23,7 +23,8 @@ public final class FileSearch {
     @ObservationIgnored private var onChange: () -> Void = {}
     @ObservationIgnored private(set) var isOpen = false
     @ObservationIgnored private var text = ""
-    @ObservationIgnored private var question = 0
+    /// Counts the popups that opened and closed.
+    @ObservationIgnored private var opening = 0
     @ObservationIgnored private var asking: Task<Void, Never>?
     /// The core works on the question, and there was news of the index meanwhile.
     @ObservationIgnored private var isAsking = false
@@ -83,11 +84,13 @@ public final class FileSearch {
     /// The popup closes: nothing runs any more, and what was found goes.
     func close() {
         onChange = {}
-        asking?.cancel()
+        if !isAsking {
+            asking?.cancel()
+        }
         // That ends the messages.
         listening?.cancel()
-        (asking, listening, isAsking, hasNews, text) = (nil, nil, false, false, "")
-        question += 1
+        (listening, isAsking, hasNews, text) = (nil, false, false, "")
+        opening += 1
         (results, answered, isPartial, index, error) = (SourceResults(), "", false, nil, nil)
         guard isOpen else {
             return
@@ -106,44 +109,83 @@ public final class FileSearch {
         }
         text = typed
         if TypedPlace(typed).text.isEmpty {
-            asking?.cancel()
-            isAsking = false
-            question += 1
+            if !isAsking {
+                asking?.cancel()
+            }
             (results, answered, isPartial) = (SourceResults(), typed, false)
         } else {
             send()
         }
     }
 
+    /// Asks for `text`, one question after the other. The core gives up on a question once a newer one is there, and
+    /// says then that nothing matches. It takes two calls in any order, so the last one could end like that.
     private func send() {
+        guard !isAsking else {
+            hasNews = true
+            return
+        }
+        // It waits for its next turn, or for the answer to a popup that closed.
         asking?.cancel()
-        question += 1
-        let (question, typed) = (question, text)
-        let (client, window, roots) = (workspace.client, workspace.windowLabel, roots)
-        asking = Task { [weak self, retryDelay = self.retryDelay] in
-            while !Task.isCancelled {
-                self?.isAsking = true
-                do {
-                    let found = try await client.fileSearchQuery(
-                        workspaceRoots: roots, query: typed, limit: Self.mostRows, window: window)
-                    guard let self, question == self.question else {
-                        return
-                    }
-                    isAsking = false
-                    take(found, for: typed)
-                    if found.done, !hasNews {
-                        return
-                    }
-                    hasNews = false
-                } catch {
-                    if let self, question == self.question {
-                        isAsking = false
-                        fail(error)
-                    }
+        isAsking = true
+        asking = Task { [weak self, before = asking, opening = self.opening, retryDelay = self.retryDelay] in
+            await before?.value
+            while let question = self?.nextQuestion(of: opening) {
+                let answer = await question.value
+                guard let isSettled = self?.answered(answer, of: opening) else {
                     return
                 }
-                try? await Task.sleep(for: retryDelay)
+                if isSettled {
+                    try? await Task.sleep(for: retryDelay)
+                }
+                if Task.isCancelled {
+                    return
+                }
             }
+        }
+    }
+
+    private typealias Answer = (typed: String, found: Result<FileSearchResults, any Error>)
+
+    /// The question for what is typed now; nil when there is nothing to ask, or another popup is open.
+    private func nextQuestion(of opening: Int) -> Task<Answer, Never>? {
+        guard opening == self.opening else {
+            return nil
+        }
+        let typed = text
+        guard !TypedPlace(typed).text.isEmpty else {
+            isAsking = false
+            return nil
+        }
+        (isAsking, hasNews) = (true, false)
+        let (client, window, roots) = (workspace.client, workspace.windowLabel, roots)
+        // Not cancelled with its popup: the core works on it all the same, and the next question waits for that.
+        return Task {
+            do {
+                return (typed, .success(try await client.fileSearchQuery(
+                    workspaceRoots: roots, query: typed, limit: Self.mostRows, window: window)))
+            } catch {
+                return (typed, .failure(error))
+            }
+        }
+    }
+
+    /// Takes an answer. Nil ends the questions; true asks the same again a little later, false something else at once.
+    private func answered(_ answer: Answer, of opening: Int) -> Bool? {
+        guard opening == self.opening else {
+            return nil
+        }
+        guard answer.typed == text else {
+            return false
+        }
+        isAsking = false
+        switch answer.found {
+        case .success(let found):
+            take(found, for: answer.typed)
+            return found.done && !hasNews ? nil : true
+        case .failure(let error):
+            fail(error)
+            return nil
         }
     }
 
@@ -177,12 +219,7 @@ public final class FileSearch {
         if TypedPlace(text).text.isEmpty {
             return
         }
-        if isAsking {
-            // Its answer comes first, or a slow one would never be seen.
-            hasNews = true
-        } else {
-            send()
-        }
+        send()
     }
 
     private func fail(_ problem: any Error) {

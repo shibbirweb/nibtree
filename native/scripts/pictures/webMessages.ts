@@ -219,6 +219,14 @@ export async function openPopupOnPage(page: Page, popup: ScenePopup, text: strin
     page.locator(`[role="${place}"] [role="menuitem"]`).filter({ hasText: words }).first();
   await item("menubar", /^\s*Edit\s*$/).dispatchEvent("click", { detail: 1 });
   await item("menu", POPUP_ITEMS[popup]).dispatchEvent("click", { detail: 1 });
-  await page.getByRole("dialog").getByRole("textbox").first().fill(text);
+  const field = page.getByRole("dialog").getByRole("textbox").first();
+  await field.waitFor();
+  // Once the index is done nothing asks a second time: of two questions at once the core may answer the last with none.
+  await page.waitForTimeout(300);
+  await page
+    .getByText(/^Indexing/)
+    .first()
+    .waitFor({ state: "hidden" });
+  await field.fill(text);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 }

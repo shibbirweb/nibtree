@@ -129,3 +129,7 @@ both twins together, in a pull request of its own into `develop`.
 - Without Match Case "ΟΔΟΣ" is not found in its own text, as the search is written with a last sigma (read in the code, part 24).
 - In a text over 200,000 characters "12 replaced" goes away after 120 ms, as the count comes later (read in the code,
   part 24).
+- Go to File may say "No files match" though some do, until another letter is typed. The core gives up on a query once a
+  newer one is there and answers it with nothing, marked as done, and two calls may reach it in the other order: then the
+  last one is given up (`search_index` in `file_search.rs`, `#queryFiles`). Likely the same for symbols, whose code
+  looks alike. The native app asks one after the other (part 25).

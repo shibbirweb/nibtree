@@ -75,14 +75,17 @@ struct FileSearchTests {
         player.holdsAlso = ["file_search_query"]
         search.ask("b")
         try #require(await eventually { player.held.count == 1 })
+        search.ask("d")
         search.ask("c")
-        try #require(await eventually { player.held.count == 2 })
-        #expect(search.results.rows.map(\.path) == ["/w/a.ts"])
-        player.answer(player.held[1])
-        #expect(await eventually { search.answered == "c" })
-        player.answer(player.held[0])
+        // One question at a time: the core would answer one of two with nothing.
         try await Task.sleep(for: .milliseconds(50))
-        #expect(search.results.rows.map(\.path) == ["/w/c.ts"])
+        #expect(player.held.count == 1)
+        player.answer(player.held[0])
+        try #require(await eventually { player.held.count == 2 })
+        #expect(search.results.rows.map(\.path) == ["/w/a.ts"] && search.answered == "a")
+        player.answer(player.held[1])
+        #expect(await eventually { search.results.rows.map(\.path) == ["/w/c.ts"] })
+        #expect(player.search.asked == ["a", "b", "c"])
         // Without a text there is nothing to ask.
         search.ask(":4")
         #expect(search.results.rows.isEmpty && search.answered == ":4")
@@ -102,6 +105,26 @@ struct FileSearchTests {
         try player.tell(growing)
         try await Task.sleep(for: .milliseconds(100))
         #expect(player.search.asked.count == count && search.index == nil)
+    }
+
+    @Test("the next popup waits for the question that the last one left behind")
+    func reopens() async throws {
+        let (player, search) = try await start()
+        defer { player.stop() }
+        player.holdsAlso = ["file_search_query"]
+        search.open {}
+        search.ask("a")
+        try #require(await eventually { player.held.count == 1 })
+        search.close()
+        search.open {}
+        search.ask("b")
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(player.held.count == 1)
+        player.answer(player.held[0])
+        try #require(await eventually { player.held.count == 2 })
+        #expect(search.results.rows.isEmpty)
+        player.answer(player.held[1])
+        #expect(await eventually { search.results.rows.map(\.path) == ["/w/b.ts"] })
     }
 
     @Test("says why it does not work")

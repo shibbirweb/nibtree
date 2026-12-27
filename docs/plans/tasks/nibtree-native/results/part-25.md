@@ -108,6 +108,8 @@ tool takes 40 ms alone.
   now by whatever gives an editor the keyboard later, also Open to the Side: not under a popup, a dialog or a menu, and
   not when the keyboard went elsewhere by a click. The caret still goes to its line. When the popup closes, that file
   gets the keyboard if nobody has it. Tried in the app; the click elsewhere and Open to the Side only on Linux.
+- The last letter's answer could be empty, and "No files match" stayed: see the likely web bugs in `library-gaps.md`. The
+  next question waits for the answer to the one before, also of a popup that closed (Linux).
 - `giveKeyboard` went on for 300 ms also when another popup had opened: it stops then (Linux).
 - A popup that was still going away said that the next one was gone too. It speaks only for itself now.
 - The keys that wait for the palette's field came after letters that were in the app's queue by then. They go to its front
@@ -161,7 +163,11 @@ tool takes 40 ms alone.
 | 52123036705 | 8ef8485e | L | 1 of 989 tests failed, `InputWindowTests`: a field still had the keyboard a fixed moment after it was taken. This part does not change `NInput`, and nothing of it gives the keyboard back there, so it looks like timing: the test waits for it now. The story and the match did not run |
 | of the pull request | 644ec636 | K, S | passed, 776 tests |
 | of the pull request | 644ec636 | F, W, L | F and W: a line of 122 columns. L: the new test of the order of keys took them out of the app's own queue, which ended the test program; it has a queue of its own now |
+| of the pull request | 7a5dc233 | F, W | passed |
+| of the pull request | 7a5dc233 | K | `AutoSaveStoreTests`, "saves when another tab shows": it types and leaves the window while the save before may still be on its way, and that is not saved then. It passed with the same kit in the run before; older than this part, left as it is |
+| of the pull request | 7a5dc233 | S | `quick-open`, light, without its files; `editor-overlays`, light, ran into its time limit, as such a one did in part 24 |
 
-Why that one picture was not drawn is not known. The scene waits for "file.txt" now.
+The pictures of the popups that were not drawn fit the race between two questions (Repaired), which was found by them;
+that it was the reason is not proven. The step waits for the index before it types now.
 
 The run of the last commit is on the pull request.
