@@ -8,7 +8,7 @@ public enum NCodeMatching: Sendable {
 
 extension NCodeSource {
     /// CodeMirror's `maxMatches`: with more of them in view nothing is marked.
-    private static let mostMatches = 100
+    package static let mostMatches = 100
     /// A longer selection is no word anybody looks for.
     private static let longest = 200
     /// Far more than any word has.

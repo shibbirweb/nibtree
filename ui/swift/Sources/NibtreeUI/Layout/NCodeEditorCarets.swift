@@ -16,6 +16,7 @@ extension NCodeEditorText {
     /// Puts all of them somewhere.
     func select(_ next: NCodeCarets) {
         let next = next.clamped(to: storage.length)
+        openFolds(at: next.all.map(\.head))
         place(next.main)
         others = next.isSingle ? [] : next.others
         head = next.main.head

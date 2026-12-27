@@ -18,6 +18,10 @@ extension NCodeEditorText {
         if window?.firstResponder !== self {
             window?.makeFirstResponder(self)
         }
+        if flags.isEmpty, let fold = fold(at: convert(event.locationInWindow, from: nil)) {
+            open(fold)
+            return
+        }
         guard adds || flags == .option else {
             if !others.isEmpty, !flags.contains(.shift) {
                 select(NCodeCarets(carets.main))

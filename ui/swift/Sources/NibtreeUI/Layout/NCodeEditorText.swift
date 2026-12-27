@@ -51,6 +51,12 @@ final class NCodeEditorText: NSTextView {
     var keepsOthers = false
     /// Set while a key only asks macOS what it would delete.
     var asked: [NCodeChange]?
+    /// What this view hides of the text (`NCodeEditorFolds.swift`).
+    var folds = NCodeFolds()
+    /// The rows of the lines, without those that wrapping adds.
+    var codeRows = NCodeRows(lineCount: 1)
+    /// What must be laid out again after an edit in a fold.
+    var refolded: [Range<Int>] = []
     /// Where up and down want to be, for the carets they left.
     var columns: (carets: NCodeCarets, places: [CGFloat])?
     /// How the carets look, and their views (`NCodeEditorCaretPaint.swift`).
@@ -115,6 +121,7 @@ final class NCodeEditorText: NSTextView {
         empty.removeLayoutManager(manager)
         store.storage.addLayoutManager(manager)
         typingAttributes = store.attributes(.plain)
+        codeRows = NCodeRows(lineCount: store.starts.count)
         store.add(self)
     }
 

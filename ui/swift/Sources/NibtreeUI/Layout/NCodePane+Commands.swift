@@ -1,15 +1,27 @@
 import AppKit
 import NibtreeCode
 
-/// What a menu does in a code editor. In a text that cannot be typed in only `nextOccurrence` does something.
+/// What a menu does in a code editor. In a text that cannot be typed in only `nextOccurrence` and the folds do
+/// something.
 public enum NCodeCommand: Hashable, Sendable, CaseIterable {
     case lineComment, blockComment, duplicate, deleteLine, joinLines, moveLineUp, moveLineDown, indent, unindent
     case toggleCase, sortLines, nextOccurrence
+    case expand, collapse, expandAll, collapseAll
 }
 
 extension NCodePane {
     /// Runs it at all carets, as one step to undo.
     public func run(_ command: NCodeCommand) {
+        switch command {
+        case .expand: code.openAtCarets()
+        case .collapse: code.foldAtCarets()
+        case .expandAll: code.openAll()
+        case .collapseAll: code.foldAll()
+        default: edit(command)
+        }
+    }
+
+    private func edit(_ command: NCodeCommand) {
         let edits = code.edits
         switch command {
         case .lineComment: code.make(edits.commented())
@@ -28,6 +40,7 @@ extension NCodePane {
                 code.select(next.carets)
                 code.scrollRangeToVisible(NSRange(location: next.place, length: 0))
             }
+        case .expand, .collapse, .expandAll, .collapseAll: break
         }
     }
 

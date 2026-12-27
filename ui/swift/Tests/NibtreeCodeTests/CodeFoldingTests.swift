@@ -106,7 +106,8 @@ struct CodeFoldingTests {
     func forget() {
         let source = NCodeSource(String(repeating: "{\n}\n", count: 200), of: .ts)
         var folding = NCodeFolding()
-        #expect(folding.foldable(in: 390..<400, of: source, .ts, tabSize: 4).count == 5)
+        let lines = folding.foldable(in: 390..<400, of: source, .ts, tabSize: 4)
+        #expect(lines == [390, 392, 394, 396, 398])
         #expect(folding.count == 7)
         folding.forget(from: 130)
         #expect(folding.count == 3)

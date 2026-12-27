@@ -58,7 +58,8 @@ struct CodeRowsTests {
         var both = folds(1...8, 3...5)
         #expect(both.hidden == folds(1...8).hidden)
         #expect(rows(both) == [0...0, 1...8, 9...9])
-        #expect(both.open { $0.lowerBound == 7 } == [7..<33])
+        let gone = both.open { $0.lowerBound == 7 }
+        #expect(gone == [7..<33])
         #expect(both == folds(3...5))
         #expect(isSound(both))
     }
@@ -84,9 +85,11 @@ struct CodeRowsTests {
     @Test("a place opens every fold it is in, and no other")
     func opens() {
         var some = folds(1...8, 3...5, 6...7)
-        #expect(some.open(at: 17).count == 2)
+        let gone = some.open(at: 17)
+        #expect(gone.count == 2)
         #expect(some == folds(6...7))
-        #expect(some.open(at: 27).isEmpty)
+        let none = some.open(at: 27)
+        #expect(none.isEmpty)
     }
 
     // MARK: Edits
@@ -130,7 +133,8 @@ struct CodeRowsTests {
     func many() {
         var some = folds(1...2, 4...6, 7...8)
         let swaps = [28, 16, 0].map { NCodeSwap(place: $0, old: "", new: "//") }
-        #expect(!some.move(by: swaps, opens: true))
+        let isOther = some.move(by: swaps, opens: true)
+        #expect(!isOther)
         #expect(some.all == [9..<11, 23..<29, 35..<37])
     }
 }

@@ -19,6 +19,8 @@ public struct NCodeMarks: Hashable, Sendable {
     public var yieldsToSelection = false
     /// The last line can be scrolled up to the top.
     public var scrollsPastEnd = false
+    /// Arrows beside the line numbers fold and open blocks.
+    public var hasFoldArrows = false
 
     public init() {}
 }
@@ -29,64 +31,16 @@ extension NCodeEditorText {
         if marks.colorsBrackets != last.colorsBrackets {
             let kind = marks.colorsBrackets ? NCodeEditorBracketSetter.self : NCodeEditorSetter.self
             setter = kind.init(line: rowLine, top: NCodeEditorLook.paddingY)
+            setter.folds = folds
             layoutManager?.delegate = setter
         }
         if marks.scrollsPastEnd != last.scrollsPastEnd, let room {
             fill(room)
         }
+        if marks.hasFoldArrows != last.hasFoldArrows {
+            onresize?()
+        }
         needsDisplay = true
-    }
-
-    /// A row in view: one line, or a part of a wrapped one.
-    struct Row {
-        let line: Int
-        /// Without the end of the line.
-        let units: Range<Int>
-        let box: CGRect
-    }
-
-    func rows(in rect: CGRect) -> [Row] {
-        let lines = seenLines(in: rect)
-        guard wraps, let layoutManager, let textContainer else {
-            return lines.map { line in
-                Row(line: line, units: units(ofLine: line), box: lineBox(line))
-            }
-        }
-        let room = CGRect(
-            x: 0, y: rect.minY - textContainerOrigin.y, width: Self.endless.width, height: max(1, rect.height))
-        var rows: [Row] = []
-        layoutManager.enumerateLineFragments(
-            forGlyphRange: layoutManager.glyphRange(forBoundingRect: room, in: textContainer)
-        ) { box, _, _, glyphs, _ in
-            let range = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
-            let line = self.line(at: range.location)
-            let units = (range.location..<NSMaxRange(range)).clamped(to: self.units(ofLine: line))
-            rows.append(
-                Row(
-                    line: line, units: units,
-                    box: box.offsetBy(dx: self.textContainerOrigin.x, dy: self.textContainerOrigin.y)))
-        }
-        return rows
-    }
-
-    private func units(ofLine line: Int) -> Range<Int> {
-        starts[line]..<(line + 1 < starts.count ? starts[line + 1] - 1 : storage.length)
-    }
-
-    /// The lines with a row in a part of the view.
-    func seenLines(in rect: CGRect) -> Range<Int> {
-        let height = rowLine.height
-        guard wraps else {
-            let line = { (y: CGFloat) -> Int in
-                Int(min(CGFloat(self.starts.count - 1), max(0, (y - self.textContainerOrigin.y) / height)))
-            }
-            return line(rect.minY)..<line(rect.maxY) + 1
-        }
-        let seen = lines(from: rect.minY, to: rect.maxY)
-        guard let first = seen.first, let last = seen.last else {
-            return 0..<0
-        }
-        return first.number - 1..<last.number
     }
 
     // MARK: Behind the letters
@@ -102,12 +56,9 @@ extension NCodeEditorText {
             return
         }
         let rows = rows(in: rect)
-        guard let first = rows.first, let last = rows.last else {
-            return
-        }
-        let seen = first.units.lowerBound..<last.units.upperBound
-        let found = store.source.matches(of: carets, matching, words: NCodeWords(language), in: seen)
-        guard !found.isEmpty else {
+        let (source, words) = (store.source, NCodeWords(language))
+        let found = seenUnits(of: rows).flatMap { source.matches(of: carets, matching, words: words, in: $0) }
+        guard !found.isEmpty, found.count <= NCodeSource.mostMatches else {
             return
         }
         cg.setFillColor(Self.share(0.18, of: palette.cgColor(.accent)))
@@ -124,7 +75,7 @@ extension NCodeEditorText {
     }
 
     /// Where the letter at a place ends.
-    private func edge(after place: Int) -> CGFloat {
+    func edge(after place: Int) -> CGFloat {
         guard let layoutManager, let textContainer else {
             return 0
         }
@@ -147,7 +98,8 @@ extension NCodeEditorText {
             setter.brackets = []
             return
         }
-        setter.brackets = store.depths.brackets(in: seenLines(in: rect), of: store.source, language)
+        let source = store.source
+        setter.brackets = shownLines(in: rect).flatMap { store.depths.brackets(in: $0, of: source, language) }
         setter.colors = [.bracket1, .bracket2, .bracket3, .tokInvalid].map {
             NCodeEditorStore.shade(palette.cgColor($0))
         }
@@ -156,6 +108,7 @@ extension NCodeEditorText {
     // MARK: Over the letters
 
     func drawMarks(in rect: CGRect, _ cg: CGContext) {
+        drawFolds(in: rect, cg)
         if marks.whitespace != .none {
             drawSpaces(in: rect, cg)
         }
@@ -179,16 +132,17 @@ extension NCodeEditorText {
     }
 
     private func guides(in rect: CGRect) -> [NCodeGuides.Run] {
-        let (lines, source, indent) = (seenLines(in: rect), store.source, store.indent)
-        let levels = NCodeGuides.levels(of: lines, lineCount: starts.count, step: indent.size) {
-            source.leadColumns(ofLine: $0, tabSize: indent.tabSize)
-        }
-        let height = Double(rowLine.height)
-        let blocks = zip(lines, levels).map { line, levels in
-            let box = lineBox(line)
-            return NCodeGuides.Block(
-                top: Double(box.minY), height: Double(box.height), levels: levels,
-                isWrapped: Double(box.height) > height * 1.5)
+        let (source, indent, height) = (store.source, store.indent, Double(rowLine.height))
+        let blocks = firstLines(in: rect).flatMap { lines in
+            let levels = NCodeGuides.levels(of: lines, lineCount: starts.count, step: indent.size) {
+                source.leadColumns(ofLine: $0, tabSize: indent.tabSize)
+            }
+            return zip(lines, levels).map { line, levels in
+                let box = lineBox(line)
+                return NCodeGuides.Block(
+                    top: Double(box.minY), height: Double(box.height), levels: levels,
+                    isWrapped: Double(box.height) > height * 1.5)
+            }
         }
         return NCodeGuides.runs(blocks, rowHeight: height)
     }

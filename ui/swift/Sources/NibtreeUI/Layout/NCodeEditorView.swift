@@ -1,5 +1,6 @@
 import AppKit
 import NibtreeCode
+import NibtreeTokens
 
 /// A text view in a scroll view, beside its line numbers.
 final class NCodeEditorView: NSView {
@@ -67,7 +68,12 @@ final class NCodeEditorView: NSView {
     /// The code with its padding and its line numbers.
     var contentSize: CGSize { CGSize(width: gutter + text.codeSize.width, height: text.codeSize.height) }
 
-    private var gutter: CGFloat { props.lineNumbers ? NCodeEditorLook.gutter(lines: text.lineCount) : 0 }
+    private var gutter: CGFloat {
+        (props.lineNumbers ? NCodeEditorLook.gutter(lines: text.lineCount) : 0) + arrows
+    }
+
+    /// The column of the fold arrows.
+    private var arrows: CGFloat { text.marks.hasFoldArrows ? GMEditorFoldTokens.gutterWidth : 0 }
 
     // MARK: Props
 
@@ -84,7 +90,7 @@ final class NCodeEditorView: NSView {
         text.language = next.language
         text.setAccessibilityLabel(next.label)
         scroll.hasHorizontalScroller = !next.wrap
-        numbers.isHidden = !next.lineNumbers
+        numbers.hasNumbers = next.lineNumbers
         if palette != self.palette {
             self.palette = palette
             text.paint(palette)
@@ -109,6 +115,8 @@ final class NCodeEditorView: NSView {
     override func layout() {
         super.layout()
         let gutter = min(gutter, bounds.width)
+        numbers.isHidden = gutter == 0
+        numbers.arrows = min(arrows, gutter)
         numbers.frame = CGRect(x: 0, y: 0, width: gutter, height: bounds.height)
         let room = CGRect(x: gutter, y: 0, width: bounds.width - gutter, height: bounds.height)
         if scroll.frame != room {

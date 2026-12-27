@@ -24,6 +24,7 @@ struct EditorLook: Equatable {
         marks.matching = has(.highlightWord) ? .word : .selection
         marks.yieldsToSelection = true
         marks.scrollsPastEnd = has(.scrollPastEnd)
+        marks.hasFoldArrows = has(.foldGutter)
         self.marks = marks
         selectsColumns = has(.columnSelection)
         cursor = Self.cursor(preferences)

@@ -66,7 +66,7 @@ struct WaitingCommandsTests {
             .windowFocusPreviousGroup, .windowCloseGroup, .codeLineComment, .codeBlockComment, .codeDuplicate,
             .codeDeleteLine, .codeJoinLines, .codeMoveLineUp, .codeMoveLineDown, .codeIndent, .codeUnindent,
             .codeToggleCase, .codeSortLines, .codeGoToLine, .codeSelectNextOccurrence, .viewDetectIndentation,
-            .viewWordWrap,
+            .viewWordWrap, .codeExpand, .codeCollapse, .codeExpandAll, .codeCollapseAll,
         ]
         let waiting = Set(CommandId.waiting.keys)
         #expect(waiting.isDisjoint(with: working))

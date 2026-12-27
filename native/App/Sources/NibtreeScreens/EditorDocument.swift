@@ -112,6 +112,7 @@ final class EditorCodePane: EditorPane {
         .codeDeleteLine: .deleteLine, .codeJoinLines: .joinLines, .codeMoveLineUp: .moveLineUp,
         .codeMoveLineDown: .moveLineDown, .codeIndent: .indent, .codeUnindent: .unindent,
         .codeToggleCase: .toggleCase, .codeSortLines: .sortLines, .codeSelectNextOccurrence: .nextOccurrence,
+        .codeExpand: .expand, .codeCollapse: .collapse, .codeExpandAll: .expandAll, .codeCollapseAll: .collapseAll,
     ]
 
     func close() {
