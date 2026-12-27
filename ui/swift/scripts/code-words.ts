@@ -69,12 +69,23 @@ async function optionsAt(marked: string, extension: Parameters<typeof EditorStat
 function lines(words: string[], indent: string): string {
   const all: string[] = [];
   let line = indent;
+  const end = (): void => {
+    all.push(`${line}\\`);
+    line = indent;
+  };
   for (const word of words) {
-    if (line.length + word.length + 3 > WIDTH) {
-      all.push(`${line}\\`);
-      line = indent;
+    let rest = word;
+    if (line !== indent && line.length + rest.length + 3 > WIDTH) {
+      end();
     }
-    line += `${word} `;
+    // The values of an attribute may need more than a line.
+    while (indent.length + rest.length + 3 > WIDTH) {
+      const cut = rest.lastIndexOf(",", WIDTH - indent.length - 2) + 1;
+      line += rest.slice(0, cut);
+      end();
+      rest = rest.slice(cut);
+    }
+    line += `${rest} `;
   }
   return [...all, line.trimEnd()].join("\n");
 }
@@ -133,7 +144,10 @@ async function pageLists(): Promise<string[]> {
     if (own.length) {
       attributes.push(`${tag}:`, ...(await Promise.all(own.map((name) => attribute(name, tag)))), ";");
     }
-    const inside = labels(await optionsAt(`<${tag}><|</${tag}>`, page)).filter((label) => !label.startsWith("/"));
+    // A script has words of its own there.
+    const inside = (await optionsAt(`<${tag}><|</${tag}>`, page))
+      .filter(({ label, type }) => type === "type" && !label.startsWith("/"))
+      .map(({ label }) => label);
     if (inside.length && inside.length < tags.length / 2) {
       children.push(`${tag}:`, ...inside, ";");
     }
