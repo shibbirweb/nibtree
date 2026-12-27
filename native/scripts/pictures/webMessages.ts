@@ -204,15 +204,21 @@ export async function findOnPage(
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 }
 
-/** By its keys, wherever the keyboard is. Then the field loses it: the native app's picture has no caret either. */
+const POPUP_ITEMS: Record<ScenePopup, RegExp> = {
+  quickOpen: /^\s*Go to File/,
+  fileSearch: /^\s*Search Everywhere/,
+  recentFiles: /^\s*Recent Files/,
+};
+
+/**
+ * By the page's menu bar, which the pictures hide: a browser may keep the keys for itself. Then the field loses the
+ * keyboard: the native app's picture has no caret either.
+ */
 export async function openPopupOnPage(page: Page, popup: ScenePopup, text: string): Promise<void> {
-  if (popup === "fileSearch") {
-    await page.keyboard.press("Shift");
-    await page.keyboard.press("Shift");
-  } else {
-    await page.keyboard.press(popup === "quickOpen" ? "ControlOrMeta+p" : "ControlOrMeta+e");
-  }
-  const field = page.getByRole("dialog").getByRole("textbox").first();
-  await field.fill(text);
+  const item = (place: string, words: RegExp) =>
+    page.locator(`[role="${place}"] [role="menuitem"]`).filter({ hasText: words }).first();
+  await item("menubar", /^\s*Edit\s*$/).dispatchEvent("click", { detail: 1 });
+  await item("menu", POPUP_ITEMS[popup]).dispatchEvent("click", { detail: 1 });
+  await page.getByRole("dialog").getByRole("textbox").first().fill(text);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 }

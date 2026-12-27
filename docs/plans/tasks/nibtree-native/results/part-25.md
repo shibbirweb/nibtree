@@ -1,47 +1,135 @@
 # Part 25 results: Search Everywhere, files and actions
 
-In progress.
+Cmd+P, double Shift and Cmd+E open their popups in the native app: files of the whole workspace, commands, a line, and
+the files that were shown last.
 
 ## Check list
 
 "Linux" is a test in job K (the kit). "App" is the native app on the laptop, on the messy demo in a home of its own,
-through its MCP server. "Picture" is a scene drawn on the laptop. "macOS" is a test that only a macOS runner runs.
+through its MCP server. "Picture" is a scene drawn on the laptop. "macOS" is a test that only a macOS runner runs: none
+of them has run yet, nor were those files compiled.
 
 Left by part 24:
 
-- [ ] Replace, Replace All and Select All say "Too slow".
+- [ ] Replace, Replace All and Select All say "Too slow": macOS (`CodeFindViewTests`).
 
 Quick Open:
 
-- [ ] Cmd+P, type a part of a name or of a folder, Return: the file opens and has the keyboard.
-- [ ] Before typing: the recent files, the one on the screen last. Cmd+P and Return go back to the one before.
-- [ ] A file of every repository, also of one in another; names in Arabic, with accents, of over 80 characters.
-- [ ] "cart:42", "cart:42:7", a line past the end, and Return before the answer came.
-- [ ] Arrows past both ends, Page Up and Down, Ctrl+N and Ctrl+P, Cmd+P again, the mouse.
-- [ ] Cmd+Return opens to the side.
-- [ ] No results, no folder open, an index that still grows.
-- [ ] Escape and a click outside give the keyboard back.
-- [ ] Shift+Cmd+P: the commands, recent ones first, the ones that are off with their reason; each runs.
-- [ ] ":" goes to a line, "?" lists the prefixes.
+- [x] Cmd+P, a part of a name or of a folder, Return: the file opens and has the keyboard: app.
+- [x] Before typing the recent files, the one on the screen last. Cmd+P and Return go back and forth: app, Linux.
+- [x] A file of every repository, also of one in another: Linux; the nested `tool.ts`: app.
+- [x] Names in Arabic, with accents, with an emoji of several signs, with a dash first, of 113 characters: app. An accent
+  that is a sign of its own, and a flag: Linux. "naive" does not find "naïve", as in the current app.
+- [x] "render.ts:3:2", ":2:3", a line past the end: app. Return before the answer came: the line is read from what is
+  typed, and without a row nothing opens: Linux.
+- [x] Up past the first row, Page Down past the last, Page Up, Ctrl+N, Cmd+P again: app, picture.
+- [x] A click on a row of a short list: app. [ ] In a list that scrolls: not checked, see "By hand".
+- [x] Cmd+Return opens to the side: app.
+- [x] No results, also with Return: app. An index that grows, news of it, and an error: Linux.
+- [x] Escape and a click outside give the keyboard back, the caret stays where it was: app.
+- [x] Shift+Cmd+P: 21 commands of the View, Code, Edit, Window, File and Help menus run from it, those of the editor in
+  the editor: app. Their order beside the current app's, for eleven queries: Linux.
+- [x] "?" and picking a prefix from it: app.
 
 Search Everywhere:
 
-- [ ] Double Shift, Shift+Cmd+O, the menu. Its tabs by mouse, Tab and Shift+Tab, "14 more".
-- [ ] Double Shift comes back to the tab it was left on.
-- [ ] The selected text of the editor is looked for and selected in the field.
-- [ ] Shift+Return and Cmd+Return open a preview tab.
-- [ ] Shift with the arrows, "AB" typed fast, Shift held long: nothing opens.
+- [x] Double Shift, Shift+Cmd+O, Tab, "2,998 more" by Up and Return and by a click, a click on All and Files: app.
+- [x] Double Shift comes back to the tab it was left on: app, Linux.
+- [x] The selected text is looked for, one over two lines is not: Linux, app for the second. [ ] That it is selected in
+  the field: not looked at.
+- [x] Shift+Return opens a preview tab: app. Cmd+Return: it was pressed on a file whose tab was open already.
+- [x] Shift with the arrows, and a letter between two taps, open nothing: app. "AB", held long, both keys: Linux.
 
 Recent Files:
 
-- [ ] Cmd+E and Return, back and forth, also in two groups.
-- [ ] Cmd+E again and the button: edited files only.
-- [ ] Delete, Cmd+Backspace and the x take a file off; the highlight stays at its place.
-- [ ] A file that is gone leaves the list and is told.
-- [ ] Quit and start again: the same list. Two workspaces, two windows.
-- [ ] Off in the settings: Cmd+E says so, the saved lists stay.
+- [x] Cmd+E and Return, back and forth, also with two groups: app.
+- [x] Cmd+E again: only the edited files, with their dot: app, picture.
+- [x] Delete and Cmd+Backspace take a file off, the highlight stays at its place: app. [ ] The x: not checked.
+- [x] A file that was deleted outside leaves the list and is told: app.
+- [ ] Quit and start again: not tried, `local-native` makes a new home each time. The file `state.json` had the list
+  after each step (app), and a start keeps its order (Linux).
+- [x] Two workspaces have two lists: Linux. [ ] Two windows: not checked.
+- [x] Off in the settings: Cmd+E says so: app. The saved lists stay: Linux.
 
 For every screen:
 
-- [ ] A small window, light and dark, a change on disk meanwhile, a dialog open, the welcome screen.
-- [ ] Speed: open within 100 ms, a letter within 50 ms in 20,000 files, nothing left after a hundred times.
+- [x] Light and dark, 960 by 600 points: pictures. A dialog open: nothing opens over it: app.
+- [x] A file that comes while the popup is open is found: Linux.
+- [x] From the find bar: Cmd+P, double Shift and Cmd+E work, and Escape goes back to it: app.
+- [ ] An input method in the fields, VoiceOver: not checked.
+- [ ] The Command Palette on the welcome screen: not checked. Without a folder Cmd+P and double Shift do nothing: app.
+
+## Speed
+
+Debug build, 20,000 files more in the demo.
+
+| What | Result |
+|---|---|
+| Cmd+P until the field has the keyboard | under 110 ms, of which 100 ms are the tool's own wait |
+| The slowest answer to a letter in 20,000 files, on Linux beside other tests | 344 ms, a debug build that shares the machine with 770 other tests |
+| Memory after 34, 68 and 102 openings of Quick Open | 300, 297, 299 MB, all with the demo open |
+
+The 100 ms for opening is measured only so far. The 50 ms for a letter in the app itself was not measured: a call of the
+tool takes 40 ms alone.
+
+## What I saw in the pictures (D21)
+
+- `search-files-messy`, light and dark: the tabs All and Files over the field, "FILES", two names of 113 characters cut
+  with an ellipsis and their folder still beside them, `file.txt` in full before a folder of 90 characters, the matches
+  bold and blue, "2,998 more" last. In a window of 960 by 600 the same, a little narrower.
+- `recent-files`: the title, "Edited only" and ⌘E, a faint "Type to filter", four files with the second one highlighted,
+  changed ones in blue, the x in the highlighted row, and the three keys under the list.
+- `quick-open`: "RECENTLY OPENED" and "FILE RESULTS" at the right, folders at the right end, "Go to File" in the field.
+- Beside the current app's: BESIDE
+
+## Done
+
+- The kit: `FuzzyMatch`, `MarkedText`, `SearchRow`, `QuickOpenList`, `SearchPopup`, `RecentFiles`, `PaletteCommands`,
+  `DoubleShift`, and the stores `FileSearch`, `QuickOpen`, `SearchEverywhere`, `RecentFilesStore`, `WindowPopups`.
+- The app: `PopupHost`, `SearchPopup`, `RecentPopup`, `ShiftListener`.
+- `ByWorkspace` holds what `state.json` has of each workspace: `OpenTabs` and the recent files are both one.
+- `FilesInEditor.show(_:at:)` and `open(_:at:)`: the one place that opens a file at a line. Part 27 adds Back and Forward
+  there.
+- The library: `NCommandPalette.selectingQuery()`, `NCommandPaletteControl.dismiss()` and `isCaretAtEnd`,
+  `NHighlightText.line()`, `nibtreeHelp`.
+- `src/lib/menu/nativeSearchCases.test.ts` makes `search-cases.json` for both apps, in job F.
+- The step `openPopup`, and the scenes `search-files-messy`, `recent-files` and `quick-open`. `test_key` knows "shift".
+
+## Repaired
+
+- The palette put the caret at the end before its field had the keyboard. That moved the caret of the code editor under
+  it, and left ">" selected, so that the first letter replaced it. It waits for the field now, and so do keys that are
+  typed meanwhile: they went into the file.
+- Its placeholder had the color of a text on macOS. It is drawn by the palette's own canvas now.
+- "No files match" could stand there for a moment while the index was just done and its answer still on the way.
+
+## Decisions
+
+- `selectingQuery()` is a modifier, not a prop, as `NInput.selecting` is: no scenario can show a selection, as a picture
+  has no keyboard. The story shows it.
+- In Search Everywhere the folder shortens before the name, down to a fifth of the row. In the current app both shorten.
+- Commands of the palette that this app does not have yet are off, with the words "Not in Nibtree Native yet".
+- "?" lists four prefixes, and All says "Search files by name", until part 26.
+- A press of the mouse between two taps of Shift spoils them, so that two quick clicks with Shift open nothing. In the
+  current app they may.
+- With other folders the file on the screen joins the list at once. The current app begins with an empty one.
+
+## By hand
+
+- Find files in every repository of the demo.
+- A click on a row of a long list, in all three popups. The tools' click does not reach lists that scroll, nor does it
+  the Changes list: macOS gives them none in a window behind others.
+- The x of a row in Recent Files, and its "Edited only" button.
+- Type at once after Cmd+P: every letter is in the field.
+- Type with an input method in the fields, and switch it with Shift.
+- Quit and start again: Cmd+E has the same list. Two windows of two workspaces.
+
+## Not checked yet, only macOS can
+
+- Job A and L: `PopupsTests`, `CommandPaletteTests`, `RowTests`, `CodeFindViewTests`, the story, and the match of
+  `CommandPalette`, `HighlightText` and `Row`.
+- The popups beside the current app by numbers: job P.
+
+## CI runs
+
+RUNS
