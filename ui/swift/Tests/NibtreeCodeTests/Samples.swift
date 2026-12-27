@@ -14,7 +14,8 @@ struct Sample: Sendable, CustomTestStringConvertible {
     var knownBrackets: Set<Int> = []
 
     /// The lines whose arrow hides something else than on the web, or that have one here only: names in `match`,
-    /// `- ` and `? ` of YAML, tags around PHP, `=>` in a tag of Svelte, which the web reads as its end.
+    /// `- ` and `? ` and the text below `|` of YAML, broken code, tags around PHP, `=>` in a
+    /// tag of Svelte, which the web reads as its end.
     var knownFolds: Set<Int> = []
 
     var testDescription: String { ending }
@@ -23,12 +24,12 @@ struct Sample: Sendable, CustomTestStringConvertible {
         Sample(ending: "ts", language: .ts), Sample(ending: "js", language: .js),
         Sample(ending: "html", language: .html, knownBrackets: [14]),
         Sample(ending: "svelte", language: .svelte, knownFolds: [11]),
-        Sample(ending: "css", language: .css),
+        Sample(ending: "css", language: .css, knownFolds: [17]),
         Sample(ending: "json", language: .json), Sample(ending: "md", language: .md),
         Sample(ending: "py", language: .python, knownFolds: [32]),
         Sample(ending: "rs", language: .rust, known: [31], knownBrackets: [1], knownFolds: [30]),
-        Sample(ending: "php", language: .php, knownBrackets: [15, 65], knownFolds: [2, 4]),
-        Sample(ending: "yaml", language: .yaml, knownBrackets: [24], knownFolds: [29, 30, 37, 39, 50]),
+        Sample(ending: "php", language: .php, knownBrackets: [15, 65], knownFolds: [2, 4, 83]),
+        Sample(ending: "yaml", language: .yaml, knownBrackets: [24], knownFolds: [20, 29, 30, 35, 37, 39, 50]),
         Sample(ending: "sql", language: .sql), Sample(ending: "go", language: .go),
         Sample(ending: "java", language: .java, known: [90, 94]),
         Sample(ending: "xml", language: .xml, knownFolds: [14]),

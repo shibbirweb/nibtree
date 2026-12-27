@@ -144,11 +144,6 @@ final class NCodeEditorNumbers: NSView {
         text.press(arrow)
     }
 
-    /// On the web the numbers are inside what scrolls.
-    override func scrollWheel(with event: NSEvent) {
-        text.enclosingScrollView?.scrollWheel(with: event)
-    }
-
     // MARK: Accessibility
 
     /// A button for each arrow in view, also those that only show below the pointer.
@@ -183,6 +178,7 @@ private final class NCodeFoldButton: NSAccessibilityElement {
     }
 
     override func accessibilityPerformPress() -> Bool {
+        let press = press
         MainActor.assumeIsolated { press() }
         return true
     }

@@ -115,6 +115,7 @@ final class NCodeEditorText: NSTextView {
         // `layOut` leaves none above what is drawn or asked for.
         manager.allowsNonContiguousLayout = true
         manager.delegate = setter
+        manager.typesetter = NCodeEditorTypesetter()
         container.lineFragmentPadding = 0
         super.init(frame: .zero, textContainer: container)
         setUp()

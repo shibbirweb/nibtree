@@ -53,7 +53,7 @@ package struct NCodeSource {
 
     // MARK: Lines
 
-    func line(at place: Int) -> Int {
+    package func line(at place: Int) -> Int {
         var (low, high) = (0, starts.count - 1)
         while low < high {
             let middle = (low + high + 1) / 2

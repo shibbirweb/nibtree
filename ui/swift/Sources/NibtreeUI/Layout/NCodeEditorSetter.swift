@@ -9,6 +9,8 @@ class NCodeEditorSetter: NSObject, NSLayoutManagerDelegate {
     let top: CGFloat
     /// What is hidden: it has no letters, only the room of the sign that stands for it.
     var folds = NCodeFolds()
+    /// How wide that sign is.
+    var sign: CGFloat = 0
 
     required init(line: NLineBox, top: CGFloat) {
         self.line = line
@@ -92,7 +94,7 @@ class NCodeEditorSetter: NSObject, NSLayoutManagerDelegate {
         for textContainer: NSTextContainer, proposedLineFragment proposedRect: NSRect, glyphPosition: NSPoint,
         characterIndex charIndex: Int
     ) -> NSRect {
-        NSRect(x: glyphPosition.x, y: 0, width: NCodeEditorLook.foldSign, height: line.height)
+        NSRect(x: glyphPosition.x, y: 0, width: sign, height: line.height)
     }
 }
 

@@ -149,17 +149,19 @@ struct NCodeFoldReader {
     mutating func fold(_ start: Start) -> Range<Int>? {
         switch start {
         case .block(let block):
-            var end: Int?
-            while end == nil, line < source.starts.count {
+            var stop: Int?
+            while stop == nil, line < source.starts.count {
                 step { ended, place in
                     if ended.start == block.start, ended.kind == block.kind {
-                        end = place
+                        stop = place
                     }
                 }
             }
             // The web leaves room for the end of a comment, also when there is none.
-            let stop = end ?? source.length - (block.kind == .comment ? 2 : 0)
-            return block.from < stop ? block.from..<stop : nil
+            let last = stop ?? source.length - (block.kind == .comment ? 2 : 0)
+            // In its own line there is nothing to hide.
+            let end = source.range(ofLine: source.line(at: block.from)).upperBound
+            return end < last ? block.from..<last : nil
         case .lines(let from):
             let last: Int?
             switch language {

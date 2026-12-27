@@ -96,6 +96,7 @@ extension NCodeEditorText {
     func setRows() {
         rowLine = NCodeEditorLook.line
         setter.line = rowLine
+        setter.sign = folds.isEmpty ? 0 : NCodeEditorLook.foldSign
     }
 
     func restyled() {

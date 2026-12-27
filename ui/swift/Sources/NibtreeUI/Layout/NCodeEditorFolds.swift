@@ -36,6 +36,7 @@ extension NCodeEditorText {
 
     private func countRows() {
         setter.folds = folds
+        setter.sign = folds.isEmpty ? 0 : NCodeEditorLook.foldSign
         codeRows = folds.isEmpty ? NCodeRows(lineCount: starts.count) : NCodeRows(folds, starts: starts)
     }
 

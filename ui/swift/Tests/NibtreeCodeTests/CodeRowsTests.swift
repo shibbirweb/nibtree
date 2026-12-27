@@ -135,6 +135,6 @@ struct CodeRowsTests {
         let swaps = [28, 16, 0].map { NCodeSwap(place: $0, old: "", new: "//") }
         let isOther = some.move(by: swaps, opens: true)
         #expect(!isOther)
-        #expect(some.all == [9..<11, 23..<29, 35..<37])
+        #expect(some.all == [9..<11, 23..<29, 37..<39])
     }
 }

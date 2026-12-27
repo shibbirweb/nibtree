@@ -75,6 +75,12 @@ package struct NCodeFolds: Equatable, Sendable {
         index(before: unit).map { hidden[$0] }.flatMap { $0.contains(unit) ? $0 : nil }
     }
 
+    /// The first hidden range that begins behind a place.
+    package func next(after place: Int) -> Range<Int>? {
+        let index = index(before: place).map { $0 + 1 } ?? 0
+        return index < hidden.count ? hidden[index] : nil
+    }
+
     /// The hidden range a caret at a place would be in, not at one of its ends.
     package func hiding(_ place: Int) -> Range<Int>? {
         covering(place).flatMap { $0.lowerBound < place ? $0 : nil }

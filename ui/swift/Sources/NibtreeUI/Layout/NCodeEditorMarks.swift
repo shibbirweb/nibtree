@@ -30,8 +30,9 @@ extension NCodeEditorText {
     func marksChanged(from last: NCodeMarks) {
         if marks.colorsBrackets != last.colorsBrackets {
             let kind = marks.colorsBrackets ? NCodeEditorBracketSetter.self : NCodeEditorSetter.self
+            let old = setter
             setter = kind.init(line: rowLine, top: NCodeEditorLook.paddingY)
-            setter.folds = folds
+            (setter.folds, setter.sign) = (old.folds, old.sign)
             layoutManager?.delegate = setter
         }
         if marks.scrollsPastEnd != last.scrollsPastEnd, let room {
