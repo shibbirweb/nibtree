@@ -25,6 +25,7 @@ extension NCodeEditorText {
         }
         redraw()
         if now != last {
+            offers.moved()
             onselect?()
         }
     }

@@ -13,6 +13,7 @@ extension NCodeEditorText {
     override func mouseDown(with event: NSEvent) {
         let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
         let adds = flags == [.option, .shift]
+        offers.close()
         // macOS does it only in the window in front.
         if window?.firstResponder !== self {
             window?.makeFirstResponder(self)

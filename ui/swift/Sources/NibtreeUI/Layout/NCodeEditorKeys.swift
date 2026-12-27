@@ -33,9 +33,16 @@ extension NCodeEditorText {
     override func resignFirstResponder() -> Bool {
         let isLeft = super.resignFirstResponder()
         if isLeft {
+            offers.close()
             onblur?()
         }
         return isLeft
+    }
+
+    /// Another tab may come.
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        super.viewWillMove(toWindow: newWindow)
+        offers.close()
     }
 
     override func insertTab(_ sender: Any?) { make(edits.indented()) }
@@ -49,7 +56,7 @@ extension NCodeEditorText {
     /// Option+Up and Option+Down move the selected lines, and with Shift copy them. An app with keys of its own moves
     /// them itself; then a key that was taken from that does nothing.
     override func keyDown(with event: NSEvent) {
-        if !hasMarkedText(), onkey?(event) == true {
+        if !hasMarkedText(), offers.take(event) || onkey?(event) == true {
             return
         }
         let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])

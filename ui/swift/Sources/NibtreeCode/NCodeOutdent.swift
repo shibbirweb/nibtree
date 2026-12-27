@@ -47,14 +47,17 @@ struct NCodeOutdent {
     }
 
     /// The strokes with their lines indented; nil when that changes nothing. Of two carets in a line the first counts.
-    func indented(_ strokes: [NCodeStroke], _ letter: String, at carets: NCodeCarets) -> [NCodeStroke]? {
-        let main = Self.start(letter, before: carets.main.range.lowerBound, in: source)
+    /// `back` units before a caret gave way to the letter, which may be a whole word.
+    func indented(
+        _ strokes: [NCodeStroke], _ letter: String, at carets: NCodeCarets, back: Int = 0
+    ) -> [NCodeStroke]? {
+        let main = Self.start(letter, before: carets.main.range.lowerBound - back, in: source)
         guard word(main.word) != nil else {
             return nil
         }
         var (next, last, isChanged) = (strokes, -1, false)
-        for (index, caret) in carets.all.enumerated() {
-            let (lead, words) = Self.start(letter, before: caret.range.lowerBound, in: source)
+        for (index, caret) in carets.all.enumerated() where !strokes[index].changes.isEmpty {
+            let (lead, words) = Self.start(letter, before: caret.range.lowerBound - back, in: source)
             guard lead.lowerBound != last, let word = word(words) else {
                 continue
             }

@@ -5,10 +5,63 @@ enum NCodeTags {
         "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr",
     ]
 
+    /// A tag: its name, where its `<` is and where its `>`.
+    private struct Tag {
+        let name: String
+        let range: Range<Int>
+        let isClosing: Bool
+        /// Nothing closes it later.
+        let isWhole: Bool
+    }
+
     /// Where the last tag before a place is that is still open: any, or one with a name.
     static func open(before place: Int, named name: String?, in source: NCodeSource) -> Int? {
-        let (units, tones) = (source.slice(0..<place), source.tones(in: 0..<place))
-        var tags: [(name: String, place: Int)] = []
+        stillOpen(in: 0..<place, of: source).last { name == nil || $0.name == name }?.range.lowerBound
+    }
+
+    private static func stillOpen(in range: Range<Int>, of source: NCodeSource) -> [Tag] {
+        var open: [Tag] = []
+        for tag in tags(in: range, of: source) {
+            if tag.isClosing {
+                if let last = open.lastIndex(where: { $0.name == tag.name }) {
+                    open.removeSubrange(last...)
+                }
+            } else if !tag.isWhole {
+                open.append(tag)
+            }
+        }
+        return open
+    }
+
+    /// The elements around a tag that is being typed, the innermost first: all, and those that nothing closes, up to
+    /// the first that something does (`openTags` of `@codemirror/lang-html`).
+    static func open(around typed: Range<Int>, in source: NCodeSource) -> (all: [String], unclosed: [String]) {
+        var open = stillOpen(in: 0..<typed.lowerBound, of: source).map { (tag: $0, isClosed: false) }
+        let all = open.reversed().map(\.tag.name)
+        // What comes later closes some of them, but for tags of its own.
+        var (later, depth): ([String], Int) = ([], open.count)
+        for tag in tags(in: typed.upperBound..<source.length, of: source) {
+            if !tag.isClosing {
+                if !tag.isWhole {
+                    later.append(tag.name)
+                }
+            } else if let last = later.lastIndex(of: tag.name) {
+                later.removeSubrange(last...)
+            } else if let last = open[..<depth].lastIndex(where: { $0.tag.name == tag.name }) {
+                open[last].isClosed = true
+                (depth, later) = (last, [])
+            }
+        }
+        var unclosed: [String] = []
+        for (tag, _) in open.reversed().prefix(while: { !$0.isClosed }) where !unclosed.contains(tag.name) {
+            unclosed.append(tag.name)
+        }
+        return (all, unclosed)
+    }
+
+    private static func tags(in range: Range<Int>, of source: NCodeSource) -> [Tag] {
+        let (units, tones) = (source.slice(range), source.tones(in: range))
+        var tags: [Tag] = []
         var index = 0
         while index + 1 < units.count {
             guard units[index] == UInt16(ascii: "<"), tones[index] != .string, tones[index] != .comment else {
@@ -27,20 +80,16 @@ enum NCodeTags {
             while stop < units.count, !units[stop].isSpace, !">/".utf16.contains(units[stop]) {
                 stop += 1
             }
-            let found = String(decoding: units[first..<stop], as: UTF16.self)
+            let name = String(decoding: units[first..<stop], as: UTF16.self)
             let end = tagEnd(from: stop, units, tones)
-            if isClosing {
-                if let last = tags.lastIndex(where: { $0.name == found }) {
-                    tags.removeSubrange(last...)
-                }
-            } else if units[max(stop, end - 1)..<min(units.count, end)].first != UInt16(ascii: "/"),
-                !empty.contains(found)
-            {
-                tags.append((found, index))
-            }
+            let isWhole = units[max(stop, end - 1)..<end].first == UInt16(ascii: "/") || empty.contains(name)
+            tags.append(
+                Tag(
+                    name: name, range: range.lowerBound + index..<range.lowerBound + end, isClosing: isClosing,
+                    isWhole: isWhole))
             index = end
         }
-        return tags.last { name == nil || $0.name == name }?.place
+        return tags
     }
 
     /// Where the `>` of a tag is, past those in its quotes and braces.

@@ -60,6 +60,7 @@ final class NCodeEditorText: NSTextView {
     }
     /// Where closing brackets are that nobody typed (`NCodeEditorTyping.swift`).
     var closed: [Int] = []
+    lazy var offers = NCodeEditorOffers(text: self)
     /// How a change of the input method under way joins the one before it.
     var composing: NCodeHistory.Joining?
     /// The carets while another view changes the text.
@@ -132,6 +133,7 @@ final class NCodeEditorText: NSTextView {
 
     /// The view goes, and its layout with it.
     func detach() {
+        offers.close()
         store.remove(self)
         if let layoutManager {
             let empty = NSTextStorage()

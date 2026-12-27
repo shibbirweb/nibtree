@@ -62,6 +62,8 @@ extension EditorNode {
             props.view
         case .codeEditor(let props):
             props.view
+        case .completionList(let props):
+            props.view
         case .mergeConnector(let props):
             props.view
         case .diffFrame(let props):

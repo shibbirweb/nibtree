@@ -9,11 +9,20 @@ public struct NCodeAids: Hashable, Sendable {
     public var matchesBrackets: Bool
     /// A line takes its right indentation when its first word says it.
     public var indentsOnInput: Bool
+    /// Ctrl+Space opens a list of words that fit.
+    public var completes: Bool
+    /// The list opens by itself after a letter, but not in prose.
+    public var completesOnTyping: Bool
 
-    public init(closesBrackets: Bool = false, matchesBrackets: Bool = false, indentsOnInput: Bool = false) {
+    public init(
+        closesBrackets: Bool = false, matchesBrackets: Bool = false, indentsOnInput: Bool = false,
+        completes: Bool = false, completesOnTyping: Bool = true
+    ) {
         self.closesBrackets = closesBrackets
         self.matchesBrackets = matchesBrackets
         self.indentsOnInput = indentsOnInput
+        self.completes = completes
+        self.completesOnTyping = completesOnTyping
     }
 }
 

@@ -3,11 +3,7 @@
  * missing here is a job that does not run. `except` takes files out again.
  */
 const PAGE = [/^src\//, /^static\//, /^ui\/web\/(src\/lib\/|package\.json$)/, /^ui\/design-tokens\//];
-const APP = [
-  ...PAGE,
-  /^src-tauri\//,
-  /^(package\.json|bun\.lock|vite\.config\.js|svelte\.config\.js|tsconfig\.json)$/,
-];
+const APP = [...PAGE, /^src-tauri\//, /^(package\.json|bun\.lock|vite\.config\.js|svelte\.config\.js|tsconfig\.json)$/];
 const TESTS_AND_DOCS = [/\.test\.ts$/, /^ui\/web\/src\/lib\/docs\//];
 /** The native app's bridge is in no build of the current app. */
 const NOT_IN_APP = [/^src-tauri\/native\//, ...TESTS_AND_DOCS];
@@ -59,7 +55,7 @@ export const AREAS = {
   /** Code colors, compared with what the current app's grammars give. */
   code: {
     reads: [
-      /^ui\/swift\/(Package\.swift$|Sources\/NibtreeCode\/|Tests\/NibtreeCodeTests\/|scripts\/code-inks)/,
+      /^ui\/swift\/(Package\.swift$|Sources\/NibtreeCode\/|Tests\/NibtreeCodeTests\/|scripts\/code-)/,
       /^(src|ui\/web\/src)\/lib\/editor\//,
       /^bun\.lock$/,
     ],

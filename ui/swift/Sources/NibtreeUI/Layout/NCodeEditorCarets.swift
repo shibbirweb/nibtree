@@ -21,6 +21,7 @@ extension NCodeEditorText {
         head = next.main.head
         forgetClosed()
         redraw()
+        offers.moved()
         onselect?()
     }
 
@@ -69,6 +70,15 @@ extension NCodeEditorText {
     /// A letter, or the words of an input method. Those are composed at the main caret and go to the others when they
     /// are done, as one step with it.
     override func insertText(_ string: Any, replacementRange: NSRange) {
+        // A drop is no typing.
+        guard store.oneStep == nil else {
+            insert(string, replacementRange: replacementRange)
+            return
+        }
+        offers.whileTyping(.letter) { insert(string, replacementRange: replacementRange) }
+    }
+
+    private func insert(_ string: Any, replacementRange: NSRange) {
         // Not while macOS composes, not for a letter that takes the place of another one, as a held key does, and not
         // for a drop.
         let isPlain = replacementRange.location == NSNotFound || replacementRange == selectedRange()
@@ -104,6 +114,7 @@ extension NCodeEditorText {
     }
 
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        offers.close()
         compose(hasMarkedText() ? .always : .begins) {
             keepOthers {
                 super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
@@ -136,6 +147,14 @@ extension NCodeEditorText {
 
     override func doCommand(by selector: Selector) {
         let name = NSStringFromSelector(selector)
+        if name.hasPrefix("delete"), name.contains("Backward") || name.contains("ToBeginning") {
+            offers.whileTyping(.backspace) { run(selector, name) }
+        } else {
+            run(selector, name)
+        }
+    }
+
+    private func run(_ selector: Selector, _ name: String) {
         if name == "cancelOperation:", !hasMarkedText(), simplify() {
             return
         }

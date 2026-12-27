@@ -84,16 +84,27 @@ struct CodeCaretsViewTests {
 
     @Test("Page Down and Page Up move all of them")
     func pages() {
-        let text = view(String(repeating: "abc\n", count: 100), 1, 6)
-        let scroll = NSScrollView(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
-        scroll.borderType = .noBorder
-        scroll.documentView = text
-        text.fill(scroll.contentSize)
-        text.doCommand(by: #selector(NSResponder.scrollPageDown(_:)))
-        let moved = heads(text)
-        #expect(moved.count == 2 && moved[1] - moved[0] == 5 && moved[0] > 4 && (moved[0] - 1) % 4 == 0)
-        text.doCommand(by: #selector(NSResponder.scrollPageUp(_:)))
-        #expect(heads(text) == [1, 6])
+        // As in the app: the view is as tall as its text, and a page is what its scroll view shows.
+        let pane = NCodePane(of: NCodeDocument(String(repeating: "abc\n", count: 100)))
+        defer { pane.close() }
+        pane.view.frame = CGRect(x: 0, y: 0, width: 200, height: 100)
+        pane.view.layoutSubtreeIfNeeded()
+        let text = pane.code
+        let (down, up) = (#selector(NSResponder.scrollPageDown(_:)), #selector(NSResponder.scrollPageUp(_:)))
+        let rows = Int((100 - 5) / NCodeEditorLook.line.height)
+        for start in [1, 201] {
+            text.select(NCodeCarets([NCodeCaret(start), NCodeCaret(start + 5)]))
+            text.doCommand(by: down)
+            #expect(heads(text) == [start + rows * 4, start + 5 + rows * 4])
+            text.doCommand(by: up)
+            #expect(heads(text) == [start, start + 5])
+        }
+        text.select(NCodeCarets(NCodeCaret(5)))
+        text.doCommand(by: up)
+        #expect(heads(text) == [0])
+        text.select(NCodeCarets(NCodeCaret(399)))
+        text.doCommand(by: down)
+        #expect(heads(text) == [400])
     }
 
     @Test("what an input method commits goes to the others too, as one step")

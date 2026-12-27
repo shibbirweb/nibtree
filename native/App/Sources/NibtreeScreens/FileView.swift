@@ -134,7 +134,9 @@ private struct TabEditor: View {
     private var aids: NCodeAids {
         NCodeAids(
             closesBrackets: settings.preferences[Preferences.editorAutoCloseBrackets],
-            matchesBrackets: settings.preferences[Preferences.editorMatchBrackets], indentsOnInput: true)
+            matchesBrackets: settings.preferences[Preferences.editorMatchBrackets], indentsOnInput: true,
+            completes: settings.preferences[Preferences.editorCompletion],
+            completesOnTyping: settings.preferences[Preferences.editorCompletionOnTyping])
     }
 
     private var isColored: Bool { settings.preferences[Preferences.syntaxHighlighting] }
