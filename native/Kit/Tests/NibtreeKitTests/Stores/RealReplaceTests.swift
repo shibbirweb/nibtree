@@ -7,6 +7,7 @@ import Testing
 @MainActor
 @Suite("Find and replace on the real core", .serialized, .timeLimit(.minutes(5)))
 struct RealReplaceTests {
+    @MainActor
     private struct Window {
         let store: WorkspaceStore
         let texts: FilesInEditor

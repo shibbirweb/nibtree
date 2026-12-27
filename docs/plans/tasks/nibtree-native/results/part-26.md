@@ -148,3 +148,8 @@ The 100 ms until the first matches are not measured closer than that.
 
 ## CI runs
 
+| Run | Commit | Job | Result |
+|---|---|---|---|
+| 52147460849 | the scenes | F, W | a comment of 211 columns |
+| 52147460835 | the scenes | K | a new test lacked `@MainActor` |
+| the same | the scenes | R on Linux and Windows, S | passed |
