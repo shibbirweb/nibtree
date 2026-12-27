@@ -120,7 +120,7 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
   one then.
 - `{"do": "typeText", "text": "theme.ts"}`: a text in the question that is open.
 - `{"do": "newFile"}`: File > New File, an Untitled tab.
-- `{"do": "editText", "text": "one\ntwo\n"}`: this text in the editor that shows, in place of its own, not saved. Set
+- `{"do": "editText", "text": "one\ntwo\n"}`, or a list of its lines: this text in the editor that shows, in place of its own, not saved. Set
   `rememberUnsaved` to false in the scene's `settings`, or later scenes get the text back.
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with

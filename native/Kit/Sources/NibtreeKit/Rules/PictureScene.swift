@@ -146,7 +146,9 @@ extension PictureScene.Step: Decodable {
         case "newFile":
             self = .newFile
         case "editText":
-            self = .editText(try values.decode(String.self, forKey: .text))
+            // A long text is given as its lines.
+            let lines = try? values.decode([String].self, forKey: .text)
+            self = .editText(try lines?.joined(separator: "\n") ?? values.decode(String.self, forKey: .text))
         case "typeText":
             self = .typeText(try values.decode(String.self, forKey: .text))
         default:

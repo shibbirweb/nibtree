@@ -43,10 +43,7 @@ struct BracketColorsTests {
     func samples(sample: Sample) throws {
         let source = NCodeSource(try sample.source(), of: sample.language)
         let lines = try sample.source().components(separatedBy: "\n")
-        guard let web = try sample.webInks().brackets else {
-            Issue.record("\(sample.ending) has no brackets: run `bun run ui:swift:inks`")
-            return
-        }
+        let web = try sample.webBrackets()
         var depths = NCodeDepths()
         var news: [String] = []
         for number in lines.indices {

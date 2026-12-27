@@ -36,8 +36,6 @@ struct Sample: Sendable, CustomTestStringConvertible {
     struct Inks: Decodable {
         let inks: [String]
         let styles: [String]?
-        /// 1 to 3 for the color of each bracket, `x` for one that nothing opened.
-        let brackets: [String]?
     }
 
     private static let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
@@ -59,6 +57,12 @@ struct Sample: Sendable, CustomTestStringConvertible {
     func webInks() throws -> Inks {
         let file = Self.folder.appendingPathComponent("sample.\(ending).inks.json")
         return try JSONDecoder().decode(Inks.self, from: Data(contentsOf: file))
+    }
+
+    /// 1 to 3 for the color of each bracket, `x` for one that nothing opened.
+    func webBrackets() throws -> [String] {
+        let file = Self.folder.appendingPathComponent("sample.\(ending).brackets.inks.json")
+        return try JSONDecoder().decode([String].self, from: Data(contentsOf: file))
     }
 
     /// The lines that differ from the web, with both colors under them. A space has no color to see unless it is

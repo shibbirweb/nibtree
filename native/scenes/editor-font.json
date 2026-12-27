@@ -10,7 +10,24 @@
     },
     {
       "do": "editText",
-      "text": "\tfunction mixed(a, b) {   \n\t    if (a[0] && (b)) {\t\t// tab  then  spaces\n  \t\treturn { x: [1, (2)], y: \"(not)\" };   \n\n\t\tlet s = 'a) b';  let word = a;\n\t    }\n\n\t    // blank lines above word and word\n\t    f(((( [1] ))));\n}\n)\nconst arabic = \"مرحبا  بك في\";  // مرحبا  word\nconst long = \"wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now]\";\na !== b && a => b;\nconst last = 1;\n"
+      "text": [
+        "\tfunction mixed(a, b) {   ",
+        "\t    if (a[0] && (b)) {\t\t// tab  then  spaces",
+        "  \t\treturn { x: [1, (2)], y: \"(not)\" };   ",
+        "",
+        "\t\tlet s = 'a) b';  let word = a;",
+        "\t    }",
+        "",
+        "\t    // blank lines above word and word",
+        "\t    f(((( [1] ))));",
+        "}",
+        ")",
+        "const arabic = \"مرحبا  بك في\";  // مرحبا  word",
+        "const long = \"wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now]\";",
+        "a !== b && a => b;",
+        "const last = 1;",
+        ""
+      ]
     }
   ],
   "waitFor": "render.ts",

@@ -228,8 +228,11 @@ function parseStep(place: string, value: unknown): SceneStep {
     case "newFile":
       fields();
       return { do: "newFile" };
-    case "editText":
-      return { do: "editText", text: fields("text").text("text") };
+    case "editText": {
+      const step = fields("text");
+      // A long text is given as its lines.
+      return { do: "editText", text: Array.isArray(data.text) ? step.texts("text").join("\n") : step.text("text") };
+    }
     default:
       throw new Error(`${place} has no step called "${String(data.do)}"`);
   }

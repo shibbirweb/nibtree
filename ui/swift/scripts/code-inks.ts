@@ -1,6 +1,7 @@
 // Writes what the current app colors in the samples of the Swift library's code colors, for its tests to compare
 // (`bun run ui:swift:inks`): the very grammars of src/lib/editor/languages.ts and the highlighters of its editor. Needs
 // no browser. `Samples/sample.go` gives `Samples/sample.go.inks.json`: a line for each line, a letter for each unit.
+// The colors of its brackets are in `sample.go.brackets.inks.json`.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,7 +50,7 @@ function styleOf(classes: Set<string>): string {
   return String(bold + italic + underlined).replace("0", " ");
 }
 
-async function inksOf(fileName: string): Promise<string> {
+async function inksOf(fileName: string): Promise<{ inks: string; brackets: string }> {
   const source = readFileSync(join(SAMPLES, fileName), "utf8");
   const state = EditorState.create({ doc: source, extensions: [await languageFor(fileName)] });
   // The whole document, not only what an editor would have in view.
@@ -82,12 +83,14 @@ async function inksOf(fileName: string): Promise<string> {
   const result = {
     inks: byLine(letters),
     ...(hasStyles ? { styles: byLine(styles) } : {}),
-    brackets: byLine(brackets),
   };
-  return `${JSON.stringify(result, null, 1)}\n`;
+  const file = (value: unknown): string => `${JSON.stringify(value, null, 1)}\n`;
+  return { inks: file(result), brackets: file(byLine(brackets)) };
 }
 
 for (const fileName of readdirSync(SAMPLES).filter((name) => !name.endsWith(".inks.json"))) {
-  writeFileSync(join(SAMPLES, `${fileName}.inks.json`), await inksOf(fileName));
+  const { inks, brackets } = await inksOf(fileName);
+  writeFileSync(join(SAMPLES, `${fileName}.inks.json`), inks);
+  writeFileSync(join(SAMPLES, `${fileName}.brackets.inks.json`), brackets);
   console.log(`wrote ${fileName}.inks.json`);
 }
