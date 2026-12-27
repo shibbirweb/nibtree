@@ -85,7 +85,10 @@ struct CodeCaretsViewTests {
     @Test("Page Down and Page Up move all of them")
     func pages() {
         let text = view(String(repeating: "abc\n", count: 100), 1, 6)
-        text.frame = CGRect(x: 0, y: 0, width: 200, height: 100)
+        let scroll = NSScrollView(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
+        scroll.borderType = .noBorder
+        scroll.documentView = text
+        text.fill(scroll.contentSize)
         text.doCommand(by: #selector(NSResponder.scrollPageDown(_:)))
         let moved = heads(text)
         #expect(moved.count == 2 && moved[1] - moved[0] == 5 && moved[0] > 4 && (moved[0] - 1) % 4 == 0)

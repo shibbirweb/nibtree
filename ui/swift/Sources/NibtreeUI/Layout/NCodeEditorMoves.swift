@@ -59,10 +59,10 @@ extension NCodeEditorText {
     /// All carets go as many rows as are in view, and the view with them (`cursorPageDown` of `@codemirror/commands`).
     func movePage(isDown: Bool, extends: Bool) {
         let height = NCodeEditorLook.line.height
-        // Without a window macOS says that far more than the view is visible, too much for an Int.
-        let seen = min(visibleRect.height, bounds.height)
-        let rows = max(1, Int((seen - 5) / height))
-        let top = max(0, visibleRect.minY) + (isDown ? 1 : -1) * CGFloat(rows) * height
+        // Not `visibleRect`: without a window macOS says that far more than the view is visible, too much for an Int.
+        let seen = enclosingScrollView?.contentView.bounds ?? bounds
+        let rows = max(1, Int((seen.height - 5) / height))
+        let top = seen.minY + (isDown ? 1 : -1) * CGFloat(rows) * height
         moveAll((isDown ? "moveDown" : "moveUp") + (extends ? "AndModifySelection:" : ":"), rows: rows) {}
         if let clip = enclosingScrollView?.contentView {
             let most = max(0, frame.height - clip.bounds.height)
