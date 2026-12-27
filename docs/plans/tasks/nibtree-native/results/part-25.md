@@ -166,6 +166,10 @@ tool takes 40 ms alone.
 | of the pull request | 7a5dc233 | F, W | passed |
 | of the pull request | 7a5dc233 | K | `AutoSaveStoreTests`, "saves when another tab shows": it types and leaves the window while the save before may still be on its way, and that is not saved then. It passed with the same kit in the run before; older than this part, left as it is |
 | of the pull request | 7a5dc233 | S | `quick-open`, light, without its files; `editor-overlays`, light, ran into its time limit, as such a one did in part 24 |
+| 52128819821 | 56c1af2a | F, W | passed |
+| 52128819776 | 56c1af2a | K, S, L | passed: 778 tests of the kit, 990 of the library, and every match |
+| 52128819776, attempt 2 | 56c1af2a | A | "a letter's answer in 20,000 files comes fast": the slowest of 7 letters took 1.59 s, with one second as the limit. It measured how busy the machine was: Linux took 0.16 s, the next full attempt 0.24 s. The median counts now, and the tests of its suite run one after the other; Swift Testing cannot hold back other suites. After 81 pictures the app also ended with "Assertion failed: AppleParavirtCommandBuffer endCurrentChunk", in the graphics driver of the runner's virtual Mac |
+| 52128819776, attempt 4 | 56c1af2a | A | passed: 779 tests of the kit, 76 of the app, all 118 pictures |
 
 The pictures of the popups that were not drawn fit the race between two questions (Repaired), which was found by them;
 that it was the reason is not proven. The step waits for the index before it types now.
