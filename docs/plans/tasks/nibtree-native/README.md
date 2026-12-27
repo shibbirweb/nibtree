@@ -186,7 +186,7 @@ this order.
 - [x] Part 61 MCP server and command line tool
 - [x] Part 62 MCP tools that act on the window
 - [x] Part 20 Code colors: Kotlin, C#, Swift, Ruby, Shell, TOML, Dockerfile
-- [ ] Part 21 Editing code
+- [x] Part 21 Editing code
 - [ ] Part 22 How code looks
 - [ ] Part 23 Folding, sticky scroll, minimap and marks on the scroll bar
 - [ ] Part 24 Find and replace in a file
