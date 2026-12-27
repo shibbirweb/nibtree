@@ -201,6 +201,27 @@ struct CodeDocumentTests {
         #expect(document.lineCount == 4002)
     }
 
+    @Test("another pane of a text changes nothing in it: comments stay italic, headings bold")
+    func looksStay() {
+        for (language, code) in [(NCodeLanguage.ts, "const a = 1; // note"), (.md, "# Title\n\n*word* **bold**")] {
+            let document = NCodeDocument(code)
+            let one = NCodePane(of: document)
+            let shown = window(with: [one], language: language)
+            defer { shown.close() }
+            let storage = document.store.storage
+            let before = NSAttributedString(attributedString: storage)
+            let plain = NCodePage.font(.plain)
+            var fonts: Set<NSFont> = []
+            before.enumerateAttribute(.font, in: NSRange(location: 0, length: before.length)) { font, _, _ in
+                fonts.insert(font as? NSFont ?? plain)
+            }
+            #expect(fonts.count > 1)
+            let other = NCodePane(of: document)
+            #expect(storage.isEqual(to: before))
+            #expect(other.view.text.textStorage === storage)
+        }
+    }
+
     @Test("a pane that closed is gone from memory, while the other one goes on")
     func closes() async throws {
         let document = NCodeDocument(long)

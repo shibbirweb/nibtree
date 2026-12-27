@@ -157,6 +157,7 @@ extension NCodeLanguage {
             switch FileLanguage.grammar(of: filePath) {
             case nil: .plain
             case .typescript: .ts
+            case .tsx: .tsx
             case .javascript: .js
             case .svelte: .svelte
             case .html: .html
@@ -172,6 +173,13 @@ extension NCodeLanguage {
             case .java: .java
             case .xml: .xml
             case .cpp: .cpp
+            case .kotlin: .kotlin
+            case .csharp: .csharp
+            case .swift: .swift
+            case .ruby: .ruby
+            case .shell: .shell
+            case .toml: .toml
+            case .dockerfile: .dockerfile
             }
     }
 }

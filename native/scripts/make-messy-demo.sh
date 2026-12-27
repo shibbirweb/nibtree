@@ -35,6 +35,7 @@ if [ -d "$target" ] && [ -n "$(ls -A "$target")" ]; then
   exit 1
 fi
 scripts=$(cd "$(dirname "$0")/../../scripts" && pwd -P)
+native_scripts=$(cd "$(dirname "$0")" && pwd -P)
 mkdir -p "$target"
 target=$(cd "$target" && pwd -P)
 
@@ -240,66 +241,6 @@ commit_all "$long_repository" 'Long: first commit'
 
 mkdir -p "$target/zz plain folder/ünter ordner"
 echo 'no repository here' >"$target/zz plain folder/ünter ordner/notes é.txt"
-# Code of a few languages, to look at its colors.
-cat >"$target/zz plain folder/order.go" <<'GO'
-package orders
-
-import "fmt"
-
-// Order is one order.
-type Order struct {
-	Name  string `json:"name"`
-	Total float64
-}
-
-/* Add says
-   how many there are. */
-func (o *Order) Add(names []string, count int) (int, error) {
-	for i, name := range names {
-		if i >= 0x1F && name != "" {
-			return i, fmt.Errorf("bad %s\n", name)
-		}
-	}
-	return len(names) * count, nil
-}
-GO
-cat >"$target/zz plain folder/Order.java" <<'JAVA'
-package orders;
-
-import java.util.List;
-
-/** One order. */
-public final class Order<T> extends Base {
-    private static final int LIMIT = 0x1F;
-
-    @Override
-    public List<T> small(List<T> items, int count) {
-        if (items == null || count > LIMIT) {
-            throw new Failure("bad\n" + 'x');
-        }
-        // Only the small ones
-        return items.stream().filter(item -> item.size() < 2);
-    }
-}
-JAVA
-cat >"$target/zz plain folder/order.php" <<'PHP'
-<h1 class="title">Orders &amp; more</h1>
-<?php
-namespace App\Models;
-
-// One order.
-final class Order extends Model
-{
-    private ?string $name = null;
-
-    public function add(int $count = 1): string
-    {
-        $this->total += $count * 1.5;
-        return "Hello {$this->name}" . 'it\'s';
-    }
-}
-?>
-<p><?= $order->name ?></p>
-PHP
+sh "$native_scripts/make-code-files.sh" "$target/zz plain folder"
 
 echo "Created the messy workspace $target"

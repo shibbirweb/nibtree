@@ -16,16 +16,22 @@ struct NCodeToken: Sendable {
     static func closers(of tokens: [NCodeToken]) -> [Int] {
         var closers = Array(repeating: tokens.count, count: tokens.count)
         var open: [(index: Int, closer: String)] = []
+        // How many wait for each closer: one that nothing waits for must not look through all that are open.
+        var waiting: [String: Int] = [:]
         for (index, token) in tokens.enumerated() where token.kind == .sign {
             switch token.text {
-            case "(": open.append((index, ")"))
-            case "[", "#[": open.append((index, "]"))
-            case "{", "${": open.append((index, "}"))
+            case "(", "[", "#[", "{", "${":
+                let closer = token.text == "(" ? ")" : token.text.hasSuffix("[") ? "]" : "}"
+                open.append((index, closer))
+                waiting[closer, default: 0] += 1
             case ")", "]", "}":
                 // A closer also ends what was left open inside its own brackets.
-                if let match = open.lastIndex(where: { $0.closer == token.text }) {
+                if waiting[token.text, default: 0] > 0,
+                    let match = open.lastIndex(where: { $0.closer == token.text })
+                {
                     for inner in open[match...] {
                         closers[inner.index] = index
+                        waiting[inner.closer, default: 0] -= 1
                     }
                     open.removeSubrange(match...)
                 }

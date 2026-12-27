@@ -35,7 +35,7 @@
       return [markdown()];
     }
     if (language === "ts" || language === "js") {
-      return [javascript({ typescript: language === "ts" })];
+      return [javascript({ typescript: language === "ts", jsx: language === "js" })];
     }
     return language === "plain" ? [] : [html()];
   }

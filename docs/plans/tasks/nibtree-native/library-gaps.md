@@ -35,11 +35,8 @@ The brackets hold the state, the library part that reported it, and the part her
 - G14 (closed in part 18; from part 37): `NSplitGrid.onFocus` may not hear an AppKit editor that gets the keyboard
   without a click. An `NCodePane` says it itself now, by `onfocus`. A strip takes the keyboard when the environment's
   `nibtreeKeyboardTurn` changes.
-- G15 (open; from part 50; half closed in part 19, the rest in part 20): `NCodeLanguage` has PHP, YAML, SQL, Go, Java,
-  XML, C and C++ now. Kotlin, C#, Swift, Ruby, Shell, TOML and Dockerfile are missing. Part 20: a sample in
-  `Tests/NibtreeCodeTests/Samples` and a row in `Samples.swift` for each, the inks from the artifact `code-inks`. The
-  web reads these seven with old line by line modes (`@codemirror/legacy-modes`), so they need no parser. `NCodeReader`
-  and `NCodeTokenizer` are for languages with one.
+- G15 (closed in part 20; from part 50): `NCodeLanguage` has every language of the current app. Kotlin, C#, Swift, Ruby,
+  Shell, TOML and Dockerfile are read line by line on `NCodeStream`, as the web's old modes read them.
 - G16 (open; from part 50; closed in part 21): `NCodeEditor` has no typing with several carets, matching bracket,
   block comment key or syntax selection.
 - G17 (open; from part 29; closed in part 27): `NBreadcrumbs.onSelect` gives an index, not the crumb's place that
@@ -87,8 +84,8 @@ The brackets hold the state, the library part that reported it, and the part her
 - G37 (closed in part 17): `NCodeEditor` lost its caret, view and undo with its view, and gave its whole text after each
   key. An `NCodeDocument` holds the text and its undo now, says only that it is another one, and compares it without a
   copy. Since part 18 each `NCodePane` of it has the caret and the view.
-- G38 (open; from part 19): `NCodeLanguage` does not know tags in a script. In a `.tsx` or `.jsx` file the web colors
-  the tags and attributes; here their names are read as code: 4 of 10 lines differ in both samples (job H prints them).
+- G38 (closed in part 20; from part 19): scripts have tags. `js` always reads them and `tsx` is a language of its own,
+  in both twins (`NCodeScriptMarkup`). `ts` has none, as in the current app.
 - G39 (open; from part 19; look at it in part 31): `NDiffPaneText` lets macOS leave gaps in the layout as the editor
   did, so the rows of a diff with thousands of lines may be drawn in the wrong place. Not measured.
 - G40 (open; from part 19): an `NCodeEditor` that is as high as its code leaves no room for a scroll bar under it. The
@@ -113,3 +110,5 @@ both twins together, in a pull request of its own into `develop`.
 - `MediaCompare` does not fit a large image that is on one side only (part 44).
 - `PatchView` has an empty line before its note, and `ListBox` may squash rows before it scrolls (part 58).
 - `MergeView` does not show a new `result` set from outside (part 55).
+- After Split Right the strip of the left group stays where it was scrolled to, so its own tab may be out of sight: both
+  `TabStrip`s bring a tab into view only when another one becomes active (read in the code of the web, part 20).

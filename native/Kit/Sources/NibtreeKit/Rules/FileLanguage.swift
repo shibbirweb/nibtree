@@ -2,8 +2,9 @@
 public enum FileLanguage {
     /// The grammars that color code. A part of the plan that brings one to the library adds it here.
     public enum Grammar: String, CaseIterable, Sendable {
-        case typescript, javascript, svelte, html, css, json, markdown, python, rust
+        case typescript, tsx, javascript, svelte, html, css, json, markdown, python, rust
         case php, yaml, sql, go, java, xml, cpp
+        case kotlin, csharp, swift, ruby, shell, toml, dockerfile
     }
 
     /// The language's name, for the status bar.
@@ -74,11 +75,15 @@ public enum FileLanguage {
     ])
 
     private static let grammars: [String: Grammar] = table([
-        (.javascript, ["js", "mjs", "cjs", "jsx"]), (.typescript, ["ts", "mts", "cts", "tsx"]), (.rust, ["rs"]),
+        (.javascript, ["js", "mjs", "cjs", "jsx"]), (.typescript, ["ts", "mts", "cts"]), (.tsx, ["tsx"]),
+        (.rust, ["rs"]),
         (.html, ["html", "htm", "vue", "blade"]), (.svelte, ["svelte"]), (.css, ["css", "scss", "less"]),
         (.json, ["json", "jsonc", "lock"]), (.markdown, ["md", "markdown"]), (.python, ["py"]),
         (.php, ["php"]), (.yaml, ["yml", "yaml"]), (.sql, ["sql"]), (.go, ["go"]), (.java, ["java"]),
         (.xml, ["xml", "xsd", "xsl", "xslt", "plist", "svg"]),
         (.cpp, ["c", "h", "cpp", "cc", "cxx", "hpp", "hh", "hxx"]),
+        (.kotlin, ["kt", "kts"]), (.csharp, ["cs"]), (.swift, ["swift"]), (.ruby, ["rb", "rake", "gemspec"]),
+        (.shell, ["sh", "bash", "zsh", "bashrc", "zshrc", "bash_profile", "zprofile", "zshenv", "profile"]),
+        (.toml, ["toml"]), (.dockerfile, ["dockerfile"]),
     ])
 }

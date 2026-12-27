@@ -1,0 +1,59 @@
+# The package. größe
+title = "Orders \"quoted\" \\ text"
+name.first = 'C:\temp'
+"quoted key" = 1
+after = true
+'single' = false
+
+[package]
+version = "0.1.0"
+count = 42
+minus = -17
+big = 1_000
+rate = 3.14e-10
+hex = 0xDEADBEEF
+other = inf
+truth = truely
+date = 2026-12-27T07:39:01Z
+exact = 2026-12-27T07:39:01.123Z
+local = 2026-12-27
+offset = 1979-05-27T00:32:00-07:00
+
+[[bin]] # a comment
+name = "nibtree"
+path = "src/main.rs"
+
+[target.'cfg(unix)'.dependencies]
+serde = { version = "1.0", features = ["derive", 'std'], optional = true }
+tauri = {version="2",default-features=false}
+
+[lists]
+flat = [1, 2.5, -3, true]
+nested = [[1, 2], ["a", "b"]]
+lines = [
+  "one", # with a comment
+  "日本",
+  { x = 1, y = 2 },
+  [ "deep" ],
+]
+text = """
+One "quoted" line,
+a \
+  second, and ''' in it.
+"""
+raw = '''
+C:\temp "here"
+'''
+mixed = "it's"
+
+  [indented]
+  key	with tab = 1
+  = 5
+bare
+[ open
+last = [1, 2 # never closed
+key = "value"
+]
+]
+bad = "never ends
+[here]
