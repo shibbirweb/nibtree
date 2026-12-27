@@ -62,7 +62,7 @@ describe("native app", () => {
   it("has the tools of this one", () => {
     const about = "The MCP tools of a window, for ToolDefsTests.swift. Kept by src/lib/mcp/nativeCases.test.ts.";
     const cases = Object.fromEntries(UI_TOOLS.map((tool) => [tool.name, toolLines(tool)]));
-    const wanted = `${JSON.stringify({ about, ...cases }, null, 1)}\n`;
+    const wanted = `${JSON.stringify({ about, ...cases }, null, 1).replace(/\n ]/g, "]")}\n`;
     let held = "";
     try {
       held = readFileSync(join(FOLDER, NAME), "utf8");

@@ -74,7 +74,7 @@ struct ToolDefsTests {
     @Test("names, titles, words, flags and arguments")
     func definitions() throws {
         let cases = try Self.cases()
-        #expect(cases.count == 30)
+        #expect(cases.count == 32)
         let tools = Dictionary(uniqueKeysWithValues: McpTools.all.map { ($0.name, $0.definition) })
         #expect(tools.count == 17)
         for (name, wanted) in cases.sorted(by: { $0.key < $1.key }) {

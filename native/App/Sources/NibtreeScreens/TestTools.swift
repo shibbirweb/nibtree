@@ -3,7 +3,8 @@ import AppKit
 import NibtreeKit
 
 /// Tools to try the app with, as if someone typed and clicked in one of its windows. No released app has them. What
-/// they make goes to this window alone, never to the system: a click once landed in the browser of whoever worked.
+/// they make goes through the app's own queue to this window, never to the system: a click once landed in the browser of
+/// whoever worked.
 enum TestTools {
     static let all: [McpTool] = [
         McpTool(
@@ -12,7 +13,7 @@ enum TestTools {
             McpSchema.object(["text": McpSchema.text("The text to type.", least: 1)], needs: ["text"])
         ) { window, arguments in
             let text = try arguments.neededText("text", most: 100_000)
-            return try act(in: window) { host in
+            return try await act(in: window) { host in
                 guard let input = host.firstResponder as? any NSTextInputClient else {
                     throw McpToolError("Nothing that takes a text has the keyboard: \(keyboard(of: host))")
                 }
@@ -30,7 +31,7 @@ enum TestTools {
         ) { window, arguments in
             let key = try arguments.neededText("key")
             let held = try modifiers(arguments.text("modifiers") ?? "")
-            return try act(in: window) { try press(key, held, in: $0) }
+            return try await act(in: window) { try press(key, held, in: $0) }
         },
         McpTool(
             "test_click", "Click", in: "App", .writes,
@@ -47,18 +48,20 @@ enum TestTools {
             let y = try arguments.neededWhole("y", in: 0...100_000)
             let clicks = try arguments.whole("clicks", in: 1...3) ?? 1
             let isRight = try arguments.word("button", of: ["left", "right"]) == "right"
-            return try act(in: window) { try click(CGPoint(x: x, y: y), clicks, isRight: isRight, in: $0) }
+            return try await act(in: window) { try click(CGPoint(x: x, y: y), clicks, isRight: isRight, in: $0) }
         },
     ]
 
     /// Does something and says what had the keyboard before and after.
     @MainActor
-    private static func act(in window: McpWindow, _ work: (MainWindow) throws -> Void) throws -> JSONValue {
+    private static func act(in window: McpWindow, _ work: (MainWindow) throws -> Void) async throws -> JSONValue {
         guard let host = window.host as? MainWindow else {
             throw McpToolError("The window closed")
         }
         let before = keyboard(of: host)
         try work(host)
+        // What was put into the queue comes in the next turns.
+        try await Task.sleep(for: .milliseconds(100))
         return .object(["keyboardBefore": .string(before), "keyboardAfter": .string(keyboard(of: host))])
     }
 
@@ -133,12 +136,14 @@ enum TestTools {
             else {
                 throw McpToolError("No event for \"\(key)\"")
             }
-            // The application does this first for keys with Cmd or Ctrl.
-            let isShortcut = kind == .keyDown && !held.isDisjoint(with: [.command, .control])
-            if !(isShortcut && window.performKeyEquivalent(with: event)) {
-                window.sendEvent(event)
-            }
+            post(event)
         }
+    }
+
+    /// Into the app's queue and not into the window: dialogs and menus hear keys before a window gets them.
+    @MainActor
+    private static func post(_ event: NSEvent) {
+        NSApplication.shared.postEvent(event, atStart: false)
     }
 
     // MARK: Clicks
@@ -160,9 +165,7 @@ enum TestTools {
             guard events.count == 2 else {
                 throw McpToolError("No event for a click")
             }
-            // A view that follows the mouse waits for the end in the app's own queue.
-            NSApplication.shared.postEvent(events[1], atStart: false)
-            window.sendEvent(events[0])
+            events.forEach { post($0) }
         }
     }
 }
