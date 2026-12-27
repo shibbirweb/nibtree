@@ -8,7 +8,7 @@ public final class CommandRunner {
     private var actions: [CommandId: @MainActor () -> Void] = [:]
 
     init(window: MainWindow) {
-        actions = Self.typing
+        addTyping(window)
         for (command, link) in HelpLink.commands {
             actions[command] = { [weak window] in window?.open(link) }
         }
@@ -146,16 +146,27 @@ public final class CommandRunner {
         }
     }
 
-    /// Whatever has the keyboard does these: a field, or later an editor with a history of its own.
-    static let typing: [CommandId: @MainActor () -> Void] = [
-        .editUndo: { CommandRunner.send(Selector(("undo:"))) },
-        .editRedo: { CommandRunner.send(Selector(("redo:"))) },
-        .editDelete: { CommandRunner.send(#selector(NSText.delete(_:))) },
-        .editSelectAll: { CommandRunner.send(#selector(NSText.selectAll(_:))) },
-    ]
+    /// Whatever has the keyboard does these: a field, or an editor with a history of its own.
+    private func addTyping(_ window: MainWindow) {
+        let works: [(CommandId, Selector)] = [
+            (.editUndo, Selector(("undo:"))), (.editRedo, Selector(("redo:"))),
+            (.editDelete, #selector(NSText.delete(_:))), (.editSelectAll, #selector(NSText.selectAll(_:))),
+        ]
+        for (command, action) in works {
+            actions[command] = { [weak window] in Self.send(action, in: window) }
+        }
+    }
 
-    private static func send(_ action: Selector) {
-        NSApplication.shared.sendAction(action, to: nil, from: nil)
+    /// macOS asks the window in front. A tool also runs commands in a window behind others, and there it must not
+    /// reach the text of another one.
+    private static func send(_ action: Selector, in window: MainWindow?) {
+        let application = NSApplication.shared
+        let front = application.keyWindow
+        if let window, front !== window, front == nil || front is MainWindow {
+            _ = window.firstResponder?.tryToPerform(action, with: nil)
+        } else {
+            application.sendAction(action, to: nil, from: nil)
+        }
     }
 
     public func has(_ command: CommandId) -> Bool {

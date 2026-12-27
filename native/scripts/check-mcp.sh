@@ -40,6 +40,12 @@ grep -q "127.0.0.1:$port/mcp" "$home/status" || fail "the server is not on port 
 
 "$program" cli tools > "$home/tools"
 grep -q '^git_status ' "$home/tools" || fail "git_status is not among the tools"
+grep -q '^open_file ' "$home/tools" || fail "open_file is not among the tools"
+"$program" cli tools --all > "$home/all"
+case $program in
+  */debug/*) ;;
+  *) ! grep -q '^test_' "$home/all" || fail "a released app lists the tools for tests" ;;
+esac
 
 # The folder opens a moment after the server starts.
 tries=0
@@ -49,6 +55,8 @@ until "$program" cli call git_status repoPath="$demo/apps/web" > "$home/git" 2>&
   sleep 0.5
 done
 grep -q 'branch' "$home/git" || fail "git_status answered: $(cat "$home/git")"
+"$program" cli call open_file filePath="$demo/apps/web/README.md" line=1 > "$home/open" 2>&1 \
+  || fail "open_file: $(cat "$home/open")"
 
 "$program" cli screenshot "$picture" || fail "no picture"
 # As large as a new window, two pixels for each point, and not one color only.

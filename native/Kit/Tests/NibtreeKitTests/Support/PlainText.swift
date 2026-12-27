@@ -109,6 +109,18 @@ final class PlainPane: EditorPane {
         TabPosition(line: place.line - 1, column: place.column - 1, topLine: topLine ?? last?.topLine ?? 0)
     }
 
+    var selection: (range: Range<Int>, head: Int) { (caret..<caret, caret) }
+
+    func show(line: Int, column: Int) {
+        let lines = text.text.split(separator: "\n", omittingEmptySubsequences: false).map(\.utf16.count)
+        let line = min(line, lines.count - 1)
+        caret = lines.prefix(line).reduce(0) { $0 + $1 + 1 } + min(column, lines[line])
+        topLine = Double(line)
+        editor?.moved(self)
+    }
+
+    var isOnScreen: Bool { true }
+
     var hasKeyboard: Bool { text.keyboard.holder === self }
 
     func focus() {

@@ -27,7 +27,7 @@ public final class WindowController: NSObject, NSWindowDelegate {
         client: CoreClient, shareLook: @escaping @MainActor (Preferences) -> Void = SharedLook.use
     ) {
         self.client = client
-        server = McpServer(client: client)
+        server = McpServer(client: client, tools: MainWindow.toolList)
         self.shareLook = shareLook
     }
 
@@ -94,6 +94,7 @@ public final class WindowController: NSObject, NSWindowDelegate {
                 await self.open(content, from: window)
             }
         }
+        window.isFirstWindow = { [weak self, weak window] in self?.windows.first === window }
         window.delegate = self
         windows.append(window)
         tellPlace(of: window)
@@ -229,6 +230,14 @@ public final class WindowController: NSObject, NSWindowDelegate {
             try? await client.windowClosed(windowLabel)
             await window.saveSettings()
             leaving[windowLabel] = nil
+        }
+    }
+
+    /// Returns when the core let go of every window that closed. In the app no label comes back, but tests start a
+    /// controller after another on one core.
+    func finishLeaving() async {
+        for task in Array(leaving.values) {
+            await task.value
         }
     }
 

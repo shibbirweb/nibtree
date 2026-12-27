@@ -1,10 +1,11 @@
 import AppKit
+import SwiftUI
 
 /// How the app comes to the screen. With `NIBTREE_IN_BACKGROUND=1` in its environment it stays behind all others and
 /// never takes the keyboard: it is tried by hand and by scripts through its MCP server while someone works.
 @MainActor
 public enum Presence {
-    private static let isInBackground = ProcessInfo.processInfo.environment["NIBTREE_IN_BACKGROUND"] == "1"
+    static let isInBackground = ProcessInfo.processInfo.environment["NIBTREE_IN_BACKGROUND"] == "1"
 
     static func show(_ window: NSWindow) {
         if isInBackground {
@@ -18,5 +19,12 @@ public enum Presence {
         if !isInBackground {
             NSApplication.shared.activate()
         }
+    }
+}
+
+/// What a window shows. In a window behind others macOS keeps the first click from it, but there the app is tried.
+final class WindowContentView<Root: View>: NSHostingView<Root> {
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        Presence.isInBackground || super.acceptsFirstMouse(for: event)
     }
 }

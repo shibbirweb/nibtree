@@ -136,6 +136,24 @@ struct CodeDocumentTests {
         #expect(pane.isAtEnd)
     }
 
+    @Test("a jump puts its line in the middle, at the start of the text as near as it goes")
+    func jumps() async throws {
+        let pane = NCodePane(of: NCodeDocument(long))
+        #expect(!pane.isOnScreen)
+        let shown = window(with: [pane])
+        defer { shown.close() }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(pane.isOnScreen)
+        pane.show(middle: 2000)
+        let line = pane.view.text.lineBox(2000)
+        #expect(abs(line.midY - pane.view.text.visibleRect.midY) < 1)
+        pane.show(middle: 1)
+        #expect(pane.topLine == 0)
+        // The next one asks for the top again.
+        pane.show(top: 1000)
+        #expect(abs((pane.topLine ?? 0) - 1000) < 0.1)
+    }
+
     @Test("the places are right again after the colors came, which change every line")
     func colored() async throws {
         let code = (0..<3000).map { "const value\($0) = \"text\"; // note" }.joined(separator: "\n")

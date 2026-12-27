@@ -51,17 +51,12 @@ struct FileView: View {
                     NButton("Close", action: close)
                 }
             }
-        } else if let details = file.details {
-            if details.isTooLarge {
-                NEmptyState(
-                    title: "This file is too large to open here (\(FileSize.text(details.size))).", titleTone: .dim)
-            } else if details.isBinary {
-                NEmptyState(title: "Binary file (\(FileSize.text(details.size))), not shown.", titleTone: .dim)
-            } else {
-                TabEditor(
-                    editor: file.editor, groupId: groupId, language: NCodeLanguage(of: file.path), label: file.name,
-                    settings: settings)
-            }
+        } else if let words = file.shownInstead {
+            NEmptyState(title: words, titleTone: .dim)
+        } else if file.details != nil {
+            TabEditor(
+                editor: file.editor, groupId: groupId, language: NCodeLanguage(of: file.path), label: file.name,
+                settings: settings)
         } else {
             NEmptyState(title: "Loading...", titleTone: .dim, delayed: true)
         }
@@ -106,7 +101,7 @@ struct MediaPlaceholder: View {
 
     var body: some View {
         NEmptyState(
-            title: FilePath.split(path).name, hint: "Pictures and PDFs are not shown yet.", icon: .file,
+            title: FilePath.split(path).name, hint: FilesInEditor.mediaText, icon: .file,
             titleTone: .dim)
     }
 }

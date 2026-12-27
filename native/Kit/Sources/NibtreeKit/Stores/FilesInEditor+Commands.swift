@@ -1,5 +1,16 @@
 /// What the File menu does with the texts.
 extension FilesInEditor {
+    /// What the tab of a picture says until part 56 shows it.
+    public static let mediaText = "Pictures and PDFs are not shown yet."
+
+    /// What a tab says in place of its text, if it does.
+    func shownInstead(of tabPath: String) -> String? {
+        if TabKind.isFile(tabPath), FileLanguage.isMedia(tabPath) {
+            return Self.mediaText
+        }
+        return file(at: tabPath)?.shownInstead ?? untitled(at: tabPath)?.problem
+    }
+
     /// File > Save, for the tab that shows.
     public func save() async {
         guard let shown = tabs.shown else {

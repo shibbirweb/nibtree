@@ -22,6 +22,19 @@ extension WindowSettingsTests {
         return (core, client)
     }
 
+    /// The controller of the test before, on the core that all tests share.
+    private static var last: WindowController?
+
+    /// For the shared core, before a test writes its settings. Each controller has a window `main`. That one writes its
+    /// own settings and lets go of the core a moment after it closed, which ends the events of its label: also those of a
+    /// newer window, which then hears of nothing.
+    func newController(_ client: CoreClient) async -> WindowController {
+        await Self.last?.finishLeaving()
+        let controller = WindowController(client: client, shareLook: looks.use)
+        Self.last = controller
+        return controller
+    }
+
     private func closeAll(_ controller: WindowController) {
         controller.windows.forEach { $0.close() }
     }
@@ -121,13 +134,13 @@ extension WindowSettingsTests {
     @Test("a folder has one window, and the last window closed comes back")
     func realWindows() async throws {
         let client = try AppCore.client()
+        let controller = await newController(client)
         try await client.saveConfig(configName: .state, value: .object([:]))
         let name = "földer 日本 \(UUID().uuidString)"
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(name, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let content = WindowContent(folderPaths: [folder.path])
 
-        let controller = WindowController(client: client, shareLook: looks.use)
         defer { closeAll(controller) }
         await controller.start(launchPath: nil)
         let main = try #require(controller.windows.first)
@@ -146,8 +159,7 @@ extension WindowSettingsTests {
         main.close()
         #expect(try await savedWindows(client, becomes: 1))
         second.close()
-        await second.saveSettings()
-        let next = WindowController(client: client, shareLook: looks.use)
+        let next = await newController(client)
         defer { closeAll(next) }
         await next.start(launchPath: nil)
         #expect(next.windows.map { $0.windowLabel } == ["main"])

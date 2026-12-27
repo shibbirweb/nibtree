@@ -66,6 +66,7 @@ final class NCodeEditorView: NSView {
     private var cleanups: [@MainActor () -> Void]?
     /// The line to put at the top once the editor has a size.
     private var wantedTop: Double?
+    var wantsMiddle = false
     /// The line at the top when the editor left its window.
     private var lastTop: Double?
     /// The start of the line at the top and how much of it is out of view, while another view changes the text.
@@ -203,7 +204,9 @@ final class NCodeEditorView: NSView {
         // The layout manager only guesses where a line is while the ones above are not laid out.
         text.layOut(through: whole)
         let box = text.lineBox(whole)
-        let top = line <= 0 ? 0 : box.minY + CGFloat(line - Double(whole)) * box.height
+        let above = wantsMiddle ? (scroll.contentView.bounds.height - box.height) / 2 : 0
+        wantsMiddle = false
+        let top = line <= 0 ? 0 : box.minY + CGFloat(line - Double(whole)) * box.height - above
         let most = max(0, text.frame.height - scroll.contentView.bounds.height)
         let left = scroll.contentView.bounds.minX
         scroll.contentView.scroll(to: CGPoint(x: left, y: min(most, max(0, top))))

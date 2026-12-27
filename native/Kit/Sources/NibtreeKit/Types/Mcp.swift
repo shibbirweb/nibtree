@@ -119,6 +119,15 @@ public struct McpActivity: Codable, Hashable, Sendable {
     public let client: Client
 }
 
+/// The event `mcp-ui-request`: a call of a tool that a window answers.
+public struct McpUiRequest: Codable, Hashable, Sendable {
+    public static let name = "mcp-ui-request"
+
+    public let requestId: Int
+    public let tool: String?
+    public let arguments: JSONValue?
+}
+
 /// The event `mcp-picture-request`: a tool wants a picture of this window.
 public struct McpPictureRequest: Codable, Hashable, Sendable {
     public static let name = "mcp-picture-request"

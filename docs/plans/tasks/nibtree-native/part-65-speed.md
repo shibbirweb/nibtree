@@ -33,6 +33,8 @@ To be written just before this part starts.
    (`bridge.md`). Clean stop point: after the table is written.
 5. Finish as `ci.md` says: draft PR, Linux jobs, read the Swift code as the compiler would, ready, macOS jobs, results
    file.
+6. Add the MCP tools `get_ui_performance` and `scroll_view` (`McpTools` in `native/Kit`, `src/lib/mcp/`), and take
+   them out of `later` in `ToolDefsTests`.
 
 ## Done when
 

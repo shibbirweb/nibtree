@@ -6,6 +6,8 @@ public struct CoreEvent: Sendable, Equatable {
     public let name: String
     /// The payload as JSON.
     public let json: Data
+    /// Every window hears it, not only the one it was sent to.
+    public internal(set) var isForAll = false
 
     public init(name: String, json: Data) {
         self.name = name

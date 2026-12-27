@@ -13,7 +13,7 @@ extension RealCoreTests {
     private static let listTools = #"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#
 
     /// Posts a message as a tool does: the HTTP status, and the answer.
-    private func post(
+    func post(
         _ body: String, to status: McpStatus, headers: [String: String]
     ) async throws -> (code: Int, answer: String) {
         var request = URLRequest(url: try #require(URL(string: status.url)))
@@ -35,7 +35,7 @@ extension RealCoreTests {
         return status.running && status.error == nil
     }
 
-    private func turnOff(_ client: CoreClient) async throws {
+    func turnOff(_ client: CoreClient) async throws {
         let status = try await client.mcpConfigure(enabled: false, cliEnabled: false, port: 48731, toolStates: [:])
         #expect(!status.running && status.token == nil && status.error == nil)
     }

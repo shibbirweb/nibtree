@@ -89,6 +89,8 @@ final class CoreInbox: CoreReceiver {
         let listeners = state.withValue { state in
             state.listeners.values.filter { target.includes($0.windowLabel) }
         }
+        var event = event
+        event.isForAll = target == .all
         for listener in listeners {
             listener.events.yield(event)
         }

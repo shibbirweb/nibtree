@@ -24,7 +24,48 @@ extension MainWindow {
                 show(clone: request)
             }
         default:
-            break
+            tools.hear(event)
+        }
+    }
+
+    /// Every tool that windows of this build have.
+    static var toolList: [McpTool] {
+        #if DEBUG
+        McpTools.all + TestTools.all
+        #else
+        McpTools.all
+        #endif
+    }
+
+    func makeTools() -> McpBridge {
+        let window = McpWindow(files: files, texts: texts, dialogs: dialogs)
+        window.host = self
+        window.menuInputs = { [weak self] in self?.menuInputs ?? MenuInputs() }
+        window.has = { [weak self] in self?.commands.has($0) ?? false }
+        window.run = { [weak self] in self?.commands.run($0) }
+        window.dialogOfApp = { [weak self] in self?.dialogOverIt }
+        window.isDark = { [weak self] in
+            self?.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        }
+        window.isFirst = { [weak self] in self?.isFirstWindow() ?? false }
+        return McpBridge(window: window, tools: Self.toolList)
+    }
+
+    /// What lies over the window besides its questions.
+    private var dialogOverIt: McpWindow.Dialog? {
+        if let sheet = attachedSheet {
+            return McpWindow.Dialog(kind: "question:file", title: (sheet as? NSSavePanel)?.message ?? sheet.title)
+        }
+        if chrome.isShortcutsOpen {
+            return McpWindow.Dialog(kind: "keyboardShortcuts", title: "Keyboard Shortcuts") { [chrome] in
+                chrome.isShortcutsOpen = false
+            }
+        }
+        guard chrome.contextMenu != nil || chrome.openMenu != nil else {
+            return nil
+        }
+        return McpWindow.Dialog(kind: "menu", title: nil) { [chrome] in
+            (chrome.contextMenu, chrome.openMenu) = (nil, nil)
         }
     }
 

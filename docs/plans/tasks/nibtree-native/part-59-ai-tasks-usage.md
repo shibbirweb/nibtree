@@ -36,6 +36,7 @@ To be written just before this part starts.
 4. Add the scene `ai-usage` with made-up numbers.
 5. Finish as `ci.md` says: draft PR, Linux jobs, read the Swift code as the compiler would, ready, macOS jobs, results
    file, `features.md`.
+6. Add `aiUsage` to the MCP tool `get_app_state`.
 
 ## Done when
 

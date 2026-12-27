@@ -133,7 +133,14 @@ public final class NCodePane {
 
     /// Scrolls until this line is at the top, once the editor has a size.
     public func show(top line: Double) {
+        view.wantsMiddle = false
         view.show(top: line)
+    }
+
+    /// The same with the line in the middle, as after a jump to it.
+    public func show(middle line: Int) {
+        view.wantsMiddle = true
+        view.show(top: Double(line))
     }
 
     /// The end of the text is in view.
@@ -144,6 +151,9 @@ public final class NCodePane {
     }
 
     // MARK: The keyboard
+
+    /// It is in a window, a moment after the editor around it shows.
+    public var isOnScreen: Bool { view.window != nil }
 
     public var hasKeyboard: Bool { view.window?.firstResponder === code }
 
