@@ -197,7 +197,7 @@ docs/wiki/
 ```text
 .github/
 ├── workflows/
-│   ├── ci.yml              checks every push and pull request
+│   ├── ci.yml              checks what a push or pull request changed
 │   ├── beta.yml            opens a beta release pull request
 │   ├── beta-publish.yml    publishes the beta once CI passes on develop
 │   ├── stable.yml          opens a stable release pull request

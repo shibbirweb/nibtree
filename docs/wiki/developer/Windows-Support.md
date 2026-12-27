@@ -34,11 +34,11 @@ Absolute paths always use `/`, on Windows too (`C:/Users/me/repo`), so the page'
 
 `src-tauri/tauri.windows.conf.json` is merged over `tauri.conf.json` on Windows. Its bundle targets replace the macOS ones with `nsis`: a per-user installer (`installMode: currentUser`, no administrator rights) that downloads WebView2 when it is missing. `build-windows` in `release.yml` builds it on `windows-latest` and attaches the `-setup.exe` to the release, but only when the repository variable `WINDOWS_RELEASES` is `true`. That switch keeps betas from offering a Windows download before Windows support is finished. The update check offers that `-setup.exe` to Windows users (`downloadAsset` in `src/lib/update/releases.ts`).
 
-`windows-installer.yml` builds, installs and checks it for every pull request, and keeps the `-setup.exe` under the run's Artifacts. It is not signed yet, so SmartScreen warns about an unknown publisher.
+`windows-installer.yml` builds, installs and checks it for every pull request that touches the app, and keeps the `-setup.exe` under the run's Artifacts. It is not signed yet, so SmartScreen warns about an unknown publisher.
 
 ## Code written for Windows
 
-The terminal, the Scripts panel and the command line tool already have Windows paths behind `cfg(windows)` or runtime checks. The `windows-rust` job in `ci.yml` builds and tests them on every pull request.
+The terminal, the Scripts panel and the command line tool already have Windows paths behind `cfg(windows)` or runtime checks. The `windows-rust` job in `ci.yml` builds and tests them when Rust code changes.
 
 | Where | On Windows |
 | --- | --- |

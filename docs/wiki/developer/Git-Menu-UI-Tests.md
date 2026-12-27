@@ -1,6 +1,6 @@
 # Git Menu UI Tests
 
-`scripts/ui-test.ts` clicks every item of the Git menu and its dialogs in the real page, and checks each result with plain git. It runs on every pull request in `browser.yml` (Linux x64) and on your machine.
+`scripts/ui-test.ts` clicks every item of the Git menu and its dialogs in the real page, and checks each result with plain git. It runs in `browser.yml` on every pull request that touches the app (Linux x64) and on your machine.
 
 ## Why we need it
 

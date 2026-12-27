@@ -27,7 +27,7 @@ A feature entry looks like this:
 bun scripts/build-wiki.ts --check
 ```
 
-CI runs this on every push and pull request, in the step "Wiki docs are complete" of `ci.yml`. It fails when:
+CI runs this when the docs or the frontend change, in the step "Wiki docs are complete" of `ci.yml`. It fails when:
 
 - a listed page is missing, a page is not listed, two pages share a wiki name, or a feature id repeats;
 - a feature's usage page is not listed under `usage`, or it has no screenshots;

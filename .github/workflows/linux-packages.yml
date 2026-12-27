@@ -20,8 +20,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Jobs run only when the change touches files they read. scripts/ciAreas.ts has the list.
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      linuxPackages: ${{ steps.areas.outputs.linuxPackages }}
+    steps:
+      # A pull request is checked out as its merge commit, whose first parent is the base branch.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Which areas changed
+        id: areas
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: bun scripts/ci-areas.ts .github/workflows/linux-packages.yml
+
   packages:
     name: Build, install and keep the Linux packages
+    needs: changes
+    if: needs.changes.outputs.linuxPackages == 'true'
     # The oldest supported runner, so the AppImage needs no newer glibc than Ubuntu 22.04's.
     runs-on: ubuntu-22.04
     timeout-minutes: 60

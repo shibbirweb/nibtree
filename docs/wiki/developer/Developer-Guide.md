@@ -78,6 +78,7 @@ Before you say a change is done, run the checks listed in [Testing](Testing.md#w
 | [Test Suites](Test-Suites.md) | Every test file and what it covers. |
 | [Settings Reference](Settings-Reference.md) | Every key in `settings.json` and `state.json`. |
 | [Debugging](Debugging.md) | Web view devtools, Rust panics, IPC errors, the memory log and common dead ends. |
+| [Continuous Integration](Continuous-Integration.md) | What CI checks, and how a change starts only its jobs. |
 | [Releases and CI](Releases-and-CI.md) | CI, the beta and stable release workflows and the wiki deploy. |
 | [Versioning and Changelog](Versioning-and-Changelog.md) | Where the version lives, `scripts/version.ts` and the changelog rules. |
 | [Platforms and Signing](Platforms-and-Signing.md) | The universal macOS build, signing, and the Windows and Linux plan. |
