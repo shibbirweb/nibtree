@@ -104,9 +104,9 @@ extension NCodePane {
         }
     }
 
-    /// Scrolls until so many rows are above the view.
+    /// Scrolls until so many rows and half of the next one are above the view; 0 is the top.
     public func scroll(rows: Int) {
-        view.scroll(to: rows == 0 ? 0 : NCodeEditorLook.paddingY + CGFloat(rows) * code.rowLine.height)
+        view.scroll(to: rows == 0 ? 0 : NCodeEditorLook.paddingY + (CGFloat(rows) + 0.5) * code.rowLine.height)
     }
 
     /// Lines to mark on the strip beside the scroll bar, which `marks` turns on. They stay on their text through edits

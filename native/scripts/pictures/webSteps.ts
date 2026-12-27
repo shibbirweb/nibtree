@@ -192,7 +192,8 @@ export class WebSteps {
       .evaluate((scroller, count) => {
         const row = scroller.querySelector(".cm-line")?.getBoundingClientRect().height ?? 0;
         const padding = parseFloat(getComputedStyle(scroller.querySelector(".cm-content") ?? scroller).paddingTop);
-        scroller.scrollTop = count === 0 ? 0 : padding + count * row;
+        // Half a row more: at the edge of one a fraction would say which row is the first.
+        scroller.scrollTop = count === 0 ? 0 : padding + (count + 0.5) * row;
       }, rows);
   }
 

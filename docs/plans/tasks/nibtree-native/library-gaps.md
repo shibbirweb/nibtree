@@ -115,3 +115,5 @@ both twins together, in a pull request of its own into `develop`.
 - `MergeView` does not show a new `result` set from outside (part 55).
 - After Split Right the strip of the left group stays where it was scrolled to, so its own tab may be out of sight: both
   `TabStrip`s bring a tab into view only when another one becomes active (read in the code of the web, part 20).
+- The sign "…" of a fold has CodeMirror's own gray, a white box in the dark themes: its base theme wins over
+  `foldGutterTheme` in `panelThemes.ts`, so the tokens `editorFold.placeholder*` do nothing (seen in part 23).
