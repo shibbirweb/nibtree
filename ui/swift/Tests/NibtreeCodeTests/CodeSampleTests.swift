@@ -8,10 +8,8 @@ struct CodeSampleTests {
     #if DEBUG
         /// The macOS job runs these without optimization, where every place would take minutes.
         private static let step = 41
-        private static let lineCounts = (500, 2000)
     #else
         private static let step = 1
-        private static let lineCounts = (5000, 20_000)
     #endif
 
     @Test("every unit has the web's color", arguments: Sample.all)
@@ -80,23 +78,6 @@ struct CodeSampleTests {
             let text = String(repeating: opener, count: 3000)
             #expect(NCodeHighlight.inks(text, of: language).count == text.utf16.count)
         }
-    }
-
-    @Test("a long file takes a time that grows with its length", arguments: Sample.all)
-    func speed(sample: Sample) throws {
-        let sound = try sample.soundSource()
-        let lineCount = sound.components(separatedBy: "\n").count - 1
-        func seconds(_ lines: Int) -> Double {
-            let text = String(repeating: sound, count: lines / lineCount + 1)
-            let clock = ContinuousClock()
-            // The best of three: other tests run at the same time.
-            let times = (0..<3).map { _ in clock.measure { _ = NCodeHighlight.inks(text, of: sample.language) } }
-            return (times.min() ?? .zero) / .seconds(1)
-        }
-        let (short, long) = (seconds(Self.lineCounts.0), seconds(Self.lineCounts.1))
-        print("\(sample.ending): \(Self.lineCounts.0) lines in \(short) s, \(Self.lineCounts.1) in \(long) s")
-        // Four times the lines: a square would take sixteen times as long.
-        #expect(long < max(short, 0.005) * 10)
     }
 }
 

@@ -31,12 +31,12 @@ The status bar and file names:
 The split:
 
 - [x] Split Right on a file with comments: they stay italic in both panes: app.
-- [ ] The test for it, `looksStay` in `CodeDocumentTests`: written, not run, macOS only.
+- [x] The test for it, `looksStay` in `CodeDocumentTests`: macOS, run 52043367264.
 
 Only macOS can prove, not checked yet:
 
 - [ ] The eight new match scenarios (`CodeEditor.more3.json`, `CodeEditor.more4.json`), at 99% in light and dark.
-- [ ] The tests of `ui/swift` and `native/App` with these changes.
+- [ ] The tests of `native/App` with these changes. Those of `ui/swift` ran, see "The test of the time".
 
 ## What I saw in the pictures (D21)
 
@@ -78,11 +78,27 @@ Drawn on the laptop at the code of `5b1ea8cb`, light and dark, and all looked at
   mistake. In TOML a line that starts with a quoted key has the color of a value, and `truely` starts with `true`.
 - `$"..."` and `"""` in C#, `<<WORD` in Ruby and the text of `unowned(safe)` in Swift are not known as what they are.
 
+## The test of the time
+
+It failed three times, only for `tsx` and `jsx`, the last two of the list: on Linux in run 52040834162 and on macOS in
+run 52043367264 (500 lines 0.0147 s and 2000 lines 0.178 s for `tsx`, 0.0152 and 0.172 s for `jsx`, a debug build).
+
+| Lines | tsx, three runs on Linux | jsx |
+|---|---|---|
+| 5000 | 0.017, 0.017, 0.017 s | 0.034, 0.018, 0.026 s |
+| 20,000 | 0.181, 0.079, 0.057 s | 0.169, 0.078, 0.050 s |
+
+- The cause is the test. In the macOS log about twenty cases of "every unit has the web's color" start just while these
+  two time their long text, after their short one. A square seen at 2000 lines would fail every run at 20,000.
+- `CodeSpeedTests` times both lengths in turns, one case at a time, best of three rounds, and of up to twelve more when
+  it looks too slow. The limit is the same. Two tests are of the measuring: it finds a work that takes the square, and
+  forgives a machine that was busy for a while.
+- Tags, open quotes and open comments in a tag are read once, to the end at most. `NCodeToken.closers`, which all
+  languages with a grammar use, did take the square: a closer that nothing waits for looked through all open brackets.
+  It counts what waits now. Both are in the test, with thousands of each.
+
 ## Open
 
-- The test of the time failed once for `.tsx`: 0.017 s for 5000 lines and 0.18 s for 20,000. With the same code the next
-  run had 0.017 and 0.079 s, so the runner was busy. Nothing in the code takes a square of the length, as far as I read.
-  If it fails again, look at how long the tests beside it run.
 - For the keyboard, `test_key` needs a window in front (Not checked, above). Part 21 will want it for the editor's keys.
 
 ## By hand
@@ -99,5 +115,8 @@ Drawn on the laptop at the code of `5b1ea8cb`, light and dark, and all looked at
 | 52040834126 | `db17f5c8` | F, W | passed |
 | 52041612264 | `5b1ea8cb` | H | passed |
 | 52041612258 | `5b1ea8cb` | F, W | passed |
+
+| 52042309891 | `76d6737f` | K, H, S | passed |
+| 52043367264 | `76d6737f` | L | 797 of 799 tests, the split among them; no match ran, as the tests failed |
 
 The run of the last push is on the pull request (#297).
