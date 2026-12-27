@@ -33,10 +33,11 @@ The split:
 - [x] Split Right on a file with comments: they stay italic in both panes: app.
 - [x] The test for it, `looksStay` in `CodeDocumentTests`: macOS, run 52043367264.
 
-Only macOS can prove, not checked yet:
+Only macOS can prove:
 
 - [ ] The eight new match scenarios (`CodeEditor.more3.json`, `CodeEditor.more4.json`), at 99% in light and dark.
-- [ ] The tests of `native/App` with these changes. Those of `ui/swift` ran, see "The test of the time".
+- [x] The tests of `native/App`, 74 of 74, and the packed app with its server: macOS, run 52044346564.
+- [x] The tests of `ui/swift`, but for the two of the measuring, which were changed after that run.
 
 ## What I saw in the pictures (D21)
 
@@ -92,7 +93,10 @@ run 52043367264 (500 lines 0.0147 s and 2000 lines 0.178 s for `tsx`, 0.0152 and
   two time their long text, after their short one. A square seen at 2000 lines would fail every run at 20,000.
 - `CodeSpeedTests` times both lengths in turns, one case at a time, best of three rounds, and of up to twelve more when
   it looks too slow. The limit is the same. Two tests are of the measuring: it finds a work that takes the square, and
-  forgives a machine that was busy for a while.
+  forgives a machine that was busy for a while. They use made-up times: with real pauses both failed on macOS, where a
+  pause of 0.01 s took 0.047 s.
+- Run 52044346564 with it, 5000 and 20,000 lines on Linux: `tsx` 0.012 and 0.051 s, `jsx` 0.013 and 0.052 s. On macOS, a
+  debug build, 500 and 2000 lines: 0.016 and 0.068 s, 0.015 and 0.077 s.
 - Tags, open quotes and open comments in a tag are read once, to the end at most. `NCodeToken.closers`, which all
   languages with a grammar use, did take the square: a closer that nothing waits for looked through all open brackets.
   It counts what waits now. Both are in the test, with thousands of each.
@@ -118,5 +122,8 @@ run 52043367264 (500 lines 0.0147 s and 2000 lines 0.178 s for `tsx`, 0.0152 and
 
 | 52042309891 | `76d6737f` | K, H, S | passed |
 | 52043367264 | `76d6737f` | L | 797 of 799 tests, the split among them; no match ran, as the tests failed |
+| 52044346564 | `cc6ff361` | K, H, S | passed |
+| 52044346564 | `cc6ff361` | A | passed, 679 tests of the kit and 74 of the window |
+| 52044346564 | `cc6ff361` | L | 801 of 803 tests, the two of the measuring failed; no match ran |
 
 The run of the last push is on the pull request (#297).

@@ -37,33 +37,38 @@ struct CodeSpeedTests {
         }
     }
 
+    // Made-up times: a real pause takes several times as long as it should on a busy machine.
+
     @Test("the measuring finds a work that takes the square")
     func square() {
-        // 10 and 160 thousandths of a second.
+        var runs = 0
         let growth = Growth(100, 400) { size in
-            Thread.sleep(forTimeInterval: Double(size * size) / 1_000_000)
+            runs += 1
+            return Double(size * size) / 1_000_000
         }
         #expect(!growth.isSteady, "\(growth)")
+        #expect(runs == 2 * (Growth.rounds + Growth.moreRounds))
     }
 
     @Test("the measuring forgives a machine that was busy for a while")
     func busy() {
         var longRuns = 0
-        // 10 and 40 thousandths of a second, but the first long ones take four times that.
+        // The first long ones take four times as long as they should.
         let growth = Growth(100, 400) { size in
             longRuns += size == 400 ? 1 : 0
             let isBusy = size == 400 && longRuns <= Growth.rounds
-            Thread.sleep(forTimeInterval: Double(size) / 10_000 * (isBusy ? 4 : 1))
+            return Double(size) / 10_000 * (isBusy ? 4 : 1)
         }
         #expect(growth.isSteady, "\(growth)")
-        #expect(longRuns > Growth.rounds)
+        #expect(longRuns == Growth.rounds + Growth.moreRounds)
     }
 
     private func check(_ name: String, _ language: NCodeLanguage, _ text: (Int) -> String) {
         let (few, many) = Self.lineCounts
         let (short, long) = (text(few), text(many))
+        let clock = ContinuousClock()
         let growth = Growth(few, many) { lines in
-            _ = NCodeHighlight.inks(lines == few ? short : long, of: language)
+            clock.measure { _ = NCodeHighlight.inks(lines == few ? short : long, of: language) } / .seconds(1)
         }
         print("\(name): \(few) lines in \(growth.short) s, \(many) in \(growth.long) s")
         #expect(growth.isSteady, "\(name): \(growth)")
@@ -74,7 +79,7 @@ struct CodeSpeedTests {
 struct Growth {
     /// Each is timed so often, and more often when that looks too slow.
     static let rounds = 3
-    private static let moreRounds = 12
+    static let moreRounds = 12
 
     private(set) var short = Double.infinity
     private(set) var long = Double.infinity
@@ -83,14 +88,14 @@ struct Growth {
     var isSteady: Bool { long < max(short, 0.005) * 10 }
 
     /// Both sizes in turns, so that a machine that is busy for a while slows both.
-    init(_ few: Int, _ many: Int, _ work: (Int) -> Void) {
-        let clock = ContinuousClock()
+    /// `seconds` does the work for a size and says how long it took.
+    init(_ few: Int, _ many: Int, _ seconds: (Int) -> Double) {
         for round in 0..<(Self.rounds + Self.moreRounds) {
             if round == Self.rounds, isSteady {
                 return
             }
-            short = min(short, clock.measure { work(few) } / .seconds(1))
-            long = min(long, clock.measure { work(many) } / .seconds(1))
+            short = min(short, seconds(few))
+            long = min(long, seconds(many))
         }
     }
 }
