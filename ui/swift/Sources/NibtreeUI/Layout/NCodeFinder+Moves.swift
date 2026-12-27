@@ -100,10 +100,13 @@ extension NCodeFinder {
     }
 
     /// Shift+Cmd+L: each place with the text of the selection. More than 1001 are none, without a word.
-    public func selectSame() {
-        if let code, code.others.isEmpty, !code.selection.isEmpty {
-            selectOccurrences(most: NCodeFindCount.mostSelected + 1) {}
+    /// False without one selection.
+    public func selectSame() -> Bool {
+        guard let code, code.others.isEmpty, !code.selection.isEmpty else {
+            return false
         }
+        selectOccurrences(most: NCodeFindCount.mostSelected + 1) {}
+        return true
     }
 
     private func selectOccurrences(most: Int, _ tooMany: @escaping @MainActor () -> Void) {

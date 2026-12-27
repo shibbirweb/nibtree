@@ -19,6 +19,11 @@ extension MainWindow {
             return false
         }
         let press = PressedKey(event)
+        // With a selection the editor has these keys before the Log.
+        if press.matches(Keybinding(code: "KeyL", shift: true, command: true)),
+            (texts.keyboardPane as? EditorCodePane)?.code.finder.selectSame() == true {
+            return true
+        }
         let state = MenuState(menuInputs)
         let isDialogOpen = isDialogOpen
         let isEnabled = { (command: CommandId) -> Bool in
@@ -36,11 +41,22 @@ extension MainWindow {
             commands.run(more.command)
             return true
         }
-        if route == .system, press.matches(Keybinding(code: "KeyL", shift: true, command: true)) {
-            (texts.keyboardPane as? EditorCodePane)?.code.finder.selectSame()
-            return true
-        }
         return false
+    }
+
+    /// A key in the find bar of an editor that is one of Find, with the keys it has now. The others are the menu's.
+    func runFindKey(_ event: NSEvent) -> Bool {
+        let state = MenuState(menuInputs)
+        let isDialogOpen = isDialogOpen
+        let custom = ShortcutSettings.usable(settings.preferences[Preferences.keybindings])
+        let route = KeyRouter(custom).route(
+            PressedKey(event), owner: .textField, isDialogOpen: isDialogOpen,
+            isEnabled: { CommandId.findCommands.contains($0) && state.isEnabled($0) })
+        guard !isDialogOpen, case .run(let command) = route, CommandId.findCommands.contains(command) else {
+            return false
+        }
+        commands.run(command)
+        return true
     }
 
     /// F1 to F12.

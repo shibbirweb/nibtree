@@ -146,14 +146,19 @@ extension NCodeFind {
         }
         let next = try first(from: selection.upperBound, in: text, not: selection, limit: limit)?.range
         return NCodeReplacing(
-            change: NCodeChange(selection, replacement.words(for: match, in: text)),
+            change: NCodeChange(selection, replacement(for: match, in: text)),
             next: next == selection ? nil : next)
     }
 
     /// Replace All: every match that is there now.
     package func replacingAll(in text: NCodeFindText, limit: NCodeFindLimit) throws -> [NCodeChange] {
         try all(in: text, limit: limit).matches.filter(\.isPrecise).map {
-            NCodeChange($0.range, replacement.words(for: $0, in: text))
+            NCodeChange($0.range, replacement(for: $0, in: text))
         }
+    }
+
+    /// What is put in for a match.
+    package func replacement(for match: NCodeMatch, in text: NCodeFindText) -> String {
+        template.words(for: match, in: text)
     }
 }

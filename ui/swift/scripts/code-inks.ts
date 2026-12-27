@@ -109,4 +109,4 @@ for (const fileName of readdirSync(SAMPLES).filter((name) => !name.endsWith(".in
   writeFileSync(join(SAMPLES, `${fileName}.folds.inks.json`), folds);
   console.log(`wrote ${fileName}.inks.json`);
 }
-writeFileSync(join(SAMPLES, "find.inks.json"), findResults());
+findResults().forEach((text, index) => writeFileSync(join(SAMPLES, `find.${index + 1}.inks.json`), text));

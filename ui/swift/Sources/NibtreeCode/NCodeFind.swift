@@ -90,7 +90,7 @@ package struct NCodeFind: Sendable {
     package var excluded: Set<Range<Int>> = []
     private let words: NCodeWords
     private let kind: Kind
-    let replacement: NCodeFindReplacement
+    let template: NCodeFindReplacement
 
     /// Nil for an empty search; throws an `NCodeFindProblem` for a pattern that means nothing.
     package init?(_ query: NCodeFindQuery, words: NCodeWords) throws {
@@ -102,10 +102,10 @@ package struct NCodeFind: Sendable {
         if query.isPattern {
             let pattern = try NCodeFindPattern(query.text, ignoresCase: !query.matchesCase)
             kind = .pattern(pattern)
-            replacement = NCodeFindReplacement(pattern: query.replacement, groupCount: pattern.groupCount)
+            template = NCodeFindReplacement(pattern: query.replacement, groupCount: pattern.groupCount)
         } else {
             kind = .plain(NCodeFindPlain(NCodeFindFold.query(query.text, ignoresCase: !query.matchesCase)))
-            replacement = NCodeFindReplacement(plain: query.replacement)
+            template = NCodeFindReplacement(plain: query.replacement)
         }
     }
 

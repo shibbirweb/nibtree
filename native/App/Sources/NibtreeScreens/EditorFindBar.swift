@@ -4,8 +4,10 @@ import SwiftUI
 
 /// The find and replace bar over the text of an editor (`src/lib/editor/FindBar.svelte`).
 struct EditorFindBar: View {
-    let finder: NCodeFinder
+    let pane: NCodePane
     let settings: SettingsStore
+
+    private var finder: NCodeFinder { pane.finder }
 
     var body: some View {
         NFindBar(
@@ -14,7 +16,8 @@ struct EditorFindBar: View {
             options: Binding(get: { finder.options }, set: { finder.options = $0 }),
             showReplace: Binding(get: { finder.isReplaceOpen }, set: { _ in finder.toggleReplace() }),
             editable: finder.canReplace, counter: finder.counter, active: finder.isActive, problem: finder.problem,
-            titles: titles, toggleTitles: Self.toggleTitles, onkeydown: { finder.press($0, in: $1) },
+            titles: titles, toggleTitles: Self.toggleTitles,
+            onkeydown: { finder.press($0, in: $1) || (pane.window as? MainWindow)?.runFindKey($0) ?? false },
             onnext: { finder.next() }, onprevious: { finder.previous() }, onreplace: { finder.replace() },
             onreplaceall: { finder.replaceAll() }, onselectall: { finder.selectAll() },
             onexclude: { finder.exclude() }, onclose: { finder.close() }

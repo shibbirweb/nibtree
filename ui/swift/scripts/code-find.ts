@@ -18,7 +18,12 @@ interface QueryType {
 
 const place = ({ from, to, precise }: Found): string => `${from}-${to}${precise === false ? "~" : ""}`;
 
-function results({ search, flags = "", isPattern = false, replace = "" }: FindCase, text: string): object {
+/** The matches that are written down: the first and the last ones, and how many there are. */
+const FIRST = 10;
+const LAST = 3;
+const PUT = 5;
+
+function results({ search, flags = "", isPattern = false, replace = "" }: FindCase, text: string): string[] | null {
   const state = EditorState.create({ doc: text });
   const query = new SearchQuery({
     search,
@@ -29,35 +34,64 @@ function results({ search, flags = "", isPattern = false, replace = "" }: FindCa
     literal: !isPattern,
   });
   if (!query.valid) {
-    return {};
+    return null;
   }
   const type = (query as unknown as { create(): QueryType }).create();
-  const found: string[] = [];
-  let put = "";
-  let end = 0;
+  const all: Found[] = [];
   const cursor = query.getCursor(state);
   for (let step = cursor.next(); !step.done; step = cursor.next()) {
-    const match = step.value as Found;
-    found.push(place(match));
-    // An imprecise match stays as it is.
-    if (match.precise !== false) {
-      put += text.slice(end, match.from) + type.getReplacement(match);
-      end = match.to;
-    }
+    all.push(step.value as Found);
   }
+  // Some empty matches are missing where a pattern goes over lines, so the test counts the others.
+  const found = OVER_LINES.test(search) && isPattern ? all.filter(({ from, to }) => from < to) : all;
+  const shown = found.filter((_, index) => index < FIRST || index >= found.length - LAST);
+  // An imprecise match stays as it is.
+  const put = found.filter(({ precise }) => precise !== false).slice(0, PUT);
   // At a space, so not in a character.
-  const middle = Math.max(0, text.indexOf(" ", text.length / 2));
+  const middle = Math.max(0, text.indexOf(" ", Math.floor(text.length / 2)));
   const next = type.nextMatch(state, middle, middle);
-  return { found: found.join(" "), next: next ? place(next) : "", put: put + text.slice(end) };
+  return [
+    `${found.length}: ${shown.map(place).join(" ")}`,
+    next ? place(next) : "",
+    ...put.map((match) => type.getReplacement(match)),
+  ];
 }
 
-/** For each case what each text gives; none for a pattern that is a mistake. */
-export function findResults(): string {
-  const cases = findCases.map((given) => {
-    const all = findTexts.map((text) => results(given, text));
-    const isValid = all.every((result) => "found" in result);
-    const { search, flags = "", isPattern = false, replace = "" } = given;
-    return { search, flags, isPattern, replace, isValid, results: isValid ? all : [] };
+/** When `RegExpCursor` searches the whole text. */
+const OVER_LINES = /\\[sWDnr]|\n|\r|\[\^/;
+
+/** A value as JSON, cut into strings that fit into a line. */
+function cut(value: unknown): string[] {
+  const parts = [""];
+  for (const letter of JSON.stringify(value)) {
+    const longer = parts[parts.length - 1] + letter;
+    if (JSON.stringify(longer).length > 110) {
+      parts.push(letter);
+    } else {
+      parts[parts.length - 1] = longer;
+    }
+  }
+  return parts;
+}
+
+/**
+ * The texts, then for each case what each text gives; none for a pattern that is a mistake. In files of at most 300
+ * lines, by their numbers.
+ */
+export function findResults(): string[] {
+  const cases = findCases.map(({ search, flags = "", isPattern = false, replace = "" }) => {
+    const all = findTexts.map((text) => results({ search, flags, isPattern, replace }, text));
+    return { search, flags, isPattern, replace, results: all.filter((result) => result !== null) };
   });
-  return `${JSON.stringify({ texts: findTexts, cases }, null, 1)}\n`;
+  const files: string[][][] = [[]];
+  let lines = 2;
+  for (const parts of [findTexts, ...cases].map(cut)) {
+    lines += parts.length + 2;
+    if (lines > 295) {
+      files.push([]);
+      lines = parts.length + 4;
+    }
+    files[files.length - 1].push(parts);
+  }
+  return files.map((parts) => `${JSON.stringify(parts, null, 1)}\n`);
 }

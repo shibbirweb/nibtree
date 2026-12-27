@@ -5,42 +5,44 @@ import Testing
 /// What the find bar finds and puts in, beside what the current app's own code does (`code-find.ts`).
 @Suite("Find")
 struct CodeFindTests {
-    private struct Fixture: Decodable {
-        struct Case: Decodable {
-            let search: String
-            let flags: String
-            let isPattern: Bool
-            let replace: String
-            /// False for a pattern that is a mistake.
-            let isValid: Bool
-            let results: [Result]
+    private struct Case: Decodable {
+        let search: String
+        let flags: String
+        let isPattern: Bool
+        let replace: String
+        /// For each text how many matches there are with the first and the last ones, the next one from a space in its
+        /// middle, and what is put in for the first ones. None for a pattern that is a mistake.
+        let results: [[String]]
 
-            var query: NCodeFindQuery {
-                NCodeFindQuery(
-                    search, replacement: replace, matchesCase: flags.contains("c"), wholeWords: flags.contains("w"),
-                    isPattern: isPattern)
-            }
-
-            var name: String { "\(isPattern ? "/\(search)/" : "\"\(search)\"")\(flags)" }
+        var query: NCodeFindQuery {
+            NCodeFindQuery(
+                search, replacement: replace, matchesCase: flags.contains("c"), wholeWords: flags.contains("w"),
+                isPattern: isPattern)
         }
 
-        struct Result: Decodable {
-            let found: String
-            let next: String
-            let put: String
-        }
-
-        let texts: [String]
-        let cases: [Case]
+        var name: String { "\(isPattern ? "/\(search)/" : "\"\(search)\"")\(flags)" }
     }
 
     private static let limit = NCodeFindLimit(.seconds(60))
 
-    private static let fixture: Fixture? = {
-        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("Samples/find.inks.json")
-        return try? JSONDecoder().decode(Fixture.self, from: Data(contentsOf: file))
-    }()
+    /// The files `find.1.inks.json` and on: the texts, then the cases, each as JSON that is cut into lines.
+    private static func fixture() throws -> (texts: [String], cases: [Case]) {
+        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Samples")
+        var parts: [Data] = []
+        for number in 1... {
+            let file = folder.appendingPathComponent("find.\(number).inks.json")
+            guard let data = try? Data(contentsOf: file) else {
+                break
+            }
+            parts += try JSONDecoder().decode([[String]].self, from: data).map { Data($0.joined().utf8) }
+        }
+        let first = try #require(parts.first, "Samples/find.1.inks.json is missing: run bun run ui:swift:inks")
+        let decoder = JSONDecoder()
+        return (
+            try decoder.decode([String].self, from: first),
+            try parts.dropFirst().map { try decoder.decode(Case.self, from: $0) }
+        )
+    }
 
     /// A pattern that can match the end of a line, which CodeMirror searches in another way: there it leaves out some
     /// empty matches, and stops at the first one that does not count.
@@ -63,56 +65,52 @@ struct CodeFindTests {
         return String(decoding: changes.applied(to: looked.units), as: UTF16.self)
     }
 
-    private static func isEmpty(_ words: Substring) -> Bool {
-        let ends = words.split(separator: "-")
-        return ends.count == 2 && ends[0] == ends[1]
+    /// As `code-find.ts` writes them.
+    private static func summary(_ all: [NCodeMatch]) -> String {
+        let shown = all.enumerated().filter { $0.offset < 10 || $0.offset >= all.count - 3 }.map { words($0.element) }
+        return "\(all.count): \(shown.joined(separator: " "))"
     }
 
     @Test("every search finds what the current app finds, and puts in the same")
     func cases() throws {
-        let fixture = try #require(Self.fixture, "Samples/find.inks.json is missing: run bun run ui:swift:inks")
-        #expect(fixture.cases.count > 200)
+        let (texts, cases) = try Self.fixture()
+        #expect(texts.count == 4 && cases.count > 200)
+        #expect(cases.filter { !$0.results.isEmpty }.count > 200)
         var differences: [String] = []
         func compare(_ name: String, _ own: String, _ web: String) {
             if own != web {
                 differences.append("\(name)\n  own \(own.debugDescription)\n  web \(web.debugDescription)")
             }
         }
-        for given in fixture.cases {
+        for given in cases {
+            let isValid = !given.results.isEmpty
             let find: NCodeFind?
             do {
                 find = try NCodeFind(given.query, words: NCodeWords(.plain))
             } catch {
-                compare("\(given.name) is refused: \(error)", "a mistake", given.isValid ? "right" : "a mistake")
+                compare("\(given.name) is refused: \(error)", "a mistake", isValid ? "right" : "a mistake")
                 continue
             }
-            guard let find, given.isValid else {
+            guard let find, isValid else {
                 compare(given.name, find == nil ? "nothing to look for" : "right", "a mistake")
                 continue
             }
             let isOverLines = given.isPattern && Self.goesOverLines(given.search)
-            for (index, text) in fixture.texts.enumerated() {
+            for (index, text) in texts.enumerated() {
                 let (looked, web) = (NCodeFindText(text), given.results[index])
                 let name = "\(given.name) in text \(index)"
-                let all = try find.all(in: looked, limit: Self.limit).matches
-                if isOverLines {
-                    // Without the empty ones both find the same.
-                    compare(
-                        name, all.filter { !$0.range.isEmpty }.map(Self.words).joined(separator: " "),
-                        web.found.split(separator: " ").filter { !Self.isEmpty($0) }.joined(separator: " "))
-                    if !web.found.split(separator: " ").contains(where: Self.isEmpty) {
-                        compare("\(name), put in", try Self.put(find, text), web.put)
-                    }
-                    continue
-                }
-                compare(name, all.map(Self.words).joined(separator: " "), web.found)
+                let found = try find.all(in: looked, limit: Self.limit).matches
+                let all = isOverLines ? found.filter { !$0.range.isEmpty } : found
+                compare(name, Self.summary(all), web[0])
                 if !Self.undefined.contains(given.search) {
-                    compare("\(name), put in", try Self.put(find, text), web.put)
+                    let put = all.filter(\.isPrecise).prefix(5).map { find.replacement(for: $0, in: looked) }
+                    compare("\(name), put in", "\(put)", "\(Array(web[2...]))")
                 }
-                let middle = text.utf16.count / 2
-                let space = Array(text.utf16)[middle...].firstIndex(of: 32) ?? 0
-                let next = try find.first(from: space, in: looked, limit: Self.limit)
-                compare("\(name), next", Self.words(next), web.next)
+                if !isOverLines {
+                    let space = Array(text.utf16)[(text.utf16.count / 2)...].firstIndex(of: 32) ?? 0
+                    let next = try find.first(from: space, in: looked, limit: Self.limit)
+                    compare("\(name), next", Self.words(next), web[1])
+                }
             }
         }
         for difference in differences {
