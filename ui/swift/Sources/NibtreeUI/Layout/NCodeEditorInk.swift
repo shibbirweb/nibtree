@@ -40,6 +40,8 @@ extension NCodeEditorStore {
     func restyle(font isOtherFont: Bool) {
         let all = NSRange(location: 0, length: storage.length)
         onAll { $0.onhold?() }
+        // Before the change: macOS lays out rows while it hears of it.
+        onAll { $0.setRows() }
         looks = [:]
         let plain = attributes(.plain)
         storage.beginEditing()
@@ -91,9 +93,12 @@ extension NCodeEditorStore {
 
 extension NCodeEditorText {
     /// The rows are as high as the settings say now.
-    func restyled() {
+    func setRows() {
         rowLine = NCodeEditorLook.line
         setter.line = rowLine
+    }
+
+    func restyled() {
         typingAttributes = store.attributes(.plain)
         if let room {
             fill(room)

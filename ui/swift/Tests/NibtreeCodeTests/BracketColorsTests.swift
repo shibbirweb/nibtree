@@ -8,7 +8,7 @@ struct BracketColorsTests {
     private func colored(_ text: String, _ language: NCodeLanguage = .js, lines: Range<Int>? = nil) -> [String] {
         let (source, units) = (NCodeSource(text, of: language), Array(text.utf16))
         var depths = NCodeDepths()
-        return depths.brackets(in: lines ?? 0..<source.starts.count, of: source).map { bracket in
+        return depths.brackets(in: lines ?? 0..<source.starts.count, of: source, language).map { bracket in
             let sign = String(decoding: [units[bracket.place]], as: UTF16.self)
             return sign + (bracket.color.map { String($0 + 1) } ?? "-unmatched")
         }
@@ -25,6 +25,20 @@ struct BracketColorsTests {
         #expect(colored(text, lines: 2..<3) == ["(3", "[1", "]1", ")3"])
     }
 
+    @Test("what is put into a text has colors, but not the signs around it")
+    func holes() {
+        #expect(colored("(`a ${f({ x: [1] })} (b)`)") == ["(1", "(2", "{3", "[1", "]1", "}3", ")2", ")1"])
+        #expect(colored("`${`${(a)}`}` + (b)") == ["(1", ")1", "(1", ")1"])
+    }
+
+    @Test("a page has colors in its scripts, styles and handlers only")
+    func pages() {
+        let page = "<p a=\"(x)\" onclick=\"go(1)\">(a) {b}</p>\n<script>\nf(<b, c);\n</script>\n"
+            + "<style>\na { }\n</style>\n(c)"
+        #expect(colored(page, .html) == ["(1", ")1", "(1", ")1", "{1", "}1"])
+        #expect(colored("[a](b)\n```ts\nf()\n```", .md).isEmpty)
+    }
+
     @Test("every bracket of a sample has the web's color", arguments: Sample.all)
     func samples(sample: Sample) throws {
         let source = NCodeSource(try sample.source(), of: sample.language)
@@ -37,7 +51,7 @@ struct BracketColorsTests {
         var news: [String] = []
         for number in lines.indices {
             var own = Array(repeating: Character(" "), count: lines[number].utf16.count)
-            for bracket in depths.brackets(in: number..<number + 1, of: source) {
+            for bracket in depths.brackets(in: number..<number + 1, of: source, sample.language) {
                 own[bracket.place - source.starts[number]] = bracket.color.map { Character(String($0 + 1)) } ?? "x"
             }
             let ours = String(own).replacing(#/ +$/#, with: "")

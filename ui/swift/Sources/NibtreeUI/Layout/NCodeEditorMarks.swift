@@ -147,7 +147,7 @@ extension NCodeEditorText {
             setter.brackets = []
             return
         }
-        setter.brackets = store.depths.brackets(in: seenLines(in: rect), of: store.source)
+        setter.brackets = store.depths.brackets(in: seenLines(in: rect), of: store.source, language)
         setter.colors = [.bracket1, .bracket2, .bracket3, .tokInvalid].map {
             NCodeEditorStore.shade(palette.cgColor($0))
         }

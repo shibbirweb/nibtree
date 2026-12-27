@@ -8,26 +8,29 @@ struct Sample: Sendable, CustomTestStringConvertible {
     let language: NCodeLanguage
     /// The lines of broken code that the web's parser repairs in a way of its own.
     var known: Set<Int> = []
-    /// The lines where a bracket has another color than on the web, with the reason beside each.
+    /// The lines where a bracket has another color than on the web, for its parser has a name of its own for one side
+    /// (`#[` in Rust and PHP, `{$`, a comment in braces), or reads less of the line (`#define`, a script that is a
+    /// template) or none of it as code (`${{` in YAML).
     var knownBrackets: Set<Int> = []
 
     var testDescription: String { ending }
 
     static let all = [
         Sample(ending: "ts", language: .ts), Sample(ending: "js", language: .js),
-        Sample(ending: "html", language: .html), Sample(ending: "svelte", language: .svelte),
+        Sample(ending: "html", language: .html, knownBrackets: [14]), Sample(ending: "svelte", language: .svelte),
         Sample(ending: "css", language: .css),
         Sample(ending: "json", language: .json), Sample(ending: "md", language: .md),
-        Sample(ending: "py", language: .python), Sample(ending: "rs", language: .rust, known: [31]),
-        Sample(ending: "php", language: .php), Sample(ending: "yaml", language: .yaml),
+        Sample(ending: "py", language: .python), Sample(ending: "rs", language: .rust, known: [31], knownBrackets: [1]),
+        Sample(ending: "php", language: .php, knownBrackets: [15, 65]),
+        Sample(ending: "yaml", language: .yaml, knownBrackets: [24]),
         Sample(ending: "sql", language: .sql), Sample(ending: "go", language: .go),
         Sample(ending: "java", language: .java, known: [90, 94]), Sample(ending: "xml", language: .xml),
-        Sample(ending: "cpp", language: .cpp, known: [108]),
+        Sample(ending: "cpp", language: .cpp, known: [108], knownBrackets: [5]),
         Sample(ending: "kt", language: .kotlin), Sample(ending: "cs", language: .csharp),
         Sample(ending: "swift", language: .swift), Sample(ending: "rb", language: .ruby),
         Sample(ending: "sh", language: .shell), Sample(ending: "toml", language: .toml),
         Sample(ending: "dockerfile", language: .dockerfile),
-        Sample(ending: "tsx", language: .tsx), Sample(ending: "jsx", language: .js),
+        Sample(ending: "tsx", language: .tsx, knownBrackets: [16, 17, 19]), Sample(ending: "jsx", language: .js),
     ]
 
     struct Inks: Decodable {

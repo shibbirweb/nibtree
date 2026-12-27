@@ -89,6 +89,7 @@ final class NCodeEditorStore: NSObject {
     var language = NCodeLanguage.plain {
         didSet {
             if language != oldValue {
+                depths = NCodeDepths()
                 color()
             }
         }
