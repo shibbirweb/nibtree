@@ -73,7 +73,8 @@ extension NCodeEditorText {
         cg.setFillColor(Self.share(0.18, of: palette.cgColor(.accent)))
         let scale = window?.backingScaleFactor ?? 2
         for row in rows {
-            for box in found.compactMap({ markBox($0, in: row) }) {
+            // The color of the find bar is alone where both have one.
+            for box in found.filter({ !isFound($0) }).compactMap({ markBox($0, in: row) }) {
                 cg.fill(box.onPixels(scale))
             }
         }

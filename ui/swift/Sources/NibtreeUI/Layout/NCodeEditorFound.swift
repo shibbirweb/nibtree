@@ -28,13 +28,26 @@ extension NCodeEditorText {
         }
     }
 
+    /// It is in a match of the find bar.
+    func isFound(_ range: Range<Int>) -> Bool {
+        finder?.matches(in: range).contains {
+            $0.lowerBound <= range.lowerBound && $0.upperBound >= range.upperBound
+        } ?? false
+    }
+
     /// Where the letters of a match are in a row; nil when none is.
     func markBox(_ match: Range<Int>, in row: Row) -> CGRect? {
         let part = match.clamped(to: row.units)
         guard !part.isEmpty else {
             return nil
         }
-        let (start, end) = (caretBox(at: part.lowerBound).minX, edge(after: part.upperBound - 1))
+        let start = caretBox(at: part.lowerBound).minX
+        var end = edge(after: part.upperBound - 1)
+        if part.upperBound < row.units.upperBound {
+            // The box of a letter may reach into the next one. Where the direction changes the next one is elsewhere.
+            let next = caretBox(at: part.upperBound).minX
+            end = abs(next - end) < NCodePage.advance / 2 ? next : end
+        }
         let height = NCodeEditorLook.letterHeight
         let top = row.box.minY + (rowLine.height - height) / 2
         return CGRect(x: min(start, end), y: top, width: abs(end - start), height: height)

@@ -48,7 +48,8 @@ For every screen:
 
 - [x] A narrow pane (Exclude and Select All leave it, as on the web), light and dark, non-ASCII text, a change on disk
   with the bar open, where the counter went from 3 to 4: app, pictures.
-- [ ] Light in the running app, VoiceOver, an empty text in the app: not checked. The last is in the tests of the search.
+- [ ] Light in the running app, VoiceOver, an empty text in the app: not checked. An empty text is in the tests of the
+  search.
 
 ## Speed
 
@@ -69,7 +70,9 @@ That the search grows with the length of the text: test `finding` of `CodeSpeedT
 
 - `editor-find`, light: both rows of the bar, "1/68", every "item", "Item" and "ITEM" on a pale brown, the selected one
   darker with a thin line around it, the letters over it to be read. The fold in line 7 stays closed. Dark: the same.
-WEBPICTURE
+- Beside the current app's pictures, as job S draws them: the same rows, "1/68", buttons and marks at the same places. My
+  first pictures had the blue of "the same text as the selection" under each mark, which the web takes away there; it is
+  gone now. What else differs is known: the sign "…", the bars of changed lines (33) and blame (34).
 
 ## Done
 
