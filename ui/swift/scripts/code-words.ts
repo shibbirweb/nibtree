@@ -112,11 +112,11 @@ function untyped(name: string, words: string[]): string {
 const labels = (options: Completion[]): string[] => options.map(({ label }) => label);
 const page = { extensions: [html()] };
 
-/** An attribute with the values it may have. */
+/** An attribute with the values it may have, `~` for a space in one. */
 async function attribute(name: string, tag: string): Promise<string> {
   const values = await optionsAt(`<${tag} ${name}="|"></${tag}>`, page);
   const isListed = values.length > 0 && values.every(({ type }) => type === "constant");
-  return isListed ? `${name}=${[...new Set(labels(values))].join(",")}` : name;
+  return isListed ? `${name}=${[...new Set(labels(values))].join(",").replaceAll(" ", "~")}` : name;
 }
 
 async function pageLists(): Promise<string[]> {

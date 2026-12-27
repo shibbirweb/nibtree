@@ -83,7 +83,7 @@ struct CodeCaretsViewTests {
     }
 
     @Test("Page Down and Page Up move all of them")
-    func pages() {
+    func pages() throws {
         // As in the app: the view is as tall as its text, and a page is what its scroll view shows.
         let pane = NCodePane(of: NCodeDocument(String(repeating: "abc\n", count: 100)))
         defer { pane.close() }
@@ -91,7 +91,9 @@ struct CodeCaretsViewTests {
         pane.view.layoutSubtreeIfNeeded()
         let text = pane.code
         let (down, up) = (#selector(NSResponder.scrollPageDown(_:)), #selector(NSResponder.scrollPageUp(_:)))
-        let rows = Int((100 - 5) / NCodeEditorLook.line.height)
+        // A scroll bar may take some of it.
+        let height = try #require(text.enclosingScrollView).contentView.bounds.height
+        let rows = Int((height - 5) / NCodeEditorLook.line.height)
         for start in [1, 201] {
             text.select(NCodeCarets([NCodeCaret(start), NCodeCaret(start + 5)]))
             text.doCommand(by: down)

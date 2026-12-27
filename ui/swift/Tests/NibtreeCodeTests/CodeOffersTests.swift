@@ -184,7 +184,7 @@ struct CodeOffersTests {
             let source = lines == few ? short : long
             return clock.measure {
                 let question = NCodeOfferQuestion(source, caret: source.length, language: .ts, isAsked: false)
-                #expect(question.groups().count == 1)
+                #expect(question.groups().count == 2)
             } / .seconds(1)
         }
         print("words: \(few) lines in \(growth.short) s, \(many) in \(growth.long) s")

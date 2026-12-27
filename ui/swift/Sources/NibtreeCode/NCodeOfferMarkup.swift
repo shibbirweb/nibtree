@@ -161,12 +161,14 @@ struct NCodeOfferPage: Sendable {
             uniquingKeysWith: { first, _ in first })
     }
 
+    /// A value has `~` for a space.
     private static func attributes(_ list: String) -> [Attribute] {
         list.split(separator: " ").map { word in
             let parts = word.split(separator: "=", maxSplits: 1)
             return Attribute(
                 name: String(parts[0]),
-                values: parts.count == 2 ? parts[1].split(separator: ",").map(String.init) : [])
+                values: parts.count == 2
+                    ? parts[1].split(separator: ",").map { String($0.map { $0 == "~" ? " " : $0 }) } : [])
         }
     }
 }

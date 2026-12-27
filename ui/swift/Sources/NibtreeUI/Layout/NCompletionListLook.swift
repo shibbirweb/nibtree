@@ -7,8 +7,6 @@ import NibtreeTokens
 struct NCompletionListLook {
     private typealias Tokens = GMEditorCompletionTokens
     private static let border = NPopupBox.border
-    /// `max-width: min(700px, 95vw)`; the window's part is the editor's.
-    private static let mostWidth: CGFloat = 700
     /// `max-height: 16em` with the padding in it.
     private static let mostHeight = 16 * GMFontSize.code
     private static let lineHeight = 1.6
@@ -35,6 +33,7 @@ struct NCompletionListLook {
     let size: CGSize
     let scrolls: Bool
 
+    /// `mostWidth` is the part of the window that it may take.
     init(_ items: [NCompletionItem], mostWidth: CGFloat = .infinity) {
         self.items = items
         let rows = CGFloat(items.count) * Self.rowHeight + 2 * Tokens.listPaddingY
@@ -43,7 +42,7 @@ struct NCompletionListLook {
         let bar = scrolls ? GMScrollbarTokens.size : 0
         let width = Self.wordsLeft + widest + Tokens.itemPaddingRight + Self.border + bar
         size = CGSize(
-            width: min(max(width, Tokens.minWidth + 2 * Self.border), min(Self.mostWidth, mostWidth)),
+            width: min(max(width, Tokens.minWidth + 2 * Self.border), min(Tokens.maxWidth, mostWidth)),
             height: min(rows, Self.mostHeight) + 2 * Self.border)
     }
 

@@ -1,6 +1,6 @@
-# Part 21 results: several carets, the Code menu, Go to Line and typing aids
+# Part 21 results: several carets, the Code menu, Go to Line, typing aids and completion
 
-Two sessions did carets (1), commands (2) and typing aids (3). Completion (4) did not fit and is not begun.
+Three sessions did carets (1), commands (2), typing aids (3) and completion (4).
 
 ## Check list
 
@@ -31,7 +31,7 @@ Several carets:
   and 0.0047 s, sorting 0.0029 and 0.0144 s. This is the pure work, without drawing.
 - [x] The growth of Cmd+D: 0.00005 s for 5000 lines and 0.0002 s for 20,000, `CodeSpeedTests`, Linux.
 - [ ] Words of an input method and dead keys at several carets: not checked by hand, as `test_key` has no input method.
-  Test `composing`: macOS. It failed in run 52056625459, see "Repaired"; its new run is not there yet.
+  Test `composing`: macOS, passed in run 52062930097.
 - [ ] The cross of the pointer while Option is held: not checked, a screenshot has no pointer.
 - [x] Page Up and Page Down move all carets by the rows in view, also with Shift: app. Test `pages`: macOS.
 
@@ -71,7 +71,22 @@ Typing aids (second session):
 - [ ] Drag of selected text: not checked. A drag would take hold of the owner's real pointer. By the code all that
   macOS changes in one drop is one step (test `together`: macOS).
 
-Not begun: completion.
+Completion (third session), in the app unless it says otherwise:
+
+- [x] The list opens after a letter in `.ts` and `.rs`, by Ctrl+Space, under the start of the word.
+- [x] Return and Tab take a word, Down first another one; one Undo gives the typed letters back, Redo the word.
+- [x] At three carets the word goes in at all three; Escape closes the list and leaves the three carets.
+- [x] Escape, then Return starts a line. Left, a click beside it, a click in the toolbar, another tab, Undo and
+  Backspace up to the start of the word close it; Backspace within the word keeps it.
+- [x] At the right edge it lies over the panel beside the editor, at the bottom it goes above the line.
+- [x] More rows than fit: they scroll, Page Down goes 8 rows, a thumb shows where.
+- [x] A letter in a file of 20,000 lines takes as long with the list as without it (0.148 s for a call of the tool, 0.1 s
+  of it the tool's own wait).
+- [x] The words, their order, kinds and marks are the web's in 49 texts: `CodeOffersTests`, Linux.
+- [x] The random edits with undo and redo, also with an open `.ts` file and words typed so that
+  lists open and close: 8 rounds of 30 in `.ts` and 6 in `.txt`, the same text after each.
+- [ ] An input method, the other pane, a read-only text and the settings: `CodeOffersViewTests`, macOS.
+- [ ] A scroll with the wheel, and a click on a row: not tried by hand, as the tools have no wheel.
 
 ## What I saw in the pictures (D21)
 
@@ -84,6 +99,9 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 - The scenes show their text from line 1, colored, as before.
 - A caret at the start of a line was cut in half: macOS leaves a clip behind. Fixed, and looked at again.
 
+- Third session: the list dark under `to` with the typed letters in the accent color and the first row selected; three
+  carets with the list under the last; the list over the edge of the editor's pane; light, above the line at the bottom
+  of the window with its thumb and the ninth row selected.
 - Second session, dark and light: the two marked brackets, first drawn too wide to the left, then as wide as a letter.
   Three wrapped words, selected, with their quotes outside. Two panes with a stray `)` in red in the one with the
   keyboard only.
@@ -107,6 +125,8 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 - `NCodeSource` (the text piece by piece, with its inks), `NCodeClosing`, `NCodeOutdent`, `NCodeTags`, `NCodeBrackets`
   and `NCodeTyped`, all pure. `NCodeEditorTyping` and `NCodeEditorMoves`: the text view. `NCodeAids` on `NCodePane` says
   what is on; `FileView` sets it from the settings.
+- `NCodeOffer...`, `NCodeNearWords` (the words, pure), `NCodeEditorOffers` (when the list opens, its keys),
+  `NCompletionList` with its look and its view.
 - `NCodePane.run`, `onkey`, `carets`, `caretLines`, `selectsColumns`, `pasteboard`.
 - Kit: `LineTarget`, `FilesInEditor.run` and `goToLine`, `KeyboardOwner.codeEditor`, `EditorSelection`. The tool
   `get_editor_selection` gives all carets, as in the current app.
@@ -123,11 +143,24 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 - `NavigationTests` are not here: `navigation.ts` jumps between change marks, which part 33 brings.
 - The status bar with several carets shows the main one, as `editorStatusOf` does.
 
+- The words of the languages come from a script (`bun run ui:swift:words`), which job H runs like the one for the inks.
+  The names of the CSS properties are happy-dom's: the web asks the browser for them, whose list changes.
+- `CompletionList` is a new component of `ui/web` too, only for the match: every Swift component has a web twin. The
+  current app goes on with CodeMirror's list. Its `max-width` became a token.
+- The list is a view of its own over the window's content, not a popover: it takes neither the keyboard nor its layer.
+- Selected text dragged into the other pane is copied, as on the web. Moving it would be two steps to undo.
 - Typing aids look at the inks, as there is no syntax tree. A letter that cannot matter costs a look at its line.
 - The two colors of the marked brackets are constants from CodeMirror's base theme, as on the web, not tokens.
 - `test_type` puts its whole text in at once, so typing aids need one call for each letter.
 
 ## Not the same as the current app
+
+- Completion: a snippet (`function` with its braces) is only its keyword. The web's jump from field to field is missing.
+- The names of a scope are listed as words of the text, so without their badge.
+- `<` in Markdown opens no list of tags, and in PHP only the words of the text are offered.
+- A scroll closes the list; on the web it moves along.
+- All rows scroll; the web shows 100 and dots.
+- The web asks its syntax tree where the caret is; here inks and signs say it. In half-written code the two may differ.
 
 - Names of HTML and XML tags beside the caret are not matched. The current app marks both names.
 - `{` on a line of its own in Rust stays; the current app moves it a step deeper.
@@ -142,11 +175,7 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 
 ## Left
 
-- Section 4, completion, all of it: the words near the caret, the lists of the languages' own words and their Bun
-  script, the order of the list, the list as a component, and its keys. Escape must close it before it takes carets away
-  (`NCodeEditorText.doCommand`). An accepted word goes through `NCodeSource.typed`'s way of indenting too, as on the
-  web.
-- `WordCompletionTests` are missing with it.
+- Snippets with their fields, if the owner wants them.
 - G16 stays open for syntax selection and the names of tags.
 
 ## By hand
@@ -156,6 +185,7 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 - Hold Option over the text: the pointer is a cross.
 - Select a word and drag it to another line, then Cmd+Z once: it is back. Also from one pane to the other.
 - Write a word with an input method, wait a second before you choose it, then Cmd+Z once.
+- Type in a file with the list open: Return, Tab, Escape, the wheel over it and a click on a row.
 - Edit a real file for a few minutes with the usual keys.
 
 ## CI runs

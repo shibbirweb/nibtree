@@ -18,6 +18,7 @@
     <x:Double x:Key="GmEditorFoldPlaceholderRadius">3</x:Double>
     <x:Double x:Key="GmEditorCompletionRadius">6</x:Double>
     <x:Double x:Key="GmEditorCompletionMinWidth">240</x:Double>
+    <x:Double x:Key="GmEditorCompletionMaxWidth">700</x:Double>
     <x:Double x:Key="GmEditorCompletionListPaddingY">3</x:Double>
     <x:Double x:Key="GmEditorCompletionItemPaddingY">1</x:Double>
     <x:Double x:Key="GmEditorCompletionItemPaddingLeft">6</x:Double>

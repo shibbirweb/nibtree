@@ -9,8 +9,8 @@
     "gutterWidth": 14, "icon": 10, "placeholderPaddingX": 4, "placeholderMarginX": 2, "placeholderRadius": 3
   },
   "editorCompletion": {
-    "radius": "{radius.control}", "minWidth": 240, "listPaddingY": 3, "itemPaddingY": 1, "itemPaddingLeft": 6,
-    "itemPaddingRight": 10
+    "radius": "{radius.control}", "minWidth": 240, "maxWidth": 700, "listPaddingY": 3, "itemPaddingY": 1,
+    "itemPaddingLeft": 6, "itemPaddingRight": 10
   },
   "changeGutter": {"width": 5, "bar": 3, "deletedHalf": 4, "deletedDepth": 5},
   "scrollMarkers": {"width": 12, "markInset": 2, "conflictInset": 1, "markRadius": 1},

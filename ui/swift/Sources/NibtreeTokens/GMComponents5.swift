@@ -84,6 +84,7 @@ public enum GMEditorFoldTokens {
 public enum GMEditorCompletionTokens {
     public static let radius: CGFloat = 6
     public static let minWidth: CGFloat = 240
+    public static let maxWidth: CGFloat = 700
     public static let listPaddingY: CGFloat = 3
     public static let itemPaddingY: CGFloat = 1
     public static let itemPaddingLeft: CGFloat = 6

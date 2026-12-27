@@ -57,12 +57,17 @@ struct CodeOffersViewTests {
     @Test("a word goes in at every caret in both panes, as one step to undo")
     func accepting() async throws {
         let (left, right, window) = open("total\n\n")
-        defer { [left, right].forEach { $0.close() } }
+        defer {
+            [left, right].forEach { $0.close() }
+            window.close()
+        }
         right.selection = 3..<3
         left.code.select(NCodeCarets([NCodeCaret(6), NCodeCaret(7)]))
         type("to", in: left)
-        #expect(try await list(of: left) == ["total"])
+        // The other caret's word is one too.
+        #expect(try await list(of: left) == ["to", "total"])
         #expect(!right.code.offers.isOpen)
+        #expect(try press(125, in: left))
         #expect(try press(36, in: left))
         #expect(left.document.text == "total\ntotal\ntotal")
         #expect(left.code.carets.all.map(\.head) == [11, 17] && right.selection == 3..<3)
@@ -75,8 +80,11 @@ struct CodeOffersViewTests {
 
     @Test("Escape closes only the list, then its keys are the editor's again")
     func escape() async throws {
-        let (left, right, _) = open("total\n\n")
-        defer { [left, right].forEach { $0.close() } }
+        let (left, right, window) = open("total\n\n")
+        defer {
+            [left, right].forEach { $0.close() }
+            window.close()
+        }
         left.code.select(NCodeCarets([NCodeCaret(6), NCodeCaret(7)]))
         type("t", in: left)
         _ = try await list(of: left)
@@ -89,11 +97,14 @@ struct CodeOffersViewTests {
 
     @Test("the arrows go round, a page stops at the ends")
     func arrows() async throws {
-        let (left, right, _) = open((0..<30).map { "word\($0)" }.joined(separator: "\n") + "\n", .rust)
-        defer { [left, right].forEach { $0.close() } }
+        let (left, right, window) = open((0..<30).map { "word\($0)" }.joined(separator: "\n") + "\n", .rust)
+        defer {
+            [left, right].forEach { $0.close() }
+            window.close()
+        }
         left.selection = left.document.length..<left.document.length
         type("w", in: left)
-        #expect(try await list(of: left).count == 30)
+        try #require(await list(of: left).count == 30)
         let offers = left.code.offers
         #expect(try press(126, in: left) && offers.selected == 29)
         #expect(try press(125, in: left) && offers.selected == 0)
@@ -103,13 +114,17 @@ struct CodeOffersViewTests {
         #expect(try press(125, in: left))
         let label = offers.rows[offers.selected].offer.label
         type("o", in: left)
+        try #require(offers.isOpen)
         #expect(offers.rows[offers.selected].offer.label == label)
     }
 
     @Test("a caret that moves, the other pane, an input method and the loss of the keyboard close it")
     func closing() async throws {
         let (left, right, window) = open("total\n")
-        defer { [left, right].forEach { $0.close() } }
+        defer {
+            [left, right].forEach { $0.close() }
+            window.close()
+        }
         let works: [(NCodePane) -> Void] = [
             { $0.selection = 0..<0 },
             { _ in right.code.insertText("x", replacementRange: NSRange(location: NSNotFound, length: 0)) },
@@ -134,8 +149,11 @@ struct CodeOffersViewTests {
 
     @Test("without the setting, or in a text that cannot be typed in, there is none")
     func off() async throws {
-        let (left, right, _) = open("total\n", aids: NCodeAids())
-        defer { [left, right].forEach { $0.close() } }
+        let (left, right, window) = open("total\n", aids: NCodeAids())
+        defer {
+            [left, right].forEach { $0.close() }
+            window.close()
+        }
         left.selection = 6..<6
         type("t", in: left)
         #expect(try !press(49, .control, in: left))

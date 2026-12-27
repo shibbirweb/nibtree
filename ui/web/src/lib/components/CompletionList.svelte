@@ -47,7 +47,7 @@
 <style>
   .completions {
     width: max-content;
-    max-width: min(700px, 95vw);
+    max-width: min(var(--editor-completion-max-width), 95vw);
     overflow: hidden;
     border: 1px solid var(--border-strong);
     border-radius: var(--editor-completion-radius);

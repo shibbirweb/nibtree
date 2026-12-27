@@ -151,6 +151,7 @@ export const componentTokens3 = {
   editorCompletion: {
     radius: 6,
     minWidth: 240,
+    maxWidth: 700,
     listPaddingY: 3,
     itemPaddingY: 1,
     itemPaddingLeft: 6,

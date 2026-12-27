@@ -123,4 +123,18 @@ extension NCodeEditorText {
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
         store.asOneStep { super.performDragOperation(sender) }
     }
+
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        operation(super.draggingEntered(sender), of: sender)
+    }
+
+    override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        operation(super.draggingUpdated(sender), of: sender)
+    }
+
+    /// Text from another editor is copied, as on the web. Taking it away there would be a second step to undo.
+    private func operation(_ operation: NSDragOperation, of sender: any NSDraggingInfo) -> NSDragOperation {
+        let isFromOther = sender.draggingSource is NCodeEditorText && sender.draggingSource as AnyObject? !== self
+        return isFromOther && !operation.isEmpty ? .copy : operation
+    }
 }

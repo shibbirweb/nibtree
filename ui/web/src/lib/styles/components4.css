@@ -16,6 +16,7 @@
   --editor-fold-placeholder-radius: 3px;
   --editor-completion-radius: var(--radius-control);
   --editor-completion-min-width: 240px;
+  --editor-completion-max-width: 700px;
   --editor-completion-list-padding-y: 3px;
   --editor-completion-item-padding-y: 1px;
   --editor-completion-item-padding-left: 6px;
