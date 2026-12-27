@@ -24,7 +24,8 @@ Classes and Symbols:
 
 Text:
 
-- [x] Shift+Cmd+F, a word in 9 files, Down and Page Down over the headings, Return: app. Shift+Return: a preview tab: app.
+- [x] Shift+Cmd+F, a word in 9 files, Down and Page Down over the headings, Return: app. Shift+Return: a preview tab:
+  app.
 - [x] Option+C and Option+X switch and type nothing, also in the Replace field: app. [ ] Option+W, and a click on the
   three: not checked, the same code.
 - [x] A bad pattern: "Invalid regular expression: unclosed group", no toast: app.
@@ -91,8 +92,8 @@ The 100 ms until the first matches are not measured closer than that.
 - `search-text`: the five tabs, the arrow and the glass before the word, "100 matches in 1 file" and Cc, W and .* after
   it; the file in bold with its folder and count, and under it lines in the font of code with faint numbers at the right
   of their column and a tint behind "value07".
-- `search-replace`, 960 by 600: the field "Replace with" as wide as its row, the red Replace All, a Replace button in the
-  file's row, the long line cut with an ellipsis.
+- `search-replace`, 960 by 600: the field "Replace with" as wide as its row, the red Replace All, a Replace button in
+  the file's row, the long line cut with an ellipsis.
 - `search-symbols`: the blue F, "clamp", "math.ts:1" at the right end, "1 symbol".
 - `search-files-messy` and `quick-open` with the new tabs, else as in part 25.
 - In the running app: a word in 9 files, All with files and symbols, the question over the popup, the toasts.
@@ -112,8 +113,8 @@ The 100 ms until the first matches are not measured closer than that.
 
 ## Repaired
 
-- The Replace field did not fill its row and sat too high, and a line that begins with Arabic was laid out from the right
-  (both seen in the pictures).
+- The Replace field did not fill its row and sat too high, and a line that begins with Arabic was laid out from the
+  right (both seen in the pictures).
 - A palette in a second window heard the keys of the first one while the app was behind others. With the app in front
   that cannot happen.
 
@@ -127,7 +128,8 @@ The 100 ms until the first matches are not measured closer than that.
   the current app too.
 - Up on the first row stays there, as in the current app's list. `Search-Everywhere.md` says that it wraps around, which
   is not so in either app.
-- The MCP tools have no replace, so nothing of it can pass by the unsaved files. `search_text` and `search_symbols` answered in the app.
+- The MCP tools have no replace, so nothing of it can pass by the unsaved files. `search_text` and `search_symbols`
+  answered in the app.
 
 ## By hand
 
