@@ -202,11 +202,23 @@ enum TestTools {
             // The menu bar asks the window in front. Only editors have a clipboard of their own while the app is tried.
             return responder?.tryToPerform(action, with: nil) ?? false
         }
+        guard isForMenu(event) else {
+            key.window.sendEvent(event)
+            return true
+        }
         if NSApplication.shared.mainMenu?.performKeyEquivalent(with: event) != true,
             !key.window.performKeyEquivalent(with: event) {
             key.window.sendEvent(event)
         }
         return true
+    }
+
+    /// macOS offers the menu bar no plain letter. Its own items on fn+E and fn+F would take an "e" and an "f".
+    private static func isForMenu(_ event: NSEvent) -> Bool {
+        let isFunctionKey = event.charactersIgnoringModifiers?.unicodeScalars.first.map { scalar in
+            (0xF700...0xF8FF).contains(scalar.value)
+        }
+        return !event.modifierFlags.isDisjoint(with: [.command, .control]) || isFunctionKey == true
     }
 
     @MainActor

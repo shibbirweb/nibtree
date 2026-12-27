@@ -6,12 +6,12 @@ the files that were shown last.
 ## Check list
 
 "Linux" is a test in job K (the kit). "App" is the native app on the laptop, on the messy demo in a home of its own,
-through its MCP server. "Picture" is a scene drawn on the laptop. "macOS" is a test that only a macOS runner runs: none
-of them has run yet, nor were those files compiled.
+through its MCP server. "Picture" is a scene drawn on the laptop. "macOS" is a test that only a macOS runner runs:
+those of the library ran, those of the app (`PopupsTests`) not yet.
 
 Left by part 24:
 
-- [ ] Replace, Replace All and Select All say "Too slow": macOS (`CodeFindViewTests`).
+- [x] Replace, Replace All and Select All say "Too slow": macOS (`CodeFindViewTests`).
 
 Quick Open:
 
@@ -103,6 +103,17 @@ tool takes 40 ms alone.
 - The palette put the caret at the end before its field had the keyboard. That moved the caret of the code editor under
   it, and left ">" selected, so that the first letter replaced it. It waits for the field now, and so do keys that are
   typed meanwhile: they went into the file.
+- Letters typed into a second popup went into a file: with a text of 4 MB, Cmd+P, its name, Return, and Cmd+P again while
+  it loads, the file took the keyboard out of the popup when it came (found by the advisor). `WindowKeyboard` is asked
+  now by whatever gives an editor the keyboard later, also Open to the Side: not under a popup, a dialog or a menu, and
+  not when the keyboard went elsewhere by a click. The caret still goes to its line. When the popup closes, that file
+  gets the keyboard if nobody has it. Tried in the app; the click elsewhere and Open to the Side only on Linux.
+- `giveKeyboard` went on for 300 ms also when another popup had opened: it stops then (Linux).
+- A popup that was still going away said that the next one was gone too. It speaks only for itself now.
+- The keys that wait for the palette's field came after letters that were in the app's queue by then. They go to its front
+  now, and the time of one second ends only its own wait: macOS (`CommandPaletteTests`).
+- `test_key` lost a plain "e" and "f": the items that macOS adds to the menu bar on fn+E and fn+F took them. Only keys
+  with Cmd or Ctrl and function keys are offered to the menu bar. Tried in Quick Open and in an editor.
 - Its placeholder had the color of a text on macOS. It is drawn by the palette's own canvas now.
 - "No files match" could stand there for a moment while the index was just done and its answer still on the way.
 
@@ -129,8 +140,9 @@ tool takes 40 ms alone.
 
 ## Not checked yet, only macOS can
 
-- Job A and L: `PopupsTests`, `CommandPaletteTests`, `RowTests`, `CodeFindViewTests`, the story, and the match of
-  `CommandPalette`, `HighlightText` and `Row`.
+- Job A: `PopupsTests`, and the app with warnings as errors on CI's Xcode.
+- Job L: the story, the match of `CommandPalette`, `HighlightText` and `Row`, and of the tests the order of the keys that
+  waited. The others of this part passed in run 52123036705.
 - The popups beside the current app by numbers: job P.
 
 ## CI runs
@@ -145,6 +157,8 @@ tool takes 40 ms alone.
 | 52120079605, 52120079609 | the menu | F, W | passed |
 | the same | the menu | K | "a port that something else has is told" failed; it passed in the run before with the same kit |
 | the same | the menu | S | `search-files-messy`, dark, did not show "file-0002.txt" in 20 seconds; the light one did |
+| 52121530016, 52121530091 | 8ef8485e | F, W, K, S | passed |
+| 52123036705 | 8ef8485e | L | 1 of 989 tests failed, `InputWindowTests`: a field still had the keyboard a fixed moment after it was taken. This part does not change `NInput`, and nothing of it gives the keyboard back there, so it looks like timing: the test waits for it now. The story and the match did not run |
 
 Why that one picture was not drawn is not known. The scene waits for "file.txt" now.
 

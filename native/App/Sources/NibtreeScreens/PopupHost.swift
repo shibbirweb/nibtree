@@ -17,7 +17,7 @@ struct PopupHost: View {
             view(popup)
                 .id(popups.turn)
                 .onAppear { popups.isDrawn = true }
-                .onDisappear { gone() }
+                .onDisappear { [turn = popups.turn] in gone(turn) }
         }
     }
 
@@ -32,10 +32,13 @@ struct PopupHost: View {
     }
 
     /// The palette gives the keyboard back in the turn after it went; what was picked comes after that.
-    private func gone() {
+    private func gone(_ turn: Int) {
         DispatchQueue.main.async { [popups] in
             DispatchQueue.main.async {
-                popups.isDrawn = false
+                // Another one may show by now.
+                if popups.current == nil || popups.turn == turn {
+                    popups.isDrawn = false
+                }
             }
         }
     }

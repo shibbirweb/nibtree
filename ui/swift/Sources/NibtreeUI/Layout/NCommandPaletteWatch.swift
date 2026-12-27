@@ -24,6 +24,8 @@ final class NCommandPaletteWatch: NLayer {
 
     private(set) var isRunning = false
     private var waiting: (selects: Bool, keys: [NSEvent])?
+    /// Counts the waits, as a palette may open again while the time of the last one still runs.
+    private(set) var waits = 0
 
     /// Without a window (a picture being drawn) there is nothing to watch.
     /// `selects` is whether the text in the field is, once that has the keyboard; nil waits for no field.
@@ -59,16 +61,17 @@ final class NCommandPaletteWatch: NLayer {
     /// the view that had it before, which may be a text.
     private func waitForField(selects: Bool) {
         waiting = (selects, [])
+        waits += 1
         // Without the keyboard, whatever the reason, the keys go on.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.endWaiting() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self, waits = self.waits] in self?.endWaiting(waits) }
     }
 
     /// The field has the keyboard. AppKit selects a field's whole text then; the caret goes to the end instead, so that
     /// typing goes on after a prefix such as ">", unless the palette `selects` its text.
     func fieldIsReady() {
         // AppKit selects it after it told so.
-        DispatchQueue.main.async { [weak self] in
-            guard let self, let (selects, _) = waiting else {
+        DispatchQueue.main.async { [weak self, waits = self.waits] in
+            guard let self, waits == self.waits, let (selects, _) = waiting else {
                 return
             }
             if selects {
@@ -76,14 +79,17 @@ final class NCommandPaletteWatch: NLayer {
             } else {
                 editor?.moveToEndOfDocument(nil)
             }
-            endWaiting()
+            endWaiting(waits)
         }
     }
 
-    private func endWaiting() {
-        let keys = waiting?.keys ?? []
+    /// Ends one wait, not a later one. The keys go before those that came to the app's queue meanwhile.
+    func endWaiting(_ wait: Int) {
+        guard wait == waits, let keys = waiting?.keys else {
+            return
+        }
         waiting = nil
-        keys.forEach { NSApp.postEvent($0, atStart: false) }
+        keys.reversed().forEach { NSApplication.shared.postEvent($0, atStart: true) }
     }
 
     /// Closes the palette for whoever left it. The keyboard goes back once it is out of the window.

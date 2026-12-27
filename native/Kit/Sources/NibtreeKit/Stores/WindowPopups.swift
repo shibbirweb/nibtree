@@ -140,6 +140,10 @@ public final class WindowPopups {
         }
         current = nil
         search.close()
+        Task {
+            await leave()
+            texts.focusRefused()
+        }
     }
 
     private func makeTarget() -> Target? {
@@ -232,8 +236,10 @@ public final class WindowPopups {
         }
     }
 
+    /// Until it stays there, or a person is elsewhere: in another popup, or by a click.
     private func giveKeyboard(to pane: any EditorPane, isInFind: Bool) async {
-        for _ in 0..<30 {
+        let claim = texts.keyboard.claim()
+        for _ in 0..<30 where current == nil && texts.keyboard.allows(claim) {
             if isInFind ? pane.hasKeyboardInFind : pane.hasKeyboard {
                 return
             }

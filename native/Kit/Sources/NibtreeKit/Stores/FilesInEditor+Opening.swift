@@ -22,12 +22,15 @@ extension FilesInEditor {
     static let showLimit = Duration.seconds(20)
 
     /// Shows a file and returns once its text is on the screen with the caret at a place, one past the end of the text
-    /// at its end. It has the keyboard then, if `takesKeyboard`. `toSide` opens it in the other group.
+    /// at its end. It has the keyboard then, if `takesKeyboard` and nobody types elsewhere by that time (`WindowKeyboard`).
+    /// `toSide` opens it in the other group.
     @discardableResult
     func show(
         _ filePath: String, at place: TextPlace?, pin: Bool = true, toSide: Bool = false,
         takesKeyboard: () -> Bool = { true }
     ) async throws -> EditorPlace {
+        let claim = keyboard.claim()
+        host.refused = nil
         if toSide {
             tabs.openToSide([filePath])
         } else {
@@ -65,9 +68,20 @@ extension FilesInEditor {
             pane.show(line: place.line - 1, column: place.column - 1)
         }
         if takesKeyboard() {
-            editor.focus(in: groupId)
+            editor.focus(in: groupId, by: claim)
         }
         return pane.place
+    }
+
+    /// A popup closed: the tab that came to the screen under it has the keyboard now, if nobody else does.
+    func focusRefused() {
+        guard let refused = host.refused, !keyboard.isCovered() else {
+            return
+        }
+        host.refused = nil
+        if keyboard.holder() == nil, tabs.shown.map({ PathKey($0) }) == refused {
+            tabs.editors.focus(tabs.groups.focused.id)
+        }
     }
 
     /// Opens a file that someone picked: it gets the keyboard, at a place if one is given. What stands in the way its

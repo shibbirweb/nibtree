@@ -103,6 +103,7 @@ public final class MainWindow: NSWindow {
         opener.showTitle = { [weak self] in self?.showTitle($0) }
         connectFiles()
         connectPopups()
+        connectKeyboard()
         shiftListener = ShiftListener(in: self) { [weak self] in self?.popups.openSearch() }
         followSettings()
         followScreen()
