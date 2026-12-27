@@ -1,0 +1,35 @@
+[
+ {
+  "language": "sql",
+  "text": [
+   "SELECT name FROM selections WHERE se|"
+  ],
+  "count": 23,
+  "rows": [
+   "selections\t\t\t0 2",
+   "search\tkeyword\t\t0 2",
+   "second\tkeyword\t\t0 2",
+   "section\tkeyword\t\t0 2",
+   "select\tkeyword\t\t0 2",
+   "session\tkeyword\t\t0 2",
+   "session_user\tkeyword\t\t0 2",
+   "set\tkeyword\t\t0 2",
+   "sets\tkeyword\t\t0 2",
+   "SELECT\t\t\t0 2",
+   "case\tkeyword\t\t2 4",
+   "else\tkeyword\t\t2 4"
+  ]
+ },
+ {
+  "language": "sql",
+  "text": [
+   "SELECT s.|"
+  ],
+  "asked": true,
+  "count": 2,
+  "rows": [
+   "s\t\t\t",
+   "SELECT\t\t\t"
+  ]
+ }
+]

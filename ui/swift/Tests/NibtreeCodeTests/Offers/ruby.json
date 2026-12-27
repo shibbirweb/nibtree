@@ -1,0 +1,16 @@
+[
+ {
+  "language": "ruby",
+  "text": [
+   "def total",
+   "  de|",
+   "end"
+  ],
+  "count": 3,
+  "rows": [
+   "def\t\t\t0 2",
+   "defined?\t\t\t0 2",
+   "undef\t\t\t2 4"
+  ]
+ }
+]

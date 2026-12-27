@@ -1,0 +1,192 @@
+[
+ {
+  "language": "html",
+  "text": [
+   "<div class=\"card\">",
+   "  <s|",
+   "</div>"
+  ],
+  "count": 13,
+  "rows": [
+   "samp\ttype\t\t0 1",
+   "script\ttype\t\t0 1",
+   "section\ttype\t\t0 1",
+   "select\ttype\t\t0 1",
+   "slot\ttype\t\t0 1",
+   "small\ttype\t\t0 1",
+   "source\ttype\t\t0 1",
+   "span\ttype\t\t0 1",
+   "strong\ttype\t\t0 1",
+   "style\ttype\t\t0 1",
+   "sub\ttype\t\t0 1",
+   "summary\ttype\t\t0 1"
+  ]
+ },
+ {
+  "language": "html",
+  "text": [
+   "<div>",
+   "  <p>text</p>",
+   "  <ul><li></|"
+  ],
+  "count": 3,
+  "rows": [
+   "li\ttype\tli>\t",
+   "ul\ttype\tul>\t",
+   "div\ttype\tdiv>\t"
+  ]
+ },
+ {
+  "language": "html",
+  "text": [
+   "<div>",
+   "  <|",
+   "</div>"
+  ],
+  "count": 112,
+  "rows": [
+   "a\ttype\t\t",
+   "abbr\ttype\t\t",
+   "address\ttype\t\t",
+   "area\ttype\t\t",
+   "article\ttype\t\t",
+   "aside\ttype\t\t",
+   "audio\ttype\t\t",
+   "b\ttype\t\t",
+   "base\ttype\t\t",
+   "bdi\ttype\t\t",
+   "bdo\ttype\t\t",
+   "blockquote\ttype\t\t"
+  ]
+ },
+ {
+  "language": "html",
+  "text": [
+   "<input ty|>"
+  ],
+  "count": 4,
+  "rows": [
+   "type\tproperty\t\t0 2",
+   "style\tproperty\t\t1 3",
+   "itemtype\tproperty\t\t4 6",
+   "formenctype\tproperty\t\t7 9"
+  ]
+ },
+ {
+  "language": "html",
+  "text": [
+   "<input type=\"d|\">"
+  ],
+  "count": 3,
+  "rows": [
+   "date\tconstant\tdate\t0 1",
+   "datetime\tconstant\tdatetime\t0 1",
+   "datetime-local\tconstant\tdatetime-local\t0 1"
+  ]
+ },
+ {
+  "language": "html",
+  "text": [
+   "<input type=|>"
+  ],
+  "count": 23,
+  "rows": [
+   "button\tconstant\t\"button\"\t",
+   "checkbox\tconstant\t\"checkbox\"\t",
+   "color\tconstant\t\"color\"\t",
+   "date\tconstant\t\"date\"\t",
+   "datetime\tconstant\t\"datetime\"\t",
+   "datetime-local\tconstant\t\"datetime-local\"\t",
+   "email\tconstant\t\"email\"\t",
+   "file\tconstant\t\"file\"\t",
+   "hidden\tconstant\t\"hidden\"\t",
+   "image\tconstant\t\"image\"\t",
+   "month\tconstant\t\"month\"\t",
+   "number\tconstant\t\"number\"\t"
+  ]
+ },
+ {
+  "language": "html",
+  "text": [
+   "<head>",
+   "  <m|",
+   "</head>"
+  ],
+  "count": 1,
+  "rows": [
+   "meta\ttype\t\t0 1"
+  ]
+ },
+ {
+  "language": "html",
+  "text": [
+   "<p>some words so|</p>"
+  ],
+  "count": 1,
+  "rows": [
+   "some\t\t\t0 2"
+  ]
+ },
+ {
+  "language": "html",
+  "text": [
+   "<div>|</div>"
+  ],
+  "asked": true,
+  "count": 113,
+  "rows": [
+   "<a\ttype\t\t",
+   "<abbr\ttype\t\t",
+   "<address\ttype\t\t",
+   "<area\ttype\t\t",
+   "<article\ttype\t\t",
+   "<aside\ttype\t\t",
+   "<audio\ttype\t\t",
+   "<b\ttype\t\t",
+   "<base\ttype\t\t",
+   "<bdi\ttype\t\t",
+   "<bdo\ttype\t\t",
+   "<blockquote\ttype\t\t"
+  ]
+ },
+ {
+  "language": "html",
+  "text": [
+   "<script>",
+   "  const size = 1;",
+   "  s|",
+   "</script>"
+  ],
+  "count": 5,
+  "rows": [
+   "script\t\t\t0 1",
+   "size\t\t\t0 1",
+   "static\tkeyword\t\t0 1",
+   "super\tkeyword\t\t0 1",
+   "switch\tkeyword\t\t0 1"
+  ]
+ },
+ {
+  "language": "html",
+  "text": [
+   "<style>",
+   "  a { pad| }",
+   "</style>"
+  ],
+  "count": 29,
+  "rows": [
+   "pad\tproperty\tpad: \t0 3",
+   "padding\tproperty\tpadding: \t0 3",
+   "padding-block\tproperty\tpadding-block: \t0 3",
+   "padding-block-end\tproperty\tpadding-block-end: \t0 3",
+   "padding-block-start\tproperty\tpadding-block-start: \t0 3",
+   "padding-bottom\tproperty\tpadding-bottom: \t0 3",
+   "padding-inline\tproperty\tpadding-inline: \t0 3",
+   "padding-inline-end\tproperty\tpadding-inline-end: \t0 3",
+   "padding-inline-start\tproperty\tpadding-inline-start: \t0 3",
+   "padding-left\tproperty\tpadding-left: \t0 3",
+   "padding-right\tproperty\tpadding-right: \t0 3",
+   "padding-top\tproperty\tpadding-top: \t0 3"
+  ]
+ }
+]

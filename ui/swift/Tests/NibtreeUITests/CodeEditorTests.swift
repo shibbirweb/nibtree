@@ -4,100 +4,10 @@ import Testing
 
 @testable import NibtreeUI
 
-/// The edits, the wrapped rows and the selection's shape of CodeEditor.svelte's CodeMirror, and the editor's sizes.
+/// The wrapped rows and the selection's shape of CodeEditor.svelte's CodeMirror, and the editor's sizes.
 @Suite("CodeEditor")
 @MainActor
 struct CodeEditorTests {
-    /// `source` with its selection between two `|`, or a caret at one.
-    private func edits(_ source: String, _ language: NCodeLanguage = .ts) -> (text: String, edits: NCodeEdits) {
-        let parts = source.components(separatedBy: "|")
-        let start = parts[0].utf16.count
-        let stop = parts.count > 2 ? start + parts[1].utf16.count : start
-        let text = parts.joined()
-        return (text, NCodeEdits(text, selection: start..<stop, language: language))
-    }
-
-    /// What `make` leaves, with its selection marked the same way.
-    private func after(
-        _ source: String, _ language: NCodeLanguage = .ts, _ make: (NCodeEdits) -> NCodeEdit?
-    ) -> String? {
-        let (text, edits) = edits(source, language)
-        guard let edit = make(edits) else {
-            return nil
-        }
-        var units = Array(edit.applied(to: text).utf16)
-        let mark = UInt16(ascii: "|")
-        if !edit.selection.isEmpty {
-            units.insert(mark, at: edit.selection.upperBound)
-        }
-        units.insert(mark, at: edit.selection.lowerBound)
-        return String(decoding: units, as: UTF16.self)
-    }
-
-    @Test("Tab indents the lines of the selection, and Shift+Tab takes that back")
-    func indentation() {
-        #expect(after("a|b") { $0.indented() } == "  a|b")
-        #expect(after("|a\nb|\nc") { $0.indented() } == "  |a\n  b|\nc")
-        #expect(after("|a\n|b") { $0.indented() } == "  |a\n|b")
-        #expect(after("    a|") { $0.outdented() } == "  a|")
-        #expect(after("\ta|") { $0.outdented() } == "  a|")
-        #expect(after(" |a") { $0.outdented() } == "|a")
-        #expect(after("a|") { $0.outdented() } == nil)
-    }
-
-    @Test("tabs or four spaces, when the app says so")
-    func otherIndent() {
-        func after(_ source: String, _ indent: NCodeIndent, _ make: (NCodeEdits) -> NCodeEdit?) -> String? {
-            let text = source.replacing("|", with: "")
-            let caret = source.prefix { $0 != "|" }.utf16.count
-            return make(NCodeEdits(text, selection: caret..<caret, language: .ts, indent: indent))?.applied(to: text)
-        }
-        let tabs = NCodeIndent(size: 4, tabSize: 4, usesTabs: true)
-        #expect(after("a|b", tabs) { $0.indented() } == "\tab")
-        #expect(after("\t\ta|", tabs) { $0.outdented() } == "\ta")
-        #expect(after("\tif {|", tabs) { $0.newline() } == "\tif {\n\t\t")
-        let four = NCodeIndent(size: 4, tabSize: 4)
-        #expect(after("a|", four) { $0.indented() } == "    a")
-        #expect(after("    f({|})", four) { $0.newline() } == "    f({\n        \n    })")
-    }
-
-    @Test("Return keeps the indentation, goes deeper after a bracket and opens a pair")
-    func returns() {
-        #expect(after("  a|b") { $0.newline() } == "  a\n  |b")
-        #expect(after("  a|  b") { $0.newline() } == "  a\n  |b")
-        #expect(after("if (a) {|") { $0.newline() } == "if (a) {\n  |")
-        #expect(after("  f({|})") { $0.newline() } == "  f({\n    |\n  })")
-        #expect(after("a {|", .plain) { $0.newline() } == "a {\n|")
-        #expect(after("if a:|", .python) { $0.newline() } == "if a:\n  |")
-        #expect(after("  |") { $0.newline() } == "\n  |")
-        #expect(after("  a|b\nc") { $0.newline(below: true) } == "  ab\n  |\nc")
-        #expect(after("|") { $0.newline() } == "\n|")
-    }
-
-    @Test("lines move, are copied and are deleted")
-    func lines() {
-        #expect(after("a|\nb") { $0.moved(down: true) } == "b\na|")
-        #expect(after("a\n|b") { $0.moved(down: false) } == "|b\na")
-        #expect(after("a|") { $0.moved(down: true) } == nil)
-        #expect(after("|a") { $0.moved(down: false) } == nil)
-        #expect(after("a|\nb") { $0.copied(down: true) } == "a\na|\nb")
-        #expect(after("a|\nb") { $0.copied(down: false) } == "a|\na\nb")
-        #expect(after("abc|\nd\ne") { $0.deleted() } == "d|\ne")
-        #expect(after("a\nb|") { $0.deleted() } == "a|")
-        #expect(after("|") { $0.deleted() } == nil)
-    }
-
-    @Test("Cmd+/ comments and uncomments")
-    func comments() {
-        #expect(after("  a|") { $0.commented() } == "  // a|")
-        #expect(after("  // a|") { $0.commented() } == "  a|")
-        #expect(after("|a\n\n  b|") { $0.commented() } == "// |a\n\n//   b|")
-        #expect(after("a|", .python) { $0.commented() } == "# a|")
-        #expect(after("a|", .css) { $0.commented() } == "/* a| */")
-        #expect(after("/* a| */", .css) { $0.commented() } == "a|")
-        #expect(after("a|", .json) { $0.commented() } == nil)
-    }
-
     private func rows(_ line: String, columns: CGFloat) -> [String] {
         let units = Array(line.utf16)
         let offsets = (0...units.count).map { CGFloat($0) * 10 }

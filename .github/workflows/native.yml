@@ -113,12 +113,16 @@ jobs:
         run: |
           bun install --frozen-lockfile
           bun run ui:swift:inks
+          bun run ui:swift:words
 
       - name: Keep it
         uses: actions/upload-artifact@v4
         with:
           name: code-inks
-          path: ui/swift/Tests/NibtreeCodeTests/Samples/*.inks.json
+          path: |
+            ui/swift/Tests/NibtreeCodeTests/Samples/*.inks.json
+            ui/swift/Tests/NibtreeCodeTests/Offers/*.json
+            ui/swift/Sources/NibtreeCode/NCodeOfferLists*.swift
           retention-days: 7
 
       # With optimization: the tests cut every sample at every place. They use nothing that needs a debug build.
@@ -135,9 +139,9 @@ jobs:
       - name: The committed ones are up to date
         if: ${{ !cancelled() }}
         run: |
-          changed="$(git status --porcelain -- ui/swift/Tests/NibtreeCodeTests/Samples)"
+          changed="$(git status --porcelain -- ui/swift/Tests/NibtreeCodeTests ui/swift/Sources/NibtreeCode)"
           if [ -n "$changed" ]; then
-            echo "::error::Run bun run ui:swift:inks, or take them from the artifact code-inks:"
+            echo "::error::Run bun run ui:swift:inks and ui:swift:words, or take them from the artifact code-inks:"
             echo "$changed"
             exit 1
           fi

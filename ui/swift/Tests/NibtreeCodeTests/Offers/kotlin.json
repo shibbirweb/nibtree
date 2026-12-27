@@ -1,0 +1,16 @@
+[
+ {
+  "language": "kotlin",
+  "text": [
+   "val total = 1",
+   "va|"
+  ],
+  "count": 4,
+  "rows": [
+   "val\t\t\t0 2",
+   "var\t\t\t0 2",
+   "vararg\t\t\t0 2",
+   "private\t\t\t3 5"
+  ]
+ }
+]

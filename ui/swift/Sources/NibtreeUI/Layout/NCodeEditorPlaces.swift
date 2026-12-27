@@ -10,19 +10,28 @@ extension NCodeEditorText {
     ) {
         let last = selectedRange()
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
+        guard !isPlacing else {
+            return
+        }
         let now = selectedRange()
+        if now != last, !keepsOthers, !store.isPerforming {
+            others = []
+        }
         if now != last {
             // The end that did not stay is the one that moves.
             let isStart = now.location != last.location && NSMaxRange(now) == NSMaxRange(last)
             head = isStart ? now.location : NSMaxRange(now)
+            forgetClosed()
         }
         redraw()
         if now != last {
+            offers.moved()
             onselect?()
         }
     }
 
     func redraw() {
+        restartBlink()
         needsDisplay = true
         onredraw?()
     }
@@ -31,7 +40,11 @@ extension NCodeEditorText {
     override func draw(_ dirtyRect: NSRect) {
         layOut(downTo: dirtyRect.maxY)
         NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
+        // It leaves a clip at the start of the text, which would cut a caret there in half.
+        NSGraphicsContext.saveGraphicsState()
         super.draw(dirtyRect)
+        NSGraphicsContext.restoreGraphicsState()
+        drawCarets(in: dirtyRect)
     }
 
     override func drawBackground(in rect: NSRect) {
@@ -42,31 +55,31 @@ extension NCodeEditorText {
         onbackground?(rect, cg)
         if marksActiveLine {
             cg.setFillColor(palette.cgColor(.editorActiveLine))
-            let active = lineBox(activeLine).onPixels(window?.backingScaleFactor ?? 2)
-            cg.fill(CGRect(x: 0, y: active.minY, width: bounds.width, height: active.height))
-        }
-        let boxes = selectionBoxes()
-        if boxes.isEmpty {
-            return
+            for line in activeLines(in: rect) {
+                let active = lineBox(line).onPixels(window?.backingScaleFactor ?? 2)
+                cg.fill(CGRect(x: 0, y: active.minY, width: bounds.width, height: active.height))
+            }
         }
         cg.setFillColor(palette.cgColor(.editorSelection))
-        for (box, corners) in zip(boxes, NSelectionShape.corners(boxes)) {
-            cg.addPath(NSelectionShape.path(box, corners: corners, radius: GMCodeEditorTokens.selectionRadius))
+        for caret in carets(in: rect) where !caret.isEmpty {
+            let boxes = selectionBoxes(caret.range)
+            for (box, corners) in zip(boxes, NSelectionShape.corners(boxes)) {
+                cg.addPath(NSelectionShape.path(box, corners: corners, radius: GMCodeEditorTokens.selectionRadius))
+            }
+            cg.fillPath()
         }
-        cg.fillPath()
+        drawBrackets(in: rect)
     }
 
     // MARK: Places
 
     var lineCount: Int { starts.count }
 
-    private var activeLine: Int { line(at: min(head, storage.length)) }
-
     /// The line that has the unit at `index`.
     func line(at index: Int) -> Int { store.line(at: index) }
 
     /// The row that has the character at `index`, in the view.
-    private func row(at index: Int) -> CGRect {
+    func row(at index: Int) -> CGRect {
         if !wraps {
             return lineBox(line(at: index))
         }
@@ -140,21 +153,21 @@ extension NCodeEditorText {
             let first = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil).location
             firstLine = line(at: min(first, storage.length))
         }
-        let active = activeLine
+        let active = activeLines(in: CGRect(x: 0, y: top, width: 1, height: max(1, bottom - top)))
         var found: [(number: Int, box: CGRect, isActive: Bool)] = []
         for index in firstLine..<starts.count {
             let box = lineBox(index)
             if box.minY >= bottom {
                 break
             }
-            found.append((index + 1, box, index == active))
+            found.append((index + 1, box, active.contains(index)))
         }
         return found
     }
 
     /// The selection as the web draws it: the first row, the full rows between and the last row.
-    private func selectionBoxes() -> [CGRect] {
-        let range = selectedRange()
+    private func selectionBoxes(_ selected: Range<Int>) -> [CGRect] {
+        let range = NSRange(location: selected.lowerBound, length: selected.count)
         guard range.length > 0, let layoutManager, let textContainer else {
             return []
         }

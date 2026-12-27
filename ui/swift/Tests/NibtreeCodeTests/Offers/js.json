@@ -1,0 +1,14 @@
+[
+ {
+  "language": "js",
+  "text": [
+   "const items = [];",
+   "re|"
+  ],
+  "count": 2,
+  "rows": [
+   "return\tkeyword\t\t0 2",
+   "break\tkeyword\t\t1 3"
+  ]
+ }
+]

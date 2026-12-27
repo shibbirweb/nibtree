@@ -1,0 +1,245 @@
+[
+ {
+  "language": "ts",
+  "text": [
+   "const total = 1;",
+   "const tableRows = [];",
+   "function toTable(target) {",
+   "  // theTotal",
+   "  let state = target.tail;",
+   "  t|"
+  ],
+  "count": 12,
+  "rows": [
+   "tableRows\t\t\t0 1",
+   "tail\t\t\t0 1",
+   "target\t\t\t0 1",
+   "theTotal\t\t\t0 1",
+   "this\tkeyword\t\t0 1",
+   "throw\tkeyword\t\t0 1",
+   "toTable\t\t\t0 1",
+   "total\t\t\t0 1",
+   "true\tkeyword\t\t0 1",
+   "try\tkeyword\t\t0 1",
+   "type\tkeyword\t\t0 1",
+   "typeof\tkeyword\t\t0 1"
+  ]
+ },
+ {
+  "language": "ts",
+  "text": [
+   "const total = 1;",
+   "const tableRows = [];",
+   "function toTable(target) {",
+   "  // theTotal",
+   "  let state = target.tail;",
+   "  to|"
+  ],
+  "count": 3,
+  "rows": [
+   "toTable\t\t\t0 2",
+   "total\t\t\t0 2",
+   "theTotal\t\t\t3 5"
+  ]
+ },
+ {
+  "language": "ts",
+  "text": [
+   "const total = 1;",
+   "const tableRows = [];",
+   "function toTable(target) {",
+   "  // theTotal",
+   "  let state = target.tail;",
+   "  tT|"
+  ],
+  "count": 2,
+  "rows": [
+   "toTable\t\t\t0 1 2 3",
+   "theTotal\t\t\t0 1 3 4"
+  ]
+ },
+ {
+  "language": "ts",
+  "text": [
+   "const total = 1;",
+   "const tableRows = [];",
+   "function toTable(target) {",
+   "  // theTotal",
+   "  let state = target.tail;",
+   "  ta|"
+  ],
+  "count": 9,
+  "rows": [
+   "tableRows\t\t\t0 2",
+   "tail\t\t\t0 2",
+   "target\t\t\t0 2",
+   "state\t\t\t1 3",
+   "total\t\t\t2 4",
+   "static\tkeyword\t\t1 3",
+   "theTotal\t\t\t5 7",
+   "instanceof\tkeyword\t\t3 5",
+   "toTable\t\t\t2 4"
+  ]
+ },
+ {
+  "language": "ts",
+  "text": [
+   "const total = 1;",
+   "const tableRows = [];",
+   "function toTable(target) {",
+   "  // theTotal",
+   "  let state = target.tail;",
+   "  ot|"
+  ],
+  "count": 4,
+  "rows": [
+   "total\t\t\t1 3",
+   "theTotal\t\t\t4 6",
+   "protected\tkeyword\t\t2 4",
+   "toTable\t\t\t1 3"
+  ]
+ },
+ {
+  "language": "ts",
+  "text": [
+   "const total = 1;",
+   "const tableRows = [];",
+   "function toTable(target) {",
+   "  // theTotal",
+   "  let state = target.tail;",
+   "  tal|"
+  ],
+  "count": 5,
+  "rows": [
+   "total\t\t\t2 5",
+   "theTotal\t\t\t5 8",
+   "tail\t\t\t0 2 3 4",
+   "toTable\t\t\t0 1 3 4 5 6",
+   "tableRows\t\t\t0 2 3 4"
+  ]
+ },
+ {
+  "language": "ts",
+  "text": [
+   "const total = 1;",
+   "const tableRows = [];",
+   "function toTable(target) {",
+   "  // theTotal",
+   "  let state = target.tail;",
+   "  target.t|"
+  ],
+  "count": 6,
+  "rows": [
+   "tableRows\t\t\t0 1",
+   "tail\t\t\t0 1",
+   "target\t\t\t0 1",
+   "theTotal\t\t\t0 1",
+   "toTable\t\t\t0 1",
+   "total\t\t\t0 1"
+  ]
+ },
+ {
+  "language": "ts",
+  "text": [
+   "const total = 1;",
+   "const tableRows = [];",
+   "function toTable(target) {",
+   "  // theTotal",
+   "  let state = target.tail;",
+   "  |"
+  ],
+  "asked": true,
+  "count": 48,
+  "rows": [
+   "1\t\t\t",
+   "break\tkeyword\t\t",
+   "case\tkeyword\t\t",
+   "class\tkeyword\t\t",
+   "const\tkeyword\t\t",
+   "continue\tkeyword\t\t",
+   "declare\tkeyword\t\t",
+   "default\tkeyword\t\t",
+   "delete\tkeyword\t\t",
+   "do\tkeyword\t\t",
+   "enum\tkeyword\t\t",
+   "export\tkeyword\t\t"
+  ]
+ },
+ {
+  "language": "ts",
+  "text": [
+   "const total = 1;",
+   "const tableRows = [];",
+   "function toTable(target) {",
+   "  // theTotal",
+   "  let state = target.tail;",
+   "  // t|"
+  ],
+  "count": 6,
+  "rows": [
+   "tableRows\t\t\t0 1",
+   "tail\t\t\t0 1",
+   "target\t\t\t0 1",
+   "theTotal\t\t\t0 1",
+   "toTable\t\t\t0 1",
+   "total\t\t\t0 1"
+  ]
+ },
+ {
+  "language": "ts",
+  "text": [
+   "const total = 1;",
+   "const tableRows = [];",
+   "function toTable(target) {",
+   "  // theTotal",
+   "  let state = target.tail;",
+   "  \"t|\""
+  ],
+  "count": 6,
+  "rows": [
+   "tableRows\t\t\t0 1",
+   "tail\t\t\t0 1",
+   "target\t\t\t0 1",
+   "theTotal\t\t\t0 1",
+   "toTable\t\t\t0 1",
+   "total\t\t\t0 1"
+  ]
+ },
+ {
+  "language": "ts",
+  "text": [
+   "const r|"
+  ],
+  "count": 0,
+  "rows": []
+ },
+ {
+  "language": "ts",
+  "text": [
+   "cafés Émile _under $dollar 😀x été",
+   "é|"
+  ],
+  "count": 2,
+  "rows": [
+   "été\t\t\t0 1",
+   "Émile\t\t\t0 1"
+  ]
+ },
+ {
+  "language": "ts",
+  "text": [
+   "value Value VALUE value1 value10 value2 _value $value value-x",
+   "v|"
+  ],
+  "count": 7,
+  "rows": [
+   "value\t\t\t0 1",
+   "value1\t\t\t0 1",
+   "value10\t\t\t0 1",
+   "value2\t\t\t0 1",
+   "var\tkeyword\t\t0 1",
+   "Value\t\t\t0 1",
+   "VALUE\t\t\t0 1"
+  ]
+ }
+]

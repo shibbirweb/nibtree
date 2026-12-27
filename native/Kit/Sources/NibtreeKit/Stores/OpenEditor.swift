@@ -8,6 +8,7 @@ public protocol EditorText: AnyObject {
     var text: String { get }
     /// In units.
     var length: Int { get }
+    var lineCount: Int { get }
     /// The first units of it.
     func start(_ count: Int) -> String
     /// Unit by unit.
@@ -36,10 +37,12 @@ extension EditorText {
 @MainActor
 public protocol EditorPane: AnyObject {
     var place: EditorPlace { get }
+    /// The lines of all its carets, counted from 1.
+    var caretLines: Set<Int> { get }
     /// Where the caret and the view are. One that never showed has no view, and keeps the one of `last`.
     func position(last: TabPosition?) -> TabPosition
-    /// What is selected, empty at the caret, and the end of it that moves.
-    var selection: (range: Range<Int>, head: Int) { get }
+    /// Its carets and selections.
+    var selection: EditorSelection { get }
     /// Puts the caret at a place, counted from 0, and scrolls its line to the middle.
     func show(line: Int, column: Int)
     /// It is in a window: a new one is there a moment after its tab shows.
@@ -47,6 +50,8 @@ public protocol EditorPane: AnyObject {
     var hasKeyboard: Bool { get }
     /// Gives it the keyboard, once it is on the screen.
     func focus()
+    /// Runs a command of the Code menu at its carets.
+    func run(_ command: CommandId)
     /// Its memory goes.
     func close()
 }
@@ -111,12 +116,14 @@ public final class OpenEditor {
     private var activePane: (any EditorPane)? { activeGroup.flatMap { panes[$0] } }
 
     /// The lines with a caret in any group, counted from 1.
-    var caretLines: Set<Int> { Set(panes.values.map { $0.place.line }) }
+    var caretLines: Set<Int> { panes.values.reduce(into: []) { $0.formUnion($1.caretLines) } }
 
-    var hasKeyboard: Bool { panes.values.contains { $0.hasKeyboard } }
+    var keyboardPane: (any EditorPane)? { panes.values.first { $0.hasKeyboard } }
+
+    var hasKeyboard: Bool { keyboardPane != nil }
 
     /// What is selected in the view used last; nil when the tab did not show yet.
-    var selection: (range: Range<Int>, head: Int)? { activePane?.selection }
+    var selection: EditorSelection? { activePane?.selection }
 
     /// Where the caret and the view are, of the view used last.
     func position(last: TabPosition?) -> TabPosition? {

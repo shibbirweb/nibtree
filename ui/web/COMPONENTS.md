@@ -55,4 +55,4 @@ SplitGrid, PaneRow, SplitHandle
 SearchToggles, FindBar, CodeView, MarkdownPreview, MarkdownEditor, CodeBlock, HighlightText, CommitGraph, CodeEditor,
 DiffView, DiffFrame, MergeFrame, MergeStackFrame, MergeView, MergeConnector, MarkdownView, FormatToolbar, MediaView,
 TerminalView, TerminalScreen, PatchView, ZoomBar, ImageCanvas, MediaCompare, PeekPanel, RichEditorHost, FloatingFindBar,
-FontSample
+FontSample, CompletionList

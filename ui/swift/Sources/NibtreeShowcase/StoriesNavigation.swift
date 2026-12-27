@@ -95,6 +95,7 @@ extension Stories {
         Story("MarkdownPreview", group: "Editor") { MarkdownPreviewStory() },
         Story("MarkdownEditor", group: "Editor") { MarkdownEditorStory() },
         Story("CodeEditor", group: "Editor") { CodeEditorStory() },
+        Story("CompletionList", group: "Editor") { CompletionListStory() },
         Story("MergeConnector", group: "Editor") { MergeConnectorStory() },
         Story("DiffFrame", group: "Editor") { DiffFrameStory() },
         Story("DiffView", group: "Editor") { DiffViewStory() },

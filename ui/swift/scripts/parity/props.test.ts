@@ -69,6 +69,21 @@ describe("props", () => {
     expect([...(tried.get("open") ?? [])]).toEqual(["true"]);
   });
 
+  it("takes every case of a name, in whatever order the files come", () => {
+    const other = `
+        switch kind {
+        case "Box":
+            return "a box"
+        default:
+            return ""
+        }
+`;
+    const read = ["gap", "side", "tone"];
+    expect(harnessProps("Box", harness + other).sort()).toEqual(read);
+    expect(harnessProps("Box", other + harness).sort()).toEqual(read);
+    expect(harnessProps("Missing", harness)).toEqual([]);
+  });
+
   it("reports untried props and values, and props the harness does not read", () => {
     const scenarios = [scenario("a", { side: "left", tone: "dim", gap: "xs" }), scenario("b", { tone: "loud" })];
     expect(propProblems("Box", swiftProps(source), scenarios, harness)).toEqual([

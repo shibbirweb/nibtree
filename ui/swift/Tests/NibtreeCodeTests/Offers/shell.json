@@ -1,0 +1,14 @@
+[
+ {
+  "language": "shell",
+  "text": [
+   "export TOTAL=1",
+   "ex|"
+  ],
+  "count": 2,
+  "rows": [
+   "exit\t\t\t0 2",
+   "export\t\t\t0 2"
+  ]
+ }
+]

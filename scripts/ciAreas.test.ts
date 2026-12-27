@@ -29,6 +29,8 @@ describe("touchedAreas", () => {
     const areas = touched("ui/swift/Sources/NibtreeUI/Components/NButton.swift");
     expect(areas).toEqual(["frontend", "nativeApp", "swiftLibrary", "swiftParity"]);
     expect(touched("ui/swift/Sources/NibtreeCode/NCodeEdits.swift")).toContain("code");
+    expect(touched("ui/swift/scripts/code-words.ts")).toContain("code");
+    expect(touched("src/lib/editor/wordCompletion.ts")).toContain("code");
   });
 
   it("runs the frontend and the packages, but no Rust tests, for the page", () => {

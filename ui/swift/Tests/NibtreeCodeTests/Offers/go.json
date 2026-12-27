@@ -1,0 +1,18 @@
+[
+ {
+  "language": "go",
+  "text": [
+   "package main",
+   "",
+   "func readAll() {",
+   "\tre|",
+   "}"
+  ],
+  "count": 3,
+  "rows": [
+   "readAll\t\t\t0 2",
+   "return\tkeyword\t\t0 2",
+   "break\tkeyword\t\t1 3"
+  ]
+ }
+]

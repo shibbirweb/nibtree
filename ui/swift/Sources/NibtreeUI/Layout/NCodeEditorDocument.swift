@@ -50,7 +50,7 @@ public final class NCodeDocument {
         let swaps = edits.reversed().map { edit in
             NCodeSwap(place: edit.range.lowerBound, old: store.substring(edit.range), new: edit.text)
         }
-        store.perform(swaps, in: nil, selection: nil, followsEnd: followsEnd)
+        store.perform(swaps, in: nil, carets: nil, followsEnd: followsEnd)
     }
 
     public var indent: NCodeIndent {
@@ -92,7 +92,7 @@ public final class NCodePane {
     private(set) var isClosed = false
 
     let view: NCodeEditorView
-    private var code: NCodeEditorText { view.text }
+    var code: NCodeEditorText { view.text }
 
     public init(of document: NCodeDocument) {
         self.document = document

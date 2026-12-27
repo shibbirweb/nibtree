@@ -37,8 +37,8 @@ The brackets hold the state, the library part that reported it, and the part her
   `nibtreeKeyboardTurn` changes.
 - G15 (closed in part 20; from part 50): `NCodeLanguage` has every language of the current app. Kotlin, C#, Swift, Ruby,
   Shell, TOML and Dockerfile are read line by line on `NCodeStream`, as the web's old modes read them.
-- G16 (open; from part 50; closed in part 21): `NCodeEditor` has no typing with several carets, matching bracket,
-  block comment key or syntax selection.
+- G16 (open; from part 50): `NCodeEditor` has no syntax selection, and does not match the names of tags. Several carets,
+  the block comment, matching brackets and word completion came in part 21.
 - G17 (open; from part 29; closed in part 27): `NBreadcrumbs.onSelect` gives an index, not the crumb's place that
   `NCrumbPopup` needs.
 - G18 (open; from part 41; closed in part 35): `NCommitGraph` stops at 24 lanes; `NDataTable` stories never had it as
@@ -90,6 +90,9 @@ The brackets hold the state, the library part that reported it, and the part her
   did, so the rows of a diff with thousands of lines may be drawn in the wrong place. Not measured.
 - G40 (open; from part 19): an `NCodeEditor` that is as high as its code leaves no room for a scroll bar under it. The
   web does when a line is too long for the width, and is 10 points higher then. The match scenarios have no such line.
+- G41 (open; from part 21; look at it in parts 31 and 40): `NDiffPaneView` and `NMergePaneView` size their text as the
+  editor did, with scroll bars of the style macOS is set to. Bars that take room may leave the text too short to scroll.
+  `NCodeEditorView` has overlay bars since part 21.
 
 ## Likely bugs in the web components, copied so both match
 

@@ -55,7 +55,7 @@ export const AREAS = {
   /** Code colors, compared with what the current app's grammars give. */
   code: {
     reads: [
-      /^ui\/swift\/(Package\.swift$|Sources\/NibtreeCode\/|Tests\/NibtreeCodeTests\/|scripts\/code-inks)/,
+      /^ui\/swift\/(Package\.swift$|Sources\/NibtreeCode\/|Tests\/NibtreeCodeTests\/|scripts\/code-)/,
       /^(src|ui\/web\/src)\/lib\/editor\//,
       /^bun\.lock$/,
     ],

@@ -39,6 +39,8 @@ final class PlainText: EditorText {
 
     var length: Int { text.utf16.count }
 
+    var lineCount: Int { text.utf16.filter { $0 == UInt16(ascii: "\n") }.count + 1 }
+
     func start(_ count: Int) -> String { String(decoding: Array(text.utf16.prefix(count)), as: UTF16.self) }
 
     func isSame(as text: String) -> Bool { EditorLines.isSame(self.text, text) }
@@ -66,6 +68,10 @@ final class PlainText: EditorText {
     }
 
     func indent(as style: IndentStyle) {}
+
+    func keyboardGoesAway() {
+        keyboard.holder = nil
+    }
 
     func makePane(at position: TabPosition?, in editor: OpenEditor) -> any EditorPane {
         let pane = PlainPane(of: self, at: position, in: editor)
@@ -109,7 +115,7 @@ final class PlainPane: EditorPane {
         TabPosition(line: place.line - 1, column: place.column - 1, topLine: topLine ?? last?.topLine ?? 0)
     }
 
-    var selection: (range: Range<Int>, head: Int) { (caret..<caret, caret) }
+    var selection: EditorSelection { EditorSelection([EditorSelection.Caret(anchor: caret, head: caret)]) }
 
     func show(line: Int, column: Int) {
         let lines = text.text.split(separator: "\n", omittingEmptySubsequences: false).map(\.utf16.count)
@@ -117,6 +123,15 @@ final class PlainPane: EditorPane {
         caret = lines.prefix(line).reduce(0) { $0 + $1 + 1 } + min(column, lines[line])
         topLine = Double(line)
         editor?.moved(self)
+    }
+
+    var caretLines: Set<Int> { [place.line] }
+
+    /// What it was told to run.
+    private(set) var ran: [CommandId] = []
+
+    func run(_ command: CommandId) {
+        ran.append(command)
     }
 
     var isOnScreen: Bool { true }

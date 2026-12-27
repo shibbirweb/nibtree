@@ -1,0 +1,139 @@
+[
+  {
+    "id": "completion-list-kinds",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "component": "CompletionList",
+          "props": {
+            "items": [
+              {
+                "label": "return",
+                "type": "keyword",
+                "ranges": [[0, 2]]
+              },
+              {
+                "label": "readFile",
+                "ranges": [[0, 2]]
+              },
+              {
+                "label": "resolve",
+                "type": "function",
+                "ranges": [[0, 2]]
+              },
+              {
+                "label": "removeItem",
+                "type": "method",
+                "ranges": [[0, 2]]
+              },
+              {
+                "label": "readOnly",
+                "type": "property",
+                "ranges": [[0, 2]]
+              },
+              {
+                "label": "Request",
+                "type": "class",
+                "ranges": [[0, 2]]
+              },
+              {
+                "label": "rest",
+                "type": "variable",
+                "ranges": [[0, 2]]
+              },
+              {
+                "label": "React",
+                "type": "namespace",
+                "ranges": [[0, 2]]
+              }
+            ],
+            "selected": 1,
+            "label": "Words for re"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "completion-list-more-kinds",
+    "width": 420,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "component": "CompletionList",
+          "props": {
+            "items": [
+              {
+                "label": "Readable",
+                "type": "interface",
+                "ranges": [
+                  [0, 1],
+                  [4, 5]
+                ]
+              },
+              {
+                "label": "Record",
+                "type": "type",
+                "ranges": [[0, 3]]
+              },
+              {
+                "label": "Result",
+                "type": "enum"
+              },
+              {
+                "label": "RETRIES",
+                "type": "constant",
+                "ranges": [[0, 7]]
+              },
+              {
+                "label": "readme",
+                "type": "text",
+                "ranges": [[0, 2]]
+              }
+            ],
+            "selected": 3
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "completion-list-wide",
+    "width": 520,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "lg"
+      },
+      "children": [
+        {
+          "component": "CompletionList",
+          "props": {
+            "items": [
+              {
+                "label": "aVeryLongNameThatMakesTheListWiderThanItsLeast",
+                "type": "function",
+                "ranges": [
+                  [5, 9],
+                  [20, 24]
+                ]
+              },
+              {
+                "label": "short"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

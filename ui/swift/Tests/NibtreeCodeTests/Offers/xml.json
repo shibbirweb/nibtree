@@ -1,0 +1,12 @@
+[
+ {
+  "language": "xml",
+  "text": [
+   "<note><to>x</|</note>"
+  ],
+  "count": 1,
+  "rows": [
+   "to>\ttype\t\t"
+  ]
+ }
+]

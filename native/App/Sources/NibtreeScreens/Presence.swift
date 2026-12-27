@@ -1,4 +1,5 @@
 import AppKit
+import NibtreeUI
 import SwiftUI
 
 /// How the app comes to the screen. With `NIBTREE_IN_BACKGROUND=1` in its environment it stays behind all others and
@@ -9,6 +10,8 @@ public enum Presence {
 
     static func show(_ window: NSWindow) {
         if isInBackground {
+            // What someone copied stays in the clipboard.
+            NCodePane.pasteboard = NSPasteboard(name: NSPasteboard.Name("app.nibtree.native.tried"))
             window.orderBack(nil)
         } else {
             window.makeKeyAndOrderFront(nil)

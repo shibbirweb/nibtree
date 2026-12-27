@@ -25,6 +25,7 @@ enum EditorNode: Sendable {
     case markdownPreview(MarkdownPreviewProps)
     case markdownEditor(MarkdownEditorProps)
     case codeEditor(CodeEditorProps)
+    case completionList(CompletionListProps)
     case mergeConnector(MergeConnectorProps)
     case diffFrame(DiffFrameProps)
     case diffView(DiffViewProps)
@@ -101,6 +102,11 @@ enum EditorNode: Sendable {
                     label: node.string("label") ?? "Find",
                     titles: FloatingFindBarProps.titles(node.object("titles")),
                     toggleTitles: FindBarProps.toggleTitles(node.object("toggleTitles"))))
+        case "CompletionList":
+            self = .completionList(
+                CompletionListProps(
+                    items: CompletionListProps.items(node.list("items")), selected: Int(node.number("selected") ?? 0),
+                    label: node.string("label") ?? "Completions"))
         case "PeekPanel":
             self = .peekPanel(
                 PeekPanelProps(

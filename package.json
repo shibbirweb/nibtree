@@ -37,6 +37,7 @@
     "ui:swift": "cd ui/swift && swift run NibtreeShowcase",
     "ui:swift:test": "sh ui/swift/scripts/test.sh",
     "ui:swift:inks": "bun ui/swift/scripts/code-inks.ts",
+    "ui:swift:words": "bun ui/swift/scripts/code-words.ts",
     "ui:swift:coverage": "bun ui/swift/scripts/coverage.ts",
     "ui:swift:compare": "bun --bun ui/swift/scripts/compare.ts",
     "ui:swift:parity": "bun --bun ui/swift/scripts/parity.ts",

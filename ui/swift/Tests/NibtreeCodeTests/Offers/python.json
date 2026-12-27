@@ -1,0 +1,64 @@
+[
+ {
+  "language": "python",
+  "text": [
+   "def read_all(path):",
+   "    return path",
+   "",
+   "re|"
+  ],
+  "count": 18,
+  "rows": [
+   "read_all\t\t\t0 2",
+   "repr\tfunction\t\t0 2",
+   "return\t\t\t0 2",
+   "reversed\tfunction\t\t0 2",
+   "RuntimeError\ttype\t\t0 1 7 8",
+   "RecursionError\ttype\t\t0 1 9 10",
+   "ReferenceError\ttype\t\t0 1 9 10",
+   "ResourceWarning\ttype\t\t0 2",
+   "breakpoint\tfunction\t\t1 3",
+   "FutureWarning\ttype\t\t4 6",
+   "IsADirectoryError\ttype\t\t5 7",
+   "DeprecationWarning\ttype\t\t3 5"
+  ]
+ },
+ {
+  "language": "python",
+  "text": [
+   "import os",
+   "print(\"x\")",
+   "Pr|"
+  ],
+  "count": 7,
+  "rows": [
+   "ProcessLookupError\ttype\t\t0 2",
+   "print\tfunction\t\t0 2",
+   "property\tfunction\t\t0 2",
+   "ChildProcessError\ttype\t\t5 7",
+   "repr\tfunction\t\t2 4",
+   "DeprecationWarning\ttype\t\t2 4",
+   "PendingDeprecationWarning\ttype\t\t9 11"
+  ]
+ },
+ {
+  "language": "python",
+  "text": [
+   "is_open = True",
+   "is|"
+  ],
+  "asked": true,
+  "count": 9,
+  "rows": [
+   "is_open\t\t\t0 2",
+   "isinstance\tfunction\t\t0 2",
+   "issubclass\tfunction\t\t0 2",
+   "IsADirectoryError\ttype\t\t0 2",
+   "list\tclass\t\t1 3",
+   "Ellipsis\ttype\t\t6 8",
+   "FileExistsError\ttype\t\t6 8",
+   "PermissionError\ttype\t\t4 6",
+   "ZeroDivisionError\ttype\t\t7 9"
+  ]
+ }
+]

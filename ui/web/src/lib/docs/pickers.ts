@@ -110,4 +110,25 @@ export const pickerDocs: ComponentDoc[] = [
     examples: [{ title: "A folder", code: '<CrumbPopup label="src" {entries} onpick={open} />' }],
     replaces: [".nav-popup in src/lib/navBar/NavigationBar.svelte"],
   },
+  {
+    name: "CompletionList",
+    group: "Editor",
+    summary: "The words an editor offers while you type, each with a badge for its kind and the typed letters marked.",
+    usage:
+      "Use under the caret of an editor that has no list of its own; CodeMirror draws this look itself. The editor " +
+      "keeps the keyboard and moves `selected`.",
+    aliases: ["Autocomplete", "Suggestions"],
+    props: [
+      prop("items", "CompletionItem[]", "The words, the best first: `{ label, type?, ranges? }`.", {
+        required: true,
+        data: true,
+      }),
+      prop("selected", "number", "The row that Return takes; it scrolls into view.", { default: "0", data: true }),
+      prop("label", "string", "Accessible name.", { default: '"Completions"' }),
+      prop("onselect", "(index: number) => void", "A row was pressed."),
+    ],
+    examples: [{ title: "Under a caret", code: "<CompletionList {items} {selected} onselect={accept} />" }],
+    logic: ["completionBadge.ts", "highlight.ts"],
+    replaces: [],
+  },
 ];
