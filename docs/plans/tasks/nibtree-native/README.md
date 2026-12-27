@@ -190,7 +190,7 @@ this order.
 - [x] Part 22 How code looks
 - [x] Part 23 Folding, sticky scroll, minimap and marks on the scroll bar
 - [x] Part 24 Find and replace in a file
-- [ ] Part 25 Search Everywhere: files and actions
+- [x] Part 25 Search Everywhere: files and actions
 - [ ] Part 26 Find in Files, symbols and replace in files
 - [ ] Part 27 Navigation Bar, Back and Forward
 - [ ] Part 28 Changes list
