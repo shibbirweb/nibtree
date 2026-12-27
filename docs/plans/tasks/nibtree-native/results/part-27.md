@@ -1,23 +1,128 @@
 # Part 27 results: Navigation Bar, Back and Forward
 
-In work.
+The path over a file is the Navigation Bar, with a list for each folder, and Back and Forward go through the places
+someone was at.
 
 ## Check list
 
+"Linux" is a test in job K (the kit). "App" is the native app on the laptop, on the messy demo in a home of its own,
+through its MCP server. "Picture" is one drawn on the laptop.
+
 Back and Forward:
 
-- [ ] The arrows of the header, Ctrl+- and Ctrl+Shift+-, the side buttons of a mouse; grey with nowhere to go.
-- [ ] After a click far away, after Cmd+P with a line, across two groups, across a closed tab, to a deleted file.
-- [ ] A small move refines a place; a new place forgets what was ahead.
-- [ ] A file that got shorter; a file with unsaved edits; Back and at once typing; the key twice.
-- [ ] Nothing left: the message. Another folder: an empty history. Not over a dialog or a popup.
+- [x] Ctrl+- and Ctrl+Shift+-, and the arrows of the header, which are grey with nowhere to go: app, picture.
+- [ ] The side buttons of a mouse: not checked, the tools have none. They do what the keys do (`sendEvent`).
+- [x] After a jump far away, after Cmd+P with a line, across two groups, across a closed tab, to a deleted file, which
+  is passed over: app, Linux.
+- [x] A small move refines a place, a new place forgets what was ahead, 50 places: Linux.
+- [x] A file that got shorter: its last line, and Forward still goes on: app, Linux.
+- [x] Nothing left: "Nothing left to go back to" with "Those places no longer exist.": app, picture, Linux.
+- [x] Not over a popup or the bar: app. Another folder begins empty: Linux.
+- [x] The key again while a step is under way does nothing: Linux.
 
 Navigation Bar:
 
-- [ ] Cmd+Up in the editor, in the Files panel, without a tab, and in a field, where it moves the caret.
-- [ ] A click on a crumb, on the open one, on another one, elsewhere.
-- [ ] Down, Up, Page keys, Home, End, Right, Left, Return, Cmd+Return, Escape twice.
-- [ ] Typing filters; no match offers Search everywhere.
-- [ ] Top, bottom, hidden, and the switch Breadcrumbs.
-- [ ] Several folders; 5,000 files; an empty folder; one that cannot be read; one that is new; names in Arabic, emoji.
-- [ ] More than 10 levels in a small window. Keys typed while it opens and closes. The other popups while it is open.
+- [x] Cmd+Up in the editor, from the Files panel and without a tab: app. In the find bar it moves the caret: app.
+- [x] A click on a crumb, on another one, on the open one, on a row: app. A press elsewhere closes it: app. [ ] That the
+  press then does what it does on the text: not checked, the tool's click does not reach a text under a popup.
+- [x] Down, Up past both ends, Page keys, Home, End, Ctrl+N, Right, Left, Return, Cmd+Return to the other group, Escape
+  twice: app.
+- [x] Typing filters; "Search everywhere for ..." opens Search Everywhere on Files with the text, and Escape there gives
+  the keyboard back to the editor: app.
+- [x] The toolbar at the top, at the bottom (the list opens upward) and hidden (it floats): app, pictures. The switch
+  Breadcrumbs: Linux.
+- [x] A folder of 5,200 files, an empty one, one that cannot be read ("Permission denied (os error 13)"), names in
+  Arabic, with an emoji and with two spellings of an accent: app.
+- [x] 14 folders deep in 960 by 600 points: picture. Light and dark: pictures.
+- [x] Double Shift, Cmd+P and Cmd+E do nothing while it is open: app.
+- [ ] Several workspace folders: only Linux. An input method, VoiceOver: not checked.
+
+## Going back closes, saves and reads nothing
+
+| How it was tried | What was seen |
+|---|---|
+| Linux: Back and Forward over two loaded files, one with edits | no `read_worktree_file` and no `write_worktree_file`; the same tabs, texts and dot |
+| App: the hash and the time of change of every file of the folder, before and after Back and Forward | all the same |
+| App: Back from and to a file with edits | its edits stay, only its tab shows |
+| App, Linux: Back to a closed file while a preview tab shows | it opens in a tab of its own; the preview tab stays |
+
+What is not the step's doing: a tab that was closed or sleeps is read when it shows, a file that another app changed is
+looked at again, and the settings Auto save on "when the editor is left" and Tab limit do what they do for a click on a
+tab too.
+
+## Keys typed while something opens or closes
+
+`test_key` can now send keys that follow in the same moment (`then`), before the app does anything.
+
+| Keys, all at once | Result |
+|---|---|
+| Cmd+Up, "c.t", Return | c.txt opened; no file has edits |
+| Cmd+Up, then Escape, "qw" | the letters went nowhere; no file has edits |
+| "b.t", Return, "qw" | b.txt opened; no file has edits |
+| "qq", Return on "Search everywhere", "xy" | "xy" is in the field of Search Everywhere |
+| Ctrl+-, "xyz" | they are in the file it went to, none in the one that was left |
+| Ctrl+- to a closed file of almost 4 MB, "xyz" | the same, after it loaded |
+
+They wait in `EarlyKeys` in the window until the list is drawn, its folder is read or the step is done, and in
+`NFieldWait` in the library until the field has the keyboard. After a pick the field that goes takes them. A key for a
+bar that closed is dropped. If a view under an open list has the keyboard by mistake, the field takes it back first (test in
+job L).
+
+## What I saw in the pictures (D21)
+
+- `navigation-bar-messy`, light and dark: the crumbs cut to a letter or two with the folder of the file marked, the
+  file bold at the end, Copy Path at its place, and the list inside the window with the long name cut by an ellipsis.
+  The first crumbs go off the left edge, as in the web's rule.
+- `shell-narrow`: the bar over the empty editor with the repository in blue, "Navigation Bar" and its keys in the list.
+- The running app: the list right under its crumb, folders with an arrow, repositories with their icon; at the bottom it
+  opens upward; floating it lies over the tab strip, 6 and 8 points from the corner; the toast "Nothing left to go back
+  to".
+- Not compared with pictures of the current app side by side: job P does that on a Mac.
+
+## Done
+
+- The kit: `NavPlace`, `NavHistory`, `NavigationStore`; `NavTrail`, `NavEntry`, `NavListing`, `NavigationBar`. Places of
+  commits and of files in Changes are there for parts 28, 33 and 35: record them with `NavigationStore.record`, and show
+  them in `showOther`.
+- The app: `NavigationCrumbs`, `EarlyKeys`, the buttons of the header, the three commands.
+- The library: G17, see `library-gaps.md`; `NCrumbPopup` waits for its field and has `onleave` and `returningKeyboard`.
+- `get_app_state` and `close_dialog` know the bar. The scene `navigation-bar-messy`, and `openPopup` with
+  `navigationBar`.
+
+## Repaired
+
+- Letters typed right after Ctrl+- went into the file that was left: the step began a turn later (seen in the app).
+- A long path did not shorten in the toolbar and pushed Copy Path out of it. The bar lost its mark for rows behind the
+  views for VoiceOver (older than this part, seen in the picture). New match scenario `breadcrumbs-toolbar-narrow`.
+- A file that another app made shorter while it was hidden showed line 1 instead of its last one: opening at a line now
+  waits until it was looked at.
+- The crumb list put the caret at the end before its field had the keyboard, which moved the caret of the editor.
+
+## Decisions
+
+- Back to a closed file does not take the preview tab when there is one. The current app does, which closes that tab.
+- A rename in the app keeps the places of the file. In the current app they are gone.
+- A folder added to the workspace keeps the places; another workspace empties them.
+- While a folder is read the rows before stay, but nothing of them can be picked. The current app can pick them.
+- The menu bar has no items for Back and Forward, as in the current app: only the keys, the buttons and the palette.
+
+## Labels and keys compared with the current app's source
+
+"Type to search", "Search everywhere for "..."", "Only the first 5000 entries are shown"; Cmd+Up, Ctrl+-, Ctrl+Shift+-.
+
+## By hand
+
+- Click through folders in the list, open a file, then go back with the mouse's side button.
+- A press on the text while a list is open: the caret goes there. A click on a row of a list that scrolls.
+- Hold a folder on a slow disk open; an input method in the field; VoiceOver on the crumbs and rows.
+
+## Not checked yet, only macOS can
+
+- Job A: `NavigationTests`, `MenuBarTests` and the app with warnings as errors on CI's Xcode.
+- Job L: the new tests of `CrumbPopupTests`, `CommandPaletteTests` after `NFieldWait` was taken out of its watch, the
+  story of `Breadcrumbs`, and the match of `Breadcrumbs`, `CrumbPopup` and `CommandPalette`.
+- The pictures beside the current app's by numbers: job P.
+
+## CI runs
+
+The runs are on the pull request, #304.

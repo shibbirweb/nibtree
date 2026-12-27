@@ -40,8 +40,8 @@ The brackets hold the state, the library part that reported it, and the part her
   Shell, TOML and Dockerfile are read line by line on `NCodeStream`, as the web's old modes read them.
 - G16 (open; from part 50): `NCodeEditor` has no syntax selection, and does not match the names of tags. Several carets,
   the block comment, matching brackets and word completion came in part 21.
-- G17 (open; from part 29; closed in part 27): `NBreadcrumbs.onSelect` gives an index, not the crumb's place that
-  `NCrumbPopup` needs.
+- G17 (closed in part 27; from part 29): `NBreadcrumbs.list` hangs the open crumb's `NCrumbPopup` from it over the
+  window, also after the bar moved or got narrower, and a press on another crumb does not leave it.
 - G18 (open; from part 41; closed in part 35): `NCommitGraph` stops at 24 lanes; `NDataTable` stories never had it as
   their lead.
 - G19 (open; from part 34; closed in part 33): After a click on an `NPeekPanel` button, Escape does not close it.

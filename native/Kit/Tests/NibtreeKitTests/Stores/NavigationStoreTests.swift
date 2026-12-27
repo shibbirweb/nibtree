@@ -18,7 +18,9 @@ struct NavigationStoreTests {
         }
         window.player.disk["/v/v.ts"] = DiskText(text: "one\n")
         let navigation = NavigationStore(texts: window.texts)
-        await window.window.open(folders)
+        if !folders.isEmpty {
+            await window.window.open(folders)
+        }
         return (window, navigation)
     }
 

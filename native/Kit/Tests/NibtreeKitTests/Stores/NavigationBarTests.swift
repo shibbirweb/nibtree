@@ -14,7 +14,9 @@ struct NavigationBarTests {
         window.player.entries["/w/src"] = Samples.entries("deep/", "c.ts")
         window.player.entries["/w/src/deep"] = []
         window.player.disk["/w/src/c.ts"] = DiskText(text: "one\n")
-        await window.window.open(folders)
+        if !folders.isEmpty {
+            await window.window.open(folders)
+        }
         return (window, NavigationBar(texts: window.texts))
     }
 
