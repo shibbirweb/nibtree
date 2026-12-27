@@ -26,7 +26,7 @@
       "text": "tool"
     }
   ],
-  "waitFor": "tool.ts",
+  "waitFor": "push-to-checkout.sample",
   "missing": [
     "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
     "the commit box layout in the panel's title, and the commit box under the list (part 29)",

@@ -39,7 +39,7 @@ struct RecentPopup: View {
     }
 
     private var head: some View {
-        NStack(direction: .row, gap: .md, align: .center, grow: true) {
+        NStack(direction: .row, gap: .md, align: .center) {
             NStack(grow: true) {
                 NText(model.title, weight: .semibold, truncate: true)
             }
@@ -69,14 +69,14 @@ struct RecentPopup: View {
 
     @ViewBuilder
     private var footer: some View {
-        hint("Enter", "open")
-        hint("CmdOrCtrl+Enter", "open to the side")
-        hint("Cmd+Backspace", "remove")
+        hint(KeyText.words("Enter"), "open")
+        hint(KeyText.words("CmdOrCtrl+Enter"), "open to the side")
+        hint(KeyText.symbols("Cmd+Backspace"), "remove")
     }
 
     private func hint(_ keys: String, _ words: String) -> some View {
         NStack(direction: .row, gap: .xs, align: .center) {
-            NKbd(keys: KeyText.symbols(keys))
+            NKbd(keys: keys)
             NText(words, tone: .dim, size: .small)
         }
     }
