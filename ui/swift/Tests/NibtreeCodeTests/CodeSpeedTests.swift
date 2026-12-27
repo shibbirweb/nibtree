@@ -91,6 +91,25 @@ struct CodeSpeedTests {
         #expect(growth.isSteady, "folds: \(growth)")
     }
 
+    @Test("a search and Replace All take a time that grows with the length", arguments: ["word", "(\\w+)=", "aaaa"])
+    func finding(_ search: String) throws {
+        let (few, many) = Self.lineCounts
+        let line = "  let word=\"wörd\"; aaaaaaaaaaaaaaaaaaaaaaaaaaaa // word\n"
+        let texts = [few, many].map { NCodeFindText(String(repeating: line, count: $0)) }
+        let query = NCodeFindQuery(search, replacement: "x", isPattern: search.contains("("))
+        let find = try #require(try NCodeFind(query, words: NCodeWords(.ts)))
+        let clock = ContinuousClock()
+        let growth = Growth(few, many) { lines in
+            let text = lines == few ? texts[0] : texts[1]
+            return clock.measure {
+                let changes = try? find.replacingAll(in: text, limit: NCodeFindLimit(.seconds(60)))
+                #expect((changes?.count ?? 0) >= lines)
+            } / .seconds(1)
+        }
+        print("find \(search): \(few) lines in \(growth.short) s, \(many) in \(growth.long) s")
+        #expect(growth.isSteady, "find \(search): \(growth)")
+    }
+
     // Made-up times: a real pause takes several times as long as it should on a busy machine.
 
     @Test("the measuring finds a work that takes the square")

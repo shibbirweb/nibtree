@@ -12,6 +12,7 @@ import { highlightTree } from "@lezer/highlight";
 import { bracketDecorations } from "../../../src/lib/editor/bracketColors";
 import { languageFor } from "../../../src/lib/editor/languages";
 import { codeHighlighters } from "../../web/src/lib/editor/highlighter";
+import { findResults } from "./code-find";
 
 const SAMPLES = fileURLToPath(new URL("../Tests/NibtreeCodeTests/Samples", import.meta.url));
 const PATIENCE = 60_000;
@@ -108,3 +109,4 @@ for (const fileName of readdirSync(SAMPLES).filter((name) => !name.endsWith(".in
   writeFileSync(join(SAMPLES, `${fileName}.folds.inks.json`), folds);
   console.log(`wrote ${fileName}.inks.json`);
 }
+writeFileSync(join(SAMPLES, "find.inks.json"), findResults());
