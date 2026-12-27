@@ -46,6 +46,8 @@ public final class FileStore {
     /// It changed while nobody looked, or while it was written.
     @ObservationIgnored var isStale = false
     @ObservationIgnored var autoSaving: Task<Void, Never>?
+    /// An auto save that was asked for while another save ran. It is asked for again after that one.
+    @ObservationIgnored var askedMeanwhile: AutoSave.Trigger?
     @ObservationIgnored var noting: Task<Void, Never>?
     @ObservationIgnored private var starting: Task<Void, Never>?
     @ObservationIgnored private let queue = ReadQueue()

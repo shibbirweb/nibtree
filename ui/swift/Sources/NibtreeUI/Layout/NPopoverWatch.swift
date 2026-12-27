@@ -16,9 +16,11 @@ final class NPopoverWatch: NLayer {
 
     private static let escapeKey: UInt16 = 53
 
-    /// The window a palette opens in: the one with the keyboard, or at launch, before any has it, one on screen.
+    /// The window a palette opens in: the one with the keyboard, or at launch, before any has it, one on screen. An app
+    /// behind others has no `keyWindow`, though one of its windows may count itself as that.
     static var currentWindow: NSWindow? {
-        NSApp?.keyWindow ?? NSApp?.windows.first { $0.isVisible }
+        let windows = NSApp?.windows ?? []
+        return NSApp?.keyWindow ?? windows.first { $0.isKeyWindow } ?? windows.first { $0.isVisible }
     }
 
     /// Without a window (a picture being drawn) there is nothing to watch.

@@ -92,6 +92,11 @@ The brackets hold the state, the library part that reported it, and the part her
   did, so the rows of a diff with thousands of lines may be drawn in the wrong place. Not measured.
 - G40 (open; from part 19): an `NCodeEditor` that is as high as its code leaves no room for a scroll bar under it. The
   web does when a line is too long for the width, and is 10 points higher then. The match scenarios have no such line.
+- G42 (closed in part 26): `NStack` has the web's `width`, for columns of rows that line up; `shrink`, `maxHeight`,
+  `sticky` and `busy` are still left. `NHighlightText.line()` marks what matches (`mark`) and has the font of code.
+- G43 (closed in part 26): a field in the `replace` row of `NCommandPalette` had none of its keys heard. `onkeydown`
+  hears them now, `NCommandPaletteControl.focusField()` gives the palette's own field the keyboard back, and
+  `NInput.control(_:)` gives it to an input from outside.
 - G41 (open; from part 21; look at it in parts 31 and 40): `NDiffPaneView` and `NMergePaneView` size their text as the
   editor did, with scroll bars of the style macOS is set to. Bars that take room may leave the text too short to scroll.
   `NCodeEditorView` has overlay bars since part 21.
@@ -126,10 +131,17 @@ both twins together, in a pull request of its own into `develop`.
   are missing there too, which the fixture shows (part 24).
 - Find Next takes the caret for the start of a line in such a pattern, and Find Previous takes it for the end of one, so
   they go to places that the counter does not count (read in the code, part 24).
-- Without Match Case "ΟΔΟΣ" is not found in its own text, as the search is written with a last sigma (read in the code, part 24).
+- Without Match Case "ΟΔΟΣ" is not found in its own text, as the search is written with a last sigma (read in the code,
+  part 24).
 - In a text over 200,000 characters "12 replaced" goes away after 120 ms, as the count comes later (read in the code,
   part 24).
-- Go to File may say "No files match" though some do, until another letter is typed. The core gives up on a query once a
-  newer one is there and answers it with nothing, marked as done, and two calls may reach it in the other order: then the
-  last one is given up (`search_index` in `file_search.rs`, `#queryFiles`). Likely the same for symbols, whose code
-  looks alike. The native app asks one after the other (part 25).
+- Go to File may say "No files match" though some do, until another letter is typed. The core gives up on a query once
+  a newer one is there and answers it with nothing, marked as done, and two calls may reach it in the other order:
+  then the last one is given up (`search_index` in `file_search.rs`, `#queryFiles`). Likely the same for symbols,
+  whose code looks alike. The native app asks one after the other (part 25).
+- With Auto save on "when the editor is left", a leave while the save before still runs saves nothing, and nothing asks
+  again: what was typed since then stays unsaved until the next leave (`fileSave.svelte.ts`). The native app asks once
+  more when that save has ended (part 26).
+- Replace in Files writes a file with unsaved edits when its tab spells the path in another way than the search does, in
+  other upper and lower case or through a linked folder: the core compared them as text. Repaired in the core for both
+  apps (`replace.rs`, part 26). The current app also skips the unsaved files of its own window only.

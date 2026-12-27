@@ -69,7 +69,8 @@ struct WaitingCommandsTests {
             .viewWordWrap, .codeExpand, .codeCollapse, .codeExpandAll, .codeCollapseAll,
             .viewStickyScroll, .viewMinimap, .editFind, .editReplace, .editFindNext, .editFindPrevious,
             .editSelectAllOccurrences, .editGoToFile, .editRecentFiles, .editSearchEverywhere, .viewCommandPalette,
-            .searchFiles, .commandsClearRecent,
+            .searchFiles, .commandsClearRecent, .editGoToClass, .editGoToSymbol, .editFindInFiles,
+            .editReplaceInFiles,
         ]
         let waiting = Set(CommandId.waiting.keys)
         #expect(waiting.isDisjoint(with: working))

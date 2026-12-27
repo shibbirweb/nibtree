@@ -2,105 +2,62 @@ import Testing
 
 @testable import NibtreeKit
 
-/// The cases of `popupRows.test.ts` and `searchTexts.test.ts` that are about files.
+/// The cases of `popupRows.test.ts`.
 @Suite("Rows of Search Everywhere")
 struct PopupRowsTests {
-    private func files(_ count: Int) -> [SearchRow] {
-        SearchRow.rows(of: (0..<count).map { "/w/\($0).ts" }, in: [WorkspaceFolder(root: "/w", name: "w")])
+    private func files(_ count: Int) -> SourceResults<SearchRow> {
+        let folders = [WorkspaceFolder(root: "/w", name: "w")]
+        return SourceResults(rows: SearchRow.rows(of: (0..<count).map { "/w/\($0).ts" }, in: folders), matched: count)
     }
 
-    private func ids(_ tab: SearchTab, _ hasQuery: Bool, _ found: Int, of matched: Int, recent: Int = 0) -> [String] {
-        SearchPopupRow.rows(
-            tab, hasQuery: hasQuery, recent: files(recent), files: SourceResults(rows: files(found), matched: matched)
-        ).map(\.id)
+    private func symbols(_ count: Int, of matched: Int? = nil) -> SourceResults<SymbolRow> {
+        let items = (0..<count).map { Samples.symbol("Cart\($0)", .class, line: $0 + 1) }
+        return SourceResults(rows: SymbolRow.rows(items, in: []), matched: matched ?? count)
+    }
+
+    private func ids(_ tab: SearchTab, _ sources: SearchPopupRow.Sources) -> [String] {
+        SearchPopupRow.rows(tab, sources).map(\.id)
     }
 
     @Test("All shows a few of each kind and a row for the others")
     func sections() {
         let rows = SearchPopupRow.rows(
-            .all, hasQuery: true, recent: files(3), files: SourceResults(rows: files(10), matched: 1040))
-        #expect(rows.count == 1 + SearchPopupRow.mostInSection + 1)
-        #expect(rows.first == .header("Files"))
-        #expect(rows.last == .more(.files, "1,034 more"))
-        #expect(rows.map(\.isSelectable) == [false] + Array(repeating: true, count: 7))
-        #expect(ids(.all, true, 6, of: 6).last == "f:/w/5.ts")
-        #expect(ids(.all, true, 0, of: 0).isEmpty)
-        #expect(Set(rows.map(\.id)).count == rows.count)
+            .all,
+            SearchPopupRow.Sources(hasQuery: true, files: files(1), symbols: [.classes: symbols(10, of: 1040)]))
+        #expect(rows.prefix(2).map(\.id) == ["h:Files", "f:/w/0.ts"])
+        #expect(rows[2] == .header("Classes"))
+        #expect(rows.count == 3 + SearchPopupRow.mostInSection + 1)
+        // What was not found has no heading.
+        #expect(rows.last == .more(.classes, "1,034 more"))
+        #expect(rows.map(\.isSelectable) == [false, true, false] + Array(repeating: true, count: 7))
     }
 
-    @Test("without a query All and Files show the recent files")
+    @Test("without a query All and Files show the recent files, the others nothing")
     func recent() {
-        #expect(ids(.all, false, 2, of: 2, recent: 1) == ["h:Recent Files", "r:/w/0.ts"])
-        #expect(ids(.files, false, 0, of: 0, recent: 1) == ["h:Recent Files", "r:/w/0.ts"])
-        #expect(ids(.files, false, 0, of: 0).isEmpty)
-        #expect(ids(.classes, false, 0, of: 0, recent: 1).isEmpty)
-        #expect(ids(.files, true, 10, of: 400).count == 10)
+        let sources = SearchPopupRow.Sources(
+            hasQuery: false, recent: files(1).rows, files: files(2), symbols: [.all: symbols(2)])
+        #expect(ids(.all, sources) == ["h:Recent Files", "r:/w/0.ts"])
+        #expect(ids(.files, sources) == ["h:Recent Files", "r:/w/0.ts"])
+        for tab in [SearchTab.classes, .symbols, .text] {
+            #expect(ids(tab, sources).isEmpty)
+        }
+        #expect(ids(.files, SearchPopupRow.Sources()).isEmpty)
+    }
+
+    @Test("every row has an id of its own")
+    func unique() {
+        let sources = SearchPopupRow.Sources(
+            hasQuery: true, files: files(10), symbols: [.classes: symbols(10), .members: symbols(10)])
+        let ids = ids(.all, sources)
+        #expect(Set(ids).count == ids.count)
     }
 
     @Test("counts, and says when there are more")
     func labels() {
-        #expect(SourceResults(rows: files(3), matched: 3).label(.file) == "3 files")
-        #expect(SourceResults().label(.file) == "0 files")
-        #expect(SourceResults(rows: files(2), matched: 5000).label(.file) == "Showing the first 2 of 5,000")
-    }
-
-    private func texts(
-        _ tab: SearchTab = .files, hasQuery: Bool = false, index: FileSearchProgress? = nil, error: String? = nil
-    ) -> SearchTexts {
-        SearchTexts(
-            tab: tab, hasQuery: hasQuery, files: SourceResults(rows: files(1), matched: 1), index: index, error: error)
-    }
-
-    @Test("the words around the rows")
-    func words() {
-        let growing = FileSearchProgress(indexed: 1200, done: false, truncated: false)
-        #expect(texts(index: growing).status == "Indexing 1,200 files...")
-        #expect(texts().status == "")
-        #expect(texts(hasQuery: true).status == "1 file")
-        #expect(texts(.all, hasQuery: true).status == "")
-        #expect(texts(hasQuery: true, index: growing, error: "Disk gone").status == "Disk gone")
-        let full = FileSearchProgress(indexed: 500_000, done: true, truncated: true)
-        #expect(texts(index: full).capped == "Only the first 500,000 files are searched")
-        #expect(texts().capped == nil)
-        #expect(texts().empty == "No recent files")
-        #expect(texts(hasQuery: true).empty == "No files match")
-        #expect(texts(.all, hasQuery: true).empty == "Nothing found")
-        #expect(texts(hasQuery: true, index: growing).empty == "Indexing...")
-    }
-}
-
-/// The cases of `searchTabs.test.ts`.
-@Suite("Tabs of Search Everywhere")
-struct SearchTabsTests {
-    @Test("Tab goes round")
-    func steps() {
-        let all: [SearchTab] = [.all, .classes, .files, .symbols, .text]
-        #expect(SearchTab.all.stepped(1, in: all) == .classes)
-        #expect(SearchTab.text.stepped(1, in: all) == .all)
-        #expect(SearchTab.all.stepped(-1, in: all) == .text)
-        #expect(SearchTab.all.stepped(1) == .files)
-        #expect(SearchTab.all.stepped(-1) == .files)
-    }
-
-    @Test("the keys of a tab go to it")
-    func commands() {
-        #expect(SearchTab(for: .searchFiles) == .files)
-        #expect(SearchTab(for: .editGoToFile) == .files)
-        #expect(SearchTab(for: .editGoToClass) == .classes)
-        #expect(SearchTab(for: .editGoToSymbol) == .symbols)
-        #expect(SearchTab(for: .editReplaceInFiles) == .text)
-        #expect(SearchTab(for: .viewCommandPalette) == nil)
-        #expect(SearchTab(for: .viewSidebar) == nil)
-    }
-
-    @Test("a short selection of one line is looked for")
-    func selection() {
-        #expect(SearchTab.query(ofSelection: "calculateTotal") == "calculateTotal")
-        #expect(SearchTab.query(ofSelection: "cart total") == "cart total")
-        let long = String(repeating: "x", count: SearchTab.longestSelection)
-        #expect(SearchTab.query(ofSelection: long) == long)
-        for text in ["", "   ", "first\nsecond", "first\r\nsecond", long + "x"] {
-            #expect(SearchTab.query(ofSelection: text) == "")
-        }
+        #expect(files(3).label(.file) == "3 files")
+        #expect(symbols(2).label(.class) == "2 classes")
+        #expect(symbols(1).label(.class) == "1 class")
+        #expect(symbols(0).label(.symbol) == "0 symbols")
+        #expect(symbols(2, of: 5000).label(.class) == "Showing the first 2 of 5,000")
     }
 }

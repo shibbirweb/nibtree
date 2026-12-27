@@ -1,7 +1,5 @@
 // The screens that are drawn with both apps: native/scenes/<name>.json. The native app reads the same files in
 // native/Kit/Sources/NibtreeKit/Rules/PictureScene.swift: a word added here is added there too.
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { Fields, object } from "./fields";
 
 export const THEMES = ["light", "dark"] as const;
@@ -14,7 +12,14 @@ const GROUPS = ["clean", "conflicts", "staged", "unstaged"] as const;
 const DIRECTIONS = ["right", "down"] as const;
 const KINDS = ["info", "success", "warning", "error"] as const;
 const WELCOME_PAGES = ["projects", "customize", "learn"] as const;
-export const SCENE_POPUPS = ["quickOpen", "fileSearch", "recentFiles"] as const;
+export const SCENE_POPUPS = [
+  "quickOpen",
+  "fileSearch",
+  "recentFiles",
+  "goToSymbol",
+  "findInFiles",
+  "replaceInFiles",
+] as const;
 export type ScenePopup = (typeof SCENE_POPUPS)[number];
 export type SplitDirection = (typeof DIRECTIONS)[number];
 type Area = (typeof AREAS)[number];
@@ -66,7 +71,7 @@ export type SceneStep =
   | { do: "showCode"; folds: number[]; rows: number }
   /** Opens the find bar of that editor and looks for a text; with a replacement also the Replace row. */
   | { do: "find"; text: string; regex: boolean; replacement: string | null }
-  /** Opens Quick Open, Search Everywhere or Recent Files and types a text. */
+  /** Opens Quick Open, Search Everywhere, also on one of its tabs, or Recent Files and types a text. */
   | { do: "openPopup"; popup: ScenePopup; text: string };
 
 /** Tabs of files, by their paths in the demo. */
@@ -286,15 +291,4 @@ export function parseScene(name: string, value: unknown): Scene {
     waitFor,
     missing: missing.map((words) => (typeof words === "string" ? words : fields.fail("has a missing that is no text"))),
   };
-}
-
-export function readScenes(folder: string): Scene[] {
-  const names = readdirSync(folder)
-    .filter((file) => file.endsWith(".json"))
-    .map((file) => file.slice(0, -".json".length))
-    .sort();
-  if (names.length === 0) {
-    throw new Error(`No scenes in ${folder}`);
-  }
-  return names.map((name) => parseScene(name, JSON.parse(readFileSync(join(folder, `${name}.json`), "utf8"))));
 }

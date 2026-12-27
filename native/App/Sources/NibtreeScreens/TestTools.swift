@@ -7,6 +7,7 @@ import NibtreeUI
 /// they make goes to this window alone, never to the system: a click once landed in the browser of whoever worked.
 enum TestTools {
     static let all: [McpTool] = [
+        windows,
         McpTool(
             "test_type", "Type Text", in: "App", .writes,
             "Types a text into whatever has the keyboard in the window. For tests of the app only.",

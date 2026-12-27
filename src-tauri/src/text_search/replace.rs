@@ -11,7 +11,7 @@
 use std::collections::HashSet;
 use std::fs;
 use std::io::{Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
 
@@ -22,6 +22,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{build_matcher, TextSearchOptions, MAX_FILE_BYTES, MIN_QUERY_CHARS};
 use crate::file_search::{join_root, lock, walker_threads, Index};
+use crate::paths;
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -341,12 +342,33 @@ pub(crate) fn write_atomic(path: &Path, content: &[u8], original: &fs::Metadata)
     result
 }
 
+/// The files open with unsaved edits. A tab may spell its path in another way than the index does: in other upper and
+/// lower case, or through a linked folder. So the real paths count too, not only the texts.
+struct Unsaved<'a> {
+    texts: HashSet<&'a str>,
+    real: HashSet<PathBuf>,
+}
+
+impl<'a> Unsaved<'a> {
+    fn new(skip_paths: &'a [String]) -> Unsaved<'a> {
+        Unsaved {
+            texts: skip_paths.iter().map(String::as_str).collect(),
+            real: skip_paths.iter().filter_map(|path| paths::real(path).ok()).collect(),
+        }
+    }
+
+    fn contains(&self, path: &str) -> bool {
+        self.texts.contains(path)
+            || (!self.real.is_empty() && paths::real(path).is_ok_and(|real| self.real.contains(&real)))
+    }
+}
+
 struct Run<'a> {
     files: &'a Index,
     matcher: RegexMatcher,
     template: Template,
     only: Option<HashSet<&'a str>>,
-    skip: HashSet<&'a str>,
+    unsaved: Unsaved<'a>,
     preview: bool,
     stop: &'a (dyn Fn() -> bool + Sync),
     /// A worker saw `stop` before it ran out of files.
@@ -415,7 +437,7 @@ impl Run<'_> {
         let Some((content, count)) = rewrite(searcher, &self.matcher, &self.template, buffer) else {
             return;
         };
-        let reason = if self.skip.contains(path.as_str()) {
+        let reason = if self.unsaved.contains(&path) {
             Some(SkipReason::Unsaved)
         } else if link {
             Some(SkipReason::Link)
@@ -479,7 +501,7 @@ pub fn replace(files: &Index, request: &ReplaceRequest, stop: &(dyn Fn() -> bool
             .file_paths
             .as_ref()
             .map(|paths| paths.iter().map(String::as_str).collect()),
-        skip: request.skip_paths.iter().map(String::as_str).collect(),
+        unsaved: Unsaved::new(&request.skip_paths),
         preview: request.preview,
         stop,
         interrupted: AtomicBool::new(false),

@@ -208,6 +208,9 @@ const POPUP_ITEMS: Record<ScenePopup, RegExp> = {
   quickOpen: /^\s*Go to File/,
   fileSearch: /^\s*Search Everywhere/,
   recentFiles: /^\s*Recent Files/,
+  goToSymbol: /^\s*Go to Symbol/,
+  findInFiles: /^\s*Find in Files/,
+  replaceInFiles: /^\s*Replace in Files/,
 };
 
 /**

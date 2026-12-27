@@ -14,8 +14,13 @@ extension McpWindow {
             "filesPanelOpen": .bool(panels.shown.contains(.files)),
             "theme": .string(settings.preferences[Preferences.theme].rawValue),
             "darkMode": .bool(isDark()),
-            "dialog": dialog.map { JSONValue.object(["kind": .string($0.kind), "title": .maybe($0.title)]) } ?? .null,
+            "dialog": dialog.map { self.json(of: $0) } ?? .null,
         ])
+    }
+
+    private func json(of dialog: Dialog) -> JSONValue {
+        let names: [String: JSONValue] = ["kind": .string(dialog.kind), "title": .maybe(dialog.title)]
+        return .object(names.merging(dialog.details) { name, _ in name })
     }
 
     private func json(of open: OpenWorkspace) -> JSONValue {

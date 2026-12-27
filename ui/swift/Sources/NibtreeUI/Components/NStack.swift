@@ -10,9 +10,26 @@ public enum NStackLine: String, CaseIterable, Sendable { case none, top, bottom 
 public enum NStackScroll: String, CaseIterable, Sendable { case none, y, x, both }
 /// At most as wide as a page of settings (600), which would read badly across a wide window.
 public enum NStackMaxWidth: String, CaseIterable, Sendable { case none, page }
+/// A set width, so that the columns of rows line up: 16, 40, 70, 80, 90, 120 or 140 points.
+public enum NStackWidth: String, CaseIterable, Sendable {
+    case auto, icon, xxsmall, xsmall, small, medium, large, xlarge
+
+    var points: CGFloat? {
+        switch self {
+        case .auto: nil
+        case .icon: GMCellWidth.icon
+        case .xxsmall: GMCellWidth.xxsmall
+        case .xsmall: GMCellWidth.xsmall
+        case .small: GMCellWidth.small
+        case .medium: GMCellWidth.medium
+        case .large: GMCellWidth.large
+        case .xlarge: GMCellWidth.xlarge
+        }
+    }
+}
 
 /// Lays out its children in a row or a column with a gap from the space tokens: the Swift side of ui/web `Stack`
-/// (docs/components/Stack.md). The web-only props (`element`, `role`, `label`...) are left out; `shrink`, `width`,
+/// (docs/components/Stack.md). The web-only props (`element`, `role`, `label`...) are left out; `shrink`,
 /// `maxHeight`, `sticky` and `busy` follow with the screens that use them. The web's `height="window"` is
 /// `windowHeight()`: the parity check must see every prop of `init` in a picture, and a scenario has no window.
 ///
@@ -26,6 +43,7 @@ public struct NStack<Content: View>: View {
     public typealias Line = NStackLine
     public typealias Scroll = NStackScroll
     public typealias MaxWidth = NStackMaxWidth
+    public typealias Width = NStackWidth
 
     private let direction: Direction
     private let gap: NSpacing
@@ -38,6 +56,7 @@ public struct NStack<Content: View>: View {
     private let grow: Bool
     private let scroll: Scroll
     private let maxWidth: MaxWidth
+    private let width: Width
     private let surface: Surface
     private let line: Line
     private let responsive: Bool
@@ -49,8 +68,8 @@ public struct NStack<Content: View>: View {
     public init(
         direction: Direction = .column, gap: NSpacing = .md, padding: NSpacing = .none, paddingX: NSpacing? = nil,
         paddingY: NSpacing? = nil, align: Align = .stretch, justify: Justify = .start, wrap: Bool = false,
-        grow: Bool = false, scroll: Scroll = .none, maxWidth: MaxWidth = .none, surface: Surface = .none,
-        line: Line = .none,
+        grow: Bool = false, scroll: Scroll = .none, maxWidth: MaxWidth = .none, width: Width = .auto,
+        surface: Surface = .none, line: Line = .none,
         responsive: Bool = false, hideAt: NNarrowStep? = nil, @ViewBuilder content: () -> Content
     ) {
         self.direction = direction
@@ -64,6 +83,7 @@ public struct NStack<Content: View>: View {
         self.grow = grow
         self.scroll = scroll
         self.maxWidth = maxWidth
+        self.width = width
         self.surface = surface
         self.line = line
         self.responsive = responsive
@@ -111,8 +131,8 @@ public struct NStack<Content: View>: View {
     private var layout: NStackLayout {
         NStackLayout(
             axis: direction == .row ? .horizontal : .vertical, spacing: gap.points, align: align, justify: justify,
-            insets: insets, fills: grow, maxWidth: maxWidth == .page ? GMViewWidth.page : nil, boxed: fillsWindow,
-            squeezes: fillsWindow)
+            insets: insets, fills: grow, width: width.points, maxWidth: maxWidth == .page ? GMViewWidth.page : nil,
+            boxed: fillsWindow, squeezes: fillsWindow)
     }
 
     @ViewBuilder

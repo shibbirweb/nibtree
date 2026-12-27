@@ -9,6 +9,10 @@ final class NCommandPaletteWatch: NLayer {
     var typing = false
     /// Whether the palette used the key.
     var onKey: ((NSEvent) -> Bool)?
+    /// Whether the caller used a key of a field of its own, such as the Replace field, where the palette has none.
+    var onOtherKey: ((NSEvent) -> Bool)?
+    /// Gives the palette's field the keyboard.
+    var takeKeyboard: (() -> Void)?
     let keyboard = NWindowLayerFocus()
     /// The highlight for the items on show.
     var highlight = NPaletteHighlight()
@@ -49,7 +53,7 @@ final class NCommandPaletteWatch: NLayer {
         NLayers.close(self)
         isRunning = false
         waiting = nil
-        onKey = nil
+        (onKey, onOtherKey, takeKeyboard) = (nil, nil, nil)
         typing = false
     }
 
@@ -126,6 +130,9 @@ final class NCommandPaletteWatch: NLayer {
         if (window.firstResponder as? NSTextView)?.hasMarkedText() ?? false {
             return true
         }
+        if !typing, editor != nil {
+            return !(onOtherKey?(event) ?? false)
+        }
         let stray = window.firstResponder == nil || window.firstResponder === window
         guard typing || stray, let onKey else {
             return true
@@ -142,8 +149,14 @@ public final class NCommandPaletteControl {
     var read: (() -> NPaletteItem?)?
     var end: (() -> Void)?
     var editor: (() -> NSTextView?)?
+    var take: (() -> Void)?
 
     public init() {}
+
+    /// Gives the palette's field the keyboard, such as when a field of the caller goes away.
+    public func focusField() {
+        take?()
+    }
 
     /// Moves the highlight by `step` rows, such as when the key that opened the palette is pressed again.
     public func step(by step: Int) {

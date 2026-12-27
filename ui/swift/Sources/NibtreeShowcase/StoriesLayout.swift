@@ -37,6 +37,10 @@ extension Stories {
                 NHighlightText(text: "CartItems.svelte", ranges: [0..<4, 8..<9])
                 NHighlightText(text: "const total = items.reduce(sum)", ranges: [6..<11], variant: .mark)
                 NHighlightText(text: "Show line numbers", ranges: [5..<9], variant: .search)
+                NStack(direction: .row, gap: .sm) {
+                    NStack(align: .end, width: .xxsmall) { NText("42", tone: .faint, size: .compact, mono: true) }
+                    NHighlightText(text: "let total = items.count", ranges: [4..<9], variant: .mark).line(mono: true)
+                }
             }
         },
         Story("Grid", group: "Layout") {

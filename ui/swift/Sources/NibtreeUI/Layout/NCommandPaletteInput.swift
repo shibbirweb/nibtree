@@ -22,7 +22,10 @@ struct NCommandPaletteInput: View {
             .focused($typing)
             // As `.nibtreeListField` does, for a palette that may have no list.
             .onKeyPress(phases: [.down, .repeat]) { press in list?.core?.fieldKey?(press) ?? .ignored }
-            .onAppear { typing = true }
+            .onAppear {
+                typing = true
+                watch.takeKeyboard = { typing = true }
+            }
             .onChange(of: typing) { _, now in
                 watch.typing = now
                 if now {

@@ -94,6 +94,10 @@ public final class WindowController: NSObject, NSWindowDelegate {
                 await self.open(content, from: window)
             }
         }
+        // The files on disk are the same for all windows, so none is written that another one has unsaved.
+        window.popups.replace.unsavedPaths = { [weak self, weak window] in
+            (self?.windows ?? [window].compactMap { $0 }).flatMap(\.texts.unsavedPaths)
+        }
         window.isFirstWindow = { [weak self, weak window] in self?.windows.first === window }
         window.delegate = self
         windows.append(window)

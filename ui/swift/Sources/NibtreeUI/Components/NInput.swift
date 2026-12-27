@@ -16,6 +16,7 @@ public struct NInput: View {
     private var onKey: ((NInputKey) -> Bool)?
     /// What is selected when it first gets the keyboard without a press.
     private var start = NInputStart.all
+    private var controller: NInputControl?
     @State private var use = NInputUse()
 
     public init(
@@ -43,6 +44,13 @@ public struct NInput: View {
         return input
     }
 
+    /// The input with its `focus()` in `control`, for a view that gives it the keyboard later.
+    public func control(_ control: NInputControl) -> NInput {
+        var input = self
+        input.controller = control
+        return input
+    }
+
     public var body: some View {
         let look = look
         let hand = look.disabled ? nil : use.hand
@@ -64,5 +72,6 @@ public struct NInput: View {
         .opacity(look.disabled ? NInputLook.disabledOpacity : 1)
         .modifier(NInputRest(isUsed: hand != nil, isEnabled: !look.disabled) { $use.take($0 == .all ? start : $0) })
         .modifier(NInputAutofocus(isOn: autofocus && !look.disabled) { $use.take(start) })
+        .modifier(NInputControlled(control: look.disabled ? nil : controller) { $use.take(start) })
     }
 }

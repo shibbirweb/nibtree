@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { pairPictures } from "./pictures/pairs";
 import { percent, reportPage, summaryTable } from "./pictures/report";
-import { parseScene, readScenes, type Scene } from "./pictures/scenes";
+import { readScenes } from "./pictures/readScenes";
+import { parseScene, type Scene } from "./pictures/scenes";
 import { pictureAtRest } from "./pictures/settle";
 
 const DATA = {

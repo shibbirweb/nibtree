@@ -1,11 +1,14 @@
 /// Numbers and counts in words, in English as the whole app is (`src/lib/search/countLabel.ts`).
 enum CountWords {
     enum Thing: Sendable {
-        case file
+        case file, `class`, symbol, match
 
         fileprivate var words: (one: String, more: String) {
             switch self {
             case .file: ("file", "files")
+            case .class: ("class", "classes")
+            case .symbol: ("symbol", "symbols")
+            case .match: ("match", "matches")
             }
         }
     }

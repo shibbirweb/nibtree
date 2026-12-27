@@ -37,6 +37,7 @@ struct EditorFindBar: View {
             replaceAll: Self.words("Replace All", "CmdOrCtrl+Shift+Enter"), close: Self.words("Close", "Escape"))
     }
 
-    private static let toggleTitles = NSearchToggleTitles(
+    /// Also of the Text tab of Search Everywhere.
+    static let toggleTitles = NSearchToggleTitles(
         matchCase: words("Match Case", "Alt+C"), wholeWords: words("Words", "Alt+W"), regex: words("Regex", "Alt+X"))
 }

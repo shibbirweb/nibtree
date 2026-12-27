@@ -1,6 +1,8 @@
 /// A popup that a scene opens, as the current app's tools call it.
 public enum ScenePopup: String, Decodable, Sendable {
     case quickOpen, fileSearch, recentFiles
+    /// Search Everywhere on its tabs Symbols and Text, the last one with its Replace field.
+    case goToSymbol, findInFiles, replaceInFiles
 }
 
 extension WindowPopups {
@@ -11,6 +13,9 @@ extension WindowPopups {
             case .quickOpen: openQuickOpen()
             case .fileSearch: openSearch()
             case .recentFiles: openRecentFiles()
+            case .goToSymbol: openSearch(.symbols)
+            case .findInFiles: openSearch(.text)
+            case .replaceInFiles: openSearch(.text, isReplaceOpen: true)
             }
         }
         switch current {
@@ -22,16 +27,31 @@ extension WindowPopups {
         return true
     }
 
-    /// The names of the files it shows, to find a scene's `waitFor`.
+    /// What a picture still waits for, in words, or nil.
+    public var unfinished: String? {
+        if case .searchEverywhere(let popup)? = current, popup.isBusy { "the search: \(popup.status)" } else { nil }
+    }
+
+    /// The names of the files it shows and the places of the symbols, to find a scene's `waitFor`.
     public var shownWords: [String] {
         switch current {
         case .quickOpen(let popup)?:
             return popup.list.entries.compactMap { entry in
-                if case .file(let file) = entry.row { file.name.text } else { nil }
+                switch entry.row {
+                case .file(let file): file.name.text
+                case .symbol(let symbol): symbol.location
+                case .outline(let symbol): symbol.name.text
+                case .command, .line, .help: nil
+                }
             }
         case .searchEverywhere(let popup)?:
             return popup.rows.compactMap { row in
-                if case .file(let file, _) = row { file.name.text } else { nil }
+                switch row {
+                case .file(let file, _): file.name.text
+                case .symbol(let symbol, _): symbol.location
+                case .textFile(let file): file.name
+                case .header, .more, .textLine: nil
+                }
             }
         case .recentFiles(let popup)?: return popup.rows.map(\.name.text)
         case nil: return []

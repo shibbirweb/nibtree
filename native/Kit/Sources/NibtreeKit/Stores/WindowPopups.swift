@@ -27,6 +27,21 @@ public final class WindowPopups {
             case .recentFiles(let popup): popup.title
             }
         }
+
+        /// What it shows, for the tools.
+        @MainActor
+        public var details: [String: JSONValue] {
+            switch self {
+            case .quickOpen(let popup):
+                ["typed": .string(popup.typed), "rows": .count(popup.list.entries.count)]
+            case .searchEverywhere(let popup):
+                [
+                    "tab": .string(popup.tab.rawValue), "typed": .string(popup.query),
+                    "rows": .count(popup.rows.count), "status": .string(popup.status),
+                ]
+            case .recentFiles(let popup): ["typed": .string(popup.query), "rows": .count(popup.rows.count)]
+            }
+        }
     }
 
     /// The editor that a popup opened over: the one with the keyboard, else the one of the tab on the screen.
@@ -46,7 +61,7 @@ public final class WindowPopups {
     public private(set) var turn = 0
 
     private let texts: FilesInEditor
-    private let search: FileSearch
+    private let sources: PopupSources
     /// Its view is in the window, also for a moment after it closed.
     @ObservationIgnored public var isDrawn = false
     /// Something in front of the window waits for an answer.
@@ -66,9 +81,12 @@ public final class WindowPopups {
     public init(texts: FilesInEditor) {
         self.texts = texts
         recent = RecentFilesStore(tabs: texts.tabs)
-        search = FileSearch(workspace: texts.workspace)
+        sources = PopupSources(texts: texts)
         followFolders()
     }
+
+    /// Replaces in the files of the workspace, longer than a popup is open.
+    public var replace: ReplaceInFiles { sources.replace }
 
     private var mayOpen: Bool { current == nil && !isCovered() }
 
@@ -92,12 +110,15 @@ public final class WindowPopups {
                     recentCommands: settings.state.recentCommands,
                     recentFiles: SearchRow.rows(
                         of: QuickOpenList.recentOrder(paths, shown: tabs.shownFile), in: workspace.folders),
-                    caret: target?.caret, hasFolders: !workspace.folders.isEmpty, search: search)))
+                    caret: target?.caret,
+                    outline: EditorOutline(
+                        of: texts.editor(of: tabs.shown)?.text, filePath: tabs.shownFile, client: workspace.client),
+                    hasFolders: !workspace.folders.isEmpty, sources: sources)))
     }
 
     /// Search Everywhere on a tab, or without one where double Shift left it. It looks for the text that is selected in
-    /// the editor with the keyboard.
-    public func openSearch(_ tab: SearchTab? = nil) {
+    /// the editor with the keyboard. `isReplaceOpen` shows the Replace field of Text.
+    public func openSearch(_ tab: SearchTab? = nil, isReplaceOpen: Bool = false) {
         guard mayOpen, !workspace.folders.isEmpty else {
             return
         }
@@ -108,7 +129,8 @@ public final class WindowPopups {
             .searchEverywhere(
                 SearchEverywhere(
                     SearchTab.query(ofSelection: selected), tab: tab ?? lastTab, isEverywhere: tab == nil,
-                    recent: SearchRow.rows(of: paths, in: workspace.folders), search: search)))
+                    isReplaceOpen: isReplaceOpen, recent: SearchRow.rows(of: paths, in: workspace.folders),
+                    sources: sources)))
     }
 
     /// Recent Files; while the setting is off the key says so.
@@ -139,7 +161,7 @@ public final class WindowPopups {
             lastTab = popup.tab
         }
         current = nil
-        search.close()
+        sources.close()
         Task {
             await leave()
             texts.focusRefused()
