@@ -43,11 +43,12 @@ Only macOS can prove, not checked yet:
 Drawn on the laptop at the code of `5b1ea8cb`, light and dark, and all looked at but the light one of `code-languages`:
 
 - `code-languages-two`: three groups with Ruby, a shell script and `List.tsx`. Every pane shows its text from line 1.
-  Comments are gray and italic in all three, also in files that were split. The heredocs are green up to their last word,
-  tags and attributes have colors of their own, and the text between tags has none. The status bar says TypeScript JSX.
+  Comments are gray and italic in all three, also in files that were split. The heredocs are green up to their last
+  word, tags and attributes have colors of their own, and the text between tags has none. The status bar says
+  TypeScript JSX.
 - `code-languages` of part 19, with Go, Java and PHP: colored, its comments italic, in dark.
-- Screenshots of the served app: the samples of Kotlin, C#, Swift, Ruby, Shell, TOML, Dockerfile and `.tsx` in dark, their
-  first 45 lines. A mistake in a Dockerfile is red.
+- Screenshots of the served app: the samples of Kotlin, C#, Swift, Ruby, Shell, TOML, Dockerfile and `.tsx` in dark,
+  their first 45 lines. A mistake in a Dockerfile is red.
 
 ## Done
 
@@ -68,8 +69,8 @@ Drawn on the laptop at the code of `5b1ea8cb`, light and dark, and all looked at
 - `FilesReadingOrderTests`, "the older of two answers", failed once in job K: it asked right after the newest answer
   whether the oldest read had ended. It waits for that now, and still fails when it never ends.
 - The inks are from the artifact of job H, the three generated docs of `ui/web` were changed by hand: job F checks them.
-- A shell command that would write the samples was refused, probably for a sample line that starts with `sudo`. That line
-  is left out, and the files were written with the editor tool.
+- A shell command that would write the samples was refused, probably for a sample line that starts with `sudo`. That
+  line is left out, and the files were written with the editor tool.
 
 ## Odd, and copied because the current app does it
 
