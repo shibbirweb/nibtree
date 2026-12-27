@@ -1,5 +1,5 @@
-/// Who may take the keyboard of a window. Files open a while after someone asked for them, and by then a person may type
-/// elsewhere: whatever gives an editor the keyboard later claims it first, and asks here when the time has come.
+/// Who may take the keyboard of a window. Files open a while after someone asked for them, and by then a person may
+/// type elsewhere: whatever gives an editor the keyboard later claims it first, and asks here when the time has come.
 @MainActor
 public final class WindowKeyboard {
     /// Who had the keyboard when it was claimed.
