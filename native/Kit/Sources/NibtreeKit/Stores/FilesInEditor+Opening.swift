@@ -22,8 +22,8 @@ extension FilesInEditor {
     static let showLimit = Duration.seconds(20)
 
     /// Shows a file and returns once its text is on the screen with the caret at a place, one past the end of the text
-    /// at its end. It has the keyboard then, if `takesKeyboard` and nobody types elsewhere by that time (`WindowKeyboard`).
-    /// `toSide` opens it in the other group.
+    /// at its end. It has the keyboard then, if `takesKeyboard` and nobody types elsewhere by that time
+    /// (`WindowKeyboard`). `toSide` opens it in the other group.
     @discardableResult
     func show(
         _ filePath: String, at place: TextPlace?, pin: Bool = true, toSide: Bool = false,
