@@ -153,3 +153,7 @@ The 100 ms until the first matches are not measured closer than that.
 | 52147460849 | the scenes | F, W | a comment of 211 columns |
 | 52147460835 | the scenes | K | a new test lacked `@MainActor` |
 | the same | the scenes | R on Linux and Windows, S | passed |
+| 52149290400 | the main actor | K | 2 of 832 tests failed: the test waited for the Replace field, which it had not opened |
+| 52149290400, 52149290370 | the main actor | F, W, R on Linux and Windows | passed |
+
+The run of the last commit is on the pull request.

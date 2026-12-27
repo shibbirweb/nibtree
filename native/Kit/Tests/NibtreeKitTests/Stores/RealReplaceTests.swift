@@ -35,7 +35,7 @@ struct RealReplaceTests {
 
         func search(_ tab: SearchTab, _ query: String) throws -> SearchEverywhere {
             popups.close()
-            popups.openSearch(tab)
+            popups.openSearch(tab, isReplaceOpen: tab == .text)
             guard case .searchEverywhere(let popup)? = popups.current else {
                 throw SceneProblem("Search Everywhere is not open")
             }
