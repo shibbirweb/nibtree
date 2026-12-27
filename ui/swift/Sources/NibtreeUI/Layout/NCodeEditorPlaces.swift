@@ -39,12 +39,15 @@ extension NCodeEditorText {
     /// Without font smoothing, like the resting canvas and the web.
     override func draw(_ dirtyRect: NSRect) {
         layOut(downTo: dirtyRect.maxY)
+        readBrackets(in: dirtyRect)
         NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
-        // It leaves a clip at the start of the text, which would cut a caret there in half.
+        // It leaves a clip at the start of the text, which would cut the marks there.
         NSGraphicsContext.saveGraphicsState()
         super.draw(dirtyRect)
         NSGraphicsContext.restoreGraphicsState()
-        drawCarets(in: dirtyRect)
+        if let cg = NSGraphicsContext.current?.cgContext {
+            drawMarks(in: dirtyRect, cg)
+        }
     }
 
     override func drawBackground(in rect: NSRect) {
@@ -55,7 +58,7 @@ extension NCodeEditorText {
         onbackground?(rect, cg)
         if marksActiveLine {
             cg.setFillColor(palette.cgColor(.editorActiveLine))
-            for line in activeLines(in: rect) {
+            for line in currentLines(in: rect) {
                 let active = lineBox(line).onPixels(window?.backingScaleFactor ?? 2)
                 cg.fill(CGRect(x: 0, y: active.minY, width: bounds.width, height: active.height))
             }
@@ -68,6 +71,7 @@ extension NCodeEditorText {
             }
             cg.fillPath()
         }
+        drawMatches(in: rect, cg)
         drawBrackets(in: rect)
     }
 
@@ -95,7 +99,7 @@ extension NCodeEditorText {
     func lineBox(_ line: Int) -> CGRect {
         if !wraps {
             // Rows are all as tall, so this needs no layout.
-            let height = NCodeEditorLook.line.height
+            let height = rowLine.height
             return CGRect(
                 x: textContainerOrigin.x, y: textContainerOrigin.y + CGFloat(line) * height,
                 width: Self.endless.width, height: height)
@@ -104,7 +108,7 @@ extension NCodeEditorText {
         if start >= storage.length {
             // The last line is empty, and has no characters to ask for.
             let top = line == 0 ? textContainerOrigin.y : lineBox(line - 1).maxY
-            return CGRect(x: 0, y: top, width: bounds.width, height: NCodeEditorLook.line.height)
+            return CGRect(x: 0, y: top, width: bounds.width, height: rowLine.height)
         }
         let stop = line + 1 < starts.count ? starts[line + 1] : storage.length
         return row(at: start).union(row(at: max(start, stop - 1)))
@@ -122,7 +126,7 @@ extension NCodeEditorText {
     func layOut(downTo bottom: CGFloat) {
         let bottom = min(bottom, Self.endless.height)
         guard wraps else {
-            layOut(through: Int(((bottom - textContainerOrigin.y) / NCodeEditorLook.line.height).rounded(.up)))
+            layOut(through: Int(((bottom - textContainerOrigin.y) / rowLine.height).rounded(.up)))
             return
         }
         if let layoutManager, let textContainer {
@@ -144,7 +148,7 @@ extension NCodeEditorText {
         let origin = textContainerOrigin
         let firstLine: Int
         if !wraps {
-            let above = (top - origin.y) / NCodeEditorLook.line.height
+            let above = (top - origin.y) / rowLine.height
             firstLine = min(max(0, Int(above.rounded(.down))), starts.count - 1)
         } else {
             layOut(downTo: bottom)
@@ -217,14 +221,33 @@ extension NCodeEditorText {
     /// lays out the lines it was asked for, so the height of a long text comes from its lines, which are all as tall.
     func fill(_ room: CGSize) {
         self.room = room
-        let lines = wraps ? 0 : CGFloat(lineCount) * NCodeEditorLook.line.height + 2 * NCodeEditorLook.paddingY
-        minSize = CGSize(width: wraps ? 0 : room.width, height: max(room.height, lines))
+        let lines = wraps ? 0 : CGFloat(lineCount) * rowLine.height + 2 * NCodeEditorLook.paddingY
+        minSize = CGSize(width: wraps ? 0 : room.width, height: max(room.height, lines > 0 ? lines + pastEnd : 0))
         // With gaps in the layout macOS guesses the height, which is known here.
         maxSize = CGSize(width: Self.endless.width, height: wraps ? Self.endless.height : minSize.height)
         if wraps, frame.width != room.width {
             setFrameSize(CGSize(width: room.width, height: max(frame.height, room.height)))
         }
         sizeToFit()
+    }
+
+    /// The room under the text with which its last line can be at the top, as `scrollPastEnd` of CodeMirror has it.
+    var pastEnd: CGFloat {
+        guard marks.scrollsPastEnd, let room else {
+            return 0
+        }
+        return max(0, room.height - rowLine.height - NCodeEditorLook.paddingY - 0.5)
+    }
+
+    /// The end of the text with the padding, above that room.
+    var textEnd: CGFloat {
+        lineBox(starts.count - 1).maxY + NCodeEditorLook.paddingY
+    }
+
+    /// Rows that wrap have a height only macOS knows, which it gives here.
+    override func setConstrainedFrameSize(_ desiredSize: NSSize) {
+        let more = wraps ? pastEnd : 0
+        super.setConstrainedFrameSize(CGSize(width: desiredSize.width, height: desiredSize.height + more))
     }
 }
 

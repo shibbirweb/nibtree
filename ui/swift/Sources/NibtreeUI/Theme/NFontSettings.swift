@@ -23,15 +23,15 @@ final class NFontSettings {
 extension NTypography {
     /// The fonts of the app's settings, for every window: `codeFont` is a CSS `font-family` list for code, hashes and
     /// paths, and `uiSize` the size of the words that have none of their own, as ui/web's `--ui-size`. Nil is the
-    /// tokens' own. What is on the screen follows at once.
+    /// tokens' own. `code` is how editors, diffs and merge panes set it. What is on the screen follows at once.
     @MainActor
-    public static func use(codeFont list: String?, uiSize size: CGFloat? = nil) {
+    public static func use(codeFont list: String?, uiSize size: CGFloat? = nil, code: NCodeFont = NCodeFont()) {
         let names = list.map(families(in:)) ?? GMFontFamilyMono.names
         let size = size ?? GMFontSize.ui
-        guard names != codeNames || size != uiSize else {
+        guard names != codeNames || size != uiSize || code != self.code else {
             return
         }
-        replace(codeNames: names, uiSize: size)
+        replace(codeNames: names, uiSize: size, code: code)
         NTextMetrics.forget()
         NTextEngine.forget()
         NHighlightLook.forget()

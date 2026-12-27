@@ -59,6 +59,30 @@ extension NCodePane {
         set { code.aids = newValue }
     }
 
+    /// Whose signs a comment has, when the text is shown plain though its language is known.
+    public var commentLanguage: NCodeLanguage? {
+        get { code.commentLanguage }
+        set { code.commentLanguage = newValue }
+    }
+
+    public var cursor: NCodeCursor {
+        get { code.cursor }
+        set { code.cursor = newValue }
+    }
+
+    /// Ctrl or Cmd with the wheel, or a pinch: how far, negative for larger text, and whether that is in lines. The
+    /// text does not scroll then. Without it nothing listens.
+    public var onzoom: (@MainActor (_ distance: Double, _ isInLines: Bool) -> Void)? {
+        get { code.onzoom }
+        set { code.onzoom = newValue }
+    }
+
+    /// What it draws around the letters.
+    public var marks: NCodeMarks {
+        get { code.marks }
+        set { code.marks = newValue }
+    }
+
     public var window: NSWindow? { view.window }
 
     /// The clipboard of all code editors, for an app that is only tried and must leave the one of macOS alone.

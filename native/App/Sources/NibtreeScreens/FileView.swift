@@ -120,23 +120,18 @@ private struct TabEditor: View {
                 pane: pane.code, language: isColored ? language : .plain,
                 wrap: settings.preferences[Preferences.wordWrap], label: label
             )
-            .onChange(of: settings.preferences[Preferences.editorColumnSelection], initial: true) { _, isOn in
-                pane.code.selectsColumns = isOn
+            .onChange(of: EditorLook(settings.preferences, for: .file), initial: true) { _, look in
+                look.apply(to: pane.code)
             }
-            .onChange(of: aids, initial: true) { _, aids in
-                pane.code.aids = aids
+            .onChange(of: settings.preferences[Preferences.mouseWheelZoom], initial: true) { _, isOn in
+                EditorZoom.listen(pane.code, isOn: isOn, settings)
+            }
+            .onChange(of: language, initial: true) { _, language in
+                pane.code.commentLanguage = language
             }
         } else {
             NSpacer()
         }
-    }
-
-    private var aids: NCodeAids {
-        NCodeAids(
-            closesBrackets: settings.preferences[Preferences.editorAutoCloseBrackets],
-            matchesBrackets: settings.preferences[Preferences.editorMatchBrackets], indentsOnInput: true,
-            completes: settings.preferences[Preferences.editorCompletion],
-            completesOnTyping: settings.preferences[Preferences.editorCompletionOnTyping])
     }
 
     private var isColored: Bool { settings.preferences[Preferences.syntaxHighlighting] }

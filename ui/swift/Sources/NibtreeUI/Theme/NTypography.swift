@@ -16,8 +16,12 @@ public enum NTypography {
     /// The size of words without a size of their own (`--ui-size`). Set on the main actor, where views are made.
     nonisolated(unsafe) public private(set) static var uiSize = GMFontSize.ui
 
+    /// How code is set beside its family.
+    @MainActor private(set) static var code = NCodeFont()
+
     @MainActor
-    static func replace(codeNames names: [String], uiSize size: CGFloat) {
+    static func replace(codeNames names: [String], uiSize size: CGFloat, code: NCodeFont) {
+        self.code = code
         codeNames = names
         monoFamily = installedFamily(of: names)
         uiSize = size
@@ -40,11 +44,21 @@ public enum NTypography {
         public let mono: Bool
         public let family: String?
         public let italic: Bool
+        /// Any CSS weight of the code font, in place of `weight`.
+        let face: Int?
 
         public init(
             _ style: GMTextStyle, size: CGFloat? = nil, weight: Font.Weight? = nil, mono: Bool = false,
             family: String? = nil, italic: Bool = false
         ) {
+            self.init(style, size: size, weight: weight, mono: mono, family: family, italic: italic, face: nil)
+        }
+
+        init(
+            _ style: GMTextStyle, size: CGFloat? = nil, weight: Font.Weight? = nil, mono: Bool = false,
+            family: String? = nil, italic: Bool = false, face: Int?
+        ) {
+            self.face = face
             let isCode = style.family.first == GMFontFamilyMono.names.first
             // A style of the interface's size takes the one people set; `NText` gives its own, as ui/web's Text does.
             self.size = size ?? (style.size == GMFontSize.ui && !isCode ? NTypography.uiSize : style.size)
@@ -73,7 +87,9 @@ public enum NTypography {
         }
         let weight = appKitWeights[key.weight] ?? .regular
         let font: NSFont
-        if let named = key.family.flatMap({ familyFont($0, size: key.size, weight: weight) }) {
+        if let face = key.face {
+            font = NSampleFont.font(family: nil, size: key.size, weight: face, ligatures: true)
+        } else if let named = key.family.flatMap({ familyFont($0, size: key.size, weight: weight) }) {
             font = named
         } else if key.mono, let family = monoFamily, let named = codeFace(family, size: key.size) {
             font = weight >= .semibold ? NSFontManager.shared.convert(named, toHaveTrait: .boldFontMask) : named

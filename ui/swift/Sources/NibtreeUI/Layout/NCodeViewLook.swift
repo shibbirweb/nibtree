@@ -21,7 +21,7 @@ struct NCodeViewLook: Sendable {
     let numbered: Bool
     /// The height the code stops growing at, inside the border; nil for none.
     let cap: CGFloat?
-    let numberFont = NTypography.FontKey(GMTextStyles.code, size: GMFontSize.code)
+    let numberFont: NTypography.FontKey
     let line: NLineBox
     /// The line numbers' column, 0 without them.
     let gutter: CGFloat
@@ -29,8 +29,9 @@ struct NCodeViewLook: Sendable {
 
     @MainActor
     init(source: String, language: NCodeView.Language, lineNumbers: Bool, maxHeight: NCodeHeight) {
-        page = NCodePage.shared(source, language: language.code)
+        page = NCodePage.shared(source, language: language.code, in: .view)
         numbered = lineNumbers
+        numberFont = NTypography.FontKey(GMTextStyles.code, size: NCodeFont.current.size)
         cap = maxHeight.points
         line = NTextMetrics.lineBox(numberFont, lineHeight: GMLineHeight.relaxed)
         // CodeMirror leaves room for the widest number of as many digits, 99 for 12 lines.

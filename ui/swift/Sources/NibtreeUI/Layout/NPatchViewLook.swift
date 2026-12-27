@@ -53,11 +53,13 @@ struct NPatchViewLook: Sendable {
         return texts.map { Row(kind: line.kind, text: $0, width: widest + 2 * GMPatchViewTokens.linePaddingX) }
     }
 
-    /// Every character of the code font is as wide, so only a text with others has to be measured.
+    /// Every character of the code font is as wide, so only a text with others has to be measured. A patch does not
+    /// follow the size of the editors.
     @MainActor
     private static func textWidth(_ text: String, font: NTypography.FontKey) -> CGFloat {
         let units = text.utf8.count
-        return units == text.utf16.count ? CGFloat(units) * NCodePage.advance : words(text, font: font).width
+        return units == text.utf16.count
+            ? CGFloat(units) * NTextMetrics.width(of: "0", font: font, kerning: 0) : words(text, font: font).width
     }
 
     @MainActor

@@ -51,6 +51,7 @@ final class NDiffPaneText: NSTextView {
         let isRecolored = palette != self.palette
         self.look = look
         self.palette = palette
+        setter.line = look.line
         if isSame && !isRecolored {
             return
         }
@@ -110,7 +111,7 @@ final class NDiffPaneText: NSTextView {
     private func attributes(_ ink: NCodeInk) -> [NSAttributedString.Key: Any] {
         var attributes: [NSAttributedString.Key: Any] = [
             .font: NCodePage.font(ink), .foregroundColor: Self.shade(palette, ink.tone.color),
-            .paragraphStyle: NCodeEditorStore.paragraph,
+            .paragraphStyle: NCodeEditorStore.paragraph(tabSize: NCodePage.tabSize),
         ]
         if ink.underline {
             attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue
@@ -148,7 +149,7 @@ final class NDiffPaneText: NSTextView {
 final class NDiffPaneSetter: NSObject, NSLayoutManagerDelegate {
     /// The room above a line, by its first character.
     var above: [Int: CGFloat] = [:]
-    private let line: NLineBox
+    var line: NLineBox
 
     init(line: NLineBox) {
         self.line = line

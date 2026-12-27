@@ -22,6 +22,14 @@ final class NCodeEditorText: NSTextView {
     var onhold: (@MainActor () -> Void)?
     var onrelease: (@MainActor (_ swaps: [NCodeSwap], _ followsEnd: Bool) -> Void)?
     var marksActiveLine = true
+    /// What it draws around the letters (`NCodeEditorMarks.swift`).
+    var marks = NCodeMarks() {
+        didSet {
+            if marks != oldValue {
+                marksChanged(from: oldValue)
+            }
+        }
+    }
 
     static let endless = CGSize(width: 10_000_000, height: 10_000_000)
 
@@ -29,7 +37,9 @@ final class NCodeEditorText: NSTextView {
     let store: NCodeEditorStore
     /// Takes the layout once the view is gone, as the store's text may stay for others.
     private var rest: NSTextStorage?
-    private let setter: NCodeEditorSetter
+    var setter: NCodeEditorSetter
+    /// The room of a row, as its text is laid out now.
+    var rowLine = NCodeEditorLook.line
     /// The end of the selection that moves, whose line is the active one.
     var head = 0
     private(set) var palette = Palette.light
@@ -43,8 +53,16 @@ final class NCodeEditorText: NSTextView {
     var asked: [NCodeChange]?
     /// Where up and down want to be, for the carets they left.
     var columns: (carets: NCodeCarets, places: [CGFloat])?
-    var blink: Timer?
-    var isBlinkedOut = false
+    /// How the carets look, and their views (`NCodeEditorCaretPaint.swift`).
+    var cursor = NCodeCursor() {
+        didSet {
+            if cursor != oldValue {
+                restartBlink()
+            }
+        }
+    }
+    var caretViews: [NCodeCaretView] = []
+    var blinksAnew = true
     /// What Option with a drag selects is a rectangle.
     var selectsColumns = true
     /// Asked for each key before the editor's own: the app's commands with the keys they have now. With it the editor
@@ -58,13 +76,17 @@ final class NCodeEditorText: NSTextView {
             }
         }
     }
+    /// Whose signs a comment has, for a text that is shown plain.
+    var commentLanguage: NCodeLanguage?
+    /// Ctrl or Cmd with the wheel, or a pinch (`NCodeEditorZoom.swift`).
+    var onzoom: (@MainActor (_ distance: Double, _ isInLines: Bool) -> Void)?
     /// Where closing brackets are that nobody typed (`NCodeEditorTyping.swift`).
     var closed: [Int] = []
     lazy var offers = NCodeEditorOffers(text: self)
     /// How a change of the input method under way joins the one before it.
     var composing: NCodeHistory.Joining?
     /// The carets while another view changes the text.
-    private var held: NCodeCarets?
+    var held: NCodeCarets?
     private var isLoading = false
     /// The room it scrolls in, once it was laid out.
     var room: CGSize?
@@ -128,7 +150,7 @@ final class NCodeEditorText: NSTextView {
         isVerticallyResizable = true
         isHorizontallyResizable = true
         font = NCodePage.font(.plain)
-        defaultParagraphStyle = NCodeEditorStore.paragraph
+        defaultParagraphStyle = NCodeEditorStore.paragraph(tabSize: store.indent.tabSize)
     }
 
     /// The view goes, and its layout with it.
@@ -250,50 +272,5 @@ final class NCodeEditorText: NSTextView {
         if !isLoading {
             onedit?(string)
         }
-    }
-
-    // MARK: Undo
-
-    /// Edit > Undo and Redo send these to whatever has the keyboard.
-    @objc func undo(_ sender: Any?) {
-        if isEditable, !hasMarkedText() {
-            store.undo(in: self)
-        }
-    }
-
-    @objc func redo(_ sender: Any?) {
-        if isEditable, !hasMarkedText() {
-            store.redo(in: self)
-        }
-    }
-
-    // MARK: Another view changes the text
-
-    var selection: Range<Int> {
-        let range = selectedRange()
-        return range.location..<NSMaxRange(range)
-    }
-
-    func select(_ range: Range<Int>) {
-        select(NCodeCarets(NCodeCaret(range)))
-    }
-
-    /// Notes where it is, before the text changes.
-    func hold() {
-        held = carets
-        onhold?()
-    }
-
-    /// Goes there again. macOS moved the selection on its own by now, without a word.
-    func letGo(_ swaps: [NCodeSwap], followsEnd: Bool) {
-        guard let held else {
-            return
-        }
-        self.held = nil
-        guard !swaps.isEmpty else {
-            return
-        }
-        select(NCodeCarets(Self.moved(held.all, by: swaps), main: held.mainIndex))
-        onrelease?(swaps, followsEnd)
     }
 }

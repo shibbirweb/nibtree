@@ -38,7 +38,7 @@ extension NCodeEditorText {
     /// The place some rows above or below, in the same column.
     private func place(from place: Int, isDown: Bool, column: CGFloat, rows: Int) -> Int {
         let box = caretBox(at: place)
-        let y = box.midY + (isDown ? 1 : -1) * CGFloat(rows) * NCodeEditorLook.line.height
+        let y = box.midY + (isDown ? 1 : -1) * CGFloat(rows) * rowLine.height
         if y < textContainerOrigin.y {
             return 0
         }
@@ -58,7 +58,7 @@ extension NCodeEditorText {
 
     /// All carets go as many rows as are in view, and the view with them (`cursorPageDown` of `@codemirror/commands`).
     func movePage(isDown: Bool, extends: Bool) {
-        let height = NCodeEditorLook.line.height
+        let height = rowLine.height
         // Not `visibleRect`: without a window macOS says that far more than the view is visible, too much for an Int.
         let seen = enclosingScrollView?.contentView.bounds ?? bounds
         let rows = max(1, Int((seen.height - 5) / height))

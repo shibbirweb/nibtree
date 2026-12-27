@@ -21,8 +21,8 @@ package enum NCodeGuides {
     package static func levels(
         of lines: Range<Int>, lineCount: Int, step: Int, columns: (_ line: Int) -> Int?
     ) -> [Int] {
-        let level = { (line: Int) in columns(line).map { levels(columns: $0, step: step) } }
-        let nearest = { (start: Int, step: Int) -> Int? in
+        func level(_ line: Int) -> Int? { columns(line).map { levels(columns: $0, step: step) } }
+        func nearest(_ start: Int, _ step: Int) -> Int? {
             var line = start
             for _ in 0..<farthest where line >= 0 && line < lineCount {
                 if let found = level(line) {

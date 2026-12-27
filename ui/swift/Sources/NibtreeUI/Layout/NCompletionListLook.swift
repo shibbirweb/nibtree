@@ -7,21 +7,25 @@ import NibtreeTokens
 struct NCompletionListLook {
     private typealias Tokens = GMEditorCompletionTokens
     private static let border = NPopupBox.border
+    /// `--code-size`, which the settings change.
+    private static var codeSize: CGFloat { NCodeFont.current.size }
     /// `max-height: 16em` with the padding in it.
-    private static let mostHeight = 16 * GMFontSize.code
+    private static var mostHeight: CGFloat { 16 * codeSize }
     private static let lineHeight = 1.6
     /// The badge's own font, and its sizes in it.
-    private static let badgeSize = GMFontSize.code * 0.72
-    private static let badge = badgeSize * 1.35
-    private static let badgeGap = badgeSize * 0.6
+    private static var badgeSize: CGFloat { codeSize * 0.72 }
+    private static var badge: CGFloat { badgeSize * 1.35 }
+    private static var badgeGap: CGFloat { badgeSize * 0.6 }
     /// `color-mix(in srgb, <color> 18%, transparent)`.
     private static let badgeShare = 0.18
 
-    private static let font = NTypography.FontKey(GMTextStyles.code, size: GMFontSize.code)
-    private static let strong = NTypography.FontKey(
-        GMTextStyles.code, size: GMFontSize.code, weight: GMFontWeight.semibold)
-    private static let badgeFont = NTypography.FontKey(
-        GMTextStyles.body, size: badgeSize, weight: GMFontWeight.semibold)
+    private static var font: NTypography.FontKey { NTypography.FontKey(GMTextStyles.code, size: codeSize) }
+    private static var strong: NTypography.FontKey {
+        NTypography.FontKey(GMTextStyles.code, size: codeSize, weight: GMFontWeight.semibold)
+    }
+    private static var badgeFont: NTypography.FontKey {
+        NTypography.FontKey(GMTextStyles.body, size: badgeSize, weight: GMFontWeight.semibold)
+    }
 
     private static var line: NLineBox { NTextMetrics.lineBox(font, lineHeight: lineHeight) }
     static var rowHeight: CGFloat { line.height + 2 * Tokens.itemPaddingY }
