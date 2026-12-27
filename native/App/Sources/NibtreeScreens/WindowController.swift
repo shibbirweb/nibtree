@@ -233,6 +233,14 @@ public final class WindowController: NSObject, NSWindowDelegate {
         }
     }
 
+    /// Returns when the core let go of every window that closed. In the app no label comes back, but tests start a
+    /// controller after another on one core.
+    func finishLeaving() async {
+        for task in Array(leaving.values) {
+            await task.value
+        }
+    }
+
     /// The app ends: every window writes its settings, then the core keeps the windows that are open for the next
     /// start. Returns in time even when the core does not answer.
     public func quit() async {

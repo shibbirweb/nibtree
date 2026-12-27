@@ -4,7 +4,7 @@
 
 "Laptop" is the native app built by `local-native` on 2026-12-27, tried on the messy demo through its MCP server, with a
 home of its own and behind all windows. "Kit" is a test on Linux, "server" the one of them that goes over HTTP to the
-real core. "Window" is a test of `native/App`: macOS only, written and read, but not run yet.
+real core. "Window" is a test of `native/App`, macOS only.
 
 The tools:
 
@@ -44,7 +44,7 @@ The tools for tests, only in a debug build:
 
 - [x] `test_type`, `test_key` (Escape in a dialog), `test_click` in the bar, the editor, a dialog, a double click, a
   right click with its menu, and beside an open menu: laptop. Orca stayed in front all the time.
-- [ ] A release build does not list them: `check-mcp.sh` looks for it in job A, not run yet.
+- [x] A release build does not list them: `check-mcp.sh` in job A.
 
 ## What I saw
 
@@ -96,13 +96,39 @@ window and the light theme. Everything is drawn, nothing is blank. No scene is n
 ## Left
 
 - Part 63: the settings sections and the dialog of the tools.
-- Only macOS can prove, not checked yet: `McpWindowTests` (`toolsOfTheWindow`), `check-mcp.sh` on the packed app with
-  `open_file` and without the test tools, the library's new test `jumps`, and the library built on a runner.
+- Run 52033447536 proved on macOS: `toolsOfTheWindow`, `check-mcp.sh` on the packed app without the tools for tests, and
+  the library with its test `jumps`. Not checked yet: the clone test after its fix.
 
 ## By hand
 
 - Let an agent open a file (`claude mcp add` with the line of `McpConnect.claudeCommand`). Showing a diff comes with
   part 31.
+
+## The clone test that failed on macOS
+
+Run 52033447536, job A: 73 of 74 window tests passed. "a clone that a tool made opens in the window, or beside its
+folders" failed: neither clone showed.
+
+- Cause: a window that closes writes its settings and then calls `releaseWindow`, which ends the event streams of its
+  label. The new test `toolsOfTheWindow` ends right before, and the window of the next controller has the same label,
+  `main`. The late release ended the events of the new window, so `mcp-open-folder` reached nobody.
+- Shown on the laptop, with a change to the app that was not committed: a controller opens and closes its window, and a
+  second one starts at once. The stream of the new window ended while it was open, and a clone did not show. When the
+  second one waited for the first, the stream stayed and the clone opened.
+- The window book of the core was right, no session came back, and no question waited.
+- Only tests can meet it: in the app the core gives a label once in each run, and `main` only at the start.
+- Fixed: `newController` in the tests waits for the windows of the controller before (`finishLeaving`), before a test
+  writes its settings. All four tests of windows on the shared core use it. Not run on macOS yet.
+
+Tried in the served app, each clone looked up in `get_app_state`:
+
+- [x] One window, `open: workspace`: it comes beside the folders.
+- [x] Two windows, the one that answered closes, a clone at once with `open: window`: the other window shows it.
+- [x] The same three seconds later, with `window` and with `workspace`: both show.
+- [x] `get_app_state` and `run_menu_command` after such a close: the other window answers.
+- [ ] Six clones while their window closes: the core named that window for all of them, so they went with it. A clone
+  that ends in the few milliseconds before the core hears of the close is lost the same way. Left as it is: the clone is
+  on disk, and the user closed the window it was for.
 
 ## CI runs
 
@@ -110,5 +136,6 @@ window and the light theme. Everything is drawn, nothing is blank. No scene is n
 |---|---|---|---|
 | 52030893887 | `d9fc42d5` | K | failed: two new tests expected the wrong order and no window in the core's book |
 | 52031343606 | `c815771b` | K, H, S | passed, 678 tests in K; F and W passed too |
+| 52033447536 | `e79ce895` | A | 73 of 74 window tests, see above; the library, the match and `check-mcp.sh` passed |
 
-After it only this file changed. The run of the last push is on the pull request (#296).
+The run of the last push is on the pull request (#296).
