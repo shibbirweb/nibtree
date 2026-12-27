@@ -186,5 +186,41 @@ extension Windowed {
             NLayers.close(menu)
             #expect(!watch.passes(down))
         }
+
+        @Test("while the field is on its way keys wait, and Escape closes")
+        func waits() throws {
+            let window = NSWindow(
+                contentRect: CGRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled], backing: .buffered,
+                defer: false)
+            window.isReleasedWhenClosed = false
+            let watch = NCommandPaletteWatch()
+            watch.start(in: window, selects: false)
+            defer { watch.stop() }
+            var keys: [UInt16] = []
+            watch.onKey = { event in
+                keys.append(event.keyCode)
+                return true
+            }
+            let (letter, escape) = (try key(0, in: window), try key(53, in: window))
+            #expect(!watch.passes(letter))
+            #expect(keys.isEmpty)
+            #expect(!watch.passes(escape))
+            #expect(keys == [53])
+        }
+    }
+}
+
+@Suite("CommandPalette with a list of its own")
+struct CommandPaletteListTests {
+    @Test("the arrows and Return go to the list, Return with the keys that are held")
+    func input() {
+        #expect(NCrumbKey.down.listInput([]) == NListInput(key: .step(.down)))
+        // Ctrl+N is Down already.
+        #expect(NCrumbKey.up.listInput(.control) == NListInput(key: .step(.up)))
+        #expect(NCrumbKey.enter.listInput([.shift]) == NListInput(key: .enter, shift: true))
+        #expect(NCrumbKey.enter.listInput([.command]) == NListInput(key: .enter, command: true))
+        for key in [NCrumbKey.home, .end, .escape, .tab] {
+            #expect(key.listInput([]) == nil)
+        }
     }
 }

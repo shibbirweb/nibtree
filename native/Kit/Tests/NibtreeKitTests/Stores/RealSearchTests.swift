@@ -65,6 +65,33 @@ struct RealSearchTests {
         #expect(await eventually { search.results.rows.count == 1 })
     }
 
+    @Test("a letter's answer in 20,000 files comes fast")
+    func speed() async throws {
+        let folder = try await RealCore.newFolder(try RealCore.client())
+        for part in 0..<40 {
+            try FileManager.default.createDirectory(atPath: "\(folder)/d\(part)", withIntermediateDirectories: true)
+            for number in 0..<500 {
+                try RealCore.write("", to: "\(folder)/d\(part)/datei-\(part * 500 + number).txt")
+            }
+        }
+        let (search, store) = try await open([folder])
+        defer { close(search, store) }
+        #expect(await find("datei", search).count == FileSearch.mostRows)
+        #expect(search.results.matched == 20_000)
+        var slowest = Duration.zero
+        for query in ["d", "da", "dat", "date", "datei-1", "datei-19", "datei-199"] {
+            let start = ContinuousClock.now
+            search.ask(query)
+            while search.answered != query, ContinuousClock.now < start + .seconds(10) {
+                try await Task.sleep(for: .milliseconds(1))
+            }
+            slowest = max(slowest, ContinuousClock.now - start)
+        }
+        print("the slowest letter in 20,000 files: \(slowest)")
+        // A debug build beside other tests: far from the 50 ms that the app has.
+        #expect(slowest < .seconds(1))
+    }
+
     @Test("the messy demo: a file of every repository, also of one in another", .enabled(if: RealCore.messyDemo != nil))
     func demo() async throws {
         let demo = try #require(RealCore.messyDemo)

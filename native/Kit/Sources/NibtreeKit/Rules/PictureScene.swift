@@ -94,7 +94,8 @@ public struct PictureScene: Decodable, Equatable, Sendable {
 extension PictureScene.Step: Decodable {
     private enum Key: String, CodingKey {
         case action = "do"
-        case folder, folders, menu, repository, path, area, group, width, height, page, text, x, y, label, direction, popup
+        case folder, folders, menu, repository, path, area, group, width, height, page, text, x, y, label, direction
+        case popup
     }
 
     public init(from decoder: any Decoder) throws {

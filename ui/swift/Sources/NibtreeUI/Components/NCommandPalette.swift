@@ -11,9 +11,9 @@ import SwiftUI
 ///
 /// With `results` the caller draws its own list in place of `items`, such as an `NList` with the same `field`: the
 /// arrows and Return go to it, also with Shift or Command. The web's `step()` and `highlighted()` are on
-/// `NCommandPaletteControl` (`control(_:)`). `onpick` runs on a click or Return: read `NSEvent.modifierFlags` there to open to the side.
-/// `onkeydown` runs before the palette's own keys; true keeps the key from the palette and the field, like the web's
-/// `preventDefault`.
+/// `NCommandPaletteControl` (`control(_:)`). `onpick` runs on a click or Return: read the event's keys there to open to
+/// the side. `onkeydown` runs before the palette's own keys; true keeps the key from the palette and the field, like
+/// the web's `preventDefault`.
 public struct NCommandPalette<
     RowEnd: View, Head: View, Scopes: View, FieldStart: View, FieldEnd: View, Results: View, Replace: View,
     Footer: View
@@ -149,7 +149,7 @@ public struct NCommandPalette<
             .zIndex(NCommandPaletteLook.layer)
             .onAppear {
                 watch.dismissed = false
-                watch.start(in: NPopoverWatch.currentWindow)
+                watch.start(in: NPopoverWatch.currentWindow, selects: selects)
                 listen()
                 // After the first frame: a picture drawn at once (ImageRenderer cannot draw an AppKit field) keeps the
                 // canvas's text.
@@ -255,7 +255,7 @@ public struct NCommandPalette<
                 .accessibilityHidden(true)
                 .layoutValue(key: NCommandPalettePart.self, value: .backdrop)
             NCommandPaletteFace(
-                look: look, icon: fieldIcon, query: editing ? nil : text, placed: watch.placed,
+                look: look, icon: fieldIcon, query: editing && !text.isEmpty ? nil : text, placed: watch.placed,
                 hasMessage: !ownList && look.lines.isEmpty
             )
             // Clicks on the popup's own background stay on it.
@@ -271,8 +271,7 @@ public struct NCommandPalette<
                 .layoutValue(key: NCommandPalettePart.self, value: .start)
             if editing {
                 NCommandPaletteInput(
-                    look: look, label: label, query: query ?? $kept.ownQuery, list: field, watch: watch,
-                    selects: selects
+                    look: look, label: label, query: query ?? $kept.ownQuery, list: field, watch: watch
                 )
                 .layoutValue(key: NCommandPalettePart.self, value: .query)
             }

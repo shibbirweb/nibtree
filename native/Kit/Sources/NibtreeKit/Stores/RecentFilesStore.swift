@@ -31,6 +31,14 @@ public final class RecentFilesStore {
 
     var isOn: Bool { settings.preferences[Preferences.recentFiles] }
 
+    /// Whether the list has the tab that shows on top. It follows a moment later, and a scene opens tabs faster.
+    public var isUpToDate: Bool {
+        guard isOn, settings.isLoaded, let shown = tabs.shownFile, isInWorkspace(shown) else {
+            return true
+        }
+        return list.files.first?.key == PathKey(shown)
+    }
+
     private func follow() {
         let now = withObservationTracking {
             look()

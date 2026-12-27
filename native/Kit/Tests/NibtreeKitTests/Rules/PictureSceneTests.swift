@@ -90,6 +90,16 @@ struct PictureSceneTests {
         }
     }
 
+    @Test("reads a popup, whose text may be left out")
+    func popups() throws {
+        let steps = #"{"do": "openPopup", "popup": "quickOpen", "text": "a"},"#
+            + #"{"do": "openPopup", "popup": "recentFiles"}"#
+        #expect(try scene(steps).steps == [.openPopup(.quickOpen, "a"), .openPopup(.recentFiles, "")])
+        #expect(throws: DecodingError.self) {
+            try scene(#"{"do": "openPopup", "popup": "x"}"#)
+        }
+    }
+
     @Test("reads the settings, which a scene may leave out")
     func settings() throws {
         #expect(try scene("").settings == nil)

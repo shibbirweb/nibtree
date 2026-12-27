@@ -23,9 +23,11 @@ final class NCommandPaletteWatch: NLayer {
     private(set) weak var window: NSWindow?
 
     private(set) var isRunning = false
+    private var waiting: (selects: Bool, keys: [NSEvent])?
 
     /// Without a window (a picture being drawn) there is nothing to watch.
-    func start(in window: NSWindow?) {
+    /// `selects` is whether the text in the field is, once that has the keyboard; nil waits for no field.
+    func start(in window: NSWindow?, selects: Bool? = nil) {
         stop()
         guard let window else {
             return
@@ -34,11 +36,15 @@ final class NCommandPaletteWatch: NLayer {
         keyboard.remember(in: window)
         NLayers.open(self, in: window)
         isRunning = true
+        if let selects {
+            waitForField(selects: selects)
+        }
     }
 
     func stop() {
         NLayers.close(self)
         isRunning = false
+        waiting = nil
         onKey = nil
         typing = false
     }
@@ -49,26 +55,35 @@ final class NCommandPaletteWatch: NLayer {
         (window?.firstResponder as? NSTextView).flatMap { $0.isFieldEditor ? $0 : nil }
     }
 
-    /// AppKit selects a field's whole text when it takes the focus. Here the caret goes to the end instead, so that
-    /// typing goes on after a prefix such as ">", unless the palette `selects` its text. The field gets the keyboard
-    /// in one of the next turns.
-    func placeCaret(selects: Bool, tries: Int = 20) {
+    /// The field comes and gets the keyboard in one of the next turns. Until then keys wait here: they must not go to
+    /// the view that had it before, which may be a text.
+    private func waitForField(selects: Bool) {
+        waiting = (selects, [])
+        // Without the keyboard, whatever the reason, the keys go on.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.endWaiting() }
+    }
+
+    /// The field has the keyboard. AppKit selects a field's whole text then; the caret goes to the end instead, so that
+    /// typing goes on after a prefix such as ">", unless the palette `selects` its text.
+    func fieldIsReady() {
+        // AppKit selects it after it told so.
         DispatchQueue.main.async { [weak self] in
-            guard let self, isRunning else {
-                return
-            }
-            guard typing, let editor else {
-                if tries > 0 {
-                    placeCaret(selects: selects, tries: tries - 1)
-                }
+            guard let self, let (selects, _) = waiting else {
                 return
             }
             if selects {
-                editor.selectAll(nil)
+                editor?.selectAll(nil)
             } else {
-                editor.moveToEndOfDocument(nil)
+                editor?.moveToEndOfDocument(nil)
             }
+            endWaiting()
         }
+    }
+
+    private func endWaiting() {
+        let keys = waiting?.keys ?? []
+        waiting = nil
+        keys.forEach { NSApp.postEvent($0, atStart: false) }
     }
 
     /// Closes the palette for whoever left it. The keyboard goes back once it is out of the window.
@@ -88,6 +103,14 @@ final class NCommandPaletteWatch: NLayer {
     func passes(_ event: NSEvent) -> Bool {
         guard event.type == .keyDown, let window, event.window === window, NLayers.isTop(self, in: window) else {
             return true
+        }
+        if waiting != nil {
+            if NCrumbKey(event) == .escape {
+                _ = onKey?(event)
+            } else {
+                waiting?.keys.append(event)
+            }
+            return false
         }
         // Keys that compose text with an input method are the field's.
         if (window.firstResponder as? NSTextView)?.hasMarkedText() ?? false {
