@@ -37,8 +37,8 @@ The brackets hold the state, the library part that reported it, and the part her
   `nibtreeKeyboardTurn` changes.
 - G15 (closed in part 20; from part 50): `NCodeLanguage` has every language of the current app. Kotlin, C#, Swift, Ruby,
   Shell, TOML and Dockerfile are read line by line on `NCodeStream`, as the web's old modes read them.
-- G16 (open; from part 50; closed in part 21): `NCodeEditor` has no typing with several carets, matching bracket,
-  block comment key or syntax selection.
+- G16 (open; from part 50): `NCodeEditor` has no matching bracket and no syntax selection. Several carets and the block
+  comment came in part 21.
 - G17 (open; from part 29; closed in part 27): `NBreadcrumbs.onSelect` gives an index, not the crumb's place that
   `NCrumbPopup` needs.
 - G18 (open; from part 41; closed in part 35): `NCommitGraph` stops at 24 lanes; `NDataTable` stories never had it as

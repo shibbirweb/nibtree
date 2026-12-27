@@ -63,7 +63,9 @@ struct WaitingCommandsTests {
             .fileCloseTab, .fileReopenClosedTab, .windowNextTab, .windowPreviousTab, .windowPinTab,
             .fileNewFile, .fileSave, .fileSaveAll, .fileRevert, .windowSplitRight, .windowSplitDown,
             .windowMoveTabToOtherGroup, .windowFocusLeftGroup, .windowFocusRightGroup, .windowFocusNextGroup,
-            .windowFocusPreviousGroup, .windowCloseGroup,
+            .windowFocusPreviousGroup, .windowCloseGroup, .codeLineComment, .codeBlockComment, .codeDuplicate,
+            .codeDeleteLine, .codeJoinLines, .codeMoveLineUp, .codeMoveLineDown, .codeIndent, .codeUnindent,
+            .codeToggleCase, .codeSortLines, .codeGoToLine, .codeSelectNextOccurrence, .viewDetectIndentation,
         ]
         let waiting = Set(CommandId.waiting.keys)
         #expect(waiting.isDisjoint(with: working))

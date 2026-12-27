@@ -38,7 +38,10 @@ extension NCodeEditorText {
     override func draw(_ dirtyRect: NSRect) {
         layOut(downTo: dirtyRect.maxY)
         NSGraphicsContext.current?.cgContext.setShouldSmoothFonts(false)
+        // It leaves a clip at the start of the text, which would cut a caret there in half.
+        NSGraphicsContext.saveGraphicsState()
         super.draw(dirtyRect)
+        NSGraphicsContext.restoreGraphicsState()
         drawCarets(in: dirtyRect)
     }
 

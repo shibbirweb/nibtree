@@ -1,6 +1,5 @@
+import NibtreeCode
 import Testing
-
-@testable import NibtreeCode
 
 /// Texts with their carets marked: `|` is a caret and `[...]` a selection, whose head is at its end.
 enum MarkedText {

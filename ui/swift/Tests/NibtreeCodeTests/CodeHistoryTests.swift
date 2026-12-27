@@ -1,6 +1,5 @@
+import NibtreeCode
 import Testing
-
-@testable import NibtreeCode
 
 /// Undo of a text that several views change.
 @Suite("Code history")

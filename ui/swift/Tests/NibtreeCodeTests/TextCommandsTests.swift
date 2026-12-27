@@ -1,6 +1,5 @@
+import NibtreeCode
 import Testing
-
-@testable import NibtreeCode
 
 /// The cases of `src/lib/editor/textCommands.test.ts`, then what several carets, the clipboard and occurrences do.
 @Suite("Text commands")

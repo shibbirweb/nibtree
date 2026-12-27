@@ -1,6 +1,5 @@
+import NibtreeCode
 import Testing
-
-@testable import NibtreeCode
 
 /// Several carets and the changes made at them, as CodeMirror's `EditorSelection` and `ChangeSet` have them.
 @Suite("Code carets")
