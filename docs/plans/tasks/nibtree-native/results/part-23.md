@@ -99,10 +99,10 @@ whole text grows with its length: test `folds` of `CodeSpeedTests`, Linux.
   the row of the caret to show it below the pinned lines, also at the very end of the text, where no letter is: with
   wrapped lines it got an empty box, and the view could have gone to the top. It asks for the caret's own box now. Test
   `end`, macOS.
-- The other one of the pair: macOS set the selection near the end of a text whose lines above were not laid out, and laid
-  out the last line first. Expand All and a change of the whole text leave such gaps. All lines above a selection are laid
-  out before it is set now, and during a change, when that cannot be, macOS does not place its own caret, which nobody
-  sees. No test: only macOS' log shows it.
+- The other one of the pair: macOS set the selection near the end of a text whose lines above were not laid out, and
+  laid out the last line first. Expand All and a change of the whole text leave such gaps. All lines above a selection
+  are laid out before it is set now, and during a change, when that cannot be, macOS does not place its own caret,
+  which nobody sees. No test: only macOS' log shows it.
 - The minimap painted its colors in another order each time, so pixels where two of them touch flickered.
 
 ## Decisions
