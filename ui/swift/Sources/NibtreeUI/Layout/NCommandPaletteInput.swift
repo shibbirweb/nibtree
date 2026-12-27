@@ -9,11 +9,13 @@ struct NCommandPaletteInput: View {
     @Binding var query: String
     let list: NListField?
     let watch: NCommandPaletteWatch
+    /// The text it opens with is selected, so that typing replaces it.
+    let selects: Bool
     @FocusState private var typing: Bool
     @Environment(\.nibtreePalette) private var palette
 
     var body: some View {
-        let (watch, list) = (watch, list)
+        let (watch, list, selects) = (watch, list, selects)
         return TextField(
             label, text: $query, prompt: Text(look.placeholder).foregroundStyle(palette.color(.textFaint))
         )
@@ -29,7 +31,12 @@ struct NCommandPaletteInput: View {
             // AppKit selects a field's whole text when it takes the focus; the caret goes to the end instead, so
             // typing goes on after a prefix such as ">".
             DispatchQueue.main.async {
-                (NSApp.keyWindow?.firstResponder as? NSTextView)?.moveToEndOfDocument(nil)
+                let editor = watch.window?.firstResponder as? NSTextView
+                if selects {
+                    editor?.selectAll(nil)
+                } else {
+                    editor?.moveToEndOfDocument(nil)
+                }
             }
         }
         .onChange(of: typing) { _, now in watch.typing = now }

@@ -10,7 +10,7 @@ import SwiftUI
 /// move the highlight, Return picks, Escape or a press outside closes and gives the keyboard back.
 ///
 /// With `results` the caller draws its own list in place of `items`, such as an `NList` with the same `field`: the
-/// arrows and Return are left to it. The web's `step()` and `highlighted()` are on `NCommandPaletteControl`
+/// arrows and Return go to it, also with Shift or Command. The web's `step()` and `highlighted()` are on `NCommandPaletteControl`
 /// (`control(_:)`). `onpick` runs on a click or Return: read `NSEvent.modifierFlags` there to open to the side.
 /// `onkeydown` runs before the palette's own keys; true keeps the key from the palette and the field, like the web's
 /// `preventDefault`.
@@ -43,6 +43,7 @@ public struct NCommandPalette<
     private let replace: () -> Replace
     private let footer: () -> Footer
     private var controller: NCommandPaletteControl?
+    private var selects = false
     /// What it keeps, in one state: SwiftUI pays for each one.
     private struct Kept {
         let watch: NCommandPaletteWatch
@@ -111,6 +112,13 @@ public struct NCommandPalette<
         return palette
     }
 
+    /// The palette opens with its text selected, so that typing replaces it (the web's `field.select()`).
+    public func selectingQuery() -> Self {
+        var palette = self
+        palette.selects = true
+        return palette
+    }
+
     private var ownList: Bool { Results.self != EmptyView.self }
     private var text: String { query?.wrappedValue ?? ownQuery }
     private var current: NPaletteHighlight {
@@ -159,12 +167,7 @@ public struct NCommandPalette<
     }
 
     private func close() {
-        guard open.wrappedValue, !watch.dismissed else {
-            return
-        }
-        watch.dismissed = true
-        open.wrappedValue = false
-        onclose?()
+        watch.dismiss(open, then: onclose)
     }
 
     private func listen() {
@@ -178,6 +181,9 @@ public struct NCommandPalette<
         controller.move = { step in
             Self.move(moves, by: step, items: items, query: query, preferred: preferred, watch: watch)
         }
+        controller.editor = { [weak watch] in watch?.editor }
+        let (open, onclose) = (open, onclose)
+        controller.end = { watch.dismiss(open, then: onclose) }
         controller.read = { [weak watch] in
             guard let watch else {
                 return nil
@@ -203,8 +209,12 @@ public struct NCommandPalette<
         if onkeydown?(event) ?? false {
             return true
         }
+        let key = NCrumbKey(event)
+        if ownList, let input = key?.listInput(event.modifierFlags), field?.core?.fieldInput?(input) == true {
+            return true
+        }
         let index = current.index
-        guard let action = NCrumbKey(event)?.paletteAction(ownList: ownList, highlighted: index) else {
+        guard let action = key?.paletteAction(ownList: ownList, highlighted: index) else {
             return false
         }
         switch action {
@@ -262,7 +272,7 @@ public struct NCommandPalette<
                 .layoutValue(key: NCommandPalettePart.self, value: .start)
             if editing {
                 NCommandPaletteInput(
-                    look: look, label: label, query: query ?? $kept.ownQuery, list: field, watch: watch
+                    look: look, label: label, query: query ?? $kept.ownQuery, list: field, watch: watch, selects: selects
                 )
                 .layoutValue(key: NCommandPalettePart.self, value: .query)
             }

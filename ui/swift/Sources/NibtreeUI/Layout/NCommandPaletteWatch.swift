@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// What an open command palette hears: the window's keys while its field has the keyboard or nothing has it, before
 /// the field takes them, and while no menu, popover or dialog is over it.
@@ -19,7 +20,7 @@ final class NCommandPaletteWatch: NLayer {
     var resting: CGPoint?
     /// Escape or a click outside closed the palette, so the keyboard goes back to the view that had it.
     var dismissed = false
-    private weak var window: NSWindow?
+    private(set) weak var window: NSWindow?
 
     private(set) var isRunning = false
 
@@ -40,6 +41,21 @@ final class NCommandPaletteWatch: NLayer {
         isRunning = false
         onKey = nil
         typing = false
+    }
+
+    /// What types in the palette's field: the window's shared editor of text fields.
+    var editor: NSTextView? {
+        typing ? window?.firstResponder as? NSTextView : nil
+    }
+
+    /// Closes the palette for whoever left it. The keyboard goes back once it is out of the window.
+    func dismiss(_ open: Binding<Bool>, then onclose: (() -> Void)?) {
+        guard open.wrappedValue, !dismissed else {
+            return
+        }
+        dismissed = true
+        open.wrappedValue = false
+        onclose?()
     }
 
     /// It covers the window: its backdrop closes it by itself.
@@ -68,6 +84,8 @@ final class NCommandPaletteWatch: NLayer {
 public final class NCommandPaletteControl {
     var move: ((Int) -> Void)?
     var read: (() -> NPaletteItem?)?
+    var end: (() -> Void)?
+    var editor: (() -> NSTextView?)?
 
     public init() {}
 
@@ -79,5 +97,18 @@ public final class NCommandPaletteControl {
     /// The highlighted item, for a key that acts on it, such as one that removes it.
     public func highlighted() -> NPaletteItem? {
         read?()
+    }
+
+    /// Closes the palette as Escape does: the keyboard goes back to the view that had it.
+    public func dismiss() {
+        end?()
+    }
+
+    /// Nothing is selected in the field and the caret is behind the last letter, so Delete has nothing to take there.
+    public var isCaretAtEnd: Bool {
+        guard let editor = editor?() else {
+            return true
+        }
+        return editor.selectedRange() == NSRange(location: (editor.string as NSString).length, length: 0)
     }
 }

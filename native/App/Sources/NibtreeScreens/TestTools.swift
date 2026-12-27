@@ -25,7 +25,7 @@ enum TestTools {
             "Presses a key in the window. For tests of the app only; run_menu_command does what the menu's keys do.",
             McpSchema.object(
                 [
-                    "key": McpSchema.text("A character, or one of: \(special.keys.sorted().joined(separator: ", "))."),
+                    "key": McpSchema.text("A character, shift, or one of: \(special.keys.sorted().joined(separator: ", "))."),
                     "modifiers": McpSchema.text("Any of cmd, shift, alt and ctrl, with + between them."),
                 ], needs: ["key"])
         ) { window, arguments in
@@ -135,6 +135,13 @@ enum TestTools {
 
     @MainActor
     private static func press(_ key: String, _ held: NSEvent.ModifierFlags, in window: MainWindow) throws {
+        if key == "shift" {
+            // One tap: macOS tells of it twice, with and without its flag.
+            for flags in [held.union(.shift), held] {
+                post(try event(.flagsChanged, "", 56, flags, in: window))
+            }
+            return
+        }
         var held = held
         let (code, plain): (UInt16, String)
         if let named = special[key] {
@@ -148,15 +155,23 @@ enum TestTools {
             throw McpToolError("Unknown key \"\(key)\"")
         }
         let typed = held.contains(.shift) ? plain.uppercased() : plain
+        send(try event(.keyDown, typed, code, held, in: window), to: window)
+    }
+
+    @MainActor
+    private static func event(
+        _ kind: NSEvent.EventType, _ typed: String, _ code: UInt16, _ held: NSEvent.ModifierFlags,
+        in window: MainWindow
+    ) throws -> NSEvent {
         guard
             let event = NSEvent.keyEvent(
-                with: .keyDown, location: .zero, modifierFlags: held, timestamp: ProcessInfo.processInfo.systemUptime,
+                with: kind, location: .zero, modifierFlags: held, timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: window.windowNumber, context: nil, characters: typed,
                 charactersIgnoringModifiers: typed, isARepeat: false, keyCode: code)
         else {
-            throw McpToolError("No event for \"\(key)\"")
+            throw McpToolError("No event for key \(code)")
         }
-        send(event, to: window)
+        return event
     }
 
     /// Through the app's queue, where dialogs and menus hear a key first. What they leave comes to the menu bar, which

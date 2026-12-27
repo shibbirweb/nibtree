@@ -14,6 +14,7 @@ struct NRowLayout: Layout {
         var baselines: [CGFloat] = []
         var grows: [Bool] = []
         var shortens: [Bool] = []
+        var givesWay: [Bool] = []
         var actions: [Int] = []
         var content: [Int] = []
         var actionsWidth: CGFloat = 0
@@ -29,6 +30,7 @@ struct NRowLayout: Layout {
             line.baselines.append(base)
             line.grows.append(subview[NStackGrows.self])
             line.shortens.append(subview[NShortens.self])
+            line.givesWay.append(subview[NGivesWay.self])
             switch subview[NRowPart.self] {
             case .actions: line.actions.append(index)
             case .content: line.content.append(index)
@@ -47,8 +49,10 @@ struct NRowLayout: Layout {
     }
 
     /// The width of each content view in `room` points, the gaps between them taken off: growing views share what the
-    /// others leave, and when even they have too little, the ones that shorten give way.
-    static func widths(natural: [CGFloat], grows: [Bool], shortens: [Bool], room: CGFloat) -> [CGFloat] {
+    /// others leave, and when even they have too little, the ones that shorten give way, `first` before the others.
+    static func widths(
+        natural: [CGFloat], grows: [Bool], shortens: [Bool], first: [Bool]? = nil, room: CGFloat
+    ) -> [CGFloat] {
         // `flex: 1 1 0`: a growing view starts from nothing.
         let basis = zip(natural, grows).map { $1 ? 0 : $0 }
         let used = basis.reduce(0, +)
@@ -56,9 +60,12 @@ struct NRowLayout: Layout {
             let share = max(0, room - used) / CGFloat(max(1, grows.filter { $0 }.count))
             return zip(basis, grows).map { $1 ? share : $0 }
         }
+        // The web's `flex-shrink: 1000` for a text that gives way.
+        let shrink = shortens.enumerated().map { index, shortens -> CGFloat in
+            shortens ? (first?[index] == true ? 1000 : 1) : 0
+        }
         return NCrumbMath.widths(
-            basis: basis, least: zip(basis, shortens).map { $1 ? 0 : $0 }, shrink: shortens.map { $0 ? 1 : 0 },
-            available: max(0, room))
+            basis: basis, least: zip(basis, shortens).map { $1 ? 0 : $0 }, shrink: shrink, available: max(0, room))
     }
 
     private func contentHeight(_ line: Line) -> CGFloat {
@@ -103,7 +110,7 @@ struct NRowLayout: Layout {
         let taken = line.actionsWidth + gaps(line) + (look.expanded == nil ? 0 : GMRowTokens.chevron)
         let widths = Self.widths(
             natural: line.content.map { line.widths[$0] }, grows: line.content.map { line.grows[$0] },
-            shortens: line.content.map { line.shortens[$0] },
+            shortens: line.content.map { line.shortens[$0] }, first: line.content.map { line.givesWay[$0] },
             room: bounds.width - padding.left - padding.right - taken)
         for (index, width) in zip(line.content, widths) {
             subviews[index].place(

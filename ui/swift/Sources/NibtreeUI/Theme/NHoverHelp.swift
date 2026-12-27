@@ -19,6 +19,13 @@ struct NHoverHelp: ViewModifier {
     }
 }
 
+extension View {
+    /// The tooltip of a row or a mark that has none of its own (the web's `title`).
+    public func nibtreeHelp(_ text: String) -> some View {
+        modifier(NHoverHelp(text: text))
+    }
+}
+
 /// The AppKit view that carries the hovered view's tooltip.
 @MainActor
 enum NHoverHelpHost {

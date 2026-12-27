@@ -124,6 +124,8 @@ public final class NCodePane {
 
     // MARK: Places
 
+    public var selectedText: String { view.text.store.substring(selection) }
+
     /// The selection, or the caret when it is empty.
     public var selection: Range<Int> {
         get { code.selection }

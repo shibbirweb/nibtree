@@ -24,6 +24,8 @@ struct NPaletteRich: Sendable {
     let size: CGFloat
     let line: NLineBox
 
+    var isEmpty: Bool { pieces.allSatisfy(\.text.isEmpty) }
+
     private struct Key: Hashable {
         let pieces: [Piece]
         let size: CGFloat

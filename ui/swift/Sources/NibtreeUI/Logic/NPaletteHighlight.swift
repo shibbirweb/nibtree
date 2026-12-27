@@ -1,3 +1,5 @@
+import AppKit
+
 /// The highlighted row of a command palette (ui/web logic/paletteHighlight.svelte.ts): the preferred (or first
 /// pickable) row after a new query, the same item while the items refresh for the same query (results streaming in),
 /// the same place when the highlighted item went (removed from the list), moved by keys and the pointer.
@@ -67,5 +69,23 @@ extension NCrumbKey {
             return .step(step)
         }
         return self == .enter && index >= 0 ? .pick : nil
+    }
+
+    /// The key for a list that the field drives; nil for one that no list uses.
+    func listInput(_ held: NSEvent.ModifierFlags) -> NListInput? {
+        let step: NListStep
+        switch self {
+        case .up: step = .up
+        case .down: step = .down
+        case .pageUp: step = .pageUp
+        case .pageDown: step = .pageDown
+        case .enter:
+            return NListInput(
+                key: .enter, shift: held.contains(.shift), command: held.contains(.command),
+                control: held.contains(.control), option: held.contains(.option))
+        case .home, .end, .escape, .tab: return nil
+        }
+        // Ctrl+N and Ctrl+P are the arrows here already.
+        return NListInput(key: .step(step))
     }
 }

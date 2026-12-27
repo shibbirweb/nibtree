@@ -61,6 +61,9 @@ extension MainWindow {
                 chrome.isShortcutsOpen = false
             }
         }
+        if let popup = popups.current {
+            return McpWindow.Dialog(kind: popup.kind, title: popup.title) { [popups] in popups.close() }
+        }
         guard chrome.contextMenu != nil || chrome.openMenu != nil else {
             return nil
         }

@@ -88,6 +88,8 @@ final class EditorCodePane: EditorPane {
         return EditorSelection(all.map { EditorSelection.Caret(anchor: $0.anchor, head: $0.head) }, main: main)
     }
 
+    var selectedText: String { code.selectedText }
+
     func show(line: Int, column: Int) {
         let caret = document.place(line: line, column: column)
         code.selection = caret..<caret

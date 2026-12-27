@@ -60,18 +60,22 @@ extension McpWindow {
         let filePath = try files.toolPath(toOpen: arguments.neededPath("filePath"))
         let line = try arguments.whole("line", in: 1...10_000_000)
         let column = try arguments.whole("column", in: 1...1_000_000)
-        let place: EditorPlace
-        do {
-            // Not under a dialog: what someone types into it would go to the file.
-            place = try await texts.show(filePath, at: line.map { TextPlace(line: $0, column: column ?? 1) }) {
-                self.dialog == nil
-            }
-        } catch let problem as FilesInEditor.ShowProblem {
-            throw McpToolError(problem.words)
-        }
+        let place = try await show(filePath, at: line.map { TextPlace(line: $0, column: column ?? 1) })
         return .object([
             "filePath": .string(filePath), "line": line == nil ? .null : .count(place.line), "opened": .bool(true),
         ])
+    }
+
+    /// Shows a file in a tab that stays, and returns once its text is on the screen with the caret at a place. It throws
+    /// with what the tab says when that is not a text.
+    @discardableResult
+    func show(_ filePath: String, at place: TextPlace?) async throws -> EditorPlace {
+        do {
+            // No keyboard under a dialog: what someone types into it would go to the file.
+            return try await texts.show(filePath, at: place) { self.dialog == nil }
+        } catch let problem as FilesInEditor.ShowProblem {
+            throw McpToolError(problem.words)
+        }
     }
 
     fileprivate func closeTab(_ arguments: McpArguments) async throws -> JSONValue {
