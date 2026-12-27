@@ -170,6 +170,8 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 | 52056625459 | `ec5aff53` | K, H, A | passed |
 | 52056625459 | `ec5aff53` | L | 831 of 832 tests, `composing` failed; no match ran because of it |
 | 52058926895 | `a82d8451` | K, H | passed, 59 tests of `NibtreeCode` |
+| 52059730123 | `cfb44c59` | F, W | one comment had 126 columns, repaired |
+| 52059730057 | `cfb44c59` | K, H | passed |
 
 The run of the last push is on the pull request (#298). Not checked yet, as only macOS can: `composing` and `pages`
 in `CodeCaretsViewTests`, all of `CodeTypingViewTests`, and the match of `CodeEditor`.
