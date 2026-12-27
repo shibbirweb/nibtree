@@ -28,6 +28,10 @@ All read 2026-12-25 at `1cc0235e` unless a line says otherwise.
 
 To be written just before this part starts.
 
+**Left by part 25**: `SearchTab.shown` is the list of tabs, to which the three others go. `SearchTexts.placeholder` says
+"Search files by name" for All until it finds classes and symbols too. `QuickOpenMode` has no "@" and "#" yet, which
+its help lists by itself. `StorePlayer+Search.swift` plays the core for the tests.
+
 ## Steps
 
 1. Set up the branch and write the check list for this part in its results file first (`ci.md`, "How a part goes").

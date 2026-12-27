@@ -15,12 +15,15 @@ public final class MainWindow: NSWindow {
     public let tabs: TabsStore
     /// What is behind the tabs.
     public let texts: FilesInEditor
+    /// The popups that search.
+    public let popups: WindowPopups
     public let settings: SettingsStore
     public let opener: WindowOpener
     /// What it asks, and what it tells.
     public let dialogs = WindowDialogs()
     public let messages: WindowMessages
     var screenFollower = ScreenFollower()
+    private var shiftListener: ShiftListener?
     /// What the header's menu asks of whoever makes the windows.
     var openNewWindow: () -> Void = {}
     var openFolderInNewWindow: () -> Void = {}
@@ -59,6 +62,7 @@ public final class MainWindow: NSWindow {
         settings = SettingsStore(client: client, windowLabel: windowLabel)
         tabs = TabsStore(workspace: store, settings: settings)
         texts = FilesInEditor(tabs: tabs, makeText: EditorDocument.make)
+        popups = WindowPopups(texts: texts)
         opener = WindowOpener(client: client, windowLabel: windowLabel, store: store, settings: settings)
         messages = WindowMessages(store: store, settings: settings)
         super.init(
@@ -72,8 +76,8 @@ public final class MainWindow: NSWindow {
         isReleasedWhenClosed = false
         let screen = MainScreen(
             store: store, changes: changes, files: files, tabs: tabs, texts: texts, settings: settings,
-            chrome: chrome,
-            dialogs: dialogs, messages: messages, perform: { [weak self] in self?.perform($0) },
+            chrome: chrome, dialogs: dialogs, messages: messages, popups: popups,
+            perform: { [weak self] in self?.perform($0) },
             pickRepository: { [weak self] in
                 Task { [weak self] in
                     await self?.pickRepository()
@@ -98,6 +102,9 @@ public final class MainWindow: NSWindow {
             self, selector: #selector(leftKey(_:)), name: NSWindow.didResignKeyNotification, object: self)
         opener.showTitle = { [weak self] in self?.showTitle($0) }
         connectFiles()
+        connectPopups()
+        connectKeyboard()
+        shiftListener = ShiftListener(in: self) { [weak self] in self?.popups.openSearch() }
         followSettings()
         followScreen()
         answerTools()
@@ -245,24 +252,10 @@ public final class MainWindow: NSWindow {
         set { chrome.isShortcutsOpen = newValue }
     }
 
-    /// Something in front of the window asks for an answer.
-    var isDialogOpen: Bool {
-        attachedSheet != nil || chrome.isShortcutsOpen || dialogs.active != nil
-    }
-
-    /// What the menu bar's state is worked out from.
-    var menuInputs: MenuInputs {
-        var inputs = MenuInputs(settings.preferences)
-        inputs.folderCount = store.folders.count
-        inputs.repository = store.menuRepository
-        inputs.read(settings.state)
-        inputs.read(tabs)
-        inputs.read(texts)
-        return inputs
-    }
-
     public override func close() {
         opener.close()
+        popups.close()
+        shiftListener?.stop()
         tools.close()
         dialogs.close()
         if closing == nil {
@@ -283,6 +276,7 @@ public final class MainWindow: NSWindow {
 
     @objc private func leftKey(_ notification: Notification) {
         texts.windowLeft()
+        shiftListener?.reset()
     }
 
     @objc private func fullScreenChanged(_ notification: Notification) {

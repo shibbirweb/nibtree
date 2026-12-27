@@ -33,6 +33,21 @@ public struct NHighlightText: View {
         }
         .accessibilityLabel(look.text)
     }
+
+    /// The matches bold on one line with an ellipsis, as in the web's `<Text truncate>` around it. In a row a folder
+    /// `givesWay`: it shortens before the name.
+    public func line(
+        tone: NText.Tone = .default, size: NText.Size = .ui, givesWay: Bool = false
+    ) -> some View {
+        NHighlightLine(
+            rich: NPaletteRich(
+                pieces: [NPaletteRich.Piece(text: look.text, ranges: look.ranges, dim: false)], size: size.points),
+            tone: tone.token
+        )
+        .layoutValue(key: NShortens.self, value: true)
+        .layoutValue(key: NGivesWay.self, value: givesWay)
+        .accessibilityLabel(look.text)
+    }
 }
 
 /// The text's runs, laid out with Core Text: plain runs in the body font, matched ones marked (and semibold when

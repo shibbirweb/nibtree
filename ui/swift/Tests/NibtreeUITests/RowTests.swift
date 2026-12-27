@@ -52,6 +52,19 @@ struct RowTests {
         #expect(widths([200, 20], grows: [false, false], shortens: [true, false], room: 10) == [0, 20])
     }
 
+    @Test("a text that gives way shortens before its neighbours, down to a fifth of the row")
+    func givesWay() {
+        func widths(_ natural: [CGFloat], room: CGFloat) -> [CGFloat] {
+            NRowLayout.widths(
+                natural: natural, grows: [false, false], shortens: [true, true], first: [false, true], room: room
+            ).map { $0.rounded() }
+        }
+        #expect(widths([40, 800], room: 640) == [40, 600])
+        #expect(widths([800, 200], room: 500) == [400, 100])
+        #expect(widths([800, 50], room: 500) == [450, 50])
+        #expect(widths([100, 100], room: 300) == [100, 100])
+    }
+
     @Test("with room for everything only growing content gets wider, and whole words never get narrower")
     func keepsWidths() {
         #expect(widths([50, 20, 0], grows: [false, false, true], shortens: [true, false, false], room: 100)

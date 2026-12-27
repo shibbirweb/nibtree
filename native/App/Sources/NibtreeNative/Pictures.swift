@@ -136,6 +136,9 @@ final class Pictures: NSObject, NSApplicationDelegate {
             case .chooseItem(let label): try window.chooseItem(label)
             case .openFiles(let files):
                 try window.tabs.open(files, in: realPath(of: demo))
+                try await SceneWait.untilDone(within: Self.limit) {
+                    window.popups.recent.isUpToDate ? nil : "the recent files"
+                }
             case .split(let direction): window.tabs.split(window.tabs.shown, direction)
             case .newFile: window.tabs.newUntitled()
             case .editText(let text):
@@ -149,6 +152,10 @@ final class Pictures: NSObject, NSApplicationDelegate {
             case .find(let find):
                 try await SceneWait.untilDone(within: Self.limit) {
                     window.show(find) ? nil : "no editor to find something in"
+                }
+            case .openPopup(let popup, let text):
+                try await SceneWait.untilDone(within: Self.limit) {
+                    window.popups.open(popup, typing: text) ? nil : "the popup does not open"
                 }
             case .typeText(let text):
                 try await SceneWait.untilDone(within: Self.limit) {

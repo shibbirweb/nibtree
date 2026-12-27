@@ -30,6 +30,9 @@ All read 2026-12-25 at `1cc0235e` unless a line says otherwise.
 
 To be written just before this part starts.
 
+**Left by others**: the message "Recent Files is off" (`WindowPopups.openRecentFiles`, part 25) has a button "Open
+Settings" in the current app, which opens the page Editor.
+
 ## Steps
 
 1. Set up the branch and write the check list for this part in its results file first (`ci.md`, "How a part goes").

@@ -115,7 +115,7 @@ extension NCodeFinder {
         }
     }
 
-    private func fail(_ error: any Error) {
+    func fail(_ error: any Error) {
         switch error {
         case is NCodeFindLimit.Passed: show("Too slow", problem: "This search takes too long")
         case let problem as NCodeFindProblem: show("Invalid regex", problem: problem.words)

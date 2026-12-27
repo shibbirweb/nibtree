@@ -17,6 +17,11 @@ struct NShortens: LayoutValueKey {
     static let defaultValue = false
 }
 
+/// Set with `NShortens`: in a row it shortens before its neighbours, like the web's `giveWay`.
+struct NGivesWay: LayoutValueKey {
+    static let defaultValue = false
+}
+
 /// Set with `NStackGrows` on a child that scrolls what does not fit: it may get less than its content's length, like
 /// `min-height: 0` with `overflow: auto`.
 struct NStackShrinks: LayoutValueKey {

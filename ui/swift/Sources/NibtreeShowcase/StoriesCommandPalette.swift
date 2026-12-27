@@ -5,7 +5,7 @@ import SwiftUI
 /// with the arrows, pick with Return; Escape or a press outside closes.
 struct CommandPaletteStory: View {
     private enum Shown {
-        case files, commands, recent
+        case files, commands, recent, own
     }
 
     private static let files = ["src/lib/cart.ts", "src/lib/tax.ts", "src/main.ts", "README.md", "package.json"]
@@ -20,6 +20,8 @@ struct CommandPaletteStory: View {
     @State private var picked = "nothing yet"
     @State private var recent = (1...40).map { "src/lib/file\($0).ts" }
     @State private var control = NCommandPaletteControl()
+    @State private var field = NListField()
+    @State private var selected: String?
 
     private func isOpen(_ palette: Shown) -> Binding<Bool> {
         Binding(get: { shown == palette }, set: { shown = $0 ? palette : nil })
@@ -55,6 +57,10 @@ struct CommandPaletteStory: View {
             NButton("Go to File...") { open(.files) }
             NButton("Commands") { open(.commands) }
             NButton("Recent Files (long)") { open(.recent) }
+            NButton("Own list, text selected") {
+                open(.own)
+                query = "ts"
+            }
             NText("Picked: \(picked)", tone: .dim)
         }
         .frame(width: 760, height: 560, alignment: .topLeading)
@@ -88,5 +94,22 @@ struct CommandPaletteStory: View {
             }
         )
         .control(control)
+        NCommandPalette(
+            open: isOpen(.own), query: $query, size: .wide, label: "Search", field: field,
+            results: {
+                NList(
+                    items: files, itemKey: \.id, label: "Results", selected: $selected, field: field,
+                    fieldKeys: .drive, clickActivates: true, onActivate: { pick($0) }
+                ) { item, state in
+                    NRow(selected: state.selected) {
+                        NHighlightText(text: item.title, ranges: item.ranges).line()
+                        NHighlightText(text: item.folder ?? "", ranges: [])
+                            .line(tone: .faint, size: .small, givesWay: true)
+                    }
+                    .nibtreeHelp(item.id)
+                }
+            }
+        )
+        .selectingQuery()
     }
 }

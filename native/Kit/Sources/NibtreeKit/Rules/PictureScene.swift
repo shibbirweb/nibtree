@@ -64,6 +64,8 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         case showCode(SceneCode)
         /// Opens the find bar of that editor and looks for a text.
         case find(SceneFind)
+        /// Opens a popup that searches and types a text.
+        case openPopup(ScenePopup, String)
     }
 
     public let demo: Demo
@@ -93,6 +95,7 @@ extension PictureScene.Step: Decodable {
     private enum Key: String, CodingKey {
         case action = "do"
         case folder, folders, menu, repository, path, area, group, width, height, page, text, x, y, label, direction
+        case popup
     }
 
     public init(from decoder: any Decoder) throws {
@@ -157,6 +160,10 @@ extension PictureScene.Step: Decodable {
             self = .showCode(try SceneCode(from: decoder))
         case "find":
             self = .find(try SceneFind(from: decoder))
+        case "openPopup":
+            self = .openPopup(
+                try values.decode(ScenePopup.self, forKey: .popup),
+                try values.decodeIfPresent(String.self, forKey: .text) ?? "")
         case "typeText":
             self = .typeText(try values.decode(String.self, forKey: .text))
         default:

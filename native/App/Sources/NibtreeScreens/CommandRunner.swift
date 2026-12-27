@@ -19,6 +19,7 @@ public final class CommandRunner {
         addGroups(window.tabs)
         addTexts(window)
         addCode(window)
+        addSearch(window)
         actions[.helpShortcuts] = { [weak window] in window?.isShortcutsOpen = true }
     }
 
@@ -170,6 +171,23 @@ public final class CommandRunner {
                 }
             }
         }
+    }
+
+    /// The popups that search, and what the Command Palette remembers.
+    private func addSearch(_ window: MainWindow) {
+        let works: [(CommandId, @MainActor (WindowPopups) -> Void)] = [
+            (.editGoToFile, { $0.openQuickOpen() }), (.viewCommandPalette, { $0.openQuickOpen(">") }),
+            (.editSearchEverywhere, { $0.openSearch() }), (.searchFiles, { $0.openSearch(.files) }),
+            (.editRecentFiles, { $0.openRecentFiles() }),
+        ]
+        for (command, work) in works {
+            actions[command] = { [weak window] in
+                if let window {
+                    work(window.popups)
+                }
+            }
+        }
+        actions[.commandsClearRecent] = { [weak window] in window?.settings.update { $0.recentCommands = [] } }
     }
 
     /// Whatever has the keyboard does these: a field, or an editor with a history of its own.

@@ -14,24 +14,20 @@ struct NCommandPaletteInput: View {
 
     var body: some View {
         let (watch, list) = (watch, list)
-        return TextField(
-            label, text: $query, prompt: Text(look.placeholder).foregroundStyle(palette.color(.textFaint))
-        )
-        .textFieldStyle(.plain)
-        .font(NTypography.font(look.font))
-        .foregroundStyle(palette.color(.text))
-        .autocorrectionDisabled()
-        .focused($typing)
-        // As `.nibtreeListField` does, for a palette that may have no list.
-        .onKeyPress(phases: [.down, .repeat]) { press in list?.core?.fieldKey?(press) ?? .ignored }
-        .onAppear {
-            typing = true
-            // AppKit selects a field's whole text when it takes the focus; the caret goes to the end instead, so
-            // typing goes on after a prefix such as ">".
-            DispatchQueue.main.async {
-                (NSApp.keyWindow?.firstResponder as? NSTextView)?.moveToEndOfDocument(nil)
+        return TextField(label, text: $query, prompt: Text(""))
+            .textFieldStyle(.plain)
+            .font(NTypography.font(look.font))
+            .foregroundStyle(palette.color(.text))
+            .autocorrectionDisabled()
+            .focused($typing)
+            // As `.nibtreeListField` does, for a palette that may have no list.
+            .onKeyPress(phases: [.down, .repeat]) { press in list?.core?.fieldKey?(press) ?? .ignored }
+            .onAppear { typing = true }
+            .onChange(of: typing) { _, now in
+                watch.typing = now
+                if now {
+                    watch.fieldIsReady()
+                }
             }
-        }
-        .onChange(of: typing) { _, now in watch.typing = now }
     }
 }

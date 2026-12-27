@@ -130,13 +130,13 @@ struct WindowStateTests {
 
     @Test("gives back what a later part checks, and the session of the core")
     func kept() {
-        let lists: JSONValue = .object(["/w": .object(["files": .array([])])])
+        let messages: JSONValue = .object(["/w": .texts(["fix: a"])])
         let windows: JSONValue = .array([.object(["folders": .texts(["/a"])])])
-        let state = WindowState(reading: .object(["recentFileLists": lists, "windows": windows]))
-        #expect(state.json["recentFileLists"] == lists)
+        let state = WindowState(reading: .object(["commitMessages": messages, "windows": windows]))
+        #expect(state.json["commitMessages"] == messages)
         #expect(state.json["windows"] == windows)
         #expect(state.unknown.keys.sorted() == ["windows"])
-        #expect(state.json["commitMessages"] == nil)
+        #expect(WindowState().json["commitMessages"] == nil)
     }
 
     @Test("keeps the layout of each window apart, but not what all of them share")

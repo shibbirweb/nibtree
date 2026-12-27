@@ -28,8 +28,8 @@ extension NCodeFinder {
                 ? find.first(from: selection.upperBound, in: text, not: selection, limit: limit)
                 : find.last(before: selection.lowerBound, in: text, not: selection, limit: limit)
         } then: { [weak self] result in
-            if let match = try? result.get() {
-                self?.select(match.range)
+            if let self, let found = answer(result), let match = found {
+                select(match.range)
             }
         }
     }
@@ -87,7 +87,7 @@ extension NCodeFinder {
             let all = try find.all(in: text, most: NCodeFindCount.mostSelected, limit: limit)
             return Found(ranges: all.matches.map(\.range), isCut: all.isCut, version: 0)
         } then: { [weak self] result in
-            guard let self, let all = try? result.get(), !all.ranges.isEmpty else {
+            guard let self, let all = answer(result), !all.ranges.isEmpty else {
                 return
             }
             guard !all.isCut else {
@@ -107,6 +107,18 @@ extension NCodeFinder {
         }
         selectOccurrences(most: NCodeFindCount.mostSelected + 1) {}
         return true
+    }
+
+    /// What a search gave. One that took too long says so in the counter, as counting does.
+    private func answer<Value>(_ result: Result<Value, any Error>) -> Value? {
+        switch result {
+        case .success(let value): return value
+        case .failure(let error):
+            if isOpen {
+                fail(error)
+            }
+            return nil
+        }
     }
 
     private func selectOccurrences(most: Int, _ tooMany: @escaping @MainActor () -> Void) {
@@ -146,7 +158,7 @@ extension NCodeFinder {
         run(.moving) { text, limit in
             try find.replacing(selection, in: text, limit: limit)
         } then: { [weak self] result in
-            guard let self, let step = try? result.get() else {
+            guard let self, let found = answer(result), let step = found else {
                 return
             }
             guard let change = step.change else {
@@ -172,7 +184,7 @@ extension NCodeFinder {
         run(.moving) { text, limit in
             try find.replacingAll(in: text, limit: limit)
         } then: { [weak self] result in
-            guard let self, let all = try? result.get(), !all.isEmpty else {
+            guard let self, let all = answer(result), !all.isEmpty else {
                 return
             }
             let changes = NCodeChanges(all)
@@ -199,7 +211,7 @@ extension NCodeFinder {
             try !selection.isEmpty
                 && find.first(from: selection.lowerBound, in: text, limit: limit)?.range == selection
         } then: { [weak self] result in
-            guard let self, let isMatch = try? result.get() else {
+            guard let self, let isMatch = answer(result) else {
                 return
             }
             if isMatch {

@@ -14,7 +14,8 @@ const GROUPS = ["clean", "conflicts", "staged", "unstaged"] as const;
 const DIRECTIONS = ["right", "down"] as const;
 const KINDS = ["info", "success", "warning", "error"] as const;
 const WELCOME_PAGES = ["projects", "customize", "learn"] as const;
-
+export const SCENE_POPUPS = ["quickOpen", "fileSearch", "recentFiles"] as const;
+export type ScenePopup = (typeof SCENE_POPUPS)[number];
 export type SplitDirection = (typeof DIRECTIONS)[number];
 type Area = (typeof AREAS)[number];
 export type HeaderMenu = (typeof MENUS)[number];
@@ -64,7 +65,9 @@ export type SceneStep =
   /** Folds lines of the editor that shows, by their numbers, and puts so many rows above the view. */
   | { do: "showCode"; folds: number[]; rows: number }
   /** Opens the find bar of that editor and looks for a text; with a replacement also the Replace row. */
-  | { do: "find"; text: string; regex: boolean; replacement: string | null };
+  | { do: "find"; text: string; regex: boolean; replacement: string | null }
+  /** Opens Quick Open, Search Everywhere or Recent Files and types a text. */
+  | { do: "openPopup"; popup: ScenePopup; text: string };
 
 /** Tabs of files, by their paths in the demo. */
 export interface OpenFilesStep {
@@ -246,6 +249,10 @@ function parseStep(place: string, value: unknown): SceneStep {
         regex: data.regex === true,
         replacement: step.optionalText("replacement"),
       };
+    }
+    case "openPopup": {
+      const step = fields("popup", "text");
+      return { do: "openPopup", popup: step.oneOf("popup", SCENE_POPUPS), text: step.optionalText("text") ?? "" };
     }
     case "editText": {
       const step = fields("text");

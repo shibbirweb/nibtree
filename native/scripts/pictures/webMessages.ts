@@ -3,7 +3,7 @@
 // Files panel must be near the rows in view, and `src/` has no door for it.
 import { basename, join } from "node:path";
 import type { Page } from "playwright";
-import type { ConfirmStep, NotifyStep, OpenFilesStep, PromptStep, SplitDirection } from "./scenes";
+import type { ConfirmStep, NotifyStep, OpenFilesStep, PromptStep, ScenePopup, SplitDirection } from "./scenes";
 
 /** As `SceneNote.margin` in the native app: a picture taken a moment later still says the same minutes. */
 const MARGIN_MS = 35_000;
@@ -201,5 +201,32 @@ export async function findOnPage(
     await bar.getByRole("textbox", { name: "Replace", exact: true }).fill(step.replacement);
   }
   // Neither a ring nor a caret, as in the native app's picture.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+}
+
+const POPUP_ITEMS: Record<ScenePopup, RegExp> = {
+  quickOpen: /^\s*Go to File/,
+  fileSearch: /^\s*Search Everywhere/,
+  recentFiles: /^\s*Recent Files/,
+};
+
+/**
+ * By the page's menu bar, which the pictures hide: a browser may keep the keys for itself. Then the field loses the
+ * keyboard: the native app's picture has no caret either.
+ */
+export async function openPopupOnPage(page: Page, popup: ScenePopup, text: string): Promise<void> {
+  const item = (place: string, words: RegExp) =>
+    page.locator(`[role="${place}"] [role="menuitem"]`).filter({ hasText: words }).first();
+  await item("menubar", /^\s*Edit\s*$/).dispatchEvent("click", { detail: 1 });
+  await item("menu", POPUP_ITEMS[popup]).dispatchEvent("click", { detail: 1 });
+  const field = page.getByRole("dialog").getByRole("textbox").first();
+  await field.waitFor();
+  // Once the index is done nothing asks a second time: of two questions at once the core may answer the last with none.
+  await page.waitForTimeout(300);
+  await page
+    .getByText(/^Indexing/)
+    .first()
+    .waitFor({ state: "hidden" });
+  await field.fill(text);
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 }

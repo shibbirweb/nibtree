@@ -15,6 +15,7 @@ public struct MainScreen: View {
     private let chrome: WindowChrome
     private let dialogs: WindowDialogs
     private let messages: WindowMessages
+    private let popups: WindowPopups
     private let perform: @MainActor (HeaderMenuItem.Action) -> Void
     private let pickRepository: @MainActor () -> Void
     private let openLink: @MainActor (HelpLink) -> Void
@@ -25,7 +26,7 @@ public struct MainScreen: View {
         store: WorkspaceStore, changes: ChangesStore = ChangesStore(), files: FilesStore? = nil,
         tabs: TabsStore? = nil, texts: FilesInEditor? = nil, settings: SettingsStore,
         chrome: WindowChrome = WindowChrome(), dialogs: WindowDialogs = WindowDialogs(),
-        messages: WindowMessages? = nil,
+        messages: WindowMessages? = nil, popups: WindowPopups? = nil,
         perform: @escaping @MainActor (HeaderMenuItem.Action) -> Void = { _ in },
         pickRepository: @escaping @MainActor () -> Void = {},
         openLink: @escaping @MainActor (HelpLink) -> Void = { _ in },
@@ -40,7 +41,9 @@ public struct MainScreen: View {
         self.files = files ?? FilesStore(workspace: store)
         let tabs = tabs ?? TabsStore(workspace: store, settings: settings)
         self.tabs = tabs
-        self.texts = texts ?? FilesInEditor(tabs: tabs, makeText: EditorDocument.make)
+        let texts = texts ?? FilesInEditor(tabs: tabs, makeText: EditorDocument.make)
+        self.texts = texts
+        self.popups = popups ?? WindowPopups(texts: texts)
         self.commands = commands
         self.settings = settings
         self.chrome = chrome
@@ -49,6 +52,9 @@ public struct MainScreen: View {
 
     public var body: some View {
         content
+        .overlay {
+            PopupHost(popups: popups, files: files, tabs: tabs, settings: settings) { commands()?.run($0) }
+        }
         .overlay { OpeningCard(card: store.openingCard) }
         .overlay {
             if chrome.isShortcutsOpen {

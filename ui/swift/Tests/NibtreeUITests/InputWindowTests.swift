@@ -51,7 +51,7 @@ extension Windowed {
             try await window.press(CGPoint(x: left + width("feature") + 1, y: middle))
             #expect(window.editor?.selectedRange() == NSRange(location: 7, length: 0))
             window.makeFirstResponder(nil)
-            try await window.settle()
+            try await window.wait { window.editor == nil }
             #expect(window.editor == nil)
             #expect(fields(window.contentView).count == 1)
         }

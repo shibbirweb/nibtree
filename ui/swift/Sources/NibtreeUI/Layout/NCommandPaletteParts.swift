@@ -6,7 +6,8 @@ import SwiftUI
 struct NCommandPaletteFace: View {
     let look: NCommandPaletteLook
     let icon: GMIconName
-    /// What is typed; nil once a text field shows it.
+    /// What is typed; nil once a text field shows it. The placeholder is always drawn here: a text field gives its
+    /// own another color.
     let query: String?
     let placed: NCommandPalettePlaced
     /// The list is empty, so its message stands in its place.

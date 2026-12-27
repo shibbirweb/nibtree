@@ -60,51 +60,22 @@ extension McpWindow {
         let filePath = try files.toolPath(toOpen: arguments.neededPath("filePath"))
         let line = try arguments.whole("line", in: 1...10_000_000)
         let column = try arguments.whole("column", in: 1...1_000_000)
-        let place = try await show(filePath, at: line.map { ($0 - 1, (column ?? 1) - 1) })
+        let place = try await show(filePath, at: line.map { TextPlace(line: $0, column: column ?? 1) })
         return .object([
             "filePath": .string(filePath), "line": line == nil ? .null : .count(place.line), "opened": .bool(true),
         ])
     }
 
-    /// Shows a file in a tab that stays, and returns once its text is on the screen with the caret at a place, counted
-    /// from 0. It throws with what the tab says when that is not a text.
+    /// Shows a file in a tab that stays, and returns once its text is on the screen with the caret at a place. It
+    /// throws with what the tab says when that is not a text.
     @discardableResult
-    func show(_ filePath: String, at place: (line: Int, column: Int)?) async throws -> EditorPlace {
-        tabs.openFile(filePath, pin: true)
-        let isShown = { @MainActor [tabs] in tabs.shownFile.map { WorkspacePaths.isSame($0, filePath) } ?? false }
-        let changed = McpToolError("The file did not open (another tab came to the front in the app)")
-        guard isShown() else {
-            throw changed
+    func show(_ filePath: String, at place: TextPlace?) async throws -> EditorPlace {
+        do {
+            // No keyboard under a dialog: what someone types into it would go to the file.
+            return try await texts.show(filePath, at: place) { self.dialog == nil }
+        } catch let problem as FilesInEditor.ShowProblem {
+            throw McpToolError(problem.words)
         }
-        if let file = texts.file(at: filePath) {
-            await file.start().value
-            if file.problem != nil {
-                // It was gone when it was looked at last.
-                await file.refresh()
-            }
-        }
-        let groupId = tabs.groups.focused.id
-        _ = try await wait(Self.readLimit) {
-            !isShown() || texts.shownInstead(of: filePath) != nil
-                || texts.editor(of: filePath)?.panes[groupId]?.isOnScreen == true
-        }
-        guard isShown() else {
-            throw changed
-        }
-        if let words = texts.shownInstead(of: filePath) {
-            throw McpToolError("The file is not shown as text. Its tab says: \(words)")
-        }
-        guard let editor = texts.editor(of: filePath), let pane = editor.panes[groupId], pane.isOnScreen else {
-            throw McpToolError("The file is still loading; try again in a moment")
-        }
-        if let place {
-            pane.show(line: place.line, column: place.column)
-        }
-        // Not under a dialog: what someone types into it would go to the file.
-        if dialog == nil {
-            editor.focus(in: groupId)
-        }
-        return pane.place
     }
 
     fileprivate func closeTab(_ arguments: McpArguments) async throws -> JSONValue {

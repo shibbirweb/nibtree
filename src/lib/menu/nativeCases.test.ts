@@ -1,59 +1,14 @@
 // The native app (native/Kit) has the menu bar, its states, the commands and the shortcuts list in Swift. Five files
 // hold what they are on macOS; this test keeps them equal to the code here, and MenuCasesTests.swift does so for the
 // Swift side. When something here changes, the test fails and prints the file as it has to be: put that in its place.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { buildCommandSpecs } from "$lib/commands/registry";
 import { type ShortcutSection, shortcutSections } from "$lib/help/shortcuts";
 import { MENU_ACTIONS, type MenuMode } from "./menuIds";
 import { type MenuEntry, menuSpec } from "./menuSpec";
 import { type MenuInputs, menuState, type MenuState } from "./menuState";
+import { expectFile, lists, wrapped } from "./nativeCaseFiles";
 import { GIT_CASES, WINDOW_CASES } from "./nativeCaseInputs";
-
-const FOLDER = join(fileURLToPath(new URL(".", import.meta.url)), "../../../native/Kit/Tests/NibtreeKitTests/Fixtures");
-const WIDTH = 118;
-
-/** A list of texts as JSON, as many on a line as fit. */
-function wrapped(texts: string[], indent: string): string {
-  const lines: string[] = [];
-  let line = "";
-  for (const [index, text] of texts.entries()) {
-    const next = JSON.stringify(text) + (index < texts.length - 1 ? "," : "");
-    if (line !== "" && indent.length + line.length + 1 + next.length > WIDTH) {
-      lines.push(line);
-      line = next;
-    } else {
-      line = line === "" ? next : `${line} ${next}`;
-    }
-  }
-  if (line !== "") {
-    lines.push(line);
-  }
-  return lines.map((each) => indent + each).join("\n");
-}
-
-/** An object of lists of texts, wrapped. */
-function lists(about: string, content: Record<string, string[]>): string {
-  const parts = Object.entries(content).map(
-    ([name, texts]) => `  ${JSON.stringify(name)}: [\n${wrapped(texts, "    ")}\n  ]`,
-  );
-  return `{\n  "about": ${JSON.stringify(about)},\n${parts.join(",\n")}\n}\n`;
-}
-
-function expectFile(name: string, wanted: string): void {
-  let held = "";
-  try {
-    held = readFileSync(join(FOLDER, name), "utf8");
-  } catch {
-    // Not made yet.
-  }
-  if (held !== wanted) {
-    console.log(wanted.replace(/^/gm, `${name}> `));
-  }
-  expect.soft(held === wanted, `${name} is out of date; what it has to be is printed above`).toBe(true);
-}
 
 function entryLines(entries: MenuEntry[], indent: string): string[] {
   const only = (visibleWith: string[] | undefined) => (visibleWith ? ` with ${visibleWith.join(", ")}` : "");

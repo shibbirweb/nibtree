@@ -128,7 +128,8 @@ struct MenuBarTests {
             #expect(try isOn(command, in: bar), "\(command)")
         }
         #expect(try isOn(.fileNewFile, in: bar))
-        #expect(try !isOn(.editGoToFile, in: bar))
+        #expect(try isOn(.editGoToFile, in: bar))
+        #expect(try !isOn(.editFindInFiles, in: bar))
         #expect(try opened(.viewClearCache, in: bar).isHidden)
         #expect(try opened(.gitContinueOp, in: bar).isHidden)
         window.commands.run(.fileCloseFolder)

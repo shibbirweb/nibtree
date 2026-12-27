@@ -117,6 +117,8 @@ final class PlainPane: EditorPane {
 
     var selection: EditorSelection { EditorSelection([EditorSelection.Caret(anchor: caret, head: caret)]) }
 
+    var selectedText = ""
+
     func show(line: Int, column: Int) {
         let lines = text.text.split(separator: "\n", omittingEmptySubsequences: false).map(\.utf16.count)
         let line = min(line, lines.count - 1)

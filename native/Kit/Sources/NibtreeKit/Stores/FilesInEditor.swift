@@ -28,6 +28,8 @@ public final class FilesInEditor {
     var workspace: WorkspaceStore { host.workspace }
     var tabs: TabsStore { host.tabs }
     var settings: SettingsStore { host.settings }
+    /// Who may take the keyboard of the window; the app fills it in.
+    public var keyboard: WindowKeyboard { host.keyboard }
 
     public convenience init(tabs: TabsStore, makeText: @escaping OpenEditor.MakeText) {
         self.init(tabs: tabs, unsaved: UnsavedStore(client: tabs.workspace.client), makeText: makeText)

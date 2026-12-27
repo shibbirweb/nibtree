@@ -25,7 +25,8 @@ enum TestTools {
             "Presses a key in the window. For tests of the app only; run_menu_command does what the menu's keys do.",
             McpSchema.object(
                 [
-                    "key": McpSchema.text("A character, or one of: \(special.keys.sorted().joined(separator: ", "))."),
+                    "key": McpSchema.text(
+                        "A character, shift, or one of: \(special.keys.sorted().joined(separator: ", "))."),
                     "modifiers": McpSchema.text("Any of cmd, shift, alt and ctrl, with + between them."),
                 ], needs: ["key"])
         ) { window, arguments in
@@ -62,7 +63,7 @@ enum TestTools {
     ]
 
     /// The window that is tried now.
-    @MainActor fileprivate static weak var clicked: MainWindow?
+    @MainActor static private(set) weak var clicked: MainWindow?
 
     /// Does something and says what had the keyboard before and after.
     @MainActor
@@ -135,6 +136,13 @@ enum TestTools {
 
     @MainActor
     private static func press(_ key: String, _ held: NSEvent.ModifierFlags, in window: MainWindow) throws {
+        if key == "shift" {
+            // One tap: macOS tells of it twice, with and without its flag.
+            for flags in [held.union(.shift), held] {
+                post(try event(.flagsChanged, "", 56, flags, in: window))
+            }
+            return
+        }
         var held = held
         let (code, plain): (UInt16, String)
         if let named = special[key] {
@@ -148,15 +156,23 @@ enum TestTools {
             throw McpToolError("Unknown key \"\(key)\"")
         }
         let typed = held.contains(.shift) ? plain.uppercased() : plain
+        send(try event(.keyDown, typed, code, held, in: window), to: window)
+    }
+
+    @MainActor
+    private static func event(
+        _ kind: NSEvent.EventType, _ typed: String, _ code: UInt16, _ held: NSEvent.ModifierFlags,
+        in window: MainWindow
+    ) throws -> NSEvent {
         guard
             let event = NSEvent.keyEvent(
-                with: .keyDown, location: .zero, modifierFlags: held, timestamp: ProcessInfo.processInfo.systemUptime,
+                with: kind, location: .zero, modifierFlags: held, timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: window.windowNumber, context: nil, characters: typed,
                 charactersIgnoringModifiers: typed, isARepeat: false, keyCode: code)
         else {
-            throw McpToolError("No event for \"\(key)\"")
+            throw McpToolError("No event for key \(code)")
         }
-        send(event, to: window)
+        return event
     }
 
     /// Through the app's queue, where dialogs and menus hear a key first. What they leave comes to the menu bar, which
@@ -186,11 +202,23 @@ enum TestTools {
             // The menu bar asks the window in front. Only editors have a clipboard of their own while the app is tried.
             return responder?.tryToPerform(action, with: nil) ?? false
         }
+        guard isForMenu(event) else {
+            key.window.sendEvent(event)
+            return true
+        }
         if NSApplication.shared.mainMenu?.performKeyEquivalent(with: event) != true,
             !key.window.performKeyEquivalent(with: event) {
             key.window.sendEvent(event)
         }
         return true
+    }
+
+    /// macOS offers the menu bar no plain letter. Its own items on fn+E and fn+F would take an "e" and an "f".
+    private static func isForMenu(_ event: NSEvent) -> Bool {
+        let isFunctionKey = event.charactersIgnoringModifiers?.unicodeScalars.first.map { scalar in
+            (0xF700...0xF8FF).contains(scalar.value)
+        }
+        return !event.modifierFlags.isDisjoint(with: [.command, .control]) || isFunctionKey == true
     }
 
     @MainActor

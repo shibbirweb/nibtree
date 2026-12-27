@@ -21,8 +21,8 @@ Missing says what the native app does not do yet, or `none`.
 | `code-appearance` | 19, 20, 22, 23 | part done | colors of all languages, font, marks and carets are there; sticky scroll, the minimap and the strip of marks are there too, whose marks come with parts 24 and 33; missing: the switches in the settings (52); seen in the running app, light and dark, not beside the current one; blinking, gliding and the wheel not tried by hand |
 | `markdown` | 54, 55 | open | all |
 | `media-preview` | 56 | open | all |
-| `search-everywhere` | 25, 26 | open | all |
-| `recent-files` | 25, 26 | open | all |
+| `search-everywhere` | 25, 26 | part done | files, recent files and commands in Quick Open and Search Everywhere, tried in the running app; missing: the tabs Classes, Symbols and Text, "@" and "#" in Quick Open and in its help, picking a file for Compare with (57); an input method and a click in a list that scrolls were not tried by hand |
+| `recent-files` | 25, 26 | part done | the popup, its list in `state.json`, edited files, removing, a file that is gone, tried in the running app; missing: the button Open Settings in the message that it is off (52), Cmd+E in the commit message (29) |
 | `navigation-bar` | 27 | open | all |
 | `find-replace` | 24, 26 | part done | in a file: the bar, patterns, counter, marks, Replace, Replace All, Exclude, Select All Occurrences, tried in the running app; missing: the bar in diffs (31) and the merge tool (40), Replace in Files (26); not tried by hand: an input method in the fields, VoiceOver |
 | `changes` | 28, 29 | open | all |

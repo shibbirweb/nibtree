@@ -156,4 +156,29 @@ struct CodeFindViewTests {
         finder.search = "b"
         #expect(finder.counter == "1/1")
     }
+
+    @Test("Replace, Replace All and Select All say that their search took too long")
+    func tooSlow() async throws {
+        let text = String(repeating: "a", count: 60) + "!\nb"
+        let shown = shown(text)
+        defer { close(shown) }
+        let finder = shown.panes[0].finder
+        finder.open(replaces: true)
+        finder.options.regex = true
+        finder.search = "(a+)+$"
+        let works: [@MainActor () -> Void] = [
+            { finder.replace() }, { finder.replaceAll() }, { finder.selectAll() },
+        ]
+        for work in works {
+            // Another count would say it too.
+            finder.works[.counting]?.cancel()
+            finder.show("")
+            work()
+            for _ in 0..<1000 where finder.counter != "Too slow" {
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            #expect(finder.counter == "Too slow")
+        }
+        #expect(shown.panes[0].document.text == text)
+    }
 }

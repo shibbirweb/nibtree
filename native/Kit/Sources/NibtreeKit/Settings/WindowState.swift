@@ -81,10 +81,11 @@ public struct WindowState: Equatable, Sendable {
     public var recentCommands: [String]
 
     /// The tabs of each workspace.
-    public internal(set) var openTabs: OpenTabs
+    var openTabs: OpenTabs
+    /// The files of each workspace that were shown last.
+    var recentFiles: RecentFileLists
 
-    /// As they were read, for the parts of the plan that check and change them: `recentFileLists` (25) and
-    /// `commitMessages` (29).
+    /// As they were read, for the part of the plan that checks and changes them: `commitMessages` (29).
     public var later: [String: JSONValue]
     var unknown: [String: JSONValue]
 
@@ -94,7 +95,7 @@ public struct WindowState: Equatable, Sendable {
 }
 
 extension WindowState {
-    static let laterKeys: Set<String> = ["recentFileLists", "commitMessages"]
+    static let laterKeys: Set<String> = ["commitMessages"]
     /// Every key of `state.json` this version knows.
     static let keys: Set<String> = laterKeys.union([
         "recentWorkspaces", "lastSession", "lastSessionFile", "recentWorkspaceFiles", "lastRunVersion",
@@ -102,7 +103,7 @@ extension WindowState {
         "explorerOpen", "rightPanel", "leftBarVisible", "rightBarVisible", "activityLayout", "diffSplitRatio",
         "threePaneSplit", "mergeStackHeight", "mergeStackRatio", "leftPanel", "sidebarWidth", "explorerWidth",
         "commitInfoHeight", "terminalHeight", "terminalListWidth", "changesListWidth", "changesListVisible",
-        "markdownPreviewRatio", "recentCommands", "openTabs",
+        "markdownPreviewRatio", "recentCommands", "openTabs", "recentFileLists",
     ])
     /// The keys each window keeps for itself: another window that changes them does not move this one's layout. The
     /// core alone writes `windows`.

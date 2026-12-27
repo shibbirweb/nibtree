@@ -43,6 +43,8 @@ public protocol EditorPane: AnyObject {
     func position(last: TabPosition?) -> TabPosition
     /// Its carets and selections.
     var selection: EditorSelection { get }
+    /// The text of its main selection.
+    var selectedText: String { get }
     /// Puts the caret at a place, counted from 0, and scrolls its line to the middle.
     func show(line: Int, column: Int)
     /// It is in a window: a new one is there a moment after its tab shows.
@@ -79,7 +81,11 @@ public final class OpenEditor {
     /// The group of that view.
     @ObservationIgnored private(set) var activeGroup: Int?
     /// The view of this group takes the keyboard when it is made.
-    @ObservationIgnored private var wantsKeyboard: Int?
+    @ObservationIgnored private var wantsKeyboard: (groupId: Int, claim: WindowKeyboard.Claim)?
+    /// The window's, once a store has the editor.
+    @ObservationIgnored var keyboard = WindowKeyboard()
+    /// It could not have the keyboard, as something lay over the window.
+    @ObservationIgnored var onRefused: () -> Void = {}
     @ObservationIgnored var onEdit: () -> Void = {}
     @ObservationIgnored var onMove: () -> Void = {}
     @ObservationIgnored var onLeave: () -> Void = {}
@@ -157,9 +163,9 @@ public final class OpenEditor {
             activeGroup = panes.keys.min()
         }
         readPlace()
-        if let wanted = wantsKeyboard, let pane = panes[wanted] {
+        if let wanted = wantsKeyboard, panes[wanted.groupId] != nil {
             wantsKeyboard = nil
-            pane.focus()
+            focus(in: wanted.groupId, by: wanted.claim)
         }
     }
 
@@ -168,7 +174,16 @@ public final class OpenEditor {
         if let pane = panes[groupId] {
             pane.focus()
         } else {
-            wantsKeyboard = groupId
+            wantsKeyboard = (groupId, keyboard.claim())
+        }
+    }
+
+    /// Gives a view the keyboard that was claimed for it a while ago, unless a person types elsewhere now.
+    func focus(in groupId: Int, by claim: WindowKeyboard.Claim) {
+        if keyboard.allows(claim) {
+            panes[groupId]?.focus()
+        } else if keyboard.isCovered() {
+            onRefused()
         }
     }
 
@@ -222,6 +237,9 @@ final class EditorHost {
     let tabs: TabsStore
     let unsaved: UnsavedStore
     var dialogs = WindowDialogs()
+    let keyboard = WindowKeyboard()
+    /// The tab that did not get the keyboard while a popup was open: it does when that closes.
+    var refused: PathKey?
     var makeText: OpenEditor.MakeText
     /// Asks where to save a text: a folder to start in and a name; nil when it was cancelled.
     var askWhere: @MainActor (_ folder: String?, _ name: String) async -> String? = { _, _ in nil }
@@ -247,6 +265,8 @@ final class EditorHost {
         editor.onNotice = { [weak workspace] title, detail in
             workspace?.tell(WorkspaceNote(.info, title, detail: detail))
         }
+        editor.keyboard = keyboard
+        editor.onRefused = { [weak self] in self?.refused = PathKey(tabPath) }
         let groups = tabs.groups
         let holders = groups.holders(of: tabPath)
         let key = PathKey(tabPath)
