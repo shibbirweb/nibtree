@@ -161,6 +161,7 @@ public final class CommandRunner {
         }
         let switches: [(CommandId, SettingKey<Bool>)] = [
             (.viewDetectIndentation, Preferences.detectIndentation), (.viewWordWrap, Preferences.wordWrap),
+            (.viewStickyScroll, Preferences.editorStickyScroll), (.viewMinimap, Preferences.editorMinimap),
         ]
         for (command, setting) in switches {
             actions[command] = { [weak window] in

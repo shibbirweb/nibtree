@@ -37,6 +37,8 @@ final class NCodeEditorStore: NSObject {
     /// The ink each unit has now; nil for one that has none yet.
     var inks: [NCodeInk?] = []
     var version = 0
+    /// Another number for each other text or other colors.
+    var stamp = 0
     var coloring: Task<Void, Never>?
     /// The text as it was before the edit under way: macOS only says which units are new.
     private let before = NSMutableString()
@@ -230,6 +232,7 @@ final class NCodeEditorStore: NSObject {
         guard storage.editedMask.contains(.editedCharacters) else {
             return
         }
+        stamp += 1
         let edited = storage.editedRange
         let old = edited.location..<(edited.location + edited.length - storage.changeInLength)
         if let performedInks {

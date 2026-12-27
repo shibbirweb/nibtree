@@ -25,6 +25,9 @@ struct EditorLook: Equatable {
         marks.yieldsToSelection = true
         marks.scrollsPastEnd = has(.scrollPastEnd)
         marks.hasFoldArrows = has(.foldGutter)
+        marks.hasStickyScroll = has(.stickyScroll)
+        marks.hasMinimap = has(.minimap)
+        marks.hasMarkStrip = kind == .file
         self.marks = marks
         selectsColumns = has(.columnSelection)
         cursor = Self.cursor(preferences)

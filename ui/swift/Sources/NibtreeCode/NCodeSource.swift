@@ -28,14 +28,14 @@ package struct NCodeSource {
     // MARK: Pieces
 
     /// The units of a range, as far as the text goes.
-    func slice(_ range: Range<Int>) -> [UInt16] {
+    package func slice(_ range: Range<Int>) -> [UInt16] {
         let range = range.clamped(to: 0..<length)
         return range.isEmpty ? [] : units(range)
     }
 
     func unit(_ place: Int) -> UInt16? { slice(place..<place + 1).first }
 
-    func tones(in range: Range<Int>) -> [NCodeInk.Tone?] {
+    package func tones(in range: Range<Int>) -> [NCodeInk.Tone?] {
         let range = range.clamped(to: 0..<length)
         return range.isEmpty ? [] : tones(range)
     }

@@ -42,6 +42,9 @@ extension NCodeEditorText {
 
     /// The text changed, by these swaps; nil when it is another text.
     func moveFolds(_ swaps: [NCodeSwap]?, isOwn: Bool) {
+        if let swaps {
+            markPlaces.move(by: swaps)
+        }
         if !folds.isEmpty {
             let last = folds
             if let swaps {

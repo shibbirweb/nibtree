@@ -96,6 +96,16 @@ extension NCodePane {
         set { code.marks = newValue }
     }
 
+    /// Lines to mark on the strip beside the scroll bar, which `marks` turns on. They stay on their text through edits
+    /// until others come.
+    public var lineMarks: [NCodeLineMark] {
+        get { code.lineMarks }
+        set {
+            code.markPlaces = NCodeMarkPlaces(newValue, starts: code.starts)
+            view.strip?.update()
+        }
+    }
+
     public var window: NSWindow? { view.window }
 
     /// The clipboard of all code editors, for an app that is only tried and must leave the one of macOS alone.

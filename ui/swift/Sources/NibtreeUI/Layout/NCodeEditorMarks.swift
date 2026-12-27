@@ -21,6 +21,12 @@ public struct NCodeMarks: Hashable, Sendable {
     public var scrollsPastEnd = false
     /// Arrows beside the line numbers fold and open blocks.
     public var hasFoldArrows = false
+    /// The first lines of the blocks around the top stay in view.
+    public var hasStickyScroll = false
+    /// A small picture of the text beside the scroll bar.
+    public var hasMinimap = false
+    /// A strip beside the scroll bar for marked lines, and the room of their bars beside the numbers.
+    public var hasMarkStrip = false
 
     public init() {}
 }
@@ -38,7 +44,9 @@ extension NCodeEditorText {
         if marks.scrollsPastEnd != last.scrollsPastEnd, let room {
             fill(room)
         }
-        if marks.hasFoldArrows != last.hasFoldArrows {
+        if (marks.hasFoldArrows, marks.hasStickyScroll, marks.hasMinimap, marks.hasMarkStrip)
+            != (last.hasFoldArrows, last.hasStickyScroll, last.hasMinimap, last.hasMarkStrip)
+        {
             onresize?()
         }
         needsDisplay = true

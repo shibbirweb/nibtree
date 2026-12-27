@@ -12,8 +12,12 @@ final class NCodeEditorView: NSView {
     /// The view moved over the code.
     var onscroll: (@MainActor () -> Void)?
 
-    private let scroll = NSScrollView()
+    let scroll = NSScrollView()
     private let numbers: NCodeEditorNumbers
+    /// Over the text and beside it (`NCodeEditorSides.swift`).
+    var pinned: NCodePinnedView?
+    var map: NCodeMapView?
+    var strip: NCodeTickStrip?
     private var props: NCodeEditorProps
     private var palette: Palette?
     private var told = CGSize.zero
@@ -45,7 +49,11 @@ final class NCodeEditorView: NSView {
         addSubview(numbers)
         NotificationCenter.default.addObserver(
             self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification, object: scroll.contentView)
-        text.onredraw = { [weak self] in self?.numbers.needsDisplay = true }
+        text.onredraw = { [weak self] in
+            self?.numbers.needsDisplay = true
+            self?.updateSides()
+        }
+        text.onreveal = { [weak self] in self?.reveal($0) }
         text.onresize = { [weak self] in self?.resized() }
         text.onhold = { [weak self] in self?.hold() }
         text.onrelease = { [weak self] in self?.letGo($0, followsEnd: $1) }
@@ -68,11 +76,13 @@ final class NCodeEditorView: NSView {
     /// The code with its padding and its line numbers.
     var contentSize: CGSize { CGSize(width: gutter + text.codeSize.width, height: text.codeSize.height) }
 
-    private var gutter: CGFloat {
-        (props.lineNumbers ? NCodeEditorLook.gutter(lines: text.lineCount) : 0) + arrows
-    }
+    var gutter: CGFloat { (hasNumbers ? NCodeEditorLook.gutter(lines: text.lineCount) : 0) + numberInset }
 
-    /// The column of the fold arrows.
+    var hasNumbers: Bool { props.lineNumbers }
+
+    /// Beside the numbers: the bars of changed lines, then the column of the fold arrows.
+    var numberInset: CGFloat { arrows + (text.marks.hasMarkStrip ? GMChangeGutterTokens.width : 0) }
+
     private var arrows: CGFloat { text.marks.hasFoldArrows ? GMEditorFoldTokens.gutterWidth : 0 }
 
     // MARK: Props
@@ -117,23 +127,27 @@ final class NCodeEditorView: NSView {
         let gutter = min(gutter, bounds.width)
         numbers.isHidden = gutter == 0
         numbers.arrows = min(arrows, gutter)
+        numbers.inset = min(numberInset, gutter)
         numbers.frame = CGRect(x: 0, y: 0, width: gutter, height: bounds.height)
-        let room = CGRect(x: gutter, y: 0, width: bounds.width - gutter, height: bounds.height)
+        let room = CGRect(x: gutter, y: 0, width: max(0, bounds.width - gutter - sideWidth), height: bounds.height)
         if scroll.frame != room {
             scroll.frame = room
         }
         text.fill(scroll.contentSize)
         numbers.needsDisplay = true
+        placeSides()
         if let wantedTop, bounds.height > 0 {
             self.wantedTop = nil
             show(line: wantedTop)
         }
+        updateSides()
     }
 
     @objc private func scrolled() {
         numbers.needsDisplay = true
         // Other carets may be in view now.
         text.needsLayout = true
+        updateSides()
         onscroll?()
     }
 

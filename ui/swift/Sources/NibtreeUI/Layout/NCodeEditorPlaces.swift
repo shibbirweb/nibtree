@@ -141,6 +141,7 @@ extension NCodeEditorText {
     override func scrollRangeToVisible(_ range: NSRange) {
         layOut(through: line(at: min(NSMaxRange(range), storage.length)))
         super.scrollRangeToVisible(range)
+        onreveal?(row(at: min(range.location, storage.length)))
     }
 
     /// The lines between two heights, with their numbers. One behind a fold is in the row of the first.

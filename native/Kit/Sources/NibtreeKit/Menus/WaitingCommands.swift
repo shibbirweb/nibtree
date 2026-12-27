@@ -4,7 +4,6 @@ extension CommandId {
     /// is in neither place.
     public static let waiting: [CommandId: Int] = {
         let parts: [(Int, [CommandId])] = [
-            (23, [.viewStickyScroll, .viewMinimap]),
             (24, [.editFind, .editReplace, .editFindNext, .editFindPrevious, .editSelectAllOccurrences]),
             (25, [
                 .editGoToFile, .editRecentFiles, .editSearchEverywhere, .viewCommandPalette, .searchFiles,

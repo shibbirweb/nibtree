@@ -14,6 +14,8 @@ final class NCodeEditorNumbers: NSView {
     var hasNumbers = true
     /// How wide the column of the arrows is; 0 without them.
     var arrows: CGFloat = 0
+    /// How far from the right edge the numbers end.
+    var inset: CGFloat = 0
     /// Where the pointer is; nil when it is somewhere else. Open blocks show their arrow only then.
     private var pointer: CGPoint?
 
@@ -61,7 +63,7 @@ final class NCodeEditorNumbers: NSView {
             }
             if hasNumbers {
                 NCodeEditorLook.drawNumber(
-                    row.number, right: bounds.width - arrows, top: top,
+                    row.number, right: bounds.width - inset, top: top,
                     color: palette.cgColor(row.isActive ? .textDim : .editorLineNumber), line: line, scale: scale,
                     in: cg)
             }

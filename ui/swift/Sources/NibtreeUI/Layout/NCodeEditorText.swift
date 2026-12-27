@@ -14,6 +14,8 @@ final class NCodeEditorText: NSTextView {
     var onblur: (@MainActor () -> Void)?
     /// The line numbers may look different now.
     var onredraw: (() -> Void)?
+    /// A row must show, wherever something covers the text.
+    var onreveal: ((CGRect) -> Void)?
     /// The code may have another size now.
     var onresize: (() -> Void)?
     /// Colors behind the rows, such as a merge's chunks: drawn under the selection, in the part that is asked for.
@@ -55,6 +57,8 @@ final class NCodeEditorText: NSTextView {
     var folds = NCodeFolds()
     /// The rows of the lines, without those that wrapping adds.
     var codeRows = NCodeRows(lineCount: 1)
+    /// Lines that are marked on the scroll bar.
+    var markPlaces = NCodeMarkPlaces()
     /// What must be laid out again after an edit in a fold.
     var refolded: [Range<Int>] = []
     /// Where up and down want to be, for the carets they left.

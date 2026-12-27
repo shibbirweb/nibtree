@@ -61,10 +61,12 @@ extension NCodeEditorStore {
         }
         storage.endEditing()
         inks = next
+        stamp += 1
         // Brackets further down may have another color, though their inks stay.
         views.allObjects.forEach {
             $0.onrelease?([], false)
             $0.needsDisplay = true
+            $0.onredraw?()
         }
     }
 }

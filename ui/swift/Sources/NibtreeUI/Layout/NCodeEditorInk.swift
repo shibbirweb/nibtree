@@ -75,6 +75,7 @@ extension NCodeEditorStore {
     /// Other colors for the same inks.
     func recolor() {
         looks = [:]
+        stamp += 1
         storage.beginEditing()
         var start = 0
         while start < inks.count {
