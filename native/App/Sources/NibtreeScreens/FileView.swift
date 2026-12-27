@@ -116,6 +116,9 @@ private struct TabEditor: View {
 
     var body: some View {
         if let pane = editor.panes[groupId] as? EditorCodePane {
+            if pane.code.finder.isOpen {
+                EditorFindBar(pane: pane.code, settings: settings)
+            }
             NCodeEditor(
                 pane: pane.code, language: isColored ? language : .plain,
                 wrap: settings.preferences[Preferences.wordWrap], label: label

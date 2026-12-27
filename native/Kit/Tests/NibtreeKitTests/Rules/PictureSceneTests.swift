@@ -32,7 +32,8 @@ struct PictureSceneTests {
             {"do": "openFiles", "files": ["a.ts", "é.ts"], "pinned": ["a.ts"], "preview": "c.ts"},
             {"do": "newFile"}, {"do": "editText", "text": "é"}, {"do": "editText", "text": ["a", ""]},
             {"do": "split", "direction": "down"}, {"do": "showCode"},
-            {"do": "showCode", "folds": [3], "rows": 9, "marks": [{"from": 1, "to": 2, "kind": "added"}]}
+            {"do": "showCode", "folds": [3], "rows": 9, "marks": [{"from": 1, "to": 2, "kind": "added"}]},
+            {"do": "find", "text": "a"}, {"do": "find", "text": "a+", "regex": true, "replacement": ""}
             """)
         #expect(
             scene.steps == [
@@ -47,6 +48,7 @@ struct PictureSceneTests {
                 .openFiles(SceneFiles(files: ["a.ts", "é.ts"], pinned: ["a.ts"], preview: "c.ts")),
                 .newFile, .editText("é"), .editText("a\n"), .split(.down), .showCode(SceneCode()),
                 .showCode(SceneCode(folds: [3], rows: 9, marks: [SceneCode.Mark(from: 1, to: 2, kind: "added")])),
+                .find(SceneFind("a")), .find(SceneFind("a+", isPattern: true, replacement: "")),
             ])
         #expect(scene.demo.folderName == "messy demo")
         #expect(scene.folder?.isEmpty == true)

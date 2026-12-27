@@ -138,6 +138,8 @@ final class PlainPane: EditorPane {
 
     var hasKeyboard: Bool { text.keyboard.holder === self }
 
+    var hasKeyboardInFind = false
+
     func focus() {
         focused += 1
         text.keyboard.holder = self

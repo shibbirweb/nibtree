@@ -62,6 +62,8 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         case editText(String)
         /// Folds lines of the editor that shows and scrolls it.
         case showCode(SceneCode)
+        /// Opens the find bar of that editor and looks for a text.
+        case find(SceneFind)
     }
 
     public let demo: Demo
@@ -153,6 +155,8 @@ extension PictureScene.Step: Decodable {
             self = .editText(try lines?.joined(separator: "\n") ?? values.decode(String.self, forKey: .text))
         case "showCode":
             self = .showCode(try SceneCode(from: decoder))
+        case "find":
+            self = .find(try SceneFind(from: decoder))
         case "typeText":
             self = .typeText(try values.decode(String.self, forKey: .text))
         default:

@@ -28,6 +28,31 @@ struct CodeCommandsTests {
         #expect(pane.ran == [.codeSortLines])
     }
 
+    @Test("the commands of Find also run in the find bar, the others do not")
+    func finding() async throws {
+        let player = try await TextsPlayer()
+        defer { player.stop() }
+        let text = try await player.open("a.ts")
+        let pane = try #require(text.panes.first)
+        text.keyboardGoesAway()
+        let state = { () -> MenuState in
+            var inputs = MenuInputs()
+            inputs.folderCount = 1
+            inputs.read(player.texts)
+            return MenuState(inputs)
+        }
+        #expect(!state().isEnabled(.editFindNext))
+        pane.hasKeyboardInFind = true
+        #expect(state().isEnabled(.editFindNext) && state().isEnabled(.editSelectAllOccurrences))
+        #expect(!state().isEnabled(.codeSortLines) && !state().isEnabled(.codeGoToLine))
+        player.texts.run(.editFindNext)
+        player.texts.run(.codeSortLines)
+        #expect(pane.ran == [.editFindNext])
+        pane.focus()
+        player.texts.run(.editFind)
+        #expect(pane.ran == [.editFindNext, .editFind])
+    }
+
     @Test("Go to Line starts at the caret, checks what is typed and goes there")
     func goToLine() async throws {
         let player = try await TextsPlayer()

@@ -62,6 +62,7 @@ final class EditorCodePane: EditorPane {
             }
         }
         code.onblur = { [weak editor] in editor?.left() }
+        code.finder.onnotice = { [weak editor] in editor?.tell($0, $1) }
         code.onkey = { [weak code] event in (code?.window as? MainWindow)?.runEditorKey(event) ?? false }
     }
 
@@ -97,13 +98,23 @@ final class EditorCodePane: EditorPane {
 
     var hasKeyboard: Bool { code.hasKeyboard }
 
+    var hasKeyboardInFind: Bool { code.finder.hasKeyboard }
+
     func focus() {
         code.takeKeyboard()
     }
 
     func run(_ command: CommandId) {
-        if let command = Self.commands[command] {
-            code.run(command)
+        switch command {
+        case .editFind: code.finder.open(replaces: false)
+        case .editReplace: code.finder.open(replaces: true)
+        case .editFindNext: code.finder.next()
+        case .editFindPrevious: code.finder.previous()
+        case .editSelectAllOccurrences: code.finder.selectAll()
+        default:
+            if let command = Self.commands[command] {
+                code.run(command)
+            }
         }
     }
 
@@ -129,6 +140,18 @@ final class EditorCodePane: EditorPane {
 }
 
 extension MainWindow {
+    /// Does a scene's `find`. The fields do not get the keyboard, so neither has a ring.
+    public func show(_ find: SceneFind) -> Bool {
+        guard let finder = (texts.paneForScene as? EditorCodePane)?.code.finder else {
+            return false
+        }
+        finder.open(replaces: find.replacement != nil)
+        finder.options.regex = find.isPattern
+        finder.search = find.text
+        finder.replacement = find.replacement ?? ""
+        return true
+    }
+
     /// Does a scene's `showCode`: false while there is no editor on the screen.
     public func show(_ code: SceneCode) -> Bool {
         guard let pane = texts.paneForScene as? EditorCodePane, pane.isOnScreen else {

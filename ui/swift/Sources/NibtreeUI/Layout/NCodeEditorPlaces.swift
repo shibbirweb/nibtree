@@ -32,6 +32,7 @@ extension NCodeEditorText {
         redraw()
         if now != last {
             offers.moved()
+            finder?.selectionMoved()
             onselect?()
         }
     }
@@ -78,6 +79,7 @@ extension NCodeEditorText {
             cg.fillPath()
         }
         drawMatches(in: rect, cg)
+        drawFound(in: rect, cg)
         drawBrackets(in: rect)
     }
 

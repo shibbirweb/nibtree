@@ -12,6 +12,11 @@ extension CommandId {
         .codeCollapseAll, .codeGoToLine, .codeSelectNextOccurrence,
     ]
 
+    /// They also run while the find bar of an editor has the keyboard.
+    public static let findCommands: [CommandId] = [
+        .editFind, .editReplace, .editFindNext, .editFindPrevious, .editSelectAllOccurrences,
+    ]
+
     /// Git items that only show something, open a link or talk to GitHub (`GIT_VIEW_ACTIONS`).
     static let gitViews: Set<CommandId> = [
         .gitUpdateProject, .gitShowLog, .gitShowConsole, .gitShowReflog, .gitShowShelf, .gitShowLocalChanges,

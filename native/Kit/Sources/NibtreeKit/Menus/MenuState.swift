@@ -46,9 +46,7 @@ public struct MenuState: Equatable, Sendable {
     }
 
     public init(_ inputs: MenuInputs) {
-        enable(
-            [.editFind, .editReplace, .editFindNext, .editFindPrevious, .editSelectAllOccurrences],
-            if: inputs.editor.isFocused)
+        enable(CommandId.findCommands, if: inputs.editor.isFocused)
         guard inputs.mode == .app else {
             return
         }

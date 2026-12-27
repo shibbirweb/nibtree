@@ -172,7 +172,7 @@ extension MenuInputs {
         }
         editorFile = file
         editor.isInText = files.keyboardPane != nil
-        editor.isFocused = editor.isInText
+        editor.isFocused = files.findPane != nil
         editor.isWritable = file.isEditable
     }
 }

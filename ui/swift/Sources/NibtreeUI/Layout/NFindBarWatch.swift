@@ -63,6 +63,8 @@ final class NFindBarWatch {
 public final class NFindBarControl {
     private var put: ((NFindField, Bool) -> Void)?
     private var waiting: (field: NFindField, select: Bool)?
+    /// The field with the keyboard; nil while none has it.
+    public private(set) var focused: NFindField?
 
     public init() {}
 
@@ -86,5 +88,14 @@ public final class NFindBarControl {
 
     func detach() {
         put = nil
+        focused = nil
+    }
+
+    func heard(_ field: NFindField, hasKeyboard: Bool) {
+        if hasKeyboard {
+            focused = field
+        } else if focused == field {
+            focused = nil
+        }
     }
 }
