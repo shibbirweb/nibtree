@@ -13,7 +13,8 @@ extension NCodeEditorStore {
         style.minimumLineHeight = line.height
         style.maximumLineHeight = line.height
         style.tabStops = []
-        style.defaultTabInterval = CGFloat(tabSize) * NCodePage.advance
+        // A hair less: letters may add up to just before a stop, and a tab there would have no width.
+        style.defaultTabInterval = CGFloat(tabSize) * NCodePage.advance * 0.999_999
         return style
     }
 
