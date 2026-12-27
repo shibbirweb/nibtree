@@ -2,7 +2,7 @@ import AppKit
 import NibtreeCode
 import NibtreeTokens
 
-/// Draws the carets of a live code editor, all of them in one place. They blink together.
+/// Where the carets of a live code editor are, and their views, all of them in one place. They blink together.
 extension NCodeEditorText {
     /// The ones that may be seen in a part of the view, with their selections.
     func carets(in rect: CGRect) -> [NCodeCaret] {
@@ -18,7 +18,7 @@ extension NCodeEditorText {
         guard !wraps else {
             return 0..<storage.length
         }
-        let height = NCodeEditorLook.line.height
+        let height = rowLine.height
         let line = { (y: CGFloat) -> Int in
             Int(min(CGFloat(self.starts.count - 1), max(0, (y - self.textContainerOrigin.y) / height)))
         }
@@ -43,7 +43,7 @@ extension NCodeEditorText {
         let isAtStart = place == 0 || storage.mutableString.character(at: place - 1) == .newline
         if isAtStart {
             let box = isAtEnd || !wraps ? lineBox(line(at: place)) : row(at: place)
-            return CGRect(x: NCodeEditorLook.codeLeft, y: box.minY, width: 0, height: NCodeEditorLook.line.height)
+            return CGRect(x: NCodeEditorLook.codeLeft, y: box.minY, width: 0, height: rowLine.height)
         }
         if isAtEnd {
             let glyph = layoutManager.glyphIndexForCharacter(at: place - 1)
@@ -61,24 +61,7 @@ extension NCodeEditorText {
     /// Only with the keyboard in the window in front, as every caret of macOS.
     private var showsCarets: Bool { window?.isKeyWindow == true && window?.firstResponder === self }
 
-    func drawCarets(in rect: CGRect) {
-        guard showsCarets, !isBlinkedOut, let cg = NSGraphicsContext.current?.cgContext else {
-            return
-        }
-        cg.setFillColor(palette.cgColor(.editorCursor))
-        for caret in carets(in: rect) {
-            cg.fill(caretRect(caret))
-        }
-    }
-
-    private func caretRect(_ caret: NCodeCaret) -> CGRect {
-        let (box, width) = (caretBox(at: caret.head), NCodeEditorLook.caretWidth)
-        let scale = window?.backingScaleFactor ?? 2
-        let left = ((box.minX - width / 2) * scale).rounded() / scale
-        return CGRect(x: left, y: box.minY, width: width, height: box.height).onPixels(scale)
-    }
-
-    // MARK: Blinking
+    // MARK: Their views
 
     /// macOS calls this when the keyboard comes or goes, the window goes to the front or back, and the caret moves.
     override func updateInsertionPointStateAndRestartTimer(_ restartFlag: Bool) {
@@ -87,31 +70,51 @@ extension NCodeEditorText {
         needsDisplay = true
     }
 
-    /// All of them show for a while.
+    /// All of them show for a while, wherever they are now.
     func restartBlink() {
-        blink?.invalidate()
-        blink = nil
-        isBlinkedOut = false
-        blinkLater()
+        blinksAnew = true
+        needsLayout = true
     }
 
-    /// Each turn asks for the next one, so nothing goes on without the editor or while its carets do not show.
-    private func blinkLater() {
-        guard showsCarets else {
-            return
-        }
-        let timer = Timer(timeInterval: NCodeEditorLook.blink, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.turnCarets() }
-        }
-        RunLoop.main.add(timer, forMode: .common)
-        blink = timer
+    /// Not while the text changes or is drawn: a caret's place needs the rows laid out.
+    override func layout() {
+        super.layout()
+        placeCarets()
     }
 
-    private func turnCarets() {
-        isBlinkedOut.toggle()
-        for caret in carets(in: visibleRect) {
-            setNeedsDisplay(caretRect(caret).insetBy(dx: -1, dy: -1))
+    /// Puts a view on each caret in view, and keeps those that are left over for later.
+    private func placeCarets() {
+        var used = 0
+        if showsCarets {
+            let (seen, letter, scale) = (seenLines(in: visibleRect), NCodePage.advance, window?.backingScaleFactor ?? 2)
+            let (color, height) = (palette.cgColor(.editorCursor), NCodeEditorLook.letterHeight)
+            for caret in carets(in: visibleRect) {
+                let head = min(caret.head, storage.length)
+                guard seen.contains(line(at: head)) else {
+                    continue
+                }
+                if used == caretViews.count {
+                    let view = NCodeCaretView()
+                    caretViews.append(view)
+                    addSubview(view)
+                }
+                let box = caretBox(at: head)
+                let top = box.minY + (box.height - height) / 2
+                caretViews[used].show(
+                    cursor, color: color,
+                    in: cursor.frame(x: box.minX, top: top, height: height, letter: letter, scale: scale),
+                    isAnew: blinksAnew)
+                used += 1
+            }
         }
-        blinkLater()
+        blinksAnew = false
+        for view in caretViews[used...] {
+            view.isHidden = true
+            view.layer?.removeAllAnimations()
+        }
+        // One stays, for the caret that nearly every editor has.
+        while caretViews.count > max(1, used) {
+            caretViews.removeLast().removeFromSuperview()
+        }
     }
 }

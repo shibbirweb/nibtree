@@ -53,9 +53,8 @@ public final class CommandRunner {
                 guard let settings else {
                     return
                 }
-                // To a half, as in the current app; the setting stays between its smallest and largest size.
                 let size = settings.preferences[Preferences.editorFontSize]
-                settings.set(Preferences.editorFontSize, to: ((size + step) * 2).rounded() / 2)
+                settings.set(Preferences.editorFontSize, to: WheelZoom.stepped(size, by: step))
             }
         }
         actions[.viewZoomReset] = { [weak settings] in
@@ -160,10 +159,14 @@ public final class CommandRunner {
                 await texts.goToLine()
             }
         }
-        actions[.viewDetectIndentation] = { [weak window] in
-            if let settings = window?.settings {
-                let isOn = settings.preferences[Preferences.detectIndentation]
-                settings.set(Preferences.detectIndentation, to: !isOn)
+        let switches: [(CommandId, SettingKey<Bool>)] = [
+            (.viewDetectIndentation, Preferences.detectIndentation), (.viewWordWrap, Preferences.wordWrap),
+        ]
+        for (command, setting) in switches {
+            actions[command] = { [weak window] in
+                if let settings = window?.settings {
+                    settings.set(setting, to: !settings.preferences[setting])
+                }
             }
         }
     }

@@ -13,9 +13,20 @@ final class NCodePage: @unchecked Sendable {
         let ink: NCodeInk
     }
 
+    /// Where its lines are shown: `.cm-scroller` of an editor has the weight people set, a code view has not.
+    enum Place: Hashable, Sendable {
+        case editor, view
+    }
+
     private struct Key: Hashable {
         let source: String
         let language: NCodeLanguage
+        let place: Place
+    }
+
+    private struct FontKey: Hashable {
+        let bold, italic: Bool
+        let place: Place
     }
 
     /// CodeMirror's `tab-size`.
@@ -29,14 +40,15 @@ final class NCodePage: @unchecked Sendable {
     private static let limit = 2_000_000
 
     let rows: [[Run]]
+    private let place: Place
     /// The longest line's width.
     let width: CGFloat
     @MainActor private var lines: [Int: CTLine] = [:]
 
     @MainActor
-    static func shared(_ source: String, language: NCodeLanguage) -> NCodePage {
+    static func shared(_ source: String, language: NCodeLanguage, in place: Place = .editor) -> NCodePage {
         NFontSettings.shared.watch()
-        let key = Key(source: source, language: language)
+        let key = Key(source: source, language: language, place: place)
         if let page = pages[key] {
             return page
         }
@@ -45,14 +57,15 @@ final class NCodePage: @unchecked Sendable {
             pages.removeAll()
             held = 0
         }
-        let page = NCodePage(source, language: language)
+        let page = NCodePage(source, language: language, in: place)
         pages[key] = page
         held += size
         return page
     }
 
     @MainActor
-    private init(_ source: String, language: NCodeLanguage) {
+    private init(_ source: String, language: NCodeLanguage, in place: Place) {
+        self.place = place
         let texts = NCodeLines.editor(source, tabSize: Self.tabSize)
         let inks = NCodeHighlight.inks(texts.joined(separator: "\n"), of: language)
         var start = 0
@@ -68,7 +81,7 @@ final class NCodePage: @unchecked Sendable {
             let units = text.utf8.count
             return units == text.utf16.count
                 ? CGFloat(units) * advance
-                : CGFloat(CTLineGetTypographicBounds(Self.line(runs), nil, nil, nil))
+                : CGFloat(CTLineGetTypographicBounds(Self.line(runs, in: place), nil, nil, nil))
         }.max() ?? 0
     }
 
@@ -90,15 +103,14 @@ final class NCodePage: @unchecked Sendable {
 
     // MARK: Fonts
 
-    @MainActor private static var fonts: [Bool: [Bool: NSFont]] = [:]
+    @MainActor private static var fonts: [FontKey: NSFont] = [:]
 
     /// The width of one character.
     @MainActor static var advance: CGFloat {
         if let knownAdvance {
             return knownAdvance
         }
-        let font = NTypography.FontKey(GMTextStyles.code, size: GMFontSize.code)
-        let advance = NTextMetrics.width(of: "0", font: font, kerning: 0)
+        let advance = NTextMetrics.width(of: "0", font: NCodeFont.numbers, kerning: 0)
         knownAdvance = advance
         return advance
     }
@@ -114,31 +126,33 @@ final class NCodePage: @unchecked Sendable {
         knownAdvance = nil
     }
 
-    /// The code font without ligatures, as the web's `.cm-content` has it unless Settings turns them on. Bold is
-    /// code.css's 200 over the normal weight.
+    /// The code font, whose ligatures are off unless the settings turn them on, as in the web's `.cm-content`. Bold is
+    /// code.css's 200 over the weight people set, which CSS keeps below 1000.
     @MainActor
-    static func font(_ ink: NCodeInk) -> NSFont {
-        if let font = fonts[ink.bold]?[ink.italic] {
+    static func font(_ ink: NCodeInk, in place: Place = .editor) -> NSFont {
+        let key = FontKey(bold: ink.bold, italic: ink.italic, place: place)
+        if let font = fonts[key] {
             return font
         }
-        var font = NSampleFont.font(
-            family: nil, size: GMFontSize.code, weight: ink.bold ? 600 : 400, ligatures: false)
+        let code = NCodeFont.current
+        let weight = ink.bold ? min(1000, code.weight + 200) : place == .editor ? code.weight : 400
+        var font = NSampleFont.font(family: nil, size: code.size, weight: weight, ligatures: code.ligatures)
         if ink.italic {
             let traits = font.fontDescriptor.symbolicTraits.union(.italic)
             font = NSFont(descriptor: font.fontDescriptor.withSymbolicTraits(traits), size: font.pointSize) ?? font
         }
-        fonts[ink.bold, default: [:]][ink.italic] = font
+        fonts[key] = font
         return font
     }
 
     // MARK: Drawing
 
     @MainActor
-    private static func line(_ runs: [Run]) -> CTLine {
+    private static func line(_ runs: [Run], in place: Place) -> CTLine {
         let built = NSMutableAttributedString()
         for run in runs {
             var attributes: [NSAttributedString.Key: Any] = [
-                .font: font(run.ink),
+                .font: font(run.ink, in: place),
                 NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String): true,
                 toneKey: NSNumber(value: run.ink.tone.rawValue),
             ]
@@ -155,7 +169,7 @@ final class NCodePage: @unchecked Sendable {
         if let line = lines[row] {
             return line
         }
-        let line = Self.line(rows[row])
+        let line = Self.line(rows[row], in: place)
         lines[row] = line
         return line
     }
@@ -182,7 +196,7 @@ final class NCodePage: @unchecked Sendable {
             start += units.count
         }
         if !runs.isEmpty {
-            Self.draw(Self.line(runs), x: x, baseline: baseline, palette: palette, in: cg)
+            Self.draw(Self.line(runs, in: place), x: x, baseline: baseline, palette: palette, in: cg)
         }
     }
 
@@ -237,7 +251,7 @@ final class NCodePage: @unchecked Sendable {
             }
             for run in rows[row] {
                 var part = AttributedString(run.text)
-                part.swiftUI.font = Font(Self.font(run.ink) as CTFont)
+                part.swiftUI.font = Font(Self.font(run.ink, in: place) as CTFont)
                 part.swiftUI.foregroundColor = palette.color(run.ink.tone.color)
                 if run.ink.underline {
                     part.swiftUI.underlineStyle = .single

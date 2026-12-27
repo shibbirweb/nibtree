@@ -7,24 +7,35 @@ import NibtreeTokens
 @MainActor
 final class NCodeEditorStore: NSObject {
     /// Code longer than this is colored away from the main thread, after a pause in typing.
-    private static let quickly = 20_000
-    private static let pause = Duration.milliseconds(40)
+    static let quickly = 20_000
+    static let pause = Duration.milliseconds(40)
 
     let storage = NSTextStorage()
     /// The text is another one, whoever changed it.
     var onchange: (@MainActor () -> Void)?
-    /// What Tab puts in.
-    var indent: NCodeIndent
+    /// What Tab puts in, and how wide a tab is.
+    var indent: NCodeIndent {
+        didSet {
+            if indent.tabSize != oldValue.tabSize {
+                restyle(font: false)
+            }
+        }
+    }
     /// Where each line starts.
     private(set) var starts = [0]
     var history = NCodeHistory()
 
-    private let views = NSHashTable<NCodeEditorText>.weakObjects()
+    let views = NSHashTable<NCodeEditorText>.weakObjects()
     private(set) var palette = Palette.light
+    /// What each ink looks like.
+    var looks: [NCodeInk: [NSAttributedString.Key: Any]] = [:]
+    private var codeFont = CodeFont.now
+    /// How deep the brackets of each part are, for their colors.
+    var depths = NCodeDepths()
     /// The ink each unit has now; nil for one that has none yet.
-    private(set) var inks: [NCodeInk?] = []
-    private var version = 0
-    private var coloring: Task<Void, Never>?
+    var inks: [NCodeInk?] = []
+    var version = 0
+    var coloring: Task<Void, Never>?
     /// The text as it was before the edit under way: macOS only says which units are new.
     private let before = NSMutableString()
     /// What a view is changing, between its `willChange` and its `didChange`.
@@ -35,6 +46,14 @@ final class NCodeEditorStore: NSObject {
     var oneStep: NCodeHistory.Joining?
     /// The inks after the swaps under way.
     private var performedInks: [NCodeInk?]?
+
+    /// The fonts of the letters.
+    private struct CodeFont: Equatable {
+        let family: [String]
+        let look: NCodeFont
+
+        @MainActor static var now: CodeFont { CodeFont(family: NTypography.codeNames, look: .current) }
+    }
 
     private struct Edit {
         let view: NCodeEditorText
@@ -57,6 +76,10 @@ final class NCodeEditorStore: NSObject {
 
     func remove(_ view: NCodeEditorText) { views.remove(view) }
 
+    func onAll(_ work: (NCodeEditorText) -> Void) {
+        views.allObjects.forEach(work)
+    }
+
     private func others(than view: NCodeEditorText?) -> [NCodeEditorText] {
         views.allObjects.filter { $0 !== view }
     }
@@ -66,6 +89,7 @@ final class NCodeEditorStore: NSObject {
     var language = NCodeLanguage.plain {
         didSet {
             if language != oldValue {
+                depths = NCodeDepths()
                 color()
             }
         }
@@ -75,13 +99,16 @@ final class NCodeEditorStore: NSObject {
         guard next != palette else {
             return
         }
+        // A palette is another one for other fonts too.
+        let (isOtherTheme, last) = (next.themeId != palette.themeId, codeFont)
         palette = next
-        inks = Array(repeating: nil, count: storage.length)
-        if storage.length > Self.quickly {
-            // Its colors come a moment later: until then the letters must be seen on the new background.
-            storage.setAttributes(attributes(.plain), range: NSRange(location: 0, length: storage.length))
+        codeFont = .now
+        if codeFont != last {
+            restyle(font: true)
         }
-        color()
+        if isOtherTheme {
+            recolor()
+        }
     }
 
     // MARK: The text
@@ -201,6 +228,7 @@ final class NCodeEditorStore: NSObject {
         }
         var units = [UInt16](repeating: 0, count: edited.length)
         storage.mutableString.getCharacters(&units, range: edited)
+        depths.forget(from: line(at: old.lowerBound))
         starts = NCodeStarts.edited(starts, replacing: old, with: units)
         let new = String(decoding: units, as: UTF16.self)
         if !isPerforming {
@@ -216,62 +244,5 @@ final class NCodeEditorStore: NSObject {
             }
         }
         before.replaceCharacters(in: NSRange(location: old.lowerBound, length: old.count), with: new)
-    }
-
-    // MARK: Colors
-
-    private func color() {
-        version += 1
-        coloring?.cancel()
-        // Words being composed keep the input method's underline.
-        guard !views.allObjects.contains(where: { $0.hasMarkedText() }) else {
-            return
-        }
-        let (language, turn) = (language, version)
-        if storage.length <= Self.quickly {
-            apply(NCodeHighlight.inks(storage.string, of: language))
-            return
-        }
-        coloring = Task { [weak self] in
-            try? await Task.sleep(for: Self.pause)
-            // Copied after the pause, not with each key.
-            guard !Task.isCancelled, let source = self?.storage.string else {
-                return
-            }
-            let next = await Task.detached { NCodeHighlight.inks(source, of: language) }.value
-            if let self, turn == self.version {
-                self.apply(next)
-            }
-        }
-    }
-
-    /// Changes only what has another ink now, so a key does not lay out the whole text again.
-    private func apply(_ next: [NCodeInk]) {
-        guard next.count == inks.count, next.count == storage.length else {
-            return
-        }
-        guard next.indices.contains(where: { inks[$0] != next[$0] }) else {
-            return
-        }
-        // New looks take back the layout, and macOS then scrolls to where it guesses the text is.
-        views.allObjects.forEach { $0.onhold?() }
-        storage.beginEditing()
-        var start = 0
-        while start < next.count {
-            let ink = next[start]
-            guard inks[start] != ink else {
-                start += 1
-                continue
-            }
-            var stop = start + 1
-            while stop < next.count, next[stop] == ink, inks[stop] != ink {
-                stop += 1
-            }
-            storage.setAttributes(attributes(ink), range: NSRange(location: start, length: stop - start))
-            start = stop
-        }
-        storage.endEditing()
-        inks = next
-        views.allObjects.forEach { $0.onrelease?([], false) }
     }
 }

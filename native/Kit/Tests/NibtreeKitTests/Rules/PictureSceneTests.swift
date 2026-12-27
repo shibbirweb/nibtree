@@ -30,7 +30,8 @@ struct PictureSceneTests {
             {"do": "chooseItem", "label": "Cut"}, {"do": "typeText", "text": "b.ts"},
             {"do": "openFiles", "files": ["a.ts"]},
             {"do": "openFiles", "files": ["a.ts", "é.ts"], "pinned": ["a.ts"], "preview": "c.ts"},
-            {"do": "newFile"}, {"do": "editText", "text": "é"}, {"do": "split", "direction": "down"}
+            {"do": "newFile"}, {"do": "editText", "text": "é"}, {"do": "editText", "text": ["a", ""]},
+            {"do": "split", "direction": "down"}
             """)
         #expect(
             scene.steps == [
@@ -43,7 +44,7 @@ struct PictureSceneTests {
                 .clickFile("apps/web"), .addFile("apps/a.ts"), .openFileMenu("apps/a.ts", x: 900, y: 300),
                 .chooseItem("Cut"), .typeText("b.ts"), .openFiles(SceneFiles(files: ["a.ts"])),
                 .openFiles(SceneFiles(files: ["a.ts", "é.ts"], pinned: ["a.ts"], preview: "c.ts")),
-                .newFile, .editText("é"), .split(.down),
+                .newFile, .editText("é"), .editText("a\n"), .split(.down),
             ])
         #expect(scene.demo.folderName == "messy demo")
         #expect(scene.folder?.isEmpty == true)

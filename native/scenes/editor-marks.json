@@ -1,0 +1,48 @@
+{
+  "demo": "messy",
+  "folder": "apps/web",
+  "width": 1400,
+  "height": 880,
+  "steps": [
+    {
+      "do": "openFiles",
+      "files": ["apps/web/src/render.ts"]
+    },
+    {
+      "do": "editText",
+      "text": [
+        "\tfunction mixed(a, b) {   ",
+        "\t    if (a[0] && (b)) {\t\t// tab  then  spaces",
+        "  \t\treturn { x: [1, (2)], y: \"(not)\" };   ",
+        "",
+        "\t\tlet s = 'a) b';  let word = a;",
+        "\t    }",
+        "",
+        "\t    // blank lines above word and word",
+        "\t    f(((( [1] ))));",
+        "}",
+        ")",
+        "const arabic = \"مرحبا  بك في\";  // مرحبا  word",
+        "const long = \"wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now] wrap (me) [now]\";",
+        "a !== b && a => b;",
+        "const last = 1;",
+        ""
+      ]
+    }
+  ],
+  "waitFor": "render.ts",
+  "settings": {
+    "rememberUnsaved": false,
+    "editorCursorBlinking": "solid",
+    "renderWhitespace": "all",
+    "editorRulerColumn": 80
+  },
+  "missing": [
+    "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
+    "the commit box layout in the panel's title, and the commit box under the list (part 29)",
+    "the status bar's Keep Awake and memory (parts 59, 64)",
+    "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
+    "the room between the parts of the list (G29, part 28)",
+    "the arrows between changes, Blame, change marks, folding and sticky scroll beside the text (parts 23, 32, 33, 34)"
+  ]
+}

@@ -18,7 +18,7 @@ Missing says what the native app does not do yet, or `none`.
 | `new-file-and-unsaved-changes` | 17 | part done | the switch in the settings (52); the save dialog, quitting and log out were not tried by hand yet |
 | `unload-hidden-tabs` | 18 | part done | the switch in the settings (52), the memory readout (64) and what it saves in the app (66) |
 | `code-editing` | 21, 23 | part done | folding (23); several carets, the Code menu, Go to Line, closing and matching brackets, indent on input and word completion were tried in the app; input methods, drag of text and the app in front were not |
-| `code-appearance` | 19, 20, 22, 23 | part done | the colors of all languages are there; fonts and the other looks (22), sticky scroll and the minimap (23); colors seen in the running app, light and dark, not beside the current one |
+| `code-appearance` | 19, 20, 22, 23 | part done | colors of all languages, font, marks and carets are there; missing: sticky scroll and the minimap (23); seen in the running app, light and dark, not beside the current one; blinking, gliding and the wheel not tried by hand |
 | `markdown` | 54, 55 | open | all |
 | `media-preview` | 56 | open | all |
 | `search-everywhere` | 25, 26 | open | all |

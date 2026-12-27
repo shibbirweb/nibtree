@@ -10,17 +10,12 @@ struct NCodeEditorLook {
     nonisolated static let paddingY = NCodeViewLook.paddingY
     nonisolated static let codeLeft = NCodeViewLook.codeLeft
     nonisolated static let codeRight = NCodeViewLook.codeRight
-    /// `--code-line-height`, which only the app's settings change.
-    nonisolated static let lineHeight = 1.25
-    /// The app's `editorCursorWidth` and half of `BLINK_MS`, until its settings change them.
-    nonisolated static let caretWidth: CGFloat = 2
-    nonisolated static let blink: TimeInterval = 0.6
     /// CodeMirror's own colors of a bracket and its other side, and of one without (its base theme), light and dark.
     nonisolated static let matchingBracket = CGColor(
         srgbRed: 0x32 / 255, green: 0x8c / 255, blue: 0x82 / 255, alpha: 0x52 / 255)
     nonisolated static let strayBracket = CGColor(
         srgbRed: 0xbb / 255, green: 0x55 / 255, blue: 0x55 / 255, alpha: 0x44 / 255)
-    static let numberFont = NTypography.FontKey(GMTextStyles.code, size: GMFontSize.code)
+    static var numberFont: NTypography.FontKey { NCodeFont.numbers }
 
     /// The height of a letter's background in CSS, which is less than the line's.
     static var letterHeight: CGFloat {
@@ -28,7 +23,7 @@ struct NCodeEditorLook {
         return font.ascender.rounded() + (-font.descender).rounded()
     }
 
-    static var line: NLineBox { NTextMetrics.lineBox(numberFont, lineHeight: lineHeight) }
+    static var line: NLineBox { NTextMetrics.lineBox(numberFont, lineHeight: NCodeFont.current.lineHeight) }
 
     let page: NCodePage
     let numbered: Bool

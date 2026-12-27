@@ -9,7 +9,7 @@ extension NCodeEditorText {
     private static let down: UInt16 = 125
 
     var edits: NCodeEdits {
-        NCodeEdits(string, carets: carets, language: language, indent: store.indent, starts: starts)
+        NCodeEdits(string, carets: carets, language: commentLanguage ?? language, indent: store.indent, starts: starts)
     }
 
     /// Told on a later turn of the main queue: the window only then says that this has the keyboard, and the app may

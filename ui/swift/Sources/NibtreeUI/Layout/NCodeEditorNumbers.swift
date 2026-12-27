@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The line numbers, which stay while the code scrolls sideways.
 final class NCodeEditorNumbers: NSView {
-    private let text: NCodeEditorText
+    let text: NCodeEditorText
     var palette: Palette? {
         didSet {
             needsDisplay = true
@@ -32,7 +32,7 @@ final class NCodeEditorNumbers: NSView {
         cg.fill(bounds)
         let scale = max(1, window?.backingScaleFactor ?? 2)
         let shift = convert(CGPoint.zero, from: text).y
-        let line = NCodeEditorLook.line
+        let line = text.rowLine
         for row in text.lines(from: -shift, to: bounds.height - shift) {
             let top = row.box.minY + shift
             if row.isActive {
