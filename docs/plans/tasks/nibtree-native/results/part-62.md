@@ -30,8 +30,8 @@ No text is lost:
 
 - [x] Closing a tab with unsaved text asks and returns at once; asked twice there is one question; Cancel keeps the
   text: laptop, kit.
-- [x] Rename, move and trash refuse unsaved text, also when the path takes another way by a link: rename on the laptop,
-  all three in the kit.
+- [x] Rename, move and trash refuse unsaved text: rename on the laptop, all three in the kit. Also when the path takes
+  another way by a link: rename on the laptop and the server, trash on the server; move has the same check, not tried.
 - [x] Someone types into a file while it goes to the Trash: the tab stays with its text: kit. It was closed before.
 - [x] A save over a file that changed on disk asks first and returns at once: laptop, looked at, and kit.
 - [x] Type, Undo, Redo, split, save: laptop, looked at.
@@ -106,4 +106,9 @@ window and the light theme. Everything is drawn, nothing is blank. No scene is n
 
 ## CI runs
 
-The run of the last push is on the pull request (#296): it cannot be named in its own commit.
+| Run | Commit | Job | Result |
+|---|---|---|---|
+| 52030893887 | `d9fc42d5` | K | failed: two new tests expected the wrong order and no window in the core's book |
+| 52031343606 | `c815771b` | K, H, S | passed, 678 tests in K; F and W passed too |
+
+After it only this file changed. The run of the last push is on the pull request (#296).
