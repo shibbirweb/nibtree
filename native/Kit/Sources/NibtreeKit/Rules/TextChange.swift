@@ -104,6 +104,20 @@ public enum EditorLines {
         return "\(text.utf8.count)-\(String(hash, radix: 16))"
     }
 
+    /// How many lines a text has, an empty one after the last "\n" too.
+    static func count(in text: String) -> Int {
+        text.utf8.reduce(1) { $1 == UInt8(ascii: "\n") ? $0 + 1 : $0 }
+    }
+
+    /// The line and column of a place, both from 1.
+    static func place(of offset: Int, in units: [UInt16]) -> (line: Int, column: Int) {
+        var (line, start) = (1, 0)
+        for (index, unit) in units.prefix(offset).enumerated() where unit == UInt16(ascii: "\n") {
+            (line, start) = (line + 1, index + 1)
+        }
+        return (line, min(offset, units.count) - start + 1)
+    }
+
     /// Byte by byte: a `String` takes two spellings of an accent for the same, but a file with the other one differs.
     static func isSame(_ first: String, _ second: String) -> Bool {
         guard first.utf8.count == second.utf8.count else {

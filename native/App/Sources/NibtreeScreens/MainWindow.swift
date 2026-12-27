@@ -29,6 +29,10 @@ public final class MainWindow: NSWindow {
     var settingsApplied: (SettingsStore) -> Void = { _ in }
     /// What the menu bar's items do in this window.
     private(set) lazy var commands = CommandRunner(window: self)
+    /// What answers the tools of the MCP server.
+    private(set) lazy var tools = makeTools()
+    /// Whether it acts on a call for all windows.
+    var isFirstWindow: () -> Bool = { true }
     let windowLabel: String
     let client: CoreClient
     let chrome: WindowChrome
@@ -259,6 +263,7 @@ public final class MainWindow: NSWindow {
 
     public override func close() {
         opener.close()
+        tools.close()
         dialogs.close()
         if closing == nil {
             closing = Task { [settings, client, windowLabel] in

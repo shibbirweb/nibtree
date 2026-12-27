@@ -23,6 +23,19 @@ extension FileStore {
 
     public static let goneText = "This file no longer exists on disk."
 
+    /// What the tab says in place of a text; nil while it is read, and for one that is shown.
+    public var shownInstead: String? {
+        if let problem {
+            return problem
+        }
+        guard let details, !details.isText else {
+            return nil
+        }
+        return details.isTooLarge
+            ? "This file is too large to open here (\(FileSize.text(details.size)))."
+            : "Binary file (\(FileSize.text(details.size))), not shown."
+    }
+
     static func isMissing(_ error: any Error) -> Bool {
         WorkspaceStore.message(error).contains("(os error 2)")
     }

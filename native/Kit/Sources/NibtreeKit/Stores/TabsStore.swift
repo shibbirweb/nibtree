@@ -273,10 +273,11 @@ public final class TabsStore {
         saveSoon()
     }
 
-    /// Files went to the Trash. Nobody is asked: the Files panel refuses that while one of them is not saved.
+    /// Files went to the Trash. Nobody is asked: the Files panel refuses that while one of them is not saved. One that
+    /// got edits while they went keeps its tab, and its text with it.
     func close(under entryPaths: [String]) {
         let entries = PathIndex(of: entryPaths)
-        let closing = all.map(\.path).filter { TabKind.isFile($0) && entries.holds($0) }
+        let closing = all.filter { !$0.isDirty && TabKind.isFile($0.path) && entries.holds($0.path) }.map(\.path)
         edit(tells: false) { groups in groups.change(nil) { $0.close(closing) } }
     }
 }

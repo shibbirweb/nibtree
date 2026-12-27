@@ -50,6 +50,9 @@ public final class WindowDialogs {
     /// The question on the screen.
     public var active: Question? { line.first?.question }
 
+    /// How many were asked so far.
+    var askedCount: Int { lastId }
+
     public func confirm(_ question: ConfirmQuestion) async -> Bool {
         await ask(.confirm(question)) != nil
     }

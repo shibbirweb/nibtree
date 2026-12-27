@@ -27,7 +27,7 @@ public final class WindowController: NSObject, NSWindowDelegate {
         client: CoreClient, shareLook: @escaping @MainActor (Preferences) -> Void = SharedLook.use
     ) {
         self.client = client
-        server = McpServer(client: client)
+        server = McpServer(client: client, tools: MainWindow.toolList)
         self.shareLook = shareLook
     }
 
@@ -94,6 +94,7 @@ public final class WindowController: NSObject, NSWindowDelegate {
                 await self.open(content, from: window)
             }
         }
+        window.isFirstWindow = { [weak self, weak window] in self?.windows.first === window }
         window.delegate = self
         windows.append(window)
         tellPlace(of: window)

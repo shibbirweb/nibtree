@@ -26,12 +26,16 @@ public final class McpServer {
     }
 
     private let client: CoreClient
+    /// The tools that windows answer. The core hears of them before the server starts, so that nobody lists it without.
+    private let tools: [McpUiTool]
+    @ObservationIgnored private var areToolsKnown = false
     @ObservationIgnored private var wanted: Wanted?
     @ObservationIgnored private var sent: Wanted?
     @ObservationIgnored private var sending: Task<Void, Never>?
 
-    public init(client: CoreClient) {
+    public init(client: CoreClient, tools: [McpTool] = []) {
         self.client = client
+        self.tools = tools.map(\.definition)
     }
 
     /// A window read its settings, or they changed. Settings that could not be read are only the defaults, which would
@@ -59,6 +63,7 @@ public final class McpServer {
 
     private func send(_ next: Wanted) async {
         sent = next
+        await registerTools()
         do {
             status = try await client.mcpConfigure(
                 enabled: next.isEnabled, cliEnabled: next.isCliEnabled, port: next.port, toolStates: next.toolStates)
@@ -71,6 +76,15 @@ public final class McpServer {
                 wanted = nil
             }
         }
+    }
+
+    private func registerTools() async {
+        guard !areToolsKnown, !tools.isEmpty else {
+            return
+        }
+        // The core keeps the ones that fit, also when it refuses others.
+        try? await client.mcpRegisterUiTools(tools)
+        areToolsKnown = true
     }
 
     /// Returns when nothing is on its way to the core.

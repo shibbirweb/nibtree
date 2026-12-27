@@ -78,6 +78,16 @@ final class EditorCodePane: EditorPane {
         return TabPosition(line: caret.line, column: caret.column, topLine: (top * 100).rounded() / 100)
     }
 
+    var selection: (range: Range<Int>, head: Int) { (code.selection, code.head) }
+
+    func show(line: Int, column: Int) {
+        let caret = document.place(line: line, column: column)
+        code.selection = caret..<caret
+        code.show(middle: document.position(of: caret).line)
+    }
+
+    var isOnScreen: Bool { code.isOnScreen }
+
     var hasKeyboard: Bool { code.hasKeyboard }
 
     func focus() {
