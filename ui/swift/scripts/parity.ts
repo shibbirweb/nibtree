@@ -5,7 +5,7 @@
 // `--part=1/3` takes the first of three equal shares of the scenarios, so several CI runners can split the timing.
 //   bun run ui:swift:parity [--match | --speed] [--part=1/3] [scenario ids...]
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { webkit } from "playwright";
@@ -13,11 +13,9 @@ import { createServer } from "vite";
 import { framePicture, PAGE_SIZE, sideBySidePng } from "./parity/browser";
 import { compare, best, verdict, type Match, type Verdict } from "./parity/compare";
 import { decodePng } from "./parity/png";
-import { componentDocs } from "../../web/src/lib/docs";
-import { propProblems, stateProblems, swiftProps } from "./parity/props";
-import { scenarioProblems, type Scenario } from "./parity/scenario";
-import { harnessSource, swiftBinary } from "./parity/swiftBinary";
-import { swiftComponents } from "./coverage";
+import { checkedScenarios } from "./parity/checkedScenarios";
+import type { Scenario } from "./parity/scenario";
+import { swiftBinary } from "./parity/swiftBinary";
 
 const swiftRoot = fileURLToPath(new URL("..", import.meta.url));
 const webRoot = join(swiftRoot, "../web");
@@ -28,31 +26,13 @@ const BENCH_WARMUP = 2;
 const BENCH_RUNS = 7;
 /** Times a scenario whose Swift side lost is timed again, both sides, before it fails. */
 const BENCH_RECHECKS = 2;
-const codeLanguages = join(swiftRoot, "Sources/NibtreeCode/NCodeLanguage.swift");
 const THEMES = ["light", "dark"] as const;
 const flags = process.argv.slice(2);
 const checkMatch = !flags.includes("--speed");
 const checkSpeed = !flags.includes("--match");
 
 function loadScenarios(): Scenario[] {
-  const known = new Set(swiftComponents());
-  const seen = new Set<string>();
-  const problems: string[] = [];
-  const all: Scenario[] = [];
-  for (const file of readdirSync(scenarioDir).filter((name) => name.endsWith(".json"))) {
-    const content: unknown = JSON.parse(readFileSync(join(scenarioDir, file), "utf8"));
-    problems.push(...scenarioProblems(file, content, known, seen));
-    all.push(...(content as Scenario[]));
-  }
-  const harness = harnessSource(swiftRoot);
-  for (const component of known) {
-    const own = readFileSync(join(swiftRoot, `Sources/NibtreeUI/Components/N${component}.swift`), "utf8");
-    // The editor's languages stand in a target of their own, and still need a scenario each.
-    const source = component === "CodeEditor" ? own + readFileSync(codeLanguages, "utf8") : own;
-    problems.push(...propProblems(component, swiftProps(source, component), all, harness));
-    const states = componentDocs.find((doc) => doc.name === component)?.states ?? [];
-    problems.push(...stateProblems(component, states, all));
-  }
+  const { scenarios: all, problems } = checkedScenarios(swiftRoot);
   if (problems.length > 0) {
     console.error(problems.join("\n"));
     process.exit(1);

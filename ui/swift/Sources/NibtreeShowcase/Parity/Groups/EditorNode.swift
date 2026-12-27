@@ -103,7 +103,10 @@ enum EditorNode: Sendable {
                     titles: FloatingFindBarProps.titles(node.object("titles")),
                     toggleTitles: FindBarProps.toggleTitles(node.object("toggleTitles"))))
         case "CompletionList":
-            self = .completionList(CompletionListProps(node))
+            self = .completionList(
+                CompletionListProps(
+                    items: CompletionListProps.items(node.list("items")), selected: Int(node.number("selected") ?? 0),
+                    label: node.string("label") ?? "Completions"))
         case "PeekPanel":
             self = .peekPanel(
                 PeekPanelProps(

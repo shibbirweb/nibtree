@@ -63,6 +63,7 @@ sides fairly is in [Swift UI bench](Swift-UI-Bench.md).
 | `ui/swift/scripts/parity.ts` | Runs both sides and prints the verdicts |
 | `ui/swift/scripts/parity/compare.ts` | The match and the verdict |
 | `ui/swift/scripts/parity/props.ts` | Reads props from the Swift source and checks they are all tried |
+| `ui/swift/scripts/parity/checkedScenarios.ts` | That check over all components; its test runs it on Linux too |
 | `ui/web/native.html`, `ui/web/src/native/` | The web side: scenarios and the timing list |
 | `ui/swift/Sources/NibtreeShowcase/Parity/` | The Swift side: `--parity`, `--bench`, `ScenarioView`, one file per library group in `Groups/` |
 | `ui/swift/Sources/NibtreeUI/Theme/NTextEngine.swift` | Core Text layout and drawing |

@@ -113,9 +113,9 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 
 ## Repaired
 
-- With scroll bars that take room (macOS "always", or a plain mouse) the editor's text could end as high as its room, and
-  did not scroll: a bar came while the text was sized. A completion list then closed as soon as it opened, which the
-  test `arrows` found on CI. Seen with a small program that has the editor's sizes, not in the app, as this laptop has
+- With scroll bars that take room (macOS "always", or a plain mouse) the editor's text could end as high as its room,
+  and did not scroll: a bar came while the text was sized. A completion list then closed as soon as it opened, which
+  the test `arrows` found on CI. Seen with a small program that has the editor's sizes, not in the app, as this laptop has
   the other bars. The editor now always has overlay bars, as `NTextArea` has. The diff and the merge panes are G41.
 - Page Up and Down of an editor without a window stopped the program: `visibleRect` is far larger than an `Int` there. A
   page is now the height of the scroll view. The advisor asked for a repair of the test only, but the code before gave a
@@ -224,8 +224,10 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 | 52065828366 | word lists | Rust on macOS, Linux | passed |
 | 52066430935 | `66d7197e` | K, H, A, Rust, S | passed |
 | 52066430935 | `66d7197e` | L | 871 of 872 tests, `arrows` failed, see "Repaired"; no match ran because of it |
+| 52069778619 | `1080f1c6` | all but L | passed |
+| 52069778619 | `1080f1c6` | L | all tests passed; the match stopped, as the harness did not read two props of `CompletionList` |
 | 52065828718 | word lists | F, W | the line standard: one script and one file of results too long, now split |
 
-The run of the last push is on the pull request (#298). Not checked yet, as only macOS can: `arrows`
-and `wrapped` in `CodeOffersViewTests`, and the match of `CodeEditor` and of the new `CompletionList`, which has not run
-once.
+The run of the last push is on the pull request (#298). Not checked yet, as only macOS can: the match of `CodeEditor`
+and of the new `CompletionList`, which has not run once. What stopped it is now a test on Linux too
+(`checkedScenarios.test.ts`): each prop is tried by a scenario and read by the harness.

@@ -7,10 +7,8 @@ struct CompletionListProps: Sendable {
     let selected: Int
     let label: String
 
-    init(_ node: ScenarioNode) {
-        items = (node.list("items") ?? []).compactMap(\.record).map(Self.item)
-        selected = Int(node.number("selected") ?? 0)
-        label = node.string("label") ?? "Completions"
+    static func items(_ list: [PropValue]?) -> [NCompletionItem] {
+        (list ?? []).compactMap(\.record).map(item)
     }
 
     private static func item(_ item: [String: PropValue]) -> NCompletionItem {
