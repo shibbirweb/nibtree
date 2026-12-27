@@ -50,6 +50,18 @@ final class NCodeEditorText: NSTextView {
     /// Asked for each key before the editor's own: the app's commands with the keys they have now. With it the editor
     /// leaves out its own keys for commands.
     var onkey: (@MainActor (NSEvent) -> Bool)?
+    /// What the editor does by itself while somebody types.
+    var aids = NCodeAids() {
+        didSet {
+            if aids != oldValue {
+                needsDisplay = true
+            }
+        }
+    }
+    /// Where closing brackets are that nobody typed (`NCodeEditorTyping.swift`).
+    var closed: [Int] = []
+    /// How a change of the input method under way joins the one before it.
+    var composing: NCodeHistory.Joining?
     /// The carets while another view changes the text.
     private var held: NCodeCarets?
     private var isLoading = false

@@ -131,23 +131,12 @@ package struct NCodeEdits: Sendable {
 
     /// How many columns a line's leading space takes.
     private func columns(_ line: Range<Int>) -> Int {
-        text[line.lowerBound..<line.lowerBound + lead(line)].reduce(0) { column, unit in
-            unit == Self.tab ? column + indent.tabSize - column % indent.tabSize : column + 1
-        }
-    }
-
-    /// The space before a line that begins at a column.
-    private func space(_ columns: Int) -> String {
-        guard indent.usesTabs else {
-            return String(repeating: " ", count: columns)
-        }
-        return String(repeating: "\t", count: columns / indent.tabSize)
-            + String(repeating: " ", count: columns % indent.tabSize)
+        indent.columns(text[line.lowerBound..<line.lowerBound + lead(line)])
     }
 
     /// Tab.
     package func indented() -> NCodeEdit? {
-        let changes = touched.map { NCodeChange(at: starts[$0], space(indent.size)) }
+        let changes = touched.map { NCodeChange(at: starts[$0], indent.space(indent.size)) }
         return edit(changes, carets.pushed(by: NCodeChanges(changes)))
     }
 
@@ -159,7 +148,7 @@ package struct NCodeEdits: Sendable {
             if lead.isEmpty {
                 return nil
             }
-            let wanted = Array(space(max(0, columns(line) - indent.size)).utf16)
+            let wanted = Array(indent.space(max(0, columns(line) - indent.size)).utf16)
             let kept = zip(lead, wanted).prefix { $0 == $1 }.count
             return NCodeChange(
                 lead.startIndex + kept..<lead.endIndex, String(decoding: wanted[kept...], as: UTF16.self))
@@ -184,7 +173,7 @@ package struct NCodeEdits: Sendable {
             && Self.pairs[text[start - 1]] == text[start]
         let base = columns(line)
         let isDeeper = isBetween || opens(line.lowerBound..<max(line.lowerBound, min(start, line.upperBound)))
-        let lead = space(base + (isDeeper ? indent.size : 0))
+        let lead = indent.space(base + (isDeeper ? indent.size : 0))
         while !isBetween, stop < text.count, text[stop] == 32 || text[stop] == Self.tab {
             stop += 1
         }
@@ -193,7 +182,7 @@ package struct NCodeEdits: Sendable {
             start = line.lowerBound
         }
         return Put(
-            range: start..<max(start, stop), text: "\n" + lead + (isBetween ? "\n" + space(base) : ""),
+            range: start..<max(start, stop), text: "\n" + lead + (isBetween ? "\n" + indent.space(base) : ""),
             caret: NCodeCaret(1 + lead.utf16.count))
     }
 

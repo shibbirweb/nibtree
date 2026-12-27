@@ -17,12 +17,12 @@ final class NCodeEditorStore: NSObject {
     var indent: NCodeIndent
     /// Where each line starts.
     private(set) var starts = [0]
-    private(set) var history = NCodeHistory()
+    var history = NCodeHistory()
 
     private let views = NSHashTable<NCodeEditorText>.weakObjects()
     private(set) var palette = Palette.light
     /// The ink each unit has now; nil for one that has none yet.
-    private var inks: [NCodeInk?] = []
+    private(set) var inks: [NCodeInk?] = []
     private var version = 0
     private var coloring: Task<Void, Never>?
     /// The text as it was before the edit under way: macOS only says which units are new.
@@ -31,13 +31,15 @@ final class NCodeEditorStore: NSObject {
     private var edit: Edit?
     /// The store changes the text itself, and knows how.
     private(set) var isPerforming = false
+    /// Everything that changes now is one step to undo; nil when nothing is taken together.
+    var oneStep: NCodeHistory.Joining?
     /// The inks after the swaps under way.
     private var performedInks: [NCodeInk?]?
 
     private struct Edit {
         let view: NCodeEditorText
         let carets: NCodeCarets
-        let isComposing: Bool
+        let joining: NCodeHistory.Joining
         var swaps: [NCodeSwap] = []
     }
 
@@ -105,7 +107,8 @@ final class NCodeEditorStore: NSObject {
     func willChange(in view: NCodeEditorText) {
         endEdit()
         others(than: view).forEach { $0.hold() }
-        edit = Edit(view: view, carets: view.carets, isComposing: view.hasMarkedText())
+        let joining = view.composing ?? (view.hasMarkedText() ? .always : .soon)
+        edit = Edit(view: view, carets: view.carets, joining: oneStep ?? joining)
     }
 
     func didChange() {
@@ -113,15 +116,19 @@ final class NCodeEditorStore: NSObject {
         finish()
     }
 
-    private func endEdit() {
+    func endEdit() {
         guard let done = edit else {
             return
         }
         edit = nil
         let step = NCodeHistory.Step(
             swaps: done.swaps, view: ObjectIdentifier(done.view), before: done.carets, after: nil)
-        history.add(step, joining: done.isComposing ? .always : .soon, at: .now)
+        history.add(step, joining: done.joining, at: .now)
+        if oneStep != nil, !done.swaps.isEmpty {
+            oneStep = .rest
+        }
         done.view.moveOthers(done.swaps)
+        views.allObjects.forEach { $0.moveClosed(done.swaps) }
         others(than: done.view).forEach { $0.letGo(done.swaps, followsEnd: false) }
     }
 
@@ -161,6 +168,7 @@ final class NCodeEditorStore: NSObject {
                     swaps: swaps, view: view.map { ObjectIdentifier($0) }, before: before, after: carets),
                 joining: joining, at: .now)
         }
+        views.allObjects.forEach { $0.moveClosed(swaps) }
         others.forEach { $0.letGo(swaps, followsEnd: followsEnd) }
         if let view, let carets {
             view.select(carets)
@@ -172,36 +180,6 @@ final class NCodeEditorStore: NSObject {
         color()
         views.allObjects.forEach { $0.changed() }
         onchange?()
-    }
-
-    // MARK: Undo
-
-    /// Takes the last step back in the view that asks for it. Only its caret goes where the edit was; for a step of the
-    /// app, such as the clean-up of a save, it stays on its text.
-    func undo(in view: NCodeEditorText) {
-        endEdit()
-        guard let step = history.undo() else {
-            return
-        }
-        let swaps = step.swaps.reversed().map(\.reversed)
-        let isOwn = step.view == ObjectIdentifier(view)
-        let end = swaps.last.map { $0.place + $0.new.utf16.count } ?? 0
-        go(swaps, in: view, carets: isOwn ? step.before : NCodeCarets(NCodeCaret(end)), isApps: step.view == nil)
-    }
-
-    func redo(in view: NCodeEditorText) {
-        endEdit()
-        guard let step = history.redo() else {
-            return
-        }
-        go(step.swaps, in: view, carets: step.after ?? NCodeCarets(NCodeCaret(step.end)), isApps: step.view == nil)
-    }
-
-    private func go(_ swaps: [NCodeSwap], in view: NCodeEditorText, carets: NCodeCarets, isApps: Bool) {
-        perform(swaps, in: isApps ? nil : view, carets: isApps ? nil : carets, isStep: false)
-        if !isApps {
-            view.showCaret()
-        }
     }
 
     // MARK: What changed

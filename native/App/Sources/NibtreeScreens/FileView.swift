@@ -123,9 +123,18 @@ private struct TabEditor: View {
             .onChange(of: settings.preferences[Preferences.editorColumnSelection], initial: true) { _, isOn in
                 pane.code.selectsColumns = isOn
             }
+            .onChange(of: aids, initial: true) { _, aids in
+                pane.code.aids = aids
+            }
         } else {
             NSpacer()
         }
+    }
+
+    private var aids: NCodeAids {
+        NCodeAids(
+            closesBrackets: settings.preferences[Preferences.editorAutoCloseBrackets],
+            matchesBrackets: settings.preferences[Preferences.editorMatchBrackets], indentsOnInput: true)
     }
 
     private var isColored: Bool { settings.preferences[Preferences.syntaxHighlighting] }

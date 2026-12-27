@@ -21,6 +21,7 @@ extension NCodeEditorText {
             // The end that did not stay is the one that moves.
             let isStart = now.location != last.location && NSMaxRange(now) == NSMaxRange(last)
             head = isStart ? now.location : NSMaxRange(now)
+            forgetClosed()
         }
         redraw()
         if now != last {
@@ -66,6 +67,7 @@ extension NCodeEditorText {
             }
             cg.fillPath()
         }
+        drawBrackets(in: rect)
     }
 
     // MARK: Places

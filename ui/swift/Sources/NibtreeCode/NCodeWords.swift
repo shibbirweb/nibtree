@@ -14,7 +14,7 @@ package struct NCodeWords: Sendable {
         extra = Set(signs.map(\.value))
     }
 
-    private func isWord(_ scalar: Unicode.Scalar) -> Bool {
+    func isWord(_ scalar: Unicode.Scalar) -> Bool {
         if scalar.value < 0x80 {
             let unit = UInt16(scalar.value)
             return unit.isLetter || unit.isDigit || scalar == "_" || extra.contains(scalar.value)

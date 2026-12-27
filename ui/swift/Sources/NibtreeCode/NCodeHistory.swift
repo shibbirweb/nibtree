@@ -13,6 +13,17 @@ package struct NCodeSwap: Equatable, Sendable {
     /// What takes it back.
     package var reversed: NCodeSwap { NCodeSwap(place: place, old: new, new: old) }
 
+    /// Both as one, when the next only changes what this one put in.
+    func followed(by next: NCodeSwap) -> NCodeSwap? {
+        var units = Array(new.utf16)
+        let start = next.place - place
+        guard start >= 0, start + next.old.utf16.count <= units.count else {
+            return nil
+        }
+        units.replaceSubrange(start..<start + next.old.utf16.count, with: next.new.utf16)
+        return NCodeSwap(place: place, old: old, new: String(decoding: units, as: UTF16.self))
+    }
+
     /// Where a place in the text is after these swaps. One in what went away is at its start, and one where something
     /// was put in stays before it, as CodeMirror moves the caret of another view.
     package static func moved(_ place: Int, by swaps: [NCodeSwap]) -> Int {
@@ -51,6 +62,8 @@ package struct NCodeHistory {
 
         /// The end of what its last swap put in.
         package var end: Int { swaps.last.map { $0.place + $0.new.utf16.count } ?? 0 }
+
+        var changesNothing: Bool { swaps.allSatisfy { $0.old == $0.new } }
     }
 
     /// Whether an edit joins the step before it, when it goes on where that one ended.
@@ -58,7 +71,9 @@ package struct NCodeHistory {
         case never
         /// Within CodeMirror's `newGroupDelay`, as keys do.
         case soon
-        /// Words that an input method composes.
+        /// An input method begins to compose. That is a step of its own.
+        case begins
+        /// Words that an input method composes, however long it takes.
         case always
         /// What an input method committed, at the other carets too.
         case rest
@@ -71,6 +86,8 @@ package struct NCodeHistory {
     package private(set) var undone: [Step] = []
     private var last: ContinuousClock.Instant?
     private var canJoin = false
+    /// The steps before an input method began, for when it gives up.
+    private var before: (done: [Step], undone: [Step])?
 
     package init() {}
 
@@ -78,10 +95,21 @@ package struct NCodeHistory {
         guard !step.swaps.isEmpty else {
             return
         }
+        if joining == .begins {
+            before = (done, undone)
+        } else if joining != .always {
+            before = nil
+        }
         undone = []
         if joins(step, joining, now), let index = done.indices.last {
-            join(step.swaps, to: index)
+            join(step.swaps, to: index, isComposing: joining == .always)
             done[index].after = step.after
+            if joining == .always, let before, done[index].changesNothing {
+                // Given up: as if it had never begun.
+                (done, undone, self.before) = (before.done, before.undone, nil)
+                canJoin = false
+                return
+            }
         } else {
             done.append(step)
             if done.count > Self.most {
@@ -93,7 +121,7 @@ package struct NCodeHistory {
     }
 
     private func joins(_ step: Step, _ joining: Joining, _ now: ContinuousClock.Instant) -> Bool {
-        guard canJoin, joining != .never, let previous = done.last, previous.view == step.view,
+        guard canJoin, joining != .never, joining != .begins, let previous = done.last, previous.view == step.view,
             let before = previous.swaps.last, let next = step.swaps.first, let last
         else {
             return false
@@ -101,18 +129,27 @@ package struct NCodeHistory {
         if joining == .rest {
             return true
         }
-        if !step.before.isSingle {
+        if !step.before.isSingle, joining == .soon {
             // Each caret goes on where it ended.
-            return joining == .soon && previous.after == step.before && now - last < Self.groupDelay
+            return previous.after == step.before && now - last < Self.groupDelay
         }
         let isTouching = next.place <= before.place + before.new.utf16.count
             && next.place + next.old.utf16.count >= before.place
         return isTouching && (joining == .always || now - last < Self.groupDelay)
     }
 
-    private mutating func join(_ swaps: [NCodeSwap], to index: Int) {
+    /// What comes next is a step of its own.
+    package mutating func close() {
+        canJoin = false
+    }
+
+    private mutating func join(_ swaps: [NCodeSwap], to index: Int, isComposing: Bool) {
         for swap in swaps {
             let end = done[index].end
+            if isComposing, let last = done[index].swaps.last, let one = last.followed(by: swap) {
+                done[index].swaps[done[index].swaps.count - 1] = one
+                continue
+            }
             if swap.old.isEmpty, swap.place == end, let last = done[index].swaps.indices.last {
                 done[index].swaps[last].new += swap.new
             } else {

@@ -19,8 +19,21 @@ public struct NCodeIndent: Hashable, Sendable {
         if last == 9 {
             return 1
         }
-        let column = units.reduce(0) { $1 == 9 ? $0 + tabSize - $0 % tabSize : $0 + 1 }
+        let column = columns(units)
         let step = column % size == 0 ? size : column % size
         return units.suffix(step).reversed().prefix { $0 == 32 }.count
+    }
+
+    /// How many columns some space takes from the start of a line.
+    func columns(_ lead: some Sequence<UInt16>) -> Int {
+        lead.reduce(0) { $1 == 9 ? $0 + tabSize - $0 % tabSize : $0 + 1 }
+    }
+
+    /// The space before a line that begins at a column.
+    func space(_ columns: Int) -> String {
+        guard usesTabs else {
+            return String(repeating: " ", count: columns)
+        }
+        return String(repeating: "\t", count: columns / tabSize) + String(repeating: " ", count: columns % tabSize)
     }
 }

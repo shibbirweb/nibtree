@@ -19,6 +19,7 @@ extension NCodeEditorText {
         place(next.main)
         others = next.isSingle ? [] : next.others
         head = next.main.head
+        forgetClosed()
         redraw()
         onselect?()
     }
@@ -68,8 +69,16 @@ extension NCodeEditorText {
     /// A letter, or the words of an input method. Those are composed at the main caret and go to the others when they
     /// are done, as one step with it.
     override func insertText(_ string: Any, replacementRange: NSRange) {
+        // Not while macOS composes, not for a letter that takes the place of another one, as a held key does, and not
+        // for a drop.
+        let isPlain = replacementRange.location == NSNotFound || replacementRange == selectedRange()
+        if isEditable, !hasMarkedText(), isPlain, store.oneStep == nil, let letter = string as? String, typeWithAids(letter) {
+            return
+        }
         guard !others.isEmpty, isEditable else {
-            super.insertText(string, replacementRange: replacementRange)
+            compose(hasMarkedText() ? .always : nil) {
+                super.insertText(string, replacementRange: replacementRange)
+            }
             return
         }
         let words = NCodeLines.normalized((string as? NSAttributedString)?.string ?? string as? String ?? "")
@@ -79,7 +88,9 @@ extension NCodeEditorText {
             make(carets.typed(words, back: back), joining: .soon)
             return
         }
-        keepOthers { super.insertText(string, replacementRange: replacementRange) }
+        compose(.always) {
+            keepOthers { super.insertText(string, replacementRange: replacementRange) }
+        }
         guard !words.isEmpty else {
             return
         }
@@ -91,13 +102,25 @@ extension NCodeEditorText {
     }
 
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
-        keepOthers {
-            super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+        compose(hasMarkedText() ? .always : .begins) {
+            keepOthers {
+                super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+            }
         }
     }
 
     override func unmarkText() {
-        keepOthers { super.unmarkText() }
+        compose(.always) {
+            keepOthers { super.unmarkText() }
+        }
+    }
+
+    /// macOS may say that nothing is composed any more before it changes the text, so it is noted here.
+    private func compose(_ joining: NCodeHistory.Joining?, _ work: () -> Void) {
+        let last = composing
+        composing = joining
+        work()
+        composing = last
     }
 
     private func keepOthers(_ work: () -> Void) {
@@ -112,6 +135,9 @@ extension NCodeEditorText {
     override func doCommand(by selector: Selector) {
         let name = NSStringFromSelector(selector)
         if name == "cancelOperation:", !hasMarkedText(), simplify() {
+            return
+        }
+        if name == "deleteBackward:", deletePair() {
             return
         }
         if others.isEmpty {

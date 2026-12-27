@@ -77,4 +77,50 @@ struct CodeHistoryTests {
         let range = NCodeSwap.moved(2..<12, by: swaps)
         #expect(range == 2..<12)
     }
+
+    @Test("words of an input method at several carets are one step from their first letter on")
+    func composing() {
+        let (before, after) = (NCodeCarets([NCodeCaret(1), NCodeCaret(3)]), NCodeCarets([NCodeCaret(2), NCodeCaret(4)]))
+        func step(_ swaps: [NCodeSwap], _ carets: NCodeCarets) -> NCodeHistory.Step {
+            NCodeHistory.Step(swaps: swaps, view: nil, before: carets, after: nil)
+        }
+        let history = self.history([
+            (step([NCodeSwap(place: 0, old: "", new: "x")], before), .soon, 0),
+            (step([NCodeSwap(place: 1, old: "", new: "k")], before), .begins, 10),
+            (step([NCodeSwap(place: 1, old: "k", new: "か")], after), .always, 5000),
+            (step([NCodeSwap(place: 1, old: "か", new: "かn")], after), .always, 5100),
+            (step([NCodeSwap(place: 1, old: "かn", new: "かん")], after), .always, 5200),
+            (step([NCodeSwap(place: 1, old: "かん", new: "缶")], after), .always, 9000),
+            (step([NCodeSwap(place: 4, old: "", new: "缶")], after), .rest, 9000),
+        ])
+        #expect(history.done.count == 2)
+        #expect(
+            history.done.last?.swaps == [
+                NCodeSwap(place: 1, old: "", new: "缶"), NCodeSwap(place: 4, old: "", new: "缶"),
+            ])
+        #expect(history.done.last?.before == before)
+    }
+
+    @Test("a commit long after the last key belongs to the composed words, and what was typed before them does not")
+    func lateCommit() {
+        let history = self.history([
+            (step(0, "", "a"), .soon, 0), (step(1, "", "k"), .begins, 100), (step(1, "k", "か"), .always, 200),
+            (step(1, "か", "蚊"), .always, 9000),
+        ])
+        #expect(history.done.map(\.swaps) == [
+            [NCodeSwap(place: 0, old: "", new: "a")], [NCodeSwap(place: 1, old: "", new: "蚊")],
+        ])
+    }
+
+    @Test("composing that is given up leaves the steps as they were, also those to do again")
+    func givenUp() {
+        var history = self.history([(step(0, "", "a"), .never, 0), (step(1, "", "b"), .never, 1)])
+        _ = history.undo()
+        let (done, undone) = (history.done, history.undone)
+        history.add(step(1, "", "k"), joining: .begins, at: start)
+        history.add(step(1, "k", "か"), joining: .always, at: start)
+        #expect(history.undone.isEmpty && history.done.count == 2)
+        history.add(step(1, "か", ""), joining: .always, at: start)
+        #expect(history.done == done && history.undone == undone)
+    }
 }

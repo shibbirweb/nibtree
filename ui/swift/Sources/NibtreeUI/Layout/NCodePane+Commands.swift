@@ -53,6 +53,12 @@ extension NCodePane {
         set { code.selectsColumns = newValue }
     }
 
+    /// What the editor does by itself while somebody types.
+    public var aids: NCodeAids {
+        get { code.aids }
+        set { code.aids = newValue }
+    }
+
     public var window: NSWindow? { view.window }
 
     /// The clipboard of all code editors, for an app that is only tried and must leave the one of macOS alone.
