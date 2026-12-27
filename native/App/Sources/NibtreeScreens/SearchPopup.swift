@@ -10,17 +10,76 @@ struct SearchPopup: View {
     let settings: SettingsStore
     @State private var control = NCommandPaletteControl()
     @State private var field = NListField()
+    @State private var replaceField = NInputControl()
 
     var body: some View {
         NCommandPalette(
             open: popups.isOpen, query: Binding { model.query } set: { model.query = $0 },
             placeholder: model.placeholder, status: model.status, statusTone: model.hasError ? .warning : .faint,
             size: .wide, label: "Search Everywhere", field: field, onkeydown: { press($0) },
-            scopes: { scopes }, results: { results }
+            scopes: { scopes }, fieldStart: { replaceArrow }, fieldEnd: { toggles }, results: { results },
+            replace: { replaceRow }
         )
         .selectingQuery()
         .control(control)
+        .onChange(of: model.queryTurn) { control.focusField() }
+        .onChange(of: model.replaceTurn) { replaceField.focus() }
     }
+
+    // MARK: Find in Files and Replace in Files
+
+    @ViewBuilder
+    private var replaceArrow: some View {
+        if model.tab == .text {
+            let label = model.isReplaceOpen ? "Hide Replace Field" : "Show Replace Field"
+            NIconButton(
+                icon: model.isReplaceOpen ? .chevronDown : .chevronRight, label: label, iconSize: .normal, size: .small,
+                title: model.isReplaceOpen
+                    ? label : CommandId.editReplaceInFiles.words(after: label, settings.customKeys)
+            ) {
+                model.toggleReplace()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var toggles: some View {
+        if model.tab == .text {
+            NSearchToggles(
+                options: Binding {
+                    NSearchOptions(
+                        matchCase: model.options.matchCase, wholeWords: model.options.wholeWords,
+                        regex: model.options.regex)
+                } set: {
+                    model.setOptions(
+                        TextSearchOptions(matchCase: $0.matchCase, wholeWords: $0.wholeWords, regex: $0.regex))
+                }, titles: EditorFindBar.toggleTitles)
+        }
+    }
+
+    @ViewBuilder
+    private var replaceRow: some View {
+        if model.tab == .text, model.isReplaceOpen {
+            NInput(
+                value: Binding { model.replacement } set: { model.replacement = $0 }, width: .fill,
+                placeholder: "Replace with", label: "Replace with"
+            )
+            .control(replaceField)
+            NButton(
+                model.isReplacing ? "Stop" : "Replace All", variant: model.isReplacing ? .default : .danger,
+                size: .small, disabled: !model.isReplacing && !model.canReplace
+            ) {
+                model.replace(in: .everyFile)
+            }
+            .nibtreeHelp(
+                model.isReplacing ? "Stop replacing" : "Replace every match in every file (asks first)")
+        }
+    }
+
+    /// The keys of the toggles by their places on the keyboard: with Option they type other letters.
+    private static let optionKeys: [UInt16: WritableKeyPath<TextSearchOptions, Bool>] = [
+        8: \.matchCase, 13: \.wholeWords, 7: \.regex,
+    ]
 
     @ViewBuilder
     private var scopes: some View {
@@ -45,7 +104,7 @@ struct SearchPopup: View {
             height: .xlarge, virtual: .relaxed, field: field, fieldKeys: .drive, clickActivates: true,
             onActivate: { activate($0) }
         ) { row, state in
-            SearchPopupLine(row: row, isSelected: state.selected)
+            SearchPopupLine(row: row, isSelected: state.selected, model: model)
         } empty: {
             NEmptyState(title: model.emptyText, variant: .panel, titleTone: .dim)
         }
@@ -61,9 +120,21 @@ struct SearchPopup: View {
         popups.open(pick.path, at: pick.place, isPreview: isPreview)
     }
 
-    /// Tab and the keys of the tabs. The list has the arrows and Return.
+    /// Tab, the keys of the tabs and those of the toggles, also in the Replace field. The list has the arrows and Return
+    /// of the search field.
     private func press(_ event: NSEvent) -> Bool {
         let held = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        if model.tab == .text, held.contains(.option), held.isDisjoint(with: [.command, .control]),
+            let option = Self.optionKeys[event.keyCode] {
+            var options = model.options
+            options[keyPath: option].toggle()
+            model.setOptions(options)
+            return true
+        }
+        if event.keyCode == PopupKeys.escape {
+            control.dismiss()
+            return true
+        }
         if event.keyCode == PopupKeys.tab {
             model.step(held.contains(.shift) ? -1 : 1)
             return true
@@ -72,6 +143,10 @@ struct SearchPopup: View {
             return false
         }
         let press = PressedKey(event)
+        if CommandId.editReplaceInFiles.isPressed(press, settings.customKeys) {
+            model.openReplace()
+            return true
+        }
         let tab = CommandRegistry.commands.lazy
             .compactMap { command in SearchTab(for: command.id).map { (command.id, $0) } }
             .first { $0.0.isPressed(press, settings.customKeys) }?.1
@@ -80,30 +155,5 @@ struct SearchPopup: View {
         }
         model.switchTo(tab)
         return true
-    }
-}
-
-/// A line of the results (`src/lib/search/SearchResults.svelte`).
-private struct SearchPopupLine: View {
-    let row: SearchPopupRow
-    let isSelected: Bool
-
-    var body: some View {
-        switch row {
-        case .header(let label): NSectionTitle(title: label, variant: .picker)
-        case .file(let file, _):
-            NRow(selected: isSelected) {
-                NIcon(.file, size: .normal)
-                NHighlightText(text: file.name.text, ranges: file.name.ranges).line()
-                NHighlightText(text: file.folder.text, ranges: file.folder.ranges)
-                    .line(tone: .faint, size: .small, givesWay: true)
-            }
-            .nibtreeHelp(file.path)
-        case .more(_, let label):
-            NRow(selected: isSelected) {
-                NIcon(.more, size: .normal)
-                NText(label)
-            }
-        }
     }
 }

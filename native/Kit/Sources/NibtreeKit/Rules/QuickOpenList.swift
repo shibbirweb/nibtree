@@ -1,7 +1,9 @@
-/// What the first letter typed in Quick Open makes of it (`src/lib/quickOpen/quickOpenModel.ts`). "@" and "#", the
-/// symbols of the file and of the workspace, come with part 26.
+/// What the first letter typed in Quick Open makes of it (`src/lib/quickOpen/quickOpenModel.ts`).
 public enum QuickOpenMode: String, CaseIterable, Sendable {
-    case files, commands, line, help
+    case files, commands, line
+    /// Of the text in the editor.
+    case symbols
+    case workspaceSymbols, help
 
     /// Nothing before the text finds files.
     public var prefix: String {
@@ -9,6 +11,8 @@ public enum QuickOpenMode: String, CaseIterable, Sendable {
         case .files: ""
         case .commands: ">"
         case .line: ":"
+        case .symbols: "@"
+        case .workspaceSymbols: "#"
         case .help: "?"
         }
     }
@@ -18,6 +22,8 @@ public enum QuickOpenMode: String, CaseIterable, Sendable {
         case .files: "Go to File"
         case .commands: "Show and Run Commands"
         case .line: "Go to Line"
+        case .symbols: "Go to Symbol in Editor"
+        case .workspaceSymbols: "Go to Symbol in Workspace"
         case .help: "Help"
         }
     }
@@ -97,6 +103,8 @@ public enum QuickOpenRow: Hashable, Sendable {
     case file(SearchRow)
     case command(PaletteCommand)
     case line(String, TextPlace)
+    case outline(OutlineRow)
+    case symbol(SymbolRow)
     case help(QuickOpenMode)
 }
 
@@ -126,6 +134,39 @@ public struct QuickOpenList: Equatable, Sendable {
             add(.line(line.label, target), "line")
         } else {
             emptyText = line.label
+        }
+    }
+
+    /// The "@" mode. `result` is nil until the text was read; `hasFile` says whether there is one.
+    init(outline result: OutlineResult?, _ query: String, hasFile: Bool) {
+        guard hasFile else {
+            emptyText = "Open a file in the editor to go to its symbols"
+            return
+        }
+        guard let result else {
+            emptyText = "Reading symbols..."
+            return
+        }
+        guard result.supported else {
+            emptyText = "No symbols for this kind of file"
+            return
+        }
+        guard !result.items.isEmpty else {
+            emptyText = result.truncated ? "The file is too big to list its symbols" : "No symbols in this file"
+            return
+        }
+        for symbol in OutlineRow.rows(result.items, query) {
+            add(.outline(symbol), symbol.id)
+        }
+        if entries.isEmpty {
+            emptyText = "No symbols match"
+        }
+    }
+
+    /// The "#" mode with something found.
+    init(_ symbols: [SymbolRow]) {
+        for symbol in symbols {
+            add(.symbol(symbol), symbol.id)
         }
     }
 

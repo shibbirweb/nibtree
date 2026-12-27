@@ -27,8 +27,8 @@ struct NHighlightLine: View {
                     context.withCGContext { cg in
                         cg.translateBy(x: shift.width, y: shift.height)
                         NPaletteRich.draw(
-                            line, line: rich.line, colors: [base, base, palette.cgColor(.accent)], scale: scale,
-                            phase: shift.height, in: cg)
+                            line, line: rich.line, colors: [base, base, palette.cgColor(.accent), base],
+                            tint: palette.cgColor(.diffInline), scale: scale, phase: shift.height, in: cg)
                     }
                 }
             }

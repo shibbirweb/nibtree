@@ -14,7 +14,14 @@ const GROUPS = ["clean", "conflicts", "staged", "unstaged"] as const;
 const DIRECTIONS = ["right", "down"] as const;
 const KINDS = ["info", "success", "warning", "error"] as const;
 const WELCOME_PAGES = ["projects", "customize", "learn"] as const;
-export const SCENE_POPUPS = ["quickOpen", "fileSearch", "recentFiles"] as const;
+export const SCENE_POPUPS = [
+  "quickOpen",
+  "fileSearch",
+  "recentFiles",
+  "goToSymbol",
+  "findInFiles",
+  "replaceInFiles",
+] as const;
 export type ScenePopup = (typeof SCENE_POPUPS)[number];
 export type SplitDirection = (typeof DIRECTIONS)[number];
 type Area = (typeof AREAS)[number];
@@ -66,7 +73,7 @@ export type SceneStep =
   | { do: "showCode"; folds: number[]; rows: number }
   /** Opens the find bar of that editor and looks for a text; with a replacement also the Replace row. */
   | { do: "find"; text: string; regex: boolean; replacement: string | null }
-  /** Opens Quick Open, Search Everywhere or Recent Files and types a text. */
+  /** Opens Quick Open, Search Everywhere, also on one of its tabs, or Recent Files and types a text. */
   | { do: "openPopup"; popup: ScenePopup; text: string };
 
 /** Tabs of files, by their paths in the demo. */

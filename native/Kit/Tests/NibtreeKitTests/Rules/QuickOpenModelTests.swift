@@ -2,7 +2,7 @@ import Testing
 
 @testable import NibtreeKit
 
-/// The cases of `quickOpenModel.test.ts`, without the symbols of part 26.
+/// The cases of `quickOpenModel.test.ts`; those of the symbols are in `OutlineRowTests`.
 @Suite("Quick Open")
 struct QuickOpenModelTests {
     private let folders = [WorkspaceFolder(root: "/repo", name: "repo")]
@@ -26,8 +26,10 @@ struct QuickOpenModelTests {
         #expect(read("?") == "help ")
         #expect(read(" >git") == "files >git")
         #expect(read("cart.ts:42") == "files cart.ts:42")
-        #expect(QuickOpenList.help.entries.map(\.row) == [.help(.files), .help(.commands), .help(.line), .help(.help)])
-        #expect(QuickOpenMode.allCases.map(\.prefix) == ["", ">", ":", "?"])
+        #expect(read("@render") == "symbols render")
+        #expect(read("#Cart") == "workspaceSymbols Cart")
+        #expect(QuickOpenList.help.entries.map(\.row) == QuickOpenMode.allCases.map { .help($0) })
+        #expect(QuickOpenMode.allCases.map(\.prefix) == ["", ">", ":", "@", "#", "?"])
     }
 
     @Test("reads a line and maybe a column, also while it is typed")

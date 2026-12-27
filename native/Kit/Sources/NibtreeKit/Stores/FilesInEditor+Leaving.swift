@@ -5,6 +5,13 @@ extension FilesInEditor {
         unsaved.isBusy || tabs.all.contains(where: \.isDirty) || files.values.contains(where: \.isSaving)
     }
 
+    /// The files whose text on disk is not the one here, or that are written right now. Nobody else may write them.
+    public var unsavedPaths: [String] {
+        let open = files.values.filter { $0.isDirty || $0.isSaving }.map(\.path)
+        let others = tabs.all.filter { $0.isDirty && TabKind.isFile($0.path) }.map(\.path)
+        return Set((open + others).map { PathKey($0) }).map(\.path)
+    }
+
     /// Leaving asks a question, unless a text cannot be kept.
     public var asksBeforeLeaving: Bool { !remembers && tabs.all.contains(where: \.isDirty) }
 

@@ -10,6 +10,8 @@ struct SearchPlay {
     /// Where the messages of the last popup go.
     var channelId: UInt32?
     var failure: String?
+    var symbols = SymbolPlay()
+    var texts = TextPlay()
 }
 
 extension StorePlayer {

@@ -27,9 +27,9 @@ public struct SearchRow: Hashable, Sendable {
     /// What the core found.
     static func rows(_ items: [FileSearchItem], in folders: [WorkspaceFolder]) -> [SearchRow] {
         items.map { item in
-            let folder = folders.count > 1 ? folders.first { WorkspacePaths.isSame($0.root, item.root) } : nil
-            return SearchRow(
-                path: item.path, relativePath: item.relativePath, folderName: folder?.name, indices: item.indices)
+            SearchRow(
+                path: item.path, relativePath: item.relativePath,
+                folderName: WorkspaceFolder.shownName(of: item.root, in: folders), indices: item.indices)
         }
     }
 

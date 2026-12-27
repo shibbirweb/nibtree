@@ -4,7 +4,6 @@ extension CommandId {
     /// is in neither place.
     public static let waiting: [CommandId: Int] = {
         let parts: [(Int, [CommandId])] = [
-            (26, [.editFindInFiles, .editReplaceInFiles, .editGoToClass, .editGoToSymbol]),
             (27, [.editNavigationBar, .navGoBack, .navGoForward]),
             (28, [.gitShowLocalChanges, .gitFileAdd]),
             (29, [.gitCommit, .gitFileCommit]),

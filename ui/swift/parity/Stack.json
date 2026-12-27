@@ -170,5 +170,111 @@
         }
       ]
     }
+  },
+  {
+    "id": "stack-width",
+    "width": 320,
+    "node": {
+      "component": "Stack",
+      "props": { "gap": "xs", "padding": "sm" },
+      "children": [
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "gap": "xs" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "width": "icon", "align": "end", "surface": "alt" },
+              "children": [{ "component": "Text", "props": { "size": "small", "tone": "faint" }, "text": "42" }]
+            },
+            { "component": "Text", "text": "icon" }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "gap": "xs" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "width": "xxsmall", "align": "end", "surface": "alt" },
+              "children": [{ "component": "Text", "props": { "size": "small", "tone": "faint" }, "text": "42" }]
+            },
+            { "component": "Text", "text": "xxsmall" }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "gap": "xs" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "width": "xsmall", "align": "end", "surface": "alt" },
+              "children": [{ "component": "Text", "props": { "size": "small", "tone": "faint" }, "text": "42" }]
+            },
+            { "component": "Text", "text": "xsmall" }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "gap": "xs" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "width": "small", "align": "end", "surface": "alt" },
+              "children": [{ "component": "Text", "props": { "size": "small", "tone": "faint" }, "text": "42" }]
+            },
+            { "component": "Text", "text": "small" }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "gap": "xs" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "width": "medium", "align": "end", "surface": "alt" },
+              "children": [{ "component": "Text", "props": { "size": "small", "tone": "faint" }, "text": "42" }]
+            },
+            { "component": "Text", "text": "medium" }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "gap": "xs" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "width": "large", "align": "end", "surface": "alt" },
+              "children": [{ "component": "Text", "props": { "size": "small", "tone": "faint" }, "text": "42" }]
+            },
+            { "component": "Text", "text": "large" }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "gap": "xs" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "width": "xlarge", "align": "end", "surface": "alt" },
+              "children": [{ "component": "Text", "props": { "size": "small", "tone": "faint" }, "text": "42" }]
+            },
+            { "component": "Text", "text": "xlarge" }
+          ]
+        },
+        {
+          "component": "Stack",
+          "props": { "direction": "row", "gap": "xs" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "width": "auto", "align": "end", "surface": "alt" },
+              "children": [{ "component": "Text", "props": { "size": "small", "tone": "faint" }, "text": "42" }]
+            },
+            { "component": "Text", "text": "auto" }
+          ]
+        }
+      ]
+    }
   }
 ]

@@ -25,6 +25,21 @@ public struct MarkedText: Hashable, Sendable {
         }
     }
 
+    /// `ranges` are pairs of units, in their order: the core counts so in a line. What overlaps counts once, and what
+    /// lies past the end is left out.
+    init(_ text: String, unitRanges: [[Int]]) {
+        self.text = text
+        let length = text.utf16.count
+        var last = 0
+        for pair in unitRanges where pair.count == 2 {
+            let (start, end) = (max(pair[0], last), min(pair[1], length))
+            if start < end {
+                ranges.append(start..<end)
+                last = end
+            }
+        }
+    }
+
     /// The same behind another text.
     func behind(_ start: String) -> MarkedText {
         let length = start.utf16.count

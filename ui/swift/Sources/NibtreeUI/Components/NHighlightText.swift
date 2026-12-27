@@ -34,14 +34,15 @@ public struct NHighlightText: View {
         .accessibilityLabel(look.text)
     }
 
-    /// The matches bold on one line with an ellipsis, as in the web's `<Text truncate>` around it. In a row a folder
-    /// `givesWay`: it shortens before the name.
+    /// One line with an ellipsis, as in the web's `<Text truncate>` around it: the matches marked for `mark`, else bold.
+    /// In a row a folder `givesWay`: it shortens before the name. `mono` is for a line of code.
     public func line(
-        tone: NText.Tone = .default, size: NText.Size = .ui, givesWay: Bool = false
+        tone: NText.Tone = .default, size: NText.Size = .ui, mono: Bool = false, givesWay: Bool = false
     ) -> some View {
         NHighlightLine(
             rich: NPaletteRich(
-                pieces: [NPaletteRich.Piece(text: look.text, ranges: look.ranges, dim: false)], size: size.points),
+                pieces: [NPaletteRich.Piece(text: look.text, ranges: look.ranges, dim: false)], size: size.points,
+                mono: mono, marks: look.variant == .mark),
             tone: tone.token
         )
         .layoutValue(key: NShortens.self, value: true)
@@ -168,7 +169,9 @@ struct NHighlightLook: Sendable {
                 let attributes = CTRunGetAttributes(run) as NSDictionary
                 let match = attributes[Self.matchKey] != nil
                 if match, let tint {
-                    markBackground(run, line: ctLine, baseline: baseline, color: tint, in: cg)
+                    Self.fill(
+                        run, of: ctLine, baseline: baseline, color: tint,
+                        radius: variant == .mark ? GMRadius.tiny : 0, in: cg)
                 }
                 cg.saveGState()
                 cg.setFillColor(match && variant == .strong ? accent : text)
@@ -182,8 +185,8 @@ struct NHighlightLook: Sendable {
     }
 
     /// A `<mark>`'s background: the run's width, the font's ascent above the baseline and descent below it.
-    private func markBackground(
-        _ run: CTRun, line ctLine: CTLine, baseline: CGFloat, color: CGColor, in cg: CGContext
+    static func fill(
+        _ run: CTRun, of ctLine: CTLine, baseline: CGFloat, color: CGColor, radius: CGFloat, in cg: CGContext
     ) {
         let range = CTRunGetStringRange(run)
         let start = CTLineGetOffsetForStringIndex(ctLine, range.location, nil)
@@ -192,7 +195,6 @@ struct NHighlightLook: Sendable {
         var descent: CGFloat = 0
         _ = CTRunGetTypographicBounds(run, CFRange(location: 0, length: 0), &ascent, &descent, nil)
         let box = CGRect(x: start, y: baseline - ascent, width: end - start, height: ascent + descent)
-        let radius = variant == .mark ? GMRadius.tiny : 0
         cg.setFillColor(color)
         cg.addPath(CGPath(roundedRect: box, cornerWidth: radius, cornerHeight: radius, transform: nil))
         cg.fillPath()

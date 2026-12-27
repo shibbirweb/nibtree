@@ -110,6 +110,10 @@ final class StorePlayer {
             answerListing(call)
         case let command where command.hasPrefix("file_search_"):
             answerSearch(call)
+        case let command where command.hasPrefix("symbol_search_") || command == "document_symbols":
+            answerSymbols(call)
+        case let command where command.hasPrefix("text_search") || command.hasPrefix("replace_in_files"):
+            answerTextSearch(call)
         case let command where command.hasPrefix("file_"):
             answerFileOp(call)
         case "read_worktree_file", "write_worktree_file", "watch_open_files":

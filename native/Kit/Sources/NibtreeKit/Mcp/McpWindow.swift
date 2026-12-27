@@ -6,12 +6,17 @@ public final class McpWindow {
         /// "question:confirm" or "keyboardShortcuts", as `openDialog` in `src/lib/mcp/appState.ts` says it.
         public let kind: String
         public let title: String?
+        /// More of what it shows.
+        let details: [String: JSONValue]
         /// Nil for a question, which only the user answers.
         let close: (@MainActor () -> Void)?
 
-        public init(kind: String, title: String?, close: (@MainActor () -> Void)? = nil) {
+        public init(
+            kind: String, title: String?, details: [String: JSONValue] = [:], close: (@MainActor () -> Void)? = nil
+        ) {
             self.kind = kind
             self.title = title
+            self.details = details
             self.close = close
         }
     }
@@ -58,7 +63,11 @@ public final class McpWindow {
         case .choose: kind = "choose"
         case .pick: kind = "pick"
         }
-        return Dialog(kind: "question:\(kind)", title: question.title)
+        var details: [String: JSONValue] = [:]
+        if case .confirm(let question) = question.kind {
+            details["message"] = .string(question.message)
+        }
+        return Dialog(kind: "question:\(kind)", title: question.title, details: details)
     }
 
     // MARK: Waiting

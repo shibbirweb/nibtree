@@ -57,7 +57,7 @@ extension WindowPopups {
     }
 }
 
-/// Quick Open: files, commands, a line and help (`src/lib/quickOpen/QuickOpen.svelte`).
+/// Quick Open: files, commands, a line, symbols and help (`src/lib/quickOpen/QuickOpen.svelte`).
 private struct QuickOpenPopup: View {
     let model: QuickOpen
     let popups: WindowPopups
@@ -124,8 +124,26 @@ enum PopupKeys {
     }
 
     static let tab: UInt16 = 48
+    static let escape: UInt16 = 53
     static let backspace: UInt16 = 51
     static let delete: UInt16 = 117
+}
+
+extension NSymbolBadge.Tone {
+    init(_ tone: SymbolBadgeLook.Tone) {
+        switch tone {
+        case .type: self = .type
+        case .interface: self = .interface
+        case .function: self = .function
+        case .constant: self = .constant
+        }
+    }
+}
+
+extension NPaletteItem.Badge {
+    init(_ look: SymbolBadgeLook) {
+        self.init(letter: look.letter, tone: NSymbolBadge.Tone(look.tone), title: look.label)
+    }
 }
 
 extension NPaletteItem {
@@ -143,6 +161,14 @@ extension NPaletteItem {
                 reason: command.reason)
         case .line(let label, _):
             self.init(id: entry.id, title: label, icon: .arrowRight, section: entry.section)
+        case .symbol(let symbol):
+            self.init(
+                id: entry.id, title: symbol.name.text, ranges: symbol.name.ranges, badge: Badge(symbol.badge),
+                container: symbol.container?.text, folder: symbol.location, tooltip: symbol.title)
+        case .outline(let symbol):
+            self.init(
+                id: entry.id, title: symbol.name.text, ranges: symbol.name.ranges, badge: Badge(symbol.badge),
+                depth: symbol.depth, container: symbol.container, folder: ":\(symbol.place.line)")
         case .help(let mode):
             self.init(id: entry.id, title: mode.label, prefix: mode.prefix, section: entry.section)
         }

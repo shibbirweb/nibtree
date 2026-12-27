@@ -178,7 +178,9 @@ public final class CommandRunner {
         let works: [(CommandId, @MainActor (WindowPopups) -> Void)] = [
             (.editGoToFile, { $0.openQuickOpen() }), (.viewCommandPalette, { $0.openQuickOpen(">") }),
             (.editSearchEverywhere, { $0.openSearch() }), (.searchFiles, { $0.openSearch(.files) }),
-            (.editRecentFiles, { $0.openRecentFiles() }),
+            (.editRecentFiles, { $0.openRecentFiles() }), (.editGoToClass, { $0.openSearch(.classes) }),
+            (.editGoToSymbol, { $0.openSearch(.symbols) }), (.editFindInFiles, { $0.openSearch(.text) }),
+            (.editReplaceInFiles, { $0.openSearch(.text, isReplaceOpen: true) }),
         ]
         for (command, work) in works {
             actions[command] = { [weak window] in

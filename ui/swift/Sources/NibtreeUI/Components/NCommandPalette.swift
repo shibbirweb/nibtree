@@ -13,7 +13,7 @@ import SwiftUI
 /// arrows and Return go to it, also with Shift or Command. The web's `step()` and `highlighted()` are on
 /// `NCommandPaletteControl` (`control(_:)`). `onpick` runs on a click or Return: read the event's keys there to open to
 /// the side. `onkeydown` runs before the palette's own keys; true keeps the key from the palette and the field, like
-/// the web's `preventDefault`.
+/// the web's `preventDefault`. It also hears the keys of a field in `replace`, where the palette has none of its own.
 public struct NCommandPalette<
     RowEnd: View, Head: View, Scopes: View, FieldStart: View, FieldEnd: View, Results: View, Replace: View,
     Footer: View
@@ -171,6 +171,7 @@ public struct NCommandPalette<
 
     private func listen() {
         watch.onKey = { press($0) }
+        watch.onOtherKey = onkeydown
         guard let controller else {
             return
         }
@@ -181,6 +182,7 @@ public struct NCommandPalette<
             Self.move(moves, by: step, items: items, query: query, preferred: preferred, watch: watch)
         }
         controller.editor = { [weak watch] in watch?.editor }
+        controller.take = { [weak watch] in watch?.takeKeyboard?() }
         let (open, onclose) = (open, onclose)
         controller.end = { watch.dismiss(open, then: onclose) }
         controller.read = { [weak watch] in

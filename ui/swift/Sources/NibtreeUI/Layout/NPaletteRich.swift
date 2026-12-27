@@ -9,6 +9,8 @@ struct NPaletteRich: Sendable {
     /// Which color a run takes.
     enum Ink: Int, Sendable {
         case base, dim, accent
+        /// The line's own color on a tint, for what a search found in a file.
+        case marked
     }
 
     struct Piece: Hashable, Sendable {
@@ -22,6 +24,10 @@ struct NPaletteRich: Sendable {
 
     let pieces: [Piece]
     let size: CGFloat
+    /// In the font of code.
+    let mono: Bool
+    /// What matches is marked, not bold in the accent color.
+    let marks: Bool
     let line: NLineBox
 
     var isEmpty: Bool { pieces.allSatisfy(\.text.isEmpty) }
@@ -29,6 +35,8 @@ struct NPaletteRich: Sendable {
     private struct Key: Hashable {
         let pieces: [Piece]
         let size: CGFloat
+        let mono: Bool
+        let marks: Bool
         let width: CGFloat?
     }
 
@@ -36,10 +44,12 @@ struct NPaletteRich: Sendable {
     @MainActor private static var laidOut: [Key: (line: CTLine, width: CGFloat)] = [:]
 
     @MainActor
-    init(pieces: [Piece], size: CGFloat) {
+    init(pieces: [Piece], size: CGFloat, mono: Bool = false, marks: Bool = false) {
         self.pieces = pieces
         self.size = size
-        line = NTextMetrics.lineBox(NTypography.FontKey(GMTextStyles.body, size: size), lineHeight: nil)
+        self.mono = mono
+        self.marks = marks
+        line = NTextMetrics.lineBox(NTypography.FontKey(GMTextStyles.body, size: size, mono: mono), lineHeight: nil)
     }
 
     /// The line in `width` points (nil for its natural width) and how wide it is.
@@ -47,7 +57,7 @@ struct NPaletteRich: Sendable {
     func layout(width: CGFloat?) -> (line: CTLine, width: CGFloat) {
         // Rounded up to WebKit's 1/64 steps, as NTextEngine does.
         let limit = width.map { ($0 * 64).rounded(.up) / 64 }
-        let key = Key(pieces: pieces, size: size, width: limit)
+        let key = Key(pieces: pieces, size: size, mono: mono, marks: marks, width: limit)
         if let kept = Self.laidOut[key] {
             return kept
         }
@@ -68,7 +78,8 @@ struct NPaletteRich: Sendable {
     @MainActor
     private func font(strong: Bool) -> NSFont {
         NTypography.nsFont(
-            NTypography.FontKey(GMTextStyles.body, size: size, weight: strong ? GMFontWeight.semibold : nil))
+            NTypography.FontKey(
+                GMTextStyles.body, size: size, weight: strong ? GMFontWeight.semibold : nil, mono: mono))
     }
 
     @MainActor
@@ -83,9 +94,10 @@ struct NPaletteRich: Sendable {
     @MainActor
     private func attributed() -> NSAttributedString {
         let built = NSMutableAttributedString()
+        let found: Ink = marks ? .marked : .accent
         for piece in pieces {
             for part in NHighlightParts.parts(piece.text, ranges: piece.ranges) where !part.text.isEmpty {
-                built.append(run(part.text, ink: part.match ? .accent : piece.dim ? .dim : .base))
+                built.append(run(part.text, ink: part.match ? found : piece.dim ? .dim : .base))
             }
         }
         return built
@@ -107,9 +119,11 @@ struct NPaletteRich: Sendable {
     }
 
     /// Draws `ctLine` with its top left at the context's origin, each run in its ink's color, the baseline on a whole
-    /// device pixel (`phase` is how far below one the origin sits), without font smoothing.
+    /// device pixel (`phase` is how far below one the origin sits), without font smoothing. `tint` lies behind what is
+    /// marked.
     static func draw(
-        _ ctLine: CTLine, line: NLineBox, colors: [CGColor], scale: CGFloat, phase: CGFloat, in cg: CGContext
+        _ ctLine: CTLine, line: NLineBox, colors: [CGColor], tint: CGColor? = nil, scale: CGFloat, phase: CGFloat,
+        in cg: CGContext
     ) {
         let baseline = ((line.baseline + phase) * scale).rounded() / scale - phase
         cg.setShouldSmoothFonts(false)
@@ -117,6 +131,9 @@ struct NPaletteRich: Sendable {
         for run in CTLineGetGlyphRuns(ctLine) as? [CTRun] ?? [] {
             let attributes = CTRunGetAttributes(run) as NSDictionary
             let ink = (attributes[inkKey] as? Int) ?? Ink.base.rawValue
+            if ink == Ink.marked.rawValue, let tint {
+                NHighlightLook.fill(run, of: ctLine, baseline: baseline, color: tint, radius: GMRadius.tiny, in: cg)
+            }
             cg.saveGState()
             cg.setFillColor(colors[min(max(0, ink), colors.count - 1)])
             cg.translateBy(x: 0, y: baseline)

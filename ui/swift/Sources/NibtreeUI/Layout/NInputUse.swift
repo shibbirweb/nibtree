@@ -86,3 +86,44 @@ struct NInputAutofocus: ViewModifier {
         }
     }
 }
+
+/// The web's `element.focus()` of an `Input`: keep one next to the input's state and hand it to `NInput.control(_:)`.
+@MainActor
+public final class NInputControl {
+    fileprivate var take: (() -> Void)?
+    /// It was asked for before the input was there.
+    fileprivate var isWaiting = false
+
+    public init() {}
+
+    /// Gives the input the keyboard with its text selected, at once or when it shows.
+    public func focus() {
+        if let take {
+            take()
+        } else {
+            isWaiting = true
+        }
+    }
+}
+
+struct NInputControlled: ViewModifier {
+    let control: NInputControl?
+    let take: () -> Void
+
+    func body(content: Content) -> some View {
+        if let control {
+            content
+                .onAppear {
+                    control.take = take
+                    if control.isWaiting {
+                        control.isWaiting = false
+                        // After the first frame, as `NInputAutofocus`.
+                        DispatchQueue.main.async { take() }
+                    }
+                }
+                .onDisappear { control.take = nil }
+        } else {
+            content
+        }
+    }
+}
