@@ -13,29 +13,37 @@ struct NCodeScriptLexer {
         "yield", "default", "extends",
     ]
 
-    private let sheet: NCodeSheet
-    private var spot: Int
-    private let end: Int
-    private var tokens: [NCodeToken] = []
-    private var newline = false
-    /// The open braces; true for a template's `${`.
-    private var braces: [Bool] = []
+    /// What goes on after an open brace closes.
+    enum Brace {
+        case code, template
+        case markup(Markup)
+    }
 
-    static func tokens(_ sheet: NCodeSheet, _ range: Range<Int>) -> [NCodeToken] {
-        var lexer = NCodeScriptLexer(sheet: sheet, range: range)
+    let sheet: NCodeSheet
+    /// Whether it may hold tags.
+    let hasTags: Bool
+    var spot: Int
+    let end: Int
+    var tokens: [NCodeToken] = []
+    private var newline = false
+    var braces: [Brace] = []
+
+    static func tokens(_ sheet: NCodeSheet, _ range: Range<Int>, tags: Bool) -> [NCodeToken] {
+        var lexer = NCodeScriptLexer(sheet: sheet, range: range, tags: tags)
         while lexer.spot < lexer.end {
             lexer.step()
         }
         return lexer.tokens
     }
 
-    private init(sheet: NCodeSheet, range: Range<Int>) {
+    private init(sheet: NCodeSheet, range: Range<Int>, tags: Bool) {
         self.sheet = sheet
+        hasTags = tags
         spot = range.lowerBound
         end = range.upperBound
     }
 
-    private mutating func add(_ kind: NCodeToken.Kind, to stop: Int, ink: NCodeInk? = nil) {
+    mutating func add(_ kind: NCodeToken.Kind, to stop: Int, ink: NCodeInk? = nil) {
         let range = spot..<max(spot, min(stop, end))
         let named = kind == .word || kind == .sign
         tokens.append(
@@ -69,14 +77,16 @@ struct NCodeScriptLexer {
             add(.privateName, to: nameEnd(spot + 1))
         } else if unit == UInt16(ascii: "/"), startsOperand, let stop = regexpEnd() {
             add(.regexp, to: stop, ink: .string)
+        } else if unit == UInt16(ascii: "<"), startsMarkup {
+            markup(Markup())
         } else {
             sign(unit, next: next)
         }
     }
 
-    private func isNameStart(_ unit: UInt16) -> Bool { unit.startsName || unit == UInt16(ascii: "$") }
+    func isNameStart(_ unit: UInt16) -> Bool { unit.startsName || unit == UInt16(ascii: "$") }
 
-    private func nameEnd(_ start: Int) -> Int {
+    func nameEnd(_ start: Int) -> Int {
         sheet.skip(from: start, to: end) { isNameStart($0) || $0.isDigit }
     }
 
@@ -92,18 +102,19 @@ struct NCodeScriptLexer {
     }
 
     private mutating func comment(line: Bool) {
-        let stop: Int
-        if line {
-            stop = sheet.skip(from: spot, to: end) { $0 != .newline }
-        } else {
-            let inside = min(spot + 2, end)..<end
-            stop = sheet.find("*/", in: inside).map { $0 + 2 } ?? end
-        }
+        let stop = commentEnd(from: spot, line: line)
         sheet.mark(spot..<stop, .comment)
         spot = stop
     }
 
-    private var startsOperand: Bool {
+    func commentEnd(from start: Int, line: Bool) -> Int {
+        if line {
+            return sheet.skip(from: start, to: end) { $0 != .newline }
+        }
+        return sheet.find("*/", in: min(start + 2, end)..<end).map { $0 + 2 } ?? end
+    }
+
+    var startsOperand: Bool {
         guard let last = tokens.last else {
             return true
         }
@@ -148,7 +159,7 @@ struct NCodeScriptLexer {
                     add(.template, to: stop, ink: .string)
                 }
                 add(.sign, to: stop + 2)
-                braces.append(true)
+                braces.append(.template)
                 return
             }
             stop += unit == UInt16(ascii: "\\") ? 2 : 1
@@ -160,12 +171,14 @@ struct NCodeScriptLexer {
 
     private mutating func sign(_ unit: UInt16, next: UInt16) {
         if unit == UInt16(ascii: "{") {
-            braces.append(false)
+            braces.append(.code)
         } else if unit == UInt16(ascii: "}") {
-            let inTemplate = braces.popLast() ?? false
+            let brace = braces.popLast() ?? .code
             add(.sign, to: spot + 1)
-            if inTemplate {
-                template(from: spot)
+            switch brace {
+            case .code: break
+            case .template: template(from: spot)
+            case .markup(let open): markup(open)
             }
             return
         }

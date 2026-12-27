@@ -8,3 +8,12 @@ export const List = <T,>({ items, render }: Props<T>) => {
     </div>
   );
 };
+const pick = <T extends Item>(item: T): T | null => (item.size < 3 ? item : null);
+type Render = <T>(item: T) => JSX.Element;
+const icon = (
+  <svg:g xlink:href='#a' data-count={1 + 2} {...rest} aria-label="größe" // why
+    /* and how */ hidden>
+    a &gt; b, "quoted" 'text' // no comment 日本 {/* a comment */}
+    {" "}{open && <Row.Cell a="1" />}{list as Item[]}
+  </svg:g>
+);

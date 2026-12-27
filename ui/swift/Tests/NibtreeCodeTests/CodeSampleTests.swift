@@ -24,12 +24,6 @@ struct CodeSampleTests {
         #expect(sample.known.isSubset(of: found))
     }
 
-    @Test("scripts with tags in them: what differs is printed", arguments: Sample.withTags)
-    func tags(sample: Sample) throws {
-        let differences = try sample.differences()
-        print("\(sample.ending): \(differences.count) lines differ\n\(differences.map(\.text).joined(separator: "\n"))")
-    }
-
     @Test("a sample cut anywhere has an ink for each unit, and an end", arguments: Sample.all)
     func pieces(sample: Sample) async throws {
         let units = Array(try sample.source().utf16)
@@ -71,7 +65,8 @@ struct CodeSampleTests {
             "a", "B", "class ", "function ", "func ", "type ", "struct ", "enum ", "case ", "template<", "operator",
             "new ", "if ", "return ", "1", "0x", "1e", ".", ",", ";", "R\"(", "<<<A\n", "é", "🌳", "---\n",
             "- ", "|\n", "u8", "typedef ", "extends ", "import ", "for ", "switch ", "catch(", "~", "...",
-            "<!--", "&amp;",
+            "<!--", "&amp;", "$(", "$", "\"\"\"", "'''", "\\(", "#{", "#@", "%w[", "<<~A\n", "<<A\n", "=begin\n",
+            "=end\n", "RUN ", "FROM ", "EXPOSE ", " as ", "[[", "]]", "@\"", "/^", "def ", "do ", "${a", "/>", "\u{A0}",
         ]
         for _ in 0..<(400 / Self.step + 40) {
             let text = (0..<next(60)).map { _ in words[next(words.count)] }.joined()

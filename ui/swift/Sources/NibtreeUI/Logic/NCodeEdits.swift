@@ -233,8 +233,8 @@ struct NCodeEdits {
     /// Cmd+/.
     func commented() -> NCodeEdit? {
         switch language {
-        case .ts, .js, .rust, .php, .go, .java, .cpp: lineComment("//")
-        case .python, .yaml: lineComment("#")
+        case .ts, .tsx, .js, .rust, .php, .go, .java, .cpp, .kotlin, .csharp, .swift: lineComment("//")
+        case .python, .yaml, .ruby, .shell, .toml, .dockerfile: lineComment("#")
         case .sql: lineComment("--")
         case .css: blockComment("/*", "*/")
         case .html, .svelte, .md, .xml: blockComment("<!--", "-->")

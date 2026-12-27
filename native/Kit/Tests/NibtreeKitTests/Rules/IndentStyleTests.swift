@@ -73,6 +73,9 @@ struct IndentStyleTests {
         let grammars: [(String, FileLanguage.Grammar?)] = [
             ("a.php", .php), ("a.YML", .yaml), ("a.yaml", .yaml), ("a.sql", .sql), ("a.go", .go), ("A.java", .java),
             ("a.svg", .xml), ("Info.plist", .xml), ("a.h", .cpp), ("a.c", .cpp), ("a.hpp", .cpp), ("a.bat", nil),
+            ("a.kts", .kotlin), ("A.cs", .csharp), ("a.swift", .swift), ("Rakefile", .ruby), ("a.gemspec", .ruby),
+            (".zshrc", .shell), ("a.bash", .shell), ("Cargo.toml", .toml), ("Containerfile", .dockerfile),
+            ("Dockerfile.dev", .dockerfile), ("A.TSX", .tsx), ("a.jsx", .javascript), ("a.cts", .typescript),
         ]
         for (name, grammar) in grammars {
             #expect(FileLanguage.grammar(of: "/w/" + name) == grammar, "\(name)")

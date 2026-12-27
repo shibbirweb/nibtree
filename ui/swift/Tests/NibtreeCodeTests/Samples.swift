@@ -21,10 +21,12 @@ struct Sample: Sendable, CustomTestStringConvertible {
         Sample(ending: "sql", language: .sql), Sample(ending: "go", language: .go),
         Sample(ending: "java", language: .java, known: [90, 94]), Sample(ending: "xml", language: .xml),
         Sample(ending: "cpp", language: .cpp, known: [108]),
+        Sample(ending: "kt", language: .kotlin), Sample(ending: "cs", language: .csharp),
+        Sample(ending: "swift", language: .swift), Sample(ending: "rb", language: .ruby),
+        Sample(ending: "sh", language: .shell), Sample(ending: "toml", language: .toml),
+        Sample(ending: "dockerfile", language: .dockerfile),
+        Sample(ending: "tsx", language: .tsx), Sample(ending: "jsx", language: .js),
     ]
-
-    /// The web colors tags in a script; `ts` and `js` do not here.
-    static let withTags = [Sample(ending: "tsx", language: .ts), Sample(ending: "jsx", language: .js)]
 
     struct Inks: Decodable {
         let inks: [String]

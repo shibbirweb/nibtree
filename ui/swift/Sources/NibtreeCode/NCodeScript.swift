@@ -12,8 +12,10 @@ struct NCodeScript: NCodeReader {
     var at = 0
     var depth = 0
 
-    static func paint(_ sheet: NCodeSheet, _ range: Range<Int>, typed: Bool) {
-        var script = NCodeScript(sheet: sheet, tokens: NCodeScriptLexer.tokens(sheet, range), typed: typed)
+    /// `tags`: it may hold elements, as `.jsx` and `.tsx` files do.
+    static func paint(_ sheet: NCodeSheet, _ range: Range<Int>, typed: Bool, tags: Bool = false) {
+        let tokens = NCodeScriptLexer.tokens(sheet, range, tags: tags)
+        var script = NCodeScript(sheet: sheet, tokens: tokens, typed: typed)
         while !script.done {
             let before = script.at
             script.statement()
@@ -30,7 +32,7 @@ struct NCodeScript: NCodeReader {
         closers = NCodeToken.closers(of: tokens)
     }
 
-    /// A template's text and what is inside its `${}`: expressions, or types in a type.
+    /// A template's text and what is inside its `${}`: expressions, or types in a type. An element is one too.
     mutating func template(types: Bool = false) {
         take()
         while isNext("${") {

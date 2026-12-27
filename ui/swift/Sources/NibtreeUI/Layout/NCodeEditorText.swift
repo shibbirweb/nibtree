@@ -49,7 +49,9 @@ final class NCodeEditorText: NSTextView {
         let manager = NSLayoutManager()
         let container = NSTextContainer(size: NCodeEditorText.endless)
         setter = NCodeEditorSetter(line: NCodeEditorLook.line, top: NCodeEditorLook.paddingY)
-        store.storage.addLayoutManager(manager)
+        // The setters of a text view write into all of its text, which others may show: it gets the text after them.
+        let empty = NSTextStorage()
+        empty.addLayoutManager(manager)
         manager.addTextContainer(container)
         // Laying out a long text without gaps takes seconds. With them macOS guesses the places after a gap, so
         // `layOut` leaves none above what is drawn or asked for.
@@ -58,6 +60,9 @@ final class NCodeEditorText: NSTextView {
         container.lineFragmentPadding = 0
         super.init(frame: .zero, textContainer: container)
         setUp()
+        empty.removeLayoutManager(manager)
+        store.storage.addLayoutManager(manager)
+        typingAttributes = store.attributes(.plain)
         store.add(self)
     }
 
@@ -94,7 +99,6 @@ final class NCodeEditorText: NSTextView {
         isHorizontallyResizable = true
         font = NCodePage.font(.plain)
         defaultParagraphStyle = NCodeEditorStore.paragraph
-        typingAttributes = store.attributes(.plain)
     }
 
     /// The view goes, and its layout with it.

@@ -2,7 +2,8 @@ import { prop, type ComponentDoc } from "./types";
 
 const LANGUAGE =
   '"plain" | "ts" | "js" | "svelte" | "html" | "css" | "json" | "md" | "python" | "rust" | ' +
-  '"php" | "yaml" | "sql" | "go" | "java" | "xml" | "cpp"';
+  '"php" | "yaml" | "sql" | "go" | "java" | "xml" | "cpp" | "kotlin" | "csharp" | "swift" | "ruby" | "shell" | ' +
+  '"toml" | "dockerfile" | "tsx"';
 const VIEW_HEIGHT = '"fill" | "small" | "medium" | "large"';
 const EXTENSIONS = "Extension[]";
 

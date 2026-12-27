@@ -8,3 +8,7 @@ export function List({ items, onPick }) {
     </ul>
   );
 }
+const empty = <></>, small = a < b && c > d;
+const deep = <a b={{ c: `x${<i>y</i>}z` }}><b.c.d /></a>;
+function* rows() { yield <li key="1">one</li>; }
+const never = <div className="a">{open

@@ -1,0 +1,230 @@
+[
+  {
+    "id": "code-editor-kotlin",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "Order.kt",
+            "value": [
+              "package org.nibtree.orders",
+              "/** An order. /* Nested. */ */",
+              "@Entity(name = \"orders\")",
+              "data class Order<T>(val id: Int, var total: Double = 0.5) {",
+              "    companion object { const val LIMIT = 0x1F_FFuL }",
+              "    override fun toString() = \"Order $id: ${items.size} \\n\"",
+              "    fun load(count: Int): List<T> {",
+              "        for (item in items) {",
+              "            if (item !is Done && count >= 10) continue",
+              "            sizes[count] += item.size * -1",
+              "        }",
+              "        return when (count) {",
+              "            in 0..9 -> listOf()",
+              "            else -> throw Error(\"too many\")",
+              "        }",
+              "    }",
+              "    val text = \"\"\"",
+              "        \"quoted\" ${total + 1}",
+              "    \"\"\".trimIndent()",
+              "}",
+              "val end = \"never ends",
+              "val none: Any? = null // comment"
+            ],
+            "language": "kotlin"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-csharp",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "Order.cs",
+            "value": [
+              "using System;",
+              "namespace Nibtree.Orders",
+              "{",
+              "    int Loose(int a) { return a; }",
+              "    /// <summary>An order.</summary>",
+              "    [Serializable]",
+              "    public sealed class Order<T> : Base where T : struct",
+              "    {",
+              "        private const int Limit = 0x1F;",
+              "        public decimal Total { get; set; } = 12.50m;",
+              "        string @path = @\"C:\\temp\\\"\"quoted\"\"\";",
+              "        /* A block",
+              "           over lines. */",
+              "        public async Task<bool> SaveAsync(string name)",
+              "        {",
+              "            foreach (var item in items)",
+              "            {",
+              "                if (item is null || !item.Done) continue;",
+              "                sizes[\"a\"][0] += (int)item.Size * -1;",
+              "            }",
+              "            return $\"Order {name}\\n\" == null;",
+              "        }",
+              "    }",
+              "}",
+              "var bad = \"never ends",
+              "char letter = '\\'';"
+            ],
+            "language": "csharp"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-swift",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "Order.swift",
+            "value": [
+              "import Foundation",
+              "/* A comment /* in a comment */ here. */",
+              "@MainActor public final class Order<T>: Base {",
+              "    static let limit = 0x1F_FF, rate = 12.5e-3",
+              "    let `class` = \"a name\", other: String? = nil",
+              "    func save(_ items: [T], to url: URL) async throws {",
+              "        guard let one = items.first(where: { $0.ok }) else {",
+              "            return",
+              "        }",
+              "        print(\"Order \\(name) has \\(count + (1 * 2)) items\")",
+              "        switch total {",
+              "        case 0..<10: break",
+              "        default: throw OrderError.tooMany(count: 3)",
+              "        }",
+              "    }",
+              "    var text: String {",
+              "        \"\"\"",
+              "        \"quoted\" \\(id)",
+              "        \"\"\"",
+              "    }",
+              "    #if DEBUG",
+              "    #endif",
+              "}",
+              "let bad = \"never ends",
+              "let good = true // The end"
+            ],
+            "language": "swift"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-ruby",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "order.rb",
+            "value": [
+              "require \"json\"",
+              "=begin",
+              "A block of comment.",
+              "=end",
+              "module Orders",
+              "  LIMIT = 0x1F",
+              "  class Order < Base",
+              "    attr_reader :name, :\"a name\"",
+              "    def initialize(name, count: 0, &block)",
+              "      @name = name",
+              "      $stderr.puts \"Order #{name} has #{count + 1}\\n\"",
+              "      @items.each do |item, index|",
+              "        next if item.nil? && !item.done?",
+              "      end",
+              "    end",
+              "    def text",
+              "      sql = <<~SQL",
+              "        SELECT * FROM orders",
+              "      SQL",
+              "      sql =~ /^[a-z]+(\\/)$/i ? :yes : 4.5e-3 / 2",
+              "    end",
+              "  end",
+              "end",
+              "words = %w[one two] + %Q{a #{b} c} # comment"
+            ],
+            "language": "ruby"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "code-editor-shell",
+    "width": 620,
+    "node": {
+      "component": "Stack",
+      "props": {
+        "padding": "md",
+        "gap": "md"
+      },
+      "children": [
+        {
+          "component": "CodeEditor",
+          "props": {
+            "label": "send.sh",
+            "value": [
+              "#!/usr/bin/env bash",
+              "# Sends the orders.",
+              "set -euo pipefail",
+              "export PATH=\"$HOME/bin:$PATH\" LIMIT=10",
+              "count=0; total=$((count + 1)); size=${#name}",
+              "function send() {",
+              "  local url=\"${1:-http://host}\" file=$2",
+              "  if [[ -f \"$file\" && $count -lt 10 ]]; then",
+              "    grep --silent \"ok\" \"$(basename \"$file\" .json)\"",
+              "  else",
+              "    echo 'nothing' \"\\\"quoted\\\" \\$5\" >&2",
+              "  fi",
+              "}",
+              "for file in *.json 42; do",
+              "  send \"$file\" & pid=$!",
+              "done",
+              "now=`date +%s`",
+              "cat <<EOF",
+              "Dear $name, \"quoted\"",
+              "EOF",
+              "exit 0"
+            ],
+            "language": "shell"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -26,8 +26,8 @@ extension WindowSettingsTests {
     private static var last: WindowController?
 
     /// For the shared core, before a test writes its settings. Each controller has a window `main`. That one writes its
-    /// own settings and lets go of the core a moment after it closed, which ends the events of its label: also those of a
-    /// newer window, which then hears of nothing.
+    /// own settings and lets go of the core a moment after it closed, which ends the events of its label: also those of
+    /// a newer window, which then hears of nothing.
     func newController(_ client: CoreClient) async -> WindowController {
         await Self.last?.finishLeaving()
         let controller = WindowController(client: client, shareLook: looks.use)

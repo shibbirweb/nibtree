@@ -17,7 +17,8 @@ markers through `extensions`; read-only code to show only is CodeView.
 
 - `value` (`string`, default `""`, bindable): The text.
 - `language` (`"plain" | "ts" | "js" | "svelte" | "html" | "css" | "json" | "md" | "python" | "rust" | "php" | "yaml" |
-  "sql" | "go" | "java" | "xml" | "cpp"`, default `"plain"`): Syntax colors; each language loads on first use.
+  "sql" | "go" | "java" | "xml" | "cpp" | "kotlin" | "csharp" | "swift" | "ruby" | "shell" | "toml" | "dockerfile" |
+  "tsx"`, default `"plain"`): Syntax colors; each language loads on first use.
 - `readOnly` (`boolean`, default `false`): No typing, still selectable.
 - `lineNumbers` (`boolean`, default `true`): The line number gutter.
 - `wrap` (`boolean`, default `false`): Wrap long lines.
