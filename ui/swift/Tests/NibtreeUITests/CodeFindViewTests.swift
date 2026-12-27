@@ -8,6 +8,11 @@ import Testing
 @Suite("Find in a view", .serialized)
 @MainActor
 struct CodeFindViewTests {
+    @MainActor
+    private final class Notices {
+        var all: [String] = []
+    }
+
     private func shown(_ text: String, panes count: Int = 1) -> (panes: [NCodePane], window: NSWindow) {
         let document = NCodeDocument(text)
         document.store.language = .ts
@@ -121,18 +126,18 @@ struct CodeFindViewTests {
         let shown = shown(String(repeating: "ab ", count: 1000) + "abc")
         defer { close(shown) }
         let (pane, finder) = (shown.panes[0], shown.panes[0].finder)
-        var notices: [String] = []
-        finder.onnotice = { title, detail in notices.append("\(title). \(detail)") }
+        let told = Notices()
+        finder.onnotice = { title, detail in told.all.append("\(title). \(detail)") }
         pane.selection = 0..<0
         finder.selectAll()
-        #expect(pane.carets.all.count == 1000 && notices.isEmpty)
+        #expect(pane.carets.all.count == 1000 && told.all.isEmpty)
         pane.selection = 0..<0
         finder.open(replaces: false)
         finder.search = "ab"
         finder.selectAll()
         #expect(pane.carets.all.count == 1)
         #expect(
-            notices == ["Too many matches to select. Select All Occurrences works up to 1,000 matches."])
+            told.all == ["Too many matches to select. Select All Occurrences works up to 1,000 matches."])
     }
 
     @Test("a search that never ends does not hold the app, and says so")

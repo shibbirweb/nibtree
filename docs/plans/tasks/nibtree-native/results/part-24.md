@@ -71,8 +71,8 @@ That the search grows with the length of the text: test `finding` of `CodeSpeedT
 - `editor-find`, light: both rows of the bar, "1/68", every "item", "Item" and "ITEM" on a pale brown, the selected one
   darker with a thin line around it, the letters over it to be read. The fold in line 7 stays closed. Dark: the same.
 - Beside the current app's pictures, as job S draws them: the same rows, "1/68", buttons and marks at the same places. My
-  first pictures had the blue of "the same text as the selection" under each mark, which the web takes away there; it is
-  gone now. What else differs is known: the sign "…", the bars of changed lines (33) and blame (34).
+  first pictures had the blue of "the same text as the selection" under each mark, which the web takes away there, and
+  reached 2 points into the next letter. Both are repaired, and the marks have the web's colors and widths now. What else differs is known: the sign "…", the bars of changed lines (33) and blame (34).
 
 ## Done
 
@@ -84,6 +84,11 @@ That the search grows with the length of the text: test `finding` of `CodeSpeedT
 - The five commands left `WaitingCommands`. They also run while the bar has the keyboard
   (`EditorPane.hasKeyboardInFind`).
 - The scene `editor-find` and its step `find`, in both apps.
+
+## Repaired
+
+- The marks of "the same word" from part 22 also reached 2 points into the next letter: macOS gives a letter a wider box
+  than its step. They end where the next letter begins now.
 
 ## Decisions
 
@@ -125,6 +130,9 @@ That the search grows with the length of the text: test `finding` of `CodeSpeedT
 | 52101744178 | the search | H | the tests passed, 251 searches; its fixture was not committed yet |
 | 52102383595 | the bar | F, W | the fixture was too long; it is in five files now |
 | 52103017959 | the files | F, W | passed |
-| 52103017960 | the files | H, K | H: tests passed; K: the list of working commands lacked the five |
+| 52103017960 | the files | H, K, S | H: tests passed; K: the list of working commands lacked the five; S: below |
+
+Job S drew `editor-find` and then ran into its time limit at `editor-folds`, light, while the dark one of it passed. Each
+picture has a server and a home of its own, so it looks like chance; the last run on the pull request says.
 
 The run of the last commit is on the pull request.
