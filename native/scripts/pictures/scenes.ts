@@ -62,7 +62,9 @@ export type SceneStep =
   /** Another text in the editor that shows, which is not saved. */
   | { do: "editText"; text: string }
   /** Folds lines of the editor that shows, by their numbers, and puts so many rows above the view. */
-  | { do: "showCode"; folds: number[]; rows: number };
+  | { do: "showCode"; folds: number[]; rows: number }
+  /** Opens the find bar of that editor and looks for a text; with a replacement also the Replace row. */
+  | { do: "find"; text: string; regex: boolean; replacement: string | null };
 
 /** Tabs of files, by their paths in the demo. */
 export interface OpenFilesStep {
@@ -235,6 +237,15 @@ function parseStep(place: string, value: unknown): SceneStep {
       fields("folds", "rows", "marks");
       const folds = Array.isArray(data.folds) ? data.folds.map(Number) : [];
       return { do: "showCode", folds, rows: typeof data.rows === "number" ? data.rows : 0 };
+    }
+    case "find": {
+      const step = fields("text", "regex", "replacement");
+      return {
+        do: "find",
+        text: step.text("text"),
+        regex: data.regex === true,
+        replacement: step.optionalText("replacement"),
+      };
     }
     case "editText": {
       const step = fields("text");

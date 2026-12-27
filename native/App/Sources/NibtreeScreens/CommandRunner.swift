@@ -146,9 +146,9 @@ public final class CommandRunner {
         }
     }
 
-    /// The Code menu, in the editor with the keyboard.
+    /// Find and the Code menu, in the editor with the keyboard.
     private func addCode(_ window: MainWindow) {
-        for command in EditorCodePane.commands.keys {
+        for command in CommandId.findCommands + EditorCodePane.commands.keys {
             actions[command] = { [weak window] in window?.texts.run(command) }
         }
         actions[.codeGoToLine] = { [weak window] in

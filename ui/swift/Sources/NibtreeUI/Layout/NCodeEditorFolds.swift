@@ -42,6 +42,7 @@ extension NCodeEditorText {
 
     /// The text changed, by these swaps; nil when it is another text.
     func moveFolds(_ swaps: [NCodeSwap]?, isOwn: Bool) {
+        finder?.textChanges(by: swaps)
         if let swaps {
             markPlaces.move(by: swaps)
         }
@@ -98,6 +99,16 @@ extension NCodeEditorText {
         for place in places {
             _ = next.open(at: place)
         }
+        setFolds(next)
+    }
+
+    /// A match must show, also when it is all that a fold hides.
+    func openFolds(over range: Range<Int>) {
+        guard !folds.isEmpty else {
+            return
+        }
+        var next = folds
+        _ = next.open { $0.overlaps(range) }
         setFolds(next)
     }
 

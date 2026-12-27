@@ -1,3 +1,28 @@
+/// The find bar of a scene's editor.
+public struct SceneFind: Hashable, Decodable, Sendable {
+    public let text: String
+    public let isPattern: Bool
+    /// Left out, the bar has no Replace row.
+    public let replacement: String?
+
+    public init(_ text: String, isPattern: Bool = false, replacement: String? = nil) {
+        self.text = text
+        self.isPattern = isPattern
+        self.replacement = replacement
+    }
+
+    private enum Key: String, CodingKey {
+        case text, regex, replacement
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: Key.self)
+        text = try values.decode(String.self, forKey: .text)
+        isPattern = try values.decodeIfPresent(Bool.self, forKey: .regex) ?? false
+        replacement = try values.decodeIfPresent(String.self, forKey: .replacement)
+    }
+}
+
 /// How the editor of a scene shows its text.
 public struct SceneCode: Hashable, Decodable, Sendable {
     /// Marked lines, counted from 1; `to` is the last one.

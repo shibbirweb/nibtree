@@ -6,7 +6,15 @@ import type { Locator, Page } from "playwright";
 import { tabUrl } from "../../../src/lib/browser/tabs";
 import { rowElementId } from "../../../src/lib/views/changes/fileStatus";
 import type { FoldGroup, HeaderMenu, Scene, SceneStep, WelcomePage } from "./scenes";
-import { askOnPage, editTextOnPage, newFileOnPage, notifyOnPage, openFilesOnPage, splitOnPage } from "./webMessages";
+import {
+  askOnPage,
+  editTextOnPage,
+  findOnPage,
+  newFileOnPage,
+  notifyOnPage,
+  openFilesOnPage,
+  splitOnPage,
+} from "./webMessages";
 
 const GROUP_TITLES: Record<FoldGroup, string> = {
   clean: "No Changes",
@@ -168,6 +176,9 @@ export class WebSteps {
         break;
       case "showCode":
         await this.showCode(step.folds, step.rows);
+        break;
+      case "find":
+        await findOnPage(this.page, step);
         break;
       case "typeText":
         await this.page.getByRole("dialog").getByRole("textbox").first().fill(step.text);

@@ -90,6 +90,8 @@ final class NCodeEditorText: NSTextView {
     var commentLanguage: NCodeLanguage?
     /// Ctrl or Cmd with the wheel, or a pinch (`NCodeEditorZoom.swift`).
     var onzoom: (@MainActor (_ distance: Double, _ isInLines: Bool) -> Void)?
+    /// What the find bar over it looks for (`NCodeEditorFound.swift`).
+    weak var finder: NCodeFinder?
     /// Where closing brackets are that nobody typed (`NCodeEditorTyping.swift`).
     var closed: [Int] = []
     lazy var offers = NCodeEditorOffers(text: self)
@@ -282,6 +284,7 @@ final class NCodeEditorText: NSTextView {
         }
         onresize?()
         redraw()
+        finder?.textChanged()
         if !isLoading {
             onedit?(string)
         }

@@ -159,7 +159,11 @@ public struct NFindBar: View {
         if let hand {
             NFindBarInput(
                 field: field, hand: hand, label: name, placeholder: name, text: typed(field), font: look.font,
-                line: look.line, watch: watch, onFocus: { uses[field]?.heard(focus: $0) }
+                line: look.line, watch: watch,
+                onFocus: {
+                    controller?.heard(field, hasKeyboard: $0)
+                    uses[field]?.heard(focus: $0)
+                }
             )
             .layoutValue(key: NFindBarSlot.self, value: .input(field))
         }

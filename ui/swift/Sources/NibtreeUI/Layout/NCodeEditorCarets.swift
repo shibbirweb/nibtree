@@ -23,6 +23,7 @@ extension NCodeEditorText {
         forgetClosed()
         redraw()
         offers.moved()
+        finder?.selectionMoved()
         onselect?()
     }
 
@@ -156,7 +157,7 @@ extension NCodeEditorText {
     }
 
     private func run(_ selector: Selector, _ name: String) {
-        if name == "cancelOperation:", !hasMarkedText(), simplify() {
+        if name == "cancelOperation:", !hasMarkedText(), escape() {
             return
         }
         if name == "deleteBackward:", deletePair() {
@@ -175,6 +176,15 @@ extension NCodeEditorText {
         } else {
             super.doCommand(by: selector)
         }
+    }
+
+    /// Several carets go first, then the find bar, then a selection.
+    private func escape() -> Bool {
+        if others.isEmpty, let finder, finder.isOpen {
+            finder.close()
+            return true
+        }
+        return simplify()
     }
 
     /// In the space before a line Backspace takes a whole step of it, as on the web.

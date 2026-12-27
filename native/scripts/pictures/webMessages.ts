@@ -184,3 +184,22 @@ export async function editTextOnPage(page: Page, text: string): Promise<void> {
     return tabPath !== null && (stores?.texts.replaceText(tabPath, typed) ?? false);
   }, text);
 }
+
+/** Opens the find bar of the editor that shows, with its Replace row for a replacement, and looks for a text. */
+export async function findOnPage(
+  page: Page,
+  step: { text: string; regex: boolean; replacement: string | null },
+): Promise<void> {
+  await page.locator(".cm-content").first().focus();
+  await page.keyboard.press(step.replacement === null ? "ControlOrMeta+f" : "ControlOrMeta+r");
+  const bar = page.locator(".cm-find-bar").first();
+  if (step.regex) {
+    await bar.getByRole("button", { name: /^Regex/ }).click();
+  }
+  await bar.getByRole("textbox", { name: "Find", exact: true }).fill(step.text);
+  if (step.replacement !== null) {
+    await bar.getByRole("textbox", { name: "Replace", exact: true }).fill(step.replacement);
+  }
+  // Neither a ring nor a caret, as in the native app's picture.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+}

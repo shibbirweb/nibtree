@@ -71,13 +71,9 @@ extension NCodeEditorText {
             return
         }
         cg.setFillColor(Self.share(0.18, of: palette.cgColor(.accent)))
-        let (height, scale) = (NCodeEditorLook.letterHeight, window?.backingScaleFactor ?? 2)
+        let scale = window?.backingScaleFactor ?? 2
         for row in rows {
-            for match in found where match.overlaps(row.units) {
-                let part = match.clamped(to: row.units)
-                let (start, end) = (caretBox(at: part.lowerBound).minX, edge(after: part.upperBound - 1))
-                let top = row.box.minY + (rowLine.height - height) / 2
-                let box = CGRect(x: min(start, end), y: top, width: abs(end - start), height: height)
+            for box in found.compactMap({ markBox($0, in: row) }) {
                 cg.fill(box.onPixels(scale))
             }
         }

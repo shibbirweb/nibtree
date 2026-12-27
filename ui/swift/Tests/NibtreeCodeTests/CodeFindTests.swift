@@ -100,6 +100,9 @@ struct CodeFindTests {
                     compare(
                         name, all.filter { !$0.range.isEmpty }.map(Self.words).joined(separator: " "),
                         web.found.split(separator: " ").filter { !Self.isEmpty($0) }.joined(separator: " "))
+                    if !web.found.split(separator: " ").contains(where: Self.isEmpty) {
+                        compare("\(name), put in", try Self.put(find, text), web.put)
+                    }
                     continue
                 }
                 compare(name, all.map(Self.words).joined(separator: " "), web.found)

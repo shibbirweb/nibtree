@@ -1,0 +1,90 @@
+{
+  "demo": "messy",
+  "folder": "apps/web",
+  "width": 1400,
+  "height": 880,
+  "steps": [
+    {
+      "do": "openFiles",
+      "files": ["apps/web/src/render.ts"]
+    },
+    {
+      "do": "editText",
+      "text": [
+        "export function total1(cart: Cart, rate = 0.1): number {",
+        "  const items = cart.items.filter((item) => item.count > 1);",
+        "  // Every item, also the ones without a price.",
+        "  return items.reduce((sum, item) => sum + item.price * rate, 0);",
+        "}",
+        "",
+        "export function total2(cart: Cart, rate = 0.2): number {",
+        "  const items = cart.items.filter((item) => item.count > 2);",
+        "  // Every item, also the ones without a price.",
+        "  return items.reduce((sum, item) => sum + item.price * rate, 0);",
+        "}",
+        "",
+        "export function total3(cart: Cart, rate = 0.3): number {",
+        "  const items = cart.items.filter((item) => item.count > 3);",
+        "  // Every item, also the ones without a price.",
+        "  return items.reduce((sum, item) => sum + item.price * rate, 0);",
+        "}",
+        "",
+        "export function total4(cart: Cart, rate = 0.4): number {",
+        "  const items = cart.items.filter((item) => item.count > 4);",
+        "  // Every item, also the ones without a price.",
+        "  return items.reduce((sum, item) => sum + item.price * rate, 0);",
+        "}",
+        "",
+        "export function total5(cart: Cart, rate = 0.5): number {",
+        "  const items = cart.items.filter((item) => item.count > 5);",
+        "  // Every item, also the ones without a price.",
+        "  return items.reduce((sum, item) => sum + item.price * rate, 0);",
+        "}",
+        "",
+        "export function total6(cart: Cart, rate = 0.6): number {",
+        "  const items = cart.items.filter((item) => item.count > 6);",
+        "  // Every item, also the ones without a price.",
+        "  return items.reduce((sum, item) => sum + item.price * rate, 0);",
+        "}",
+        "",
+        "export function total7(cart: Cart, rate = 0.7): number {",
+        "  const items = cart.items.filter((item) => item.count > 7);",
+        "  // Every item, also the ones without a price.",
+        "  return items.reduce((sum, item) => sum + item.price * rate, 0);",
+        "}",
+        "",
+        "export function total8(cart: Cart, rate = 0.8): number {",
+        "  const items = cart.items.filter((item) => item.count > 8);",
+        "  // Every item, also the ones without a price.",
+        "  return items.reduce((sum, item) => sum + item.price * rate, 0);",
+        "}",
+        "",
+        "const words = \"item Item ITEM ítem مرحبا item\";",
+        ""
+      ]
+    },
+    {
+      "do": "showCode",
+      "folds": [7],
+      "rows": 0
+    },
+    {
+      "do": "find",
+      "text": "item",
+      "replacement": "entry"
+    }
+  ],
+  "waitFor": "render.ts",
+  "settings": {
+    "rememberUnsaved": false,
+    "editorCursorBlinking": "solid"
+  },
+  "missing": [
+    "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
+    "the commit box layout in the panel's title, and the commit box under the list (part 29)",
+    "the status bar's Keep Awake and memory (parts 59, 64)",
+    "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
+    "the room between the parts of the list (G29, part 28)",
+    "the arrows between changes, Blame, change marks beside the text (parts 32, 33, 34)"
+  ]
+}

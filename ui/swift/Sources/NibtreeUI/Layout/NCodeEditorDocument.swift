@@ -91,6 +91,8 @@ public final class NCodePane {
     public var onblur: (() -> Void)?
     private(set) var isClosed = false
 
+    /// Find and replace in it.
+    public let finder: NCodeFinder
     let view: NCodeEditorView
     var code: NCodeEditorText { view.text }
 
@@ -100,6 +102,8 @@ public final class NCodePane {
             value: "", language: document.store.language, readOnly: false, lineNumbers: true, wrap: false, label: "",
             extensions: [], onedit: nil)
         view = NCodeEditorView(props: props, palette: document.store.palette, store: document.store)
+        finder = NCodeFinder(of: view)
+        view.text.finder = finder
         view.text.onselect = { [weak self] in self?.onselect?() }
         view.text.onfocus = { [weak self] in self?.onfocus?() }
         view.text.onblur = { [weak self] in self?.onblur?() }
@@ -112,6 +116,7 @@ public final class NCodePane {
         }
         isClosed = true
         (onselect, onscroll, onfocus, onblur) = (nil, nil, nil, nil)
+        finder.stop()
         view.removeFromSuperview()
         view.close()
         code.detach()

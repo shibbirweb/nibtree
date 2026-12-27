@@ -48,6 +48,8 @@ public protocol EditorPane: AnyObject {
     /// It is in a window: a new one is there a moment after its tab shows.
     var isOnScreen: Bool { get }
     var hasKeyboard: Bool { get }
+    /// The bar over it that finds and replaces has the keyboard.
+    var hasKeyboardInFind: Bool { get }
     /// Gives it the keyboard, once it is on the screen.
     func focus()
     /// Runs a command of the Code menu at its carets.
@@ -82,6 +84,7 @@ public final class OpenEditor {
     @ObservationIgnored var onMove: () -> Void = {}
     @ObservationIgnored var onLeave: () -> Void = {}
     @ObservationIgnored var onFocus: (_ groupId: Int) -> Void = { _ in }
+    @ObservationIgnored var onNotice: (_ title: String, _ detail: String) -> Void = { _, _ in }
 
     init() {}
 
@@ -121,6 +124,9 @@ public final class OpenEditor {
     var keyboardPane: (any EditorPane)? { panes.values.first { $0.hasKeyboard } }
 
     var hasKeyboard: Bool { keyboardPane != nil }
+
+    /// The view with the keyboard in its text or in its find bar.
+    var findPane: (any EditorPane)? { keyboardPane ?? panes.values.first { $0.hasKeyboardInFind } }
 
     /// What is selected in the view used last; nil when the tab did not show yet.
     var selection: EditorSelection? { activePane?.selection }
@@ -197,6 +203,11 @@ public final class OpenEditor {
         }
     }
 
+    /// Something a person asked for in a view is not done, for this reason.
+    public func tell(_ title: String, _ detail: String) {
+        onNotice(title, detail)
+    }
+
     /// The keyboard went elsewhere.
     public func left() {
         onLeave()
@@ -233,6 +244,9 @@ final class EditorHost {
 
     /// Gives the groups that show a tab a view of its text, and takes back the ones that are not needed any more.
     func settle(_ editor: OpenEditor, of tabPath: String) {
+        editor.onNotice = { [weak workspace] title, detail in
+            workspace?.tell(WorkspaceNote(.info, title, detail: detail))
+        }
         let groups = tabs.groups
         let holders = groups.holders(of: tabPath)
         let key = PathKey(tabPath)

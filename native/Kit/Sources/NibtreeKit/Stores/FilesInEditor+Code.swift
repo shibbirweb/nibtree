@@ -6,11 +6,14 @@ extension FilesInEditor {
     }
 
     /// The view with the keyboard.
-    var keyboardPane: (any EditorPane)? { shownEditor?.keyboardPane }
+    public var keyboardPane: (any EditorPane)? { shownEditor?.keyboardPane }
 
-    /// Runs a command of the editor. Nothing happens while the keyboard is elsewhere.
+    /// The view with the keyboard in its text or in its find bar.
+    var findPane: (any EditorPane)? { shownEditor?.findPane }
+
+    /// Runs a command of the editor. Nothing happens while the keyboard is elsewhere. Those of Find also work in its bar.
     public func run(_ command: CommandId) {
-        keyboardPane?.run(command)
+        (CommandId.findCommands.contains(command) ? findPane : keyboardPane)?.run(command)
     }
 
     /// Code > Go to Line. The file may have changed or closed while it was asked.
