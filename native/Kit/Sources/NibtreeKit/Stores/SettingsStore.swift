@@ -104,9 +104,10 @@ public final class SettingsStore {
         switch file {
         case .settings: preferences = Preferences(reading: value)
         case .state:
-            let before = state.openTabs
+            let before = state
             state = WindowState(reading: value)
-            state.openTabs.keepOrder(of: before)
+            state.openTabs.keepOrder(of: before.openTabs)
+            state.recentFiles.keepOrder(of: before.recentFiles)
         }
     }
 

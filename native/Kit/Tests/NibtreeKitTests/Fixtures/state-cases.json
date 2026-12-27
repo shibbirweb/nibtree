@@ -1,6 +1,6 @@
 {
   "about": "What both apps read from state.json, checked by settingsCases.test.ts and SettingsDataTests.swift.",
-  "later": ["recentFileLists", "commitMessages"],
+  "later": ["commitMessages"],
   "defaults": {
     "recentFolders": [], "recentWorkspaces": [], "lastSession": [], "lastSessionFile": null,
     "recentWorkspaceFiles": [], "lastRunVersion": null, "skippedVersion": null, "activeRepos": {},
@@ -9,6 +9,7 @@
     "mergeStackHeight": 0, "mergeStackRatio": 0.5, "leftPanel": "changes", "sidebarWidth": 260, "explorerWidth": 260,
     "commitInfoHeight": 260, "terminalHeight": 260, "terminalListWidth": 180, "changesListWidth": 320,
     "changesListVisible": true, "markdownPreviewRatio": 0.5, "recentCommands": [], "openTabs": {},
+    "recentFileLists": {},
     "activityLayout": {
       "left-top": ["changes", "branches", "log"], "left-bottom": ["scripts", "terminal"],
       "right-top": ["files", "ai"], "right-bottom": ["notifications"]
@@ -202,6 +203,27 @@
         }
       }
     },
+    {
+      "what": "recent files, some of which cannot be read",
+      "file": {
+        "recentFileLists": {
+          "/w": [
+            {"filePath": "/w/é.ts", "edited": true, "later": 1}, {"filePath": "/w/é.ts"}, {"filePath": "relative.ts"},
+            {"filePath": "terminal:2"}, {"filePath": "untitled:k3j2x9"}, {"filePath": 42}, "/w/b.ts", null,
+            {"filePath": "/w/c.ts", "edited": "yes"}, {"filePath": "/"}
+          ],
+          "/v": {"version": 2, "files": []}, "/none": [], "/odd": "x", "": [{"filePath": "/w/a.ts"}],
+          "/z\n/y": [{"filePath": "/z/a.ts", "edited": false}]
+        }
+      },
+      "reads": {
+        "recentFileLists": {
+          "/w": [{"filePath": "/w/é.ts", "edited": true}, {"filePath": "/w/c.ts", "edited": false}],
+          "/z\n/y": [{"filePath": "/z/a.ts", "edited": false}]
+        }
+      }
+    },
+    {"what": "recent files that are no lists", "file": {"recentFileLists": ["/w"]}, "reads": {}},
     {
       "what": "the old name of the recent folders", "file": {"recentRepos": ["/old"], "recentFolders": null},
       "reads": {"recentFolders": ["/old"]}

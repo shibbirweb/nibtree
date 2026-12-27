@@ -47,6 +47,8 @@ final class StorePlayer {
     var keepFailure: String?
     /// The `unsaved_` commands that fail.
     var keptFailures: Set<String> = []
+    /// The index of files, which finds the ones of `entries`.
+    var search = SearchPlay()
     private var playing: Task<Void, Never>?
 
     init(holds: Bool = true) throws {
@@ -106,6 +108,8 @@ final class StorePlayer {
             answerExisting(call)
         case "list_directories":
             answerListing(call)
+        case let command where command.hasPrefix("file_search_"):
+            answerSearch(call)
         case let command where command.hasPrefix("file_"):
             answerFileOp(call)
         case "read_worktree_file", "write_worktree_file", "watch_open_files":

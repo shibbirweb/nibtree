@@ -212,47 +212,7 @@ struct TabSession: Equatable, Sendable {
     }
 }
 
-/// The sessions of the workspaces that were open last, by the workspace's id.
-public struct OpenTabs: Equatable, Sendable {
-    static let mostWorkspaces = 30
+extension TabSession: SavedForWorkspace {}
 
-    /// The one saved last is the last.
-    private(set) var order: [String] = []
-    private var sessions: [String: TabSession] = [:]
-
-    subscript(workspaceId: String) -> TabSession? { sessions[workspaceId] }
-
-    init() {}
-
-    /// The core sorts a file's keys, so the order of a file is the one of the names. Whoever holds the last order puts
-    /// it back with `keepOrder`.
-    init(reading json: JSONValue?) {
-        let known = (json?.fields ?? [:]).filter { !$0.key.isEmpty && $0.key.utf16.count <= 4 * TabSession.longestPath }
-        let read = known.compactMapValues { TabSession(reading: $0) }
-        order = Array(read.keys.sorted().suffix(Self.mostWorkspaces))
-        sessions = read.filter { order.contains($0.key) }
-    }
-
-    var json: JSONValue { .object(sessions.mapValues(\.json)) }
-
-    /// Keeps a workspace's tabs as the last ones saved; none forgets it. The oldest go when there are too many.
-    mutating func save(_ session: TabSession, for workspaceId: String) {
-        order.removeAll { $0 == workspaceId }
-        if session.isEmpty {
-            sessions[workspaceId] = nil
-        } else {
-            order.append(workspaceId)
-            sessions[workspaceId] = session
-        }
-        for oldest in order.dropLast(Self.mostWorkspaces) {
-            sessions[oldest] = nil
-        }
-        order = Array(order.suffix(Self.mostWorkspaces))
-    }
-
-    /// Read again after another window's change: the workspaces keep the order they had, new ones come last.
-    mutating func keepOrder(of before: OpenTabs) {
-        let known = before.order.filter { sessions[$0] != nil }
-        order = known + order.filter { !known.contains($0) }
-    }
-}
+/// The tabs of the workspaces that were open last.
+typealias OpenTabs = ByWorkspace<TabSession>

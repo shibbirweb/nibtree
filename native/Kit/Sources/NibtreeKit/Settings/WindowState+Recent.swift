@@ -35,6 +35,12 @@ extension WindowState {
         recentWorkspaceFiles = []
     }
 
+    /// A command of the Command Palette ran: it is the first of the ones used recently.
+    public mutating func rememberCommand(_ command: CommandId) {
+        recentCommands = Array(
+            ([command.rawValue] + recentCommands.filter { $0 != command.rawValue }).prefix(Self.mostRecentCommands))
+    }
+
     public var hasRecent: Bool {
         !recentFolders.isEmpty || !recentWorkspaces.isEmpty || !recentWorkspaceFiles.isEmpty
     }

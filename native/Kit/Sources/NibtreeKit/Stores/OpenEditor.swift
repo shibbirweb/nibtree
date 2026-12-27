@@ -43,6 +43,8 @@ public protocol EditorPane: AnyObject {
     func position(last: TabPosition?) -> TabPosition
     /// Its carets and selections.
     var selection: EditorSelection { get }
+    /// The text of its main selection.
+    var selectedText: String { get }
     /// Puts the caret at a place, counted from 0, and scrolls its line to the middle.
     func show(line: Int, column: Int)
     /// It is in a window: a new one is there a moment after its tab shows.

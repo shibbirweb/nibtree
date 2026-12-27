@@ -144,7 +144,7 @@ enum SettingValues {
         return String(rest)
     }
 
-    private static func isSpace(_ scalar: Unicode.Scalar) -> Bool {
+    static func isSpace(_ scalar: Unicode.Scalar) -> Bool {
         scalar == "\u{FEFF}" || (scalar.properties.isWhitespace && scalar != "\u{85}")
     }
 }
