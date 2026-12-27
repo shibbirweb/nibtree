@@ -7,11 +7,12 @@ import SwiftUI
 /// content: like the web's `position: fixed` layer it takes the whole room. It shows while `open` is true.
 ///
 /// The caller filters `items` by `query`. The field has the keyboard: the arrows, Ctrl+N and Ctrl+P and the Page keys
-/// move the highlight, Return picks, Escape or a press outside closes and gives the keyboard back. With `results` the caller draws its own list in place of `items`, such as an `NList` with the same `field`: the
-/// arrows and Return go to it, also with Shift or Command. `NCommandPaletteControl` (`control(_:)`) has `step()` and
-/// `highlighted()`. `onpick` runs on a click or Return: read the event's keys there to open to
-/// the side. `onkeydown` runs before the palette's own keys; true keeps the key from the palette and the field, like
-/// the web's `preventDefault`. It also hears the keys of a field in `replace`, where the palette has none of its own.
+/// move the highlight, Return picks, Escape or a press outside closes and gives the keyboard back. With `results` the
+/// caller draws its own list in place of `items`, such as an `NList` with the same `field`: the arrows and Return go to
+/// it, also with Shift or Command. `NCommandPaletteControl` (`control(_:)`) has `step()` and `highlighted()`. `onpick`
+/// runs on a click or Return: read the event's keys there to open to the side. `onkeydown` runs before the palette's
+/// own keys; true keeps the key from the palette and the field, like the web's `preventDefault`. It also hears the keys
+/// of a field in `replace`, where the palette has none of its own.
 public struct NCommandPalette<
     RowEnd: View, Head: View, Scopes: View, FieldStart: View, FieldEnd: View, Results: View, Replace: View,
     Footer: View
