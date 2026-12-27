@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import NibtreeKit
+import NibtreeUI
 
 /// The menu bar's menu, which hears a key before AppKit looks for it among the items.
 final class KeyedMenu: NSMenu {
@@ -39,6 +40,10 @@ extension KeyboardOwner {
                 return
             }
             responder = next.nextResponder
+        }
+        if NCodePane.isEditor(first) {
+            self = .codeEditor
+            return
         }
         let isTyping = (first as? NSText)?.isEditable ?? false
         self = isTyping ? .textField : .nobody

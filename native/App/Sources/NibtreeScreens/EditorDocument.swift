@@ -17,6 +17,7 @@ final class EditorDocument: EditorText {
 
     var text: String { code.text }
     var length: Int { code.length }
+    var lineCount: Int { code.lineCount }
 
     func start(_ count: Int) -> String { code.start(count) }
 
@@ -61,6 +62,7 @@ final class EditorCodePane: EditorPane {
             }
         }
         code.onblur = { [weak editor] in editor?.left() }
+        code.onkey = { [weak code] event in (code?.window as? MainWindow)?.runEditorKey(event) ?? false }
     }
 
     var place: EditorPlace {
@@ -71,6 +73,8 @@ final class EditorCodePane: EditorPane {
             line: caret.line + 1, column: caret.column + 1, selected: selection.count,
             selectedLines: selection.isEmpty ? 0 : ends.1.line - ends.0.line + 1)
     }
+
+    var caretLines: Set<Int> { Set(code.caretLines.map { $0 + 1 }) }
 
     func position(last: TabPosition?) -> TabPosition {
         let caret = document.position(of: code.head)
@@ -93,6 +97,19 @@ final class EditorCodePane: EditorPane {
     func focus() {
         code.takeKeyboard()
     }
+
+    func run(_ command: CommandId) {
+        if let command = Self.commands[command] {
+            code.run(command)
+        }
+    }
+
+    static let commands: [CommandId: NCodeCommand] = [
+        .codeLineComment: .lineComment, .codeBlockComment: .blockComment, .codeDuplicate: .duplicate,
+        .codeDeleteLine: .deleteLine, .codeJoinLines: .joinLines, .codeMoveLineUp: .moveLineUp,
+        .codeMoveLineDown: .moveLineDown, .codeIndent: .indent, .codeUnindent: .unindent,
+        .codeToggleCase: .toggleCase, .codeSortLines: .sortLines, .codeSelectNextOccurrence: .nextOccurrence,
+    ]
 
     func close() {
         code.close()

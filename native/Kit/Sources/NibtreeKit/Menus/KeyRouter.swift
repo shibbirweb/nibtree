@@ -2,6 +2,8 @@
 public enum KeyboardOwner: Hashable, Sendable {
     case nobody
     case textField
+    /// The text of a code editor, whose keys are commands.
+    case codeEditor
     /// A view that said this key is its own, such as an editor.
     case view
 }

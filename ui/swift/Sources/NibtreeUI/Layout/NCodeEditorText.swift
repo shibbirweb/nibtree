@@ -33,8 +33,25 @@ final class NCodeEditorText: NSTextView {
     /// The end of the selection that moves, whose line is the active one.
     var head = 0
     private(set) var palette = Palette.light
-    /// The selection and its head while another view changes the text.
-    private var held: (selection: Range<Int>, head: Int)?
+    /// The carets beside the selection of macOS, in the order of the text; mostly none (`NCodeEditorCarets.swift`).
+    var others: [NCodeCaret] = []
+    /// The editor puts the selection somewhere itself, so nobody hears of it yet.
+    var isPlacing = false
+    /// macOS changes the text at the selection, and the other carets stay.
+    var keepsOthers = false
+    /// Set while a key only asks macOS what it would delete.
+    var asked: [NCodeChange]?
+    /// Where up and down want to be, for the carets they left.
+    var columns: (carets: NCodeCarets, places: [CGFloat])?
+    var blink: Timer?
+    var isBlinkedOut = false
+    /// What Option with a drag selects is a rectangle.
+    var selectsColumns = true
+    /// Asked for each key before the editor's own: the app's commands with the keys they have now. With it the editor
+    /// leaves out its own keys for commands.
+    var onkey: (@MainActor (NSEvent) -> Bool)?
+    /// The carets while another view changes the text.
+    private var held: NCodeCarets?
     private var isLoading = false
     /// The room it scrolls in, once it was laid out.
     var room: CGSize?
@@ -143,7 +160,8 @@ final class NCodeEditorText: NSTextView {
     func paint(_ palette: Palette) {
         self.palette = palette
         backgroundColor = NCodeEditorStore.shade(palette.cgColor(.editorBg))
-        insertionPointColor = NCodeEditorStore.shade(palette.cgColor(.editorCursor))
+        // All carets are drawn here, as macOS draws only one.
+        insertionPointColor = .clear
         store.paint(palette)
         typingAttributes = store.attributes(.plain)
         needsDisplay = true
@@ -170,7 +188,8 @@ final class NCodeEditorText: NSTextView {
             let all = NCodeSwap(place: 0, old: store.substring(0..<storage.length), new: value)
             let length = value.utf16.count
             store.perform(
-                [all], in: self, selection: min(last.lowerBound, length)..<min(last.upperBound, length))
+                [all], in: self,
+                carets: NCodeCarets(NCodeCaret(min(last.lowerBound, length)..<min(last.upperBound, length))))
             isLoading = false
         } else {
             load(value)
@@ -179,17 +198,21 @@ final class NCodeEditorText: NSTextView {
     }
 
     /// Makes one of the editor's own edits, which can be undone.
-    func make(_ edit: NCodeEdit?) {
+    func make(_ edit: NCodeEdit?, joining: NCodeHistory.Joining = .never) {
         guard isEditable, let edit else {
             return
         }
-        store.perform(
-            [NCodeSwap(place: edit.range.lowerBound, old: store.substring(edit.range), new: edit.text)], in: self,
-            selection: edit.selection)
-        scrollRangeToVisible(selectedRange())
+        store.perform(edit.changes.swaps(store.substring), in: self, carets: edit.carets, joining: joining)
+        showCaret()
     }
 
     override func shouldChangeText(inRanges affectedRanges: [NSValue], replacementStrings: [String]?) -> Bool {
+        if asked != nil {
+            for (range, words) in zip(affectedRanges.map(\.rangeValue), replacementStrings ?? []) {
+                asked?.append(NCodeChange(range.location..<NSMaxRange(range), words))
+            }
+            return false
+        }
         guard super.shouldChangeText(inRanges: affectedRanges, replacementStrings: replacementStrings) else {
             return false
         }
@@ -238,13 +261,12 @@ final class NCodeEditorText: NSTextView {
     }
 
     func select(_ range: Range<Int>) {
-        setSelectedRange(NSRange(location: range.lowerBound, length: range.count))
-        head = range.upperBound
+        select(NCodeCarets(NCodeCaret(range)))
     }
 
     /// Notes where it is, before the text changes.
     func hold() {
-        held = (selection, head)
+        held = carets
         onhold?()
     }
 
@@ -257,9 +279,7 @@ final class NCodeEditorText: NSTextView {
         guard !swaps.isEmpty else {
             return
         }
-        select(NCodeSwap.moved(held.selection, by: swaps))
-        head = NCodeSwap.moved(held.head, by: swaps)
+        select(NCodeCarets(Self.moved(held.all, by: swaps), main: held.mainIndex))
         onrelease?(swaps, followsEnd)
-        onselect?()
     }
 }

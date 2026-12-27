@@ -1,0 +1,60 @@
+import AppKit
+import NibtreeCode
+
+/// What a menu does in a code editor. In a text that cannot be typed in only `nextOccurrence` does something.
+public enum NCodeCommand: Hashable, Sendable, CaseIterable {
+    case lineComment, blockComment, duplicate, deleteLine, joinLines, moveLineUp, moveLineDown, indent, unindent
+    case toggleCase, sortLines, nextOccurrence
+}
+
+extension NCodePane {
+    /// Runs it at all carets, as one step to undo.
+    public func run(_ command: NCodeCommand) {
+        let edits = code.edits
+        switch command {
+        case .lineComment: code.make(edits.commented())
+        case .blockComment: code.make(edits.blockCommented())
+        case .duplicate: code.make(edits.duplicated())
+        case .deleteLine: code.make(edits.deleted())
+        case .joinLines: code.make(edits.joined())
+        case .moveLineUp: code.make(edits.moved(down: false))
+        case .moveLineDown: code.make(edits.moved(down: true))
+        case .indent: code.make(edits.indented())
+        case .unindent: code.make(edits.outdented())
+        case .toggleCase: code.make(edits.caseToggled())
+        case .sortLines: code.make(edits.sorted())
+        case .nextOccurrence:
+            if let next = edits.nextOccurrence() {
+                code.select(next.carets)
+                code.scrollRangeToVisible(NSRange(location: next.place, length: 0))
+            }
+        }
+    }
+
+    /// The lines with a caret, counted from 0.
+    public var caretLines: Set<Int> { Set(code.carets.all.map { document.store.line(at: $0.head) }) }
+
+    /// Asked for each key while it has the keyboard, before the editor's own: true when it did something. With it the
+    /// editor has no keys of its own for what `NCodeCommand` does, as the app may give those others.
+    public var onkey: (@MainActor (NSEvent) -> Bool)? {
+        get { code.onkey }
+        set { code.onkey = newValue }
+    }
+
+    /// Option with a drag selects a rectangle, else as without Option.
+    public var selectsColumns: Bool {
+        get { code.selectsColumns }
+        set { code.selectsColumns = newValue }
+    }
+
+    public var window: NSWindow? { view.window }
+
+    /// The clipboard of all code editors, for an app that is only tried and must leave the one of macOS alone.
+    public static var pasteboard: NSPasteboard {
+        get { NCodeEditorText.pasteboard }
+        set { NCodeEditorText.pasteboard = newValue }
+    }
+
+    /// Whether this is the text of a code editor, not another field.
+    public static func isEditor(_ responder: NSResponder?) -> Bool { responder is NCodeEditorText }
+}

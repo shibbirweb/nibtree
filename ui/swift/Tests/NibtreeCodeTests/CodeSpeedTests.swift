@@ -63,6 +63,38 @@ struct CodeSpeedTests {
         #expect(longRuns == Growth.rounds + Growth.moreRounds)
     }
 
+    @Test(
+        "commands at many carets take as long as the text, not its square",
+        arguments: ["type", "comment", "sort", "move"])
+    func commands(_ name: String) {
+        let clock = ContinuousClock()
+        let works: [String: @Sendable (NCodeEdits) -> NCodeEdit?] = [
+            "type": { $0.carets.typed("x") }, "comment": { $0.commented() }, "sort": { $0.sorted() },
+            "move": { $0.copied(down: true) },
+        ]
+        guard let work = works[name] else {
+            Issue.record("no such command")
+            return
+        }
+        func edits(_ lines: Int) -> NCodeEdits {
+            let text = (0..<lines).map { "let value\(($0 * 7919) % lines) = \($0)" }.joined(separator: "\n")
+            // One in every second line; sorting looks at all lines when nothing is selected.
+            let starts = NCodeStarts.all(in: Array(text.utf16)).enumerated().filter { $0.offset % 2 == 0 }
+            return NCodeEdits(text, carets: NCodeCarets(starts.map { NCodeCaret($0.element) }), language: .ts)
+        }
+        let (few, many) = Self.lineCounts
+        let (short, long) = (edits(few), edits(many))
+        let growth = Growth(few, many) { lines in
+            clock.measure {
+                if let edit = work(lines == few ? short : long) {
+                    _ = edit.carets.moved(by: edit.changes)
+                }
+            } / .seconds(1)
+        }
+        print("\(name) at many carets: \(growth.short) s, then \(growth.long) s")
+        #expect(growth.isSteady, "\(name): \(growth)")
+    }
+
     private func check(_ name: String, _ language: NCodeLanguage, _ text: (Int) -> String) {
         let (few, many) = Self.lineCounts
         let (short, long) = (text(few), text(many))

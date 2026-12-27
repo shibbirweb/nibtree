@@ -171,6 +171,9 @@ extension MenuInputs {
         case .commit, .git, .branch, .terminal, .compare: return
         }
         editorFile = file
+        editor.isInText = files.keyboardPane != nil
+        editor.isFocused = editor.isInText
+        editor.isWritable = file.isEditable
     }
 }
 

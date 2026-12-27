@@ -4,11 +4,6 @@ extension CommandId {
     /// is in neither place.
     public static let waiting: [CommandId: Int] = {
         let parts: [(Int, [CommandId])] = [
-            (21, [
-                .codeLineComment, .codeBlockComment, .codeDuplicate, .codeDeleteLine, .codeJoinLines, .codeMoveLineUp,
-                .codeMoveLineDown, .codeIndent, .codeUnindent, .codeToggleCase, .codeSortLines, .codeGoToLine,
-                .codeSelectNextOccurrence, .viewDetectIndentation,
-            ]),
             (22, [.viewWordWrap]),
             (23, [
                 .codeExpand, .codeCollapse, .codeExpandAll, .codeCollapseAll, .viewStickyScroll, .viewMinimap,

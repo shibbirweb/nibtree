@@ -1,15 +1,21 @@
 /// Units of a text that gave way to others. In a list each one's place is where it was after the ones before it.
-struct NCodeSwap: Equatable, Sendable {
-    let place: Int
-    var old: String
-    var new: String
+package struct NCodeSwap: Equatable, Sendable {
+    package let place: Int
+    package var old: String
+    package var new: String
+
+    package init(place: Int, old: String, new: String) {
+        self.place = place
+        self.old = old
+        self.new = new
+    }
 
     /// What takes it back.
-    var reversed: NCodeSwap { NCodeSwap(place: place, old: new, new: old) }
+    package var reversed: NCodeSwap { NCodeSwap(place: place, old: new, new: old) }
 
     /// Where a place in the text is after these swaps. One in what went away is at its start, and one where something
     /// was put in stays before it, as CodeMirror moves the caret of another view.
-    static func moved(_ place: Int, by swaps: [NCodeSwap]) -> Int {
+    package static func moved(_ place: Int, by swaps: [NCodeSwap]) -> Int {
         swaps.reduce(place) { place, swap in
             if place <= swap.place {
                 return place
@@ -19,7 +25,7 @@ struct NCodeSwap: Equatable, Sendable {
         }
     }
 
-    static func moved(_ range: Range<Int>, by swaps: [NCodeSwap]) -> Range<Int> {
+    package static func moved(_ range: Range<Int>, by swaps: [NCodeSwap]) -> Range<Int> {
         let start = moved(range.lowerBound, by: swaps)
         return start..<max(start, moved(range.upperBound, by: swaps))
     }
@@ -27,43 +33,55 @@ struct NCodeSwap: Equatable, Sendable {
 
 /// The steps that Undo and Redo of a code editor go through. The text has one history, whichever view of it changed
 /// it: macOS would keep one for each view, and let an undo move the caret of the view that made the edit.
-struct NCodeHistory {
-    struct Step: Equatable {
-        var swaps: [NCodeSwap]
+package struct NCodeHistory {
+    package struct Step: Equatable {
+        package var swaps: [NCodeSwap]
         /// The view that made it; nil for the app.
-        let view: ObjectIdentifier?
-        /// What was selected there before it, and after it when that is not the end of what was put in.
-        let before: Range<Int>
-        let after: Range<Int>?
+        package let view: ObjectIdentifier?
+        /// The carets there before it, and after it when that is not the end of what was put in.
+        package let before: NCodeCarets
+        package var after: NCodeCarets?
+
+        package init(swaps: [NCodeSwap], view: ObjectIdentifier?, before: NCodeCarets, after: NCodeCarets?) {
+            self.swaps = swaps
+            self.view = view
+            self.before = before
+            self.after = after
+        }
 
         /// The end of what its last swap put in.
-        var end: Int { swaps.last.map { $0.place + $0.new.utf16.count } ?? 0 }
+        package var end: Int { swaps.last.map { $0.place + $0.new.utf16.count } ?? 0 }
     }
 
     /// Whether an edit joins the step before it, when it goes on where that one ended.
-    enum Joining {
+    package enum Joining: Sendable {
         case never
         /// Within CodeMirror's `newGroupDelay`, as keys do.
         case soon
         /// Words that an input method composes.
         case always
+        /// What an input method committed, at the other carets too.
+        case rest
     }
 
     static let most = 1000
     static let groupDelay = Duration.milliseconds(500)
 
-    private(set) var done: [Step] = []
-    private(set) var undone: [Step] = []
+    package private(set) var done: [Step] = []
+    package private(set) var undone: [Step] = []
     private var last: ContinuousClock.Instant?
     private var canJoin = false
 
-    mutating func add(_ step: Step, joining: Joining, at now: ContinuousClock.Instant) {
+    package init() {}
+
+    package mutating func add(_ step: Step, joining: Joining, at now: ContinuousClock.Instant) {
         guard !step.swaps.isEmpty else {
             return
         }
         undone = []
         if joins(step, joining, now), let index = done.indices.last {
             join(step.swaps, to: index)
+            done[index].after = step.after
         } else {
             done.append(step)
             if done.count > Self.most {
@@ -79,6 +97,13 @@ struct NCodeHistory {
             let before = previous.swaps.last, let next = step.swaps.first, let last
         else {
             return false
+        }
+        if joining == .rest {
+            return true
+        }
+        if !step.before.isSingle {
+            // Each caret goes on where it ended.
+            return joining == .soon && previous.after == step.before && now - last < Self.groupDelay
         }
         let isTouching = next.place <= before.place + before.new.utf16.count
             && next.place + next.old.utf16.count >= before.place
@@ -97,7 +122,7 @@ struct NCodeHistory {
     }
 
     /// The step to take back now.
-    mutating func undo() -> Step? {
+    package mutating func undo() -> Step? {
         canJoin = false
         guard let step = done.popLast() else {
             return nil
@@ -107,7 +132,7 @@ struct NCodeHistory {
     }
 
     /// The step to do again now.
-    mutating func redo() -> Step? {
+    package mutating func redo() -> Step? {
         canJoin = false
         guard let step = undone.popLast() else {
             return nil

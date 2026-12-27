@@ -18,6 +18,7 @@ public final class CommandRunner {
         addTabs(window.tabs)
         addGroups(window.tabs)
         addTexts(window)
+        addCode(window)
         actions[.helpShortcuts] = { [weak window] in window?.isShortcutsOpen = true }
     }
 
@@ -142,6 +143,27 @@ public final class CommandRunner {
                 Task {
                     await work(texts)
                 }
+            }
+        }
+    }
+
+    /// The Code menu, in the editor with the keyboard.
+    private func addCode(_ window: MainWindow) {
+        for command in EditorCodePane.commands.keys {
+            actions[command] = { [weak window] in window?.texts.run(command) }
+        }
+        actions[.codeGoToLine] = { [weak window] in
+            guard let texts = window?.texts else {
+                return
+            }
+            Task {
+                await texts.goToLine()
+            }
+        }
+        actions[.viewDetectIndentation] = { [weak window] in
+            if let settings = window?.settings {
+                let isOn = settings.preferences[Preferences.detectIndentation]
+                settings.set(Preferences.detectIndentation, to: !isOn)
             }
         }
     }

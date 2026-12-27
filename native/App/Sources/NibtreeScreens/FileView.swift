@@ -118,7 +118,11 @@ private struct TabEditor: View {
         if let pane = editor.panes[groupId] as? EditorCodePane {
             NCodeEditor(
                 pane: pane.code, language: isColored ? language : .plain,
-                wrap: settings.preferences[Preferences.wordWrap], label: label)
+                wrap: settings.preferences[Preferences.wordWrap], label: label
+            )
+            .onChange(of: settings.preferences[Preferences.editorColumnSelection], initial: true) { _, isOn in
+                pane.code.selectsColumns = isOn
+            }
         } else {
             NSpacer()
         }

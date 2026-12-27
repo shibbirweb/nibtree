@@ -1,4 +1,5 @@
 import AppKit
+import NibtreeCode
 
 /// The keys of a live code editor that macOS text views do not have, from CodeMirror's `defaultKeymap`,
 /// `historyKeymap` and `indentWithTab`.
@@ -7,10 +8,8 @@ extension NCodeEditorText {
     private static let up: UInt16 = 126
     private static let down: UInt16 = 125
 
-    private var edits: NCodeEdits {
-        let range = selectedRange()
-        return NCodeEdits(
-            string, selection: range.location..<NSMaxRange(range), language: language, indent: store.indent)
+    var edits: NCodeEdits {
+        NCodeEdits(string, carets: carets, language: language, indent: store.indent, starts: starts)
     }
 
     /// Told on a later turn of the main queue: the window only then says that this has the keyboard, and the app may
@@ -47,8 +46,12 @@ extension NCodeEditorText {
 
     override func insertLineBreak(_ sender: Any?) { make(edits.newline()) }
 
-    /// Option+Up and Option+Down move the selected lines, and with Shift copy them.
+    /// Option+Up and Option+Down move the selected lines, and with Shift copy them. An app with keys of its own moves
+    /// them itself; then a key that was taken from that does nothing.
     override func keyDown(with event: NSEvent) {
+        if !hasMarkedText(), onkey?(event) == true {
+            return
+        }
         let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
         let isArrow = event.keyCode == Self.up || event.keyCode == Self.down
         guard isEditable, isArrow, flags == .option || flags == [.option, .shift], !hasMarkedText() else {
@@ -56,10 +59,17 @@ extension NCodeEditorText {
             return
         }
         let isDown = event.keyCode == Self.down
-        make(flags == .option ? edits.moved(down: isDown) : edits.copied(down: isDown))
+        if flags != .option {
+            make(edits.copied(down: isDown))
+        } else if onkey == nil {
+            make(edits.moved(down: isDown))
+        }
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.type == .keyDown, window?.firstResponder === self, !hasMarkedText(), onkey?(event) == true {
+            return true
+        }
         let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
         guard event.type == .keyDown, isEditable, window?.firstResponder === self, !hasMarkedText(),
             flags == .command || flags == [.command, .shift]
@@ -73,6 +83,9 @@ extension NCodeEditorText {
         if Self.returnKeys.contains(event.keyCode), !isShifted {
             make(edits.newline(below: true))
             return true
+        }
+        if onkey != nil {
+            return false
         }
         switch (event.charactersIgnoringModifiers?.lowercased() ?? "", isShifted) {
         case ("z", false): undo(nil)

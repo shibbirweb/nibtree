@@ -39,6 +39,8 @@ final class PlainText: EditorText {
 
     var length: Int { text.utf16.count }
 
+    var lineCount: Int { text.utf16.filter { $0 == UInt16(ascii: "\n") }.count + 1 }
+
     func start(_ count: Int) -> String { String(decoding: Array(text.utf16.prefix(count)), as: UTF16.self) }
 
     func isSame(as text: String) -> Bool { EditorLines.isSame(self.text, text) }
@@ -117,6 +119,15 @@ final class PlainPane: EditorPane {
         caret = lines.prefix(line).reduce(0) { $0 + $1 + 1 } + min(column, lines[line])
         topLine = Double(line)
         editor?.moved(self)
+    }
+
+    var caretLines: Set<Int> { [place.line] }
+
+    /// What it was told to run.
+    private(set) var ran: [CommandId] = []
+
+    func run(_ command: CommandId) {
+        ran.append(command)
     }
 
     var isOnScreen: Bool { true }

@@ -12,6 +12,9 @@ struct NCodeEditorLook {
     nonisolated static let codeRight = NCodeViewLook.codeRight
     /// `--code-line-height`, which only the app's settings change.
     nonisolated static let lineHeight = 1.25
+    /// The app's `editorCursorWidth` and half of `BLINK_MS`, until its settings change them.
+    nonisolated static let caretWidth: CGFloat = 2
+    nonisolated static let blink: TimeInterval = 0.6
     static let numberFont = NTypography.FontKey(GMTextStyles.code, size: GMFontSize.code)
 
     static var line: NLineBox { NTextMetrics.lineBox(numberFont, lineHeight: lineHeight) }
