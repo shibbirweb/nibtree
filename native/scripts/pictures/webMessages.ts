@@ -211,6 +211,7 @@ const POPUP_ITEMS: Record<ScenePopup, RegExp> = {
   goToSymbol: /^\s*Go to Symbol/,
   findInFiles: /^\s*Find in Files/,
   replaceInFiles: /^\s*Replace in Files/,
+  navigationBar: /^\s*Jump to Navigation Bar/,
 };
 
 /**

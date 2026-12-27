@@ -31,6 +31,14 @@ extension FilesInEditor {
     ) async throws -> EditorPlace {
         let claim = keyboard.claim()
         host.refused = nil
+        let arrival = place.map { _ in host.arrive(at: filePath) }
+        defer {
+            if let arrival {
+                host.arrived(arrival)
+                tellPlace()
+            }
+        }
+        let isStale = file(at: filePath)?.isStale ?? false
         if toSide {
             tabs.openToSide([filePath])
         } else {
@@ -44,8 +52,8 @@ extension FilesInEditor {
         }
         if let file = file(at: filePath) {
             await file.start().value
-            if file.problem != nil {
-                // It was gone when it was looked at last.
+            if file.problem != nil || isStale {
+                // It was gone when it was looked at last, or is another one now: a line is one of the new text.
                 await file.refresh()
             }
         }
@@ -71,6 +79,13 @@ extension FilesInEditor {
             editor.focus(in: groupId, by: claim)
         }
         return pane.place
+    }
+
+    /// Tells Back and Forward where the caret of the file on the screen is.
+    func tellPlace() {
+        if let shown = tabs.shownFile, let file = file(at: shown) {
+            host.tellPlace(of: file)
+        }
     }
 
     /// A popup closed: the tab that came to the screen under it has the keyboard now, if nobody else does.

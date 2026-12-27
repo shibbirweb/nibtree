@@ -1,0 +1,27 @@
+{
+  "demo": "messy",
+  "folder": "",
+  "width": 960,
+  "height": 600,
+  "steps": [
+    {
+      "do": "openFiles",
+      "files": [
+        "projekte & ünïcode/atlas – 日本語 🌳 [v2.0]/deep/level-01/level-02/level-03/level-04/level-05/level-06/level-07/level-08/level-09/level-10/level-11/level-12/bottom.txt"
+      ]
+    },
+    {
+      "do": "openPopup",
+      "popup": "navigationBar"
+    }
+  ],
+  "waitFor": "a-file-name-that-is-much-longer",
+  "missing": [
+    "Settings and the menu of the branch in the header (parts 30, 52)",
+    "the commit box layout in the panel's title, and the commit box under the list (part 29)",
+    "the status bar's Keep Awake and memory (parts 59, 64)",
+    "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
+    "the room between the parts of the list (G29, part 28)",
+    "the arrows between changes, Blame, change marks beside the text (parts 32, 33, 34)"
+  ]
+}

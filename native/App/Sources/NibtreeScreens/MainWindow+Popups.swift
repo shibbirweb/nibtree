@@ -5,7 +5,7 @@ import NibtreeKit
 extension MainWindow {
     /// What the popups need of the window: none opens over a dialog.
     func connectPopups() {
-        popups.isCovered = { [weak self] in self?.isCovered ?? true }
+        popups.isCovered = { [weak self] in self.map { $0.isCovered || $0.bar.isOpen } ?? true }
         popups.menuInputs = { [weak self] in self?.menuInputs ?? MenuInputs() }
         popups.has = { [weak self] in self?.commands.has($0) ?? false }
     }
@@ -37,7 +37,7 @@ extension MainWindow {
 
     /// Something in front of the window asks for an answer, or searches.
     var isDialogOpen: Bool {
-        isCovered || popups.current != nil
+        isCovered || popups.current != nil || bar.isOpen
     }
 
     /// What the menu bar's state is worked out from.

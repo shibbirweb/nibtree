@@ -7,23 +7,25 @@ import SwiftUI
 struct FileView: View {
     let file: FileStore
     /// The group it is in, whose view of the text it shows.
-    let groupId: Int
+    let group: EditorGroup
     let files: FilesInEditor
     let store: WorkspaceStore
     let settings: SettingsStore
+    let bar: NavigationBar
+    let earlyKeys: EarlyKeys
     let close: () -> Void
 
     var body: some View {
         NStack(gap: .none, grow: true, surface: .editor) {
             if parts.isShown, placement != .bottom {
-                bar
+                toolbar
             }
             if let outside = file.outside {
                 FileOutsideNotice(file: file, outside: outside)
             }
             content
             if parts.isShown, placement == .bottom {
-                bar
+                toolbar
             }
         }
     }
@@ -35,10 +37,12 @@ struct FileView: View {
         FileToolbar(settings.preferences, hasGitTools: false, isMarkdown: false)
     }
 
-    private var bar: some View {
+    private var toolbar: some View {
         FileBar(
-            path: file.path, crumbs: store.crumbs(of: file.path), parts: parts, isAtBottom: placement == .bottom,
-            isDirty: file.isDirty, tone: store.tone(of: file.path), copyPath: { files.copyPath(of: file.path) })
+            crumbs: NavigationCrumbs(
+                bar: bar, place: .group(group.id), target: bar.target(of: group), earlyKeys: earlyKeys),
+            parts: parts, isAtBottom: placement == .bottom, isDirty: file.isDirty, tone: store.tone(of: file.path),
+            copyPath: { files.copyPath(of: file.path) })
     }
 
     @ViewBuilder
@@ -55,7 +59,7 @@ struct FileView: View {
             NEmptyState(title: words, titleTone: .dim)
         } else if file.details != nil {
             TabEditor(
-                editor: file.editor, groupId: groupId, language: NCodeLanguage(of: file.path), label: file.name,
+                editor: file.editor, groupId: group.id, language: NCodeLanguage(of: file.path), label: file.name,
                 settings: settings)
         } else {
             NEmptyState(title: "Loading...", titleTone: .dim, delayed: true)

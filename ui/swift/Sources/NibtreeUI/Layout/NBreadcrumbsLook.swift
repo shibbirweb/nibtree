@@ -104,6 +104,31 @@ final class NBreadcrumbsPlaced: @unchecked Sendable {
     }
 }
 
+/// Which part of the bar a subview is: what is drawn, or the place of the open crumb.
+enum NBreadcrumbsPart: LayoutValueKey {
+    case face, crumb
+
+    static let defaultValue = NBreadcrumbsPart.face
+}
+
+/// Where a bar is in its window, from the top left.
+@MainActor
+final class NBreadcrumbsSpot {
+    var rect = CGRect.null
+}
+
+private struct NCrumbBarKey: EnvironmentKey {
+    static let defaultValue: NBreadcrumbsSpot? = nil
+}
+
+extension EnvironmentValues {
+    /// The bar that a crumb popup hangs from.
+    var nibtreeCrumbBar: NBreadcrumbsSpot? {
+        get { self[NCrumbBarKey.self] }
+        set { self[NCrumbBarKey.self] = newValue }
+    }
+}
+
 /// The bar's room: as wide as its crumbs, or as wide as offered with the crumbs at its right end (flex-end), the
 /// farthest crumbs shortening when it is narrow.
 struct NBreadcrumbsFrame: Layout {
@@ -112,7 +137,10 @@ struct NBreadcrumbsFrame: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let natural = MainActor.assumeIsolated { look.widths(room: nil) }
         let content = natural.reduce(0, +) + NBreadcrumbsLook.itemGap * CGFloat(max(0, natural.count - 1))
-        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? content + 2 * look.padding
+        let whole = content + 2 * look.padding
+        let offer = proposal.width.flatMap { $0.isFinite ? $0 : nil }
+        // A box is no wider than its crumbs.
+        let width = look.boxed ? min(whole, offer ?? whole) : offer ?? whole
         return CGSize(width: width, height: look.height)
     }
 
@@ -135,7 +163,15 @@ struct NBreadcrumbsFrame: Layout {
         look.placed.separators = separators
         look.placed.origin = bounds.origin
         for subview in subviews {
-            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+            guard subview[NBreadcrumbsPart.self] == .crumb, let open = look.open, crumbs.indices.contains(open) else {
+                subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+                continue
+            }
+            let crumb = crumbs[open]
+            subview.place(
+                at: CGPoint(x: bounds.minX + crumb.x, y: bounds.midY - GMBreadcrumbsTokens.height / 2),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: crumb.width, height: GMBreadcrumbsTokens.height))
         }
     }
 }

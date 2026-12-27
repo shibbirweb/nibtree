@@ -179,6 +179,59 @@ extension Windowed {
             #expect(heard.keys == [.down, .down, nil, nil, .tab])
         }
 
+        @Test("while the field is on its way keys wait, Escape closes, and late ones are dropped")
+        func waiting() throws {
+            let window = makeWindow()
+            let (watch, heard) = makeWatch(in: window)
+            watch.start(in: window, waits: true)
+            defer { watch.stop() }
+            watch.onKey = { event in
+                heard.keys.append(NCrumbKey(event))
+                return true
+            }
+            var queue: [UInt16] = [2]
+            watch.wait.post = { key, atStart in queue.insert(key.keyCode, at: atStart ? 0 : queue.count) }
+            #expect(!watch.passes(try key(0, "a", in: window)))
+            #expect(!watch.passes(try key(1, "s", in: window)))
+            #expect(heard.keys.isEmpty)
+            #expect(!watch.passes(try key(53, "", in: window)))
+            #expect(heard.keys == [.escape])
+            watch.wait.end(watch.wait.count)
+            #expect(queue == [0, 1, 2])
+        }
+
+        @Test("a text under a floating list gets no key: the field takes the keyboard back first")
+        func textBelow() throws {
+            let window = makeWindow()
+            let (watch, _) = makeWatch(in: window)
+            defer { watch.stop() }
+            let text = NSTextView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+            window.contentView?.addSubview(text)
+            try #require(window.makeFirstResponder(text))
+            watch.typing = false
+            #expect(watch.passes(try key(0, "a", in: window)))
+            var taken = 0
+            watch.takeKeyboard = { taken += 1 }
+            watch.crumb = CGRect(x: 0, y: 0, width: 30, height: 20)
+            #expect(!watch.passes(try key(0, "a", in: window)))
+            #expect(taken == 1 && watch.wait.isRunning)
+        }
+
+        @Test("another crumb of the bar is not outside of it")
+        func otherCrumb() throws {
+            let window = makeWindow()
+            let (watch, heard) = makeWatch(in: window)
+            defer { watch.stop() }
+            watch.crumb = CGRect(x: 0, y: 0, width: 30, height: 20)
+            let bar = NBreadcrumbsSpot()
+            bar.rect = CGRect(x: 0, y: 0, width: 200, height: 22)
+            watch.bar = bar
+            #expect(watch.passes(try press(150, 10, in: window)))
+            #expect(heard.left == 0)
+            #expect(watch.passes(try press(250, 10, in: window)))
+            #expect(heard.left == 1)
+        }
+
         @Test("a press outside a floating list and its crumb leaves; without a crumb none does")
         func leaving() throws {
             let window = makeWindow()

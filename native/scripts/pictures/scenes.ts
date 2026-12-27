@@ -19,6 +19,7 @@ export const SCENE_POPUPS = [
   "goToSymbol",
   "findInFiles",
   "replaceInFiles",
+  "navigationBar",
 ] as const;
 export type ScenePopup = (typeof SCENE_POPUPS)[number];
 export type SplitDirection = (typeof DIRECTIONS)[number];

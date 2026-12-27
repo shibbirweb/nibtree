@@ -35,7 +35,8 @@ public struct NCrumb: Hashable, Sendable {
 /// marks the crumb whose list is showing. When narrow, the farthest crumbs shorten first and the file name last; what
 /// still does not fit goes off the left edge. `floating` and `anchored` are the bar on its own, in a box with a shadow:
 /// the web places it with `position: fixed` (`at` for anchored), SwiftUI's caller with an overlay. The web's `title`
-/// is SwiftUI's `.help`, its `element` the caller's own. The crumbs are drawn in one canvas.
+/// is SwiftUI's `.help`. For its `element` and `crumbElement()`, which the web's caller gives to the list of a crumb,
+/// there is `list(_:)`. The crumbs are drawn in one canvas.
 public struct NBreadcrumbs: View {
     public enum Variant: String, CaseIterable, Sendable {
         case inline, floating, anchored
@@ -44,7 +45,9 @@ public struct NBreadcrumbs: View {
     private let look: NBreadcrumbsLook
     private let label: String
     private let onSelect: ((Int) -> Void)?
+    private var list: (@MainActor (CGRect) -> AnyView)?
     @State private var hovered: Int?
+    @State private var spot = NBreadcrumbsSpot()
 
     public init(
         crumbs: [NCrumb], label: String = "Path", open: Int? = nil, variant: Variant = .inline,
@@ -55,9 +58,18 @@ public struct NBreadcrumbs: View {
         self.onSelect = onSelect
     }
 
+    /// The list of the `open` crumb, an `NCrumbPopup`: `list` gets the crumb's frame for its `anchor`. It hangs from
+    /// the crumb over the view with `.nibtreePopovers()`, which every window's content has once, and stays there when the
+    /// bar gets narrower or moves. A press on another crumb does not count as one outside of it.
+    public func list(@ViewBuilder _ list: @escaping @MainActor (CGRect) -> some View) -> Self {
+        var bar = self
+        bar.list = { AnyView(list($0)) }
+        return bar
+    }
+
     public var body: some View {
         bar
-            .layoutValue(key: NShortens.self, value: true)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [spot] in spot.rect = $0 }
             .onContinuousHover { phase in
                 if case .active(let point) = phase {
                     hovered = look.placed.crumb(at: point.x)
@@ -77,15 +89,40 @@ public struct NBreadcrumbs: View {
                     Button(crumb.label) { onSelect?(index) }
                 }
             }
+            // Last: the row around the bar does not get it through the views for VoiceOver.
+            .layoutValue(key: NShortens.self, value: true)
     }
 
     @ViewBuilder private var bar: some View {
-        let frame = NBreadcrumbsFrame(look: look) { NBreadcrumbsFace(look: look, hovered: hovered) }
+        let frame = NBreadcrumbsFrame(look: look) {
+            NBreadcrumbsFace(look: look, hovered: hovered)
+            if let list, let open = look.open, look.crumbs.indices.contains(open) {
+                NBreadcrumbsMark(spot: spot, list: list)
+                    .layoutValue(key: NBreadcrumbsPart.self, value: .crumb)
+            }
+        }
         if look.boxed {
             frame.background { NPopupBox(radius: GMRadius.control) }
         } else {
             frame
         }
+    }
+}
+
+/// Sends the open crumb's list up to the view with `.nibtreePopovers()`. Nothing to see: it lies over the crumb.
+private struct NBreadcrumbsMark: View {
+    let spot: NBreadcrumbsSpot
+    let list: @MainActor (CGRect) -> AnyView
+
+    var body: some View {
+        let (spot, list) = (spot, list)
+        let shown: @MainActor (CGRect) -> AnyView = { AnyView(list($0).environment(\.nibtreeCrumbBar, spot)) }
+        Color.clear
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .anchorPreference(key: NPopoverFloats.self, value: .bounds) { anchor in
+                [NPopoverFloat(id: ObjectIdentifier(spot), anchor: anchor, look: nil, panel: shown)]
+            }
     }
 }
 

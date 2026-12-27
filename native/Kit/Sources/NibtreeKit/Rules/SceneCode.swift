@@ -3,6 +3,7 @@ public enum ScenePopup: String, Decodable, Sendable {
     case quickOpen, fileSearch, recentFiles
     /// Search Everywhere on its tabs Symbols and Text, the last one with its Replace field.
     case goToSymbol, findInFiles, replaceInFiles
+    case navigationBar
 }
 
 extension WindowPopups {
@@ -16,6 +17,7 @@ extension WindowPopups {
             case .goToSymbol: openSearch(.symbols)
             case .findInFiles: openSearch(.text)
             case .replaceInFiles: openSearch(.text, isReplaceOpen: true)
+            case .navigationBar: return false
             }
         }
         switch current {

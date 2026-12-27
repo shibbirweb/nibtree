@@ -173,7 +173,7 @@ public final class CommandRunner {
         }
     }
 
-    /// The popups that search, and what the Command Palette remembers.
+    /// The popups that search, Back and Forward, and what the Command Palette remembers.
     private func addSearch(_ window: MainWindow) {
         let works: [(CommandId, @MainActor (WindowPopups) -> Void)] = [
             (.editGoToFile, { $0.openQuickOpen() }), (.viewCommandPalette, { $0.openQuickOpen(">") }),
@@ -188,6 +188,10 @@ public final class CommandRunner {
                     work(window.popups)
                 }
             }
+        }
+        actions[.editNavigationBar] = { [weak window] in window?.bar.jump() }
+        for command in [CommandId.navGoBack, .navGoForward] {
+            actions[command] = { [weak window] in window?.navigate(command) }
         }
         actions[.commandsClearRecent] = { [weak window] in window?.settings.update { $0.recentCommands = [] } }
     }

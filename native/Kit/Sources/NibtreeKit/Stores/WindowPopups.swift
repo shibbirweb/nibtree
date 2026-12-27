@@ -88,6 +88,9 @@ public final class WindowPopups {
     /// Replaces in the files of the workspace, longer than a popup is open.
     public var replace: ReplaceInFiles { sources.replace }
 
+    /// Keys that come now are for a popup that is not in the window yet.
+    public var isOnItsWay: Bool { current != nil && !isDrawn }
+
     private var mayOpen: Bool { current == nil && !isCovered() }
 
     // MARK: Opening
@@ -117,8 +120,8 @@ public final class WindowPopups {
     }
 
     /// Search Everywhere on a tab, or without one where double Shift left it. It looks for the text that is selected in
-    /// the editor with the keyboard. `isReplaceOpen` shows the Replace field of Text.
-    public func openSearch(_ tab: SearchTab? = nil, isReplaceOpen: Bool = false) {
+    /// the editor with the keyboard, or for `text`. `isReplaceOpen` shows the Replace field of Text.
+    public func openSearch(_ tab: SearchTab? = nil, for text: String? = nil, isReplaceOpen: Bool = false) {
         guard mayOpen, !workspace.folders.isEmpty else {
             return
         }
@@ -128,7 +131,7 @@ public final class WindowPopups {
         show(
             .searchEverywhere(
                 SearchEverywhere(
-                    SearchTab.query(ofSelection: selected), tab: tab ?? lastTab, isEverywhere: tab == nil,
+                    text ?? SearchTab.query(ofSelection: selected), tab: tab ?? lastTab, isEverywhere: tab == nil,
                     isReplaceOpen: isReplaceOpen, recent: SearchRow.rows(of: paths, in: workspace.folders),
                     sources: sources)))
     }

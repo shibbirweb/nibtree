@@ -186,6 +186,11 @@ private struct CollapsibleStory: View {
 }
 
 private struct BreadcrumbsStory: View {
+    private static let entries = [
+        NCrumbEntry(id: "components", name: "components", icon: .folder, folder: true),
+        NCrumbEntry(id: "app.ts", name: "app.ts", fileIcon: nil, tone: .modified),
+    ]
+
     @State private var open: Int?
 
     private let crumbs = [
@@ -196,10 +201,17 @@ private struct BreadcrumbsStory: View {
     var body: some View {
         NStack(gap: .md) {
             NBreadcrumbs(crumbs: crumbs, open: open) { open = open == $0 ? nil : $0 }
+                .list { crumb in
+                    NCrumbPopup(
+                        entries: Self.entries, label: "Entries", anchor: crumb, onpick: { _ in open = nil },
+                        onclose: { open = nil })
+                }
             NBreadcrumbs(crumbs: crumbs, variant: .floating)
             NBreadcrumbs(crumbs: crumbs).frame(width: 160)
         }
         .frame(width: 360)
         .padding(.vertical, 24)
+        .frame(height: 260, alignment: .top)
+        .nibtreePopovers()
     }
 }

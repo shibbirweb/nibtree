@@ -49,6 +49,8 @@ public final class FileStore {
     /// An auto save that was asked for while another save ran. It is asked for again after that one.
     @ObservationIgnored var askedMeanwhile: AutoSave.Trigger?
     @ObservationIgnored var noting: Task<Void, Never>?
+    /// The text on disk takes the place of the one here, which may move the caret.
+    @ObservationIgnored private var isReloading = false
     @ObservationIgnored private var starting: Task<Void, Never>?
     @ObservationIgnored private let queue = ReadQueue()
 
@@ -56,7 +58,7 @@ public final class FileStore {
         self.path = path
         self.host = host
         editor.onEdit = { [weak self] in self?.edited() }
-        editor.onMove = { [weak self] in self?.notePositionSoon() }
+        editor.onMove = { [weak self] in self?.moved() }
         editor.onLeave = { [weak self] in
             Task { [weak self] in
                 await self?.autoSave(.focus)
@@ -177,6 +179,7 @@ public final class FileStore {
         }
         editor.show(host.makeText(kept?.text ?? diskText, path, editor), host.settings.preferences)
         host.settle(editor, of: path)
+        host.tellPlace(of: self)
         updateDirty()
     }
 
@@ -220,13 +223,18 @@ public final class FileStore {
         // Before the text changes, which asks whether it is the one on disk.
         diskText = content
         if !isOnlyTouched, let change = ReloadChange.between(text.text, content) {
+            isReloading = true
             text.reload(change)
+            isReloading = false
         }
         updateDirty()
     }
 
     private func fail(_ error: any Error, _ reason: Reason) {
         let isMissing = Self.isMissing(error)
+        if isMissing {
+            host.places.gone(path)
+        }
         if editor.text != nil, isDirty {
             if isMissing {
                 outside = .deleted
@@ -243,17 +251,17 @@ public final class FileStore {
 
     // MARK: Edits
 
+    private func moved() {
+        notePositionSoon()
+        host.tellPlace(of: self, isMoved: isReloading)
+    }
+
     private func edited() {
         updateDirty()
         if isDirty {
             keep()
             scheduleAutoSave()
         }
-    }
-
-    /// Writes the text to where the next start finds it, a moment later.
-    func keep() {
-        host.unsaved.schedule(path, base: { [weak self] in self?.base }) { [weak self] in self?.editor.text?.text }
     }
 
     /// Unsaved is a text that differs from the one on disk: Undo back to it is saved again.

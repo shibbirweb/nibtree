@@ -9,8 +9,9 @@ import SwiftUI
 ///
 /// With `anchor`, put it in an overlay of the window's content while it is open: it fills that room, draws only the
 /// list, under the crumb or above it, and lets everything else through. `anchor` is the crumb's frame in that room. A
-/// press outside the list and the crumb also calls `onclose` then, for which the web's caller asks `contains`. Without
-/// `anchor` the list is as wide as its place.
+/// press outside the list and the crumb calls `onleave` then, or `onclose` without it; the web's caller asks
+/// `contains`.
+/// Without `anchor` the list is as wide as its place. `NBreadcrumbs.list` knows the crumb's frame.
 ///
 /// `onpick` runs on a click or Return: read `NSEvent.modifierFlags` there to open to the side. `onkeydown` runs before
 /// the list's own keys; true keeps the key from the list and the field, like the web's `preventDefault`.
@@ -23,18 +24,21 @@ public struct NCrumbPopup: View {
     private let onpick: (NCrumbEntry) -> Void
     private let onkeydown: ((NSEvent) -> Bool)?
     private let onclose: (() -> Void)?
+    private let onleave: (() -> Void)?
+    private var returns: (() -> Bool)?
     @State private var ownQuery = ""
     @State private var ownSelected = 0
     @State private var editing = false
     @State private var watch = NCrumbPopupWatch()
     @FocusState private var typing: Bool
     @Environment(\.nibtreePalette) private var palette
+    @Environment(\.nibtreeCrumbBar) private var bar
 
     public init(
         entries: [NCrumbEntry], query: Binding<String>? = nil, selected: Binding<Int>? = nil,
         placeholder: String = "Filter", message: String = "", error: Bool = false, note: String = "", label: String,
         anchor: CGRect? = nil, onpick: @escaping (NCrumbEntry) -> Void, onkeydown: ((NSEvent) -> Bool)? = nil,
-        onclose: (() -> Void)? = nil
+        onclose: (() -> Void)? = nil, onleave: (() -> Void)? = nil
     ) {
         look = NCrumbPopupLook(entries: entries, placeholder: placeholder, message: message, error: error, note: note)
         self.query = query
@@ -44,6 +48,14 @@ public struct NCrumbPopup: View {
         self.onpick = onpick
         self.onkeydown = onkeydown
         self.onclose = onclose
+        self.onleave = onleave
+    }
+
+    /// Whether the view that had the keyboard gets it back, asked when the popup goes. By itself it does after Escape.
+    public func returningKeyboard(_ returns: @escaping () -> Bool) -> Self {
+        var popup = self
+        popup.returns = returns
+        return popup
     }
 
     private var text: String { query?.wrappedValue ?? ownQuery }
@@ -82,7 +94,8 @@ public struct NCrumbPopup: View {
     private func listen() {
         watch.crumb = anchor
         watch.onKey = { press($0) }
-        watch.onLeave = { onclose?() }
+        watch.bar = bar
+        watch.onLeave = { (onleave ?? onclose)?() }
     }
 
     private func press(_ event: NSEvent) -> Bool {
@@ -137,7 +150,7 @@ public struct NCrumbPopup: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { watch.panel = $0 }
         .onAppear {
             watch.escaped = false
-            watch.start(in: NPopoverWatch.currentWindow)
+            watch.start(in: NPopoverWatch.currentWindow, waits: true)
             listen()
             // After the first frame: a picture drawn at once (ImageRenderer cannot draw an AppKit field) keeps the
             // canvas's text.
@@ -145,7 +158,7 @@ public struct NCrumbPopup: View {
         }
         .onDisappear {
             watch.stop()
-            if watch.escaped {
+            if returns?() ?? watch.escaped {
                 watch.keyboard.giveBackSoon()
             }
         }
@@ -165,12 +178,14 @@ public struct NCrumbPopup: View {
         .focused($typing)
         .onAppear {
             typing = true
-            // AppKit selects a field's whole text when it takes the focus; the caret goes to the end instead.
-            DispatchQueue.main.async {
-                (NSApp.keyWindow?.firstResponder as? NSTextView)?.moveToEndOfDocument(nil)
+            watch.takeKeyboard = { typing = true }
+        }
+        .onChange(of: typing) { _, now in
+            watch.typing = now
+            if now {
+                watch.fieldIsReady()
             }
         }
-        .onChange(of: typing) { _, now in watch.typing = now }
     }
 
     /// The box, the field at rest and, while they fit, all the rows in one canvas. It is larger than the popup by the

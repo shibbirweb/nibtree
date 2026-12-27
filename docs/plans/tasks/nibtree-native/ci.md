@@ -131,8 +131,8 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
   and looks for a text; with `replacement` the Replace row is open too. `regex` and `replacement` may be left out. The
   fields have no keyboard in the picture.
 
-- `{"do": "openPopup", "popup": "fileSearch", "text": "a-file"}`: opens a popup that searches, also `quickOpen` or
-  `recentFiles`, and types a text, which may be left out. The field has no keyboard in the picture.
+- `{"do": "openPopup", "popup": "fileSearch", "text": "a-file"}`: opens a popup that searches, also `quickOpen`,
+  `recentFiles` or `navigationBar`, and types a text, which may be left out. The field has no keyboard in the picture.
 
 A new step needs both sides: `PictureScene.swift` with `SceneSteps.swift` or `Pictures.swift`, and `scenes.ts` with
 `webSteps.ts` in `native/scripts/pictures`. A new text for `waitFor` may need `shownWords` in `SceneSteps.swift`. When a

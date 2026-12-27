@@ -1,0 +1,149 @@
+import Observation
+
+/// Back and Forward of a window (`src/lib/stores/navigation.svelte.ts`). It notes where the caret comes to rest, and
+/// goes back there. A step only shows a tab and moves its caret: it closes, saves and reads nothing by itself.
+@MainActor
+@Observable
+public final class NavigationStore {
+    public private(set) var canGoBack = false
+    public private(set) var canGoForward = false
+
+    /// A step is on its way to its place.
+    @ObservationIgnored public private(set) var isTraveling = false
+    /// Shows a commit in the Log or a file in Changes: parts 28 and 35.
+    @ObservationIgnored var showOther: @MainActor (NavPlace) async -> NavHistory.Outcome = { _ in .gone }
+    @ObservationIgnored let history = NavHistory()
+    /// The step under way found a place that is gone.
+    @ObservationIgnored private var hasSkipped = false
+    @ObservationIgnored private var knownSession = 0
+    private let texts: FilesInEditor
+
+    private var tabs: TabsStore { texts.tabs }
+
+    public init(texts: FilesInEditor) {
+        self.texts = texts
+        texts.host.places = EditorHost.Places(
+            isAt: { [weak self] in self?.note($0, isMoved: $1) },
+            gone: { [weak self] in self?.forget($0) },
+            followed: { [weak self] moves in self?.history.follow { moves.moved($0) } })
+        followFolders()
+    }
+
+    // MARK: Noting
+
+    /// Notes a place that is no file, such as a commit that opened.
+    public func record(_ place: NavPlace) {
+        history.record(place)
+        tell()
+    }
+
+    /// The caret of the file on the screen is at a line. With `isMoved` the text moved it, and no person did.
+    private func note(_ file: NavPlace.File, isMoved: Bool) {
+        if isTraveling || isMoved {
+            history.carry(to: file)
+        } else {
+            history.record(.file(file))
+        }
+        tell()
+    }
+
+    private func forget(_ filePath: String) {
+        history.forget(PathKey(filePath))
+        tell()
+    }
+
+    private func tell() {
+        let (back, forward) = (!history.back.isEmpty, !history.forward.isEmpty)
+        if back != canGoBack {
+            canGoBack = back
+        }
+        if forward != canGoForward {
+            canGoForward = forward
+        }
+    }
+
+    /// The places of another workspace are of no use here. A folder that is added to this one or taken out changes
+    /// nothing: the files of one that is not there count as gone.
+    private func followFolders() {
+        withObservationTracking {
+            _ = texts.workspace.folders
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.followFolders()
+            }
+        }
+        let session = texts.workspace.session
+        if session != knownSession {
+            knownSession = session
+            history.clear()
+            // The first tab of the new one may show already.
+            texts.tellPlace()
+            tell()
+        }
+    }
+
+    // MARK: Going
+
+    public func goBack() async {
+        await start(.navGoBack)?.value
+    }
+
+    public func goForward() async {
+        await start(.navGoForward)?.value
+    }
+
+    /// One step, by its command. It is on its way at once: a key that comes next is for the file it goes to. One at a
+    /// time, as two that overlap would undo each other: nil then.
+    @discardableResult
+    public func start(_ command: CommandId) -> Task<Void, Never>? {
+        guard !isTraveling else {
+            return nil
+        }
+        (isTraveling, hasSkipped) = (true, false)
+        return Task {
+            await travel(command == .navGoForward ? .forward : .back)
+        }
+    }
+
+    private func travel(_ direction: NavHistory.Direction) async {
+        let shown = await history.travel(direction) { place in
+            let outcome = await self.go(to: place)
+            self.hasSkipped = self.hasSkipped || outcome == .gone
+            return outcome
+        }
+        isTraveling = false
+        if shown == nil {
+            // Whoever went elsewhere meanwhile is there now.
+            texts.tellPlace()
+        }
+        tell()
+        if shown == nil, hasSkipped {
+            texts.workspace.tell(
+                WorkspaceNote(
+                    .info, direction == .back ? "Nothing left to go back to" : "Nothing left to go forward to",
+                    detail: "Those places no longer exist."))
+        }
+    }
+
+    private func go(to place: NavPlace) async -> NavHistory.Outcome {
+        guard case .file(let file) = place else {
+            return await showOther(place)
+        }
+        let isOpen = tabs.all.contains { $0.key == file.path }
+        if !isOpen, await tabs.isGone(file.path.path) {
+            return .gone
+        }
+        // A closed file does not take the place of the preview tab, which would close that one.
+        let hasPreview = tabs.groups.focused.tabs.contains { $0.isPreview }
+        do {
+            try await texts.show(
+                file.path.path, at: TextPlace(line: file.line + 1), pin: !isOpen && hasPreview)
+            return .shown
+        } catch FilesInEditor.ShowProblem.isElsewhere {
+            return .cancelled
+        } catch {
+            // Its tab shows, and says why there is no text.
+            return .shown
+        }
+    }
+}

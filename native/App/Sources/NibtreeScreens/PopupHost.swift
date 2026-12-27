@@ -123,7 +123,10 @@ enum PopupKeys {
         NSApplication.shared.currentEvent?.modifierFlags ?? NSEvent.modifierFlags
     }
 
+    static let returns: Set<UInt16> = [36, 76]
     static let tab: UInt16 = 48
+    static let left: UInt16 = 123
+    static let right: UInt16 = 124
     static let escape: UInt16 = 53
     static let backspace: UInt16 = 51
     static let delete: UInt16 = 117

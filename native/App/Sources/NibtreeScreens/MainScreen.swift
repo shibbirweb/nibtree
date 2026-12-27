@@ -16,6 +16,8 @@ public struct MainScreen: View {
     private let dialogs: WindowDialogs
     private let messages: WindowMessages
     private let popups: WindowPopups
+    private let navigation: NavigationStore
+    private let bar: NavigationBar
     private let perform: @MainActor (HeaderMenuItem.Action) -> Void
     private let pickRepository: @MainActor () -> Void
     private let openLink: @MainActor (HelpLink) -> Void
@@ -27,6 +29,7 @@ public struct MainScreen: View {
         tabs: TabsStore? = nil, texts: FilesInEditor? = nil, settings: SettingsStore,
         chrome: WindowChrome = WindowChrome(), dialogs: WindowDialogs = WindowDialogs(),
         messages: WindowMessages? = nil, popups: WindowPopups? = nil,
+        navigation: NavigationStore? = nil, bar: NavigationBar? = nil,
         perform: @escaping @MainActor (HeaderMenuItem.Action) -> Void = { _ in },
         pickRepository: @escaping @MainActor () -> Void = {},
         openLink: @escaping @MainActor (HelpLink) -> Void = { _ in },
@@ -44,6 +47,8 @@ public struct MainScreen: View {
         let texts = texts ?? FilesInEditor(tabs: tabs, makeText: EditorDocument.make)
         self.texts = texts
         self.popups = popups ?? WindowPopups(texts: texts)
+        self.navigation = navigation ?? NavigationStore(texts: texts)
+        self.bar = bar ?? NavigationBar(texts: texts)
         self.commands = commands
         self.settings = settings
         self.chrome = chrome
@@ -111,13 +116,18 @@ public struct MainScreen: View {
             rightWidth: size(\.rightWidth), bottomHeight: size(\.terminalHeight),
             rightLabel: settings.state.rightPanel.resizeLabel, bottomLabel: "Resize terminal panel",
             oncommit: { [settings] in settings.keepLayout() },
-            header: { MainHeader(store: store, settings: settings, chrome: chrome, tint: tint, perform: perform) },
+            header: {
+                MainHeader(
+                    store: store, settings: settings, navigation: navigation, chrome: chrome, tint: tint,
+                    perform: perform)
+            },
             banners: { WindowBanners(store: store, settings: settings) },
             leftBar: { bar(.left, isShown: settings.state.isLeftBarVisible) },
             sidebar: { panel(.left) },
             editor: {
                 EditorArea(
-                    store: store, tabs: tabs, files: texts, settings: settings, chrome: chrome, commands: commands)
+                    store: store, tabs: tabs, files: texts, settings: settings, bar: bar, chrome: chrome,
+                    commands: commands)
             },
             right: { panel(.right) },
             rightBar: { bar(.right, isShown: settings.state.isRightBarVisible) },
@@ -182,6 +192,9 @@ public final class WindowChrome {
 
     /// The menu of the header that is open.
     public var openMenu: HeaderMenu?
+
+    /// Keys that came before the view they are for.
+    let earlyKeys = EarlyKeys()
 
     /// The menu that a right click opened.
     public internal(set) var contextMenu: WindowContextMenu?

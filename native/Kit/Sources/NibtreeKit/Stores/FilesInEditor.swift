@@ -108,6 +108,7 @@ public final class FilesInEditor {
         for text in untitled.values {
             host.settle(text.editor, of: text.path)
         }
+        tellPlace()
         sleep.note(shown: groups.groups.compactMap(\.active).map { PathKey($0) }, at: .now)
         guard groups.focused.id != lastGroup else {
             return
@@ -188,6 +189,7 @@ public final class FilesInEditor {
                 files[PathKey(newPath)] = file
             }
         }
+        host.places.followed(moves)
         lastShown = lastShown.map { moves.moved($0) ?? $0 }
         sleep.follow { key in moves.moved(key.path).map { PathKey($0) } ?? key }
     }
