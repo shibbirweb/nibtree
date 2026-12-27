@@ -90,6 +90,9 @@ The brackets hold the state, the library part that reported it, and the part her
   did, so the rows of a diff with thousands of lines may be drawn in the wrong place. Not measured.
 - G40 (open; from part 19): an `NCodeEditor` that is as high as its code leaves no room for a scroll bar under it. The
   web does when a line is too long for the width, and is 10 points higher then. The match scenarios have no such line.
+- G41 (open; from part 21; look at it in parts 31 and 40): `NDiffPaneView` and `NMergePaneView` size their text as the
+  editor did, with scroll bars of the style macOS is set to. Bars that take room may leave the text too short to scroll.
+  `NCodeEditorView` has overlay bars since part 21.
 
 ## Likely bugs in the web components, copied so both match
 

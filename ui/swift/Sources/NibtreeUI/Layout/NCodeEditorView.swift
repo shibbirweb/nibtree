@@ -82,6 +82,8 @@ final class NCodeEditorView: NSView {
         scroll.drawsBackground = true
         scroll.autohidesScrollers = true
         scroll.hasVerticalScroller = true
+        // A bar that takes room, as with a mouse, comes while the text is sized, which then ends too small to scroll.
+        scroll.scrollerStyle = .overlay
         scroll.automaticallyAdjustsContentInsets = false
         scroll.documentView = text
         scroll.contentView.postsBoundsChangedNotifications = true
@@ -110,10 +112,7 @@ final class NCodeEditorView: NSView {
     override var isFlipped: Bool { true }
 
     /// The code with its padding and its line numbers.
-    var contentSize: CGSize {
-        let code = text.codeSize
-        return CGSize(width: gutter + code.width, height: code.height)
-    }
+    var contentSize: CGSize { CGSize(width: gutter + text.codeSize.width, height: text.codeSize.height) }
 
     private var gutter: CGFloat { props.lineNumbers ? NCodeEditorLook.gutter(lines: text.lineCount) : 0 }
 

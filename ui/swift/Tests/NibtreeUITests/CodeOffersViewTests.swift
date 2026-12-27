@@ -5,7 +5,7 @@ import Testing
 @testable import NibtreeUI
 
 /// The completion list over a macOS text view: when it opens and closes, its keys, and that no text is lost.
-@Suite("Code completion in a view", .serialized)
+@Suite("Code completion in a view", .serialized, .timeLimit(.minutes(2)))
 @MainActor
 struct CodeOffersViewTests {
     private let nowhere = NSRange(location: NSNotFound, length: 0)
@@ -37,10 +37,18 @@ struct CodeOffersViewTests {
         }
     }
 
-    /// Waits for the list, and until its keys work.
-    private func list(of pane: NCodePane) async throws -> [String] {
-        for _ in 0..<150 where !pane.code.offers.isOpen {
+    /// Waits until the search is over, however busy the machine is, and until the list's keys work.
+    private func list(of pane: NCodePane, line: SourceLocation = #_sourceLocation) async throws -> [String] {
+        let (text, offers) = (pane.code, pane.code.offers)
+        #expect(offers.isSearching || offers.isOpen, "nothing was looked for", sourceLocation: line)
+        while offers.isSearching {
             try await Task.sleep(for: .milliseconds(20))
+        }
+        if !offers.isOpen {
+            let hasKeyboard = text.window?.firstResponder === text
+            Issue.record(
+                "no list: keyboard \(hasKeyboard), seen \(text.visibleRect), caret \(text.caretBox(at: text.head))",
+                sourceLocation: line)
         }
         try await Task.sleep(for: .milliseconds(80))
         return pane.code.offers.rows.map(\.offer.label)
@@ -104,6 +112,8 @@ struct CodeOffersViewTests {
         }
         left.selection = left.document.length..<left.document.length
         type("w", in: left)
+        // The text is longer than its view, and goes with the caret.
+        #expect(left.code.visibleRect.maxY >= left.code.caretBox(at: left.code.head).maxY)
         let words = try await list(of: left)
         try #require(words.count == 30)
         let offers = left.code.offers
@@ -117,6 +127,26 @@ struct CodeOffersViewTests {
         type("o", in: left)
         try #require(offers.isOpen)
         #expect(offers.rows[offers.selected].offer.label == label)
+    }
+
+    @Test("it opens at the end of a long text whose lines wrap, also after a Return that scrolls")
+    func wrapped() async throws {
+        let line = String(repeating: "words ", count: 40) + "\n"
+        let (left, right, window) = open(String(repeating: line, count: 30), .rust)
+        defer {
+            [left, right].forEach { $0.close() }
+            window.close()
+        }
+        left.code.wraps = true
+        left.view.needsLayout = true
+        left.view.layoutSubtreeIfNeeded()
+        left.selection = left.document.length..<left.document.length
+        type("w", in: left)
+        #expect(try await list(of: left) == ["words"])
+        left.code.offers.close()
+        left.code.insertNewline(nil)
+        type("w", in: left)
+        #expect(try await list(of: left).contains("words"))
     }
 
     @Test("a caret that moves, the other pane, an input method and the loss of the keyboard close it")
@@ -160,8 +190,7 @@ struct CodeOffersViewTests {
         #expect(try !press(49, .control, in: left))
         left.aids = NCodeAids(completes: true, completesOnTyping: false)
         type("o", in: left)
-        try await Task.sleep(for: .milliseconds(300))
-        #expect(!left.code.offers.isOpen)
+        #expect(!left.code.offers.isOpen && !left.code.offers.isSearching)
         #expect(try press(49, .control, in: left))
         #expect(try await list(of: left).contains("total"))
         left.code.offers.close()

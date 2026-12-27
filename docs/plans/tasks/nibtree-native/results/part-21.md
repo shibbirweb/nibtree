@@ -86,6 +86,9 @@ Completion (third session), in the app unless it says otherwise:
 - [x] The random edits with undo and redo, also with an open `.ts` file and words typed so that
   lists open and close: 13 rounds of 30 in `.ts`, 5 in `.html` and 6 in `.txt`, the same text after each.
 - [ ] An input method, the other pane, a read-only text and the settings: `CodeOffersViewTests`, macOS.
+- [x] The list opens at the end of a file longer than its view, after the first letter and after a Return that scrolls,
+  also in the lower of two panes.
+- [ ] The same with word wrap: test `wrapped`, macOS. The app has no command for it before part 22.
 - [x] A click on a row takes it; tags in HTML, a property with its `: ` and then its values in CSS, names in Python.
 - [ ] The wheel, over the text or over the list: not tried, as the tools have none.
 
@@ -110,6 +113,10 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 
 ## Repaired
 
+- With scroll bars that take room (macOS "always", or a plain mouse) the editor's text could end as high as its room, and
+  did not scroll: a bar came while the text was sized. A completion list then closed as soon as it opened, which the
+  test `arrows` found on CI. Seen with a small program that has the editor's sizes, not in the app, as this laptop has
+  the other bars. The editor now always has overlay bars, as `NTextArea` has. The diff and the merge panes are G41.
 - Page Up and Down of an editor without a window stopped the program: `visibleRect` is far larger than an `Int` there. A
   page is now the height of the scroll view. The advisor asked for a repair of the test only, but the code before gave a
   wrong page outside a scroll view; in the app both are the same.
@@ -163,6 +170,7 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 - Completion: a snippet (`function` with its braces) is only its keyword. The web's jump from field to field is missing.
 - The names of a scope are listed as words of the text, so without their badge.
 - `<` in Markdown opens no list of tags, and in PHP only the words of the text are offered.
+- Scroll bars of the editor show only while it scrolls, also where macOS is set to show them always.
 - A scroll closes the list; on the web it moves along.
 - All rows scroll; the web shows 100 and dots.
 - The web asks its syntax tree where the caret is; here inks and signs say it. In half-written code the two may differ.
@@ -214,8 +222,10 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 | 52064716421 | completion | L | the new view tests let go of their window, and the word lists were not there yet |
 | 52065828366 | word lists | K, H | passed, 71 tests of `NibtreeCode`, all 49 texts |
 | 52065828366 | word lists | Rust on macOS, Linux | passed |
+| 52066430935 | `66d7197e` | K, H, A, Rust, S | passed |
+| 52066430935 | `66d7197e` | L | 871 of 872 tests, `arrows` failed, see "Repaired"; no match ran because of it |
 | 52065828718 | word lists | F, W | the line standard: one script and one file of results too long, now split |
 
-The run of the last push is on the pull request (#298). Not checked yet, as only macOS can: `pages` in
-`CodeCaretsViewTests` as repaired, all of `CodeOffersViewTests`, and the match of `CodeEditor` and of the new
-`CompletionList`, which has not run once.
+The run of the last push is on the pull request (#298). Not checked yet, as only macOS can: `arrows`
+and `wrapped` in `CodeOffersViewTests`, and the match of `CodeEditor` and of the new `CompletionList`, which has not run
+once.

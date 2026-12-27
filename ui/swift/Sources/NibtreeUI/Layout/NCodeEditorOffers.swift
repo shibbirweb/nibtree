@@ -28,6 +28,8 @@ final class NCodeEditorOffers {
     private var isSettling = false
 
     var isOpen: Bool { !rows.isEmpty }
+    /// It waits for a pause in typing, or for the words.
+    var isSearching: Bool { search != nil }
 
     init(text: NCodeEditorText) {
         self.text = text
