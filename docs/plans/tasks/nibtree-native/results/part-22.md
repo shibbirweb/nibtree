@@ -63,11 +63,13 @@ and a change on disk meanwhile: not checked.
 - `editor-marks`, light and dark: dots in the middle of each space, arrows across the tabs, guides at every step also
   through blank lines, the margin line down to the bottom, brackets in three colors and the stray one in red, and the
   dots between Arabic words where the gaps are.
-- `editor-font`, light: weight 300 at 16, ligatures joined, rows far apart, a wrapped line with one number.
+- `editor-font`, light: weight 300 at 16 and 20, ligatures joined, rows far apart, a wrapped line with one number.
 - The same text at 10 with rows close together, at 20 bold with rows far apart, and bold without colors.
 - The carets: a line, a thin line, a see-through block, an outline and two underlines, three points taller above.
 
-Two mistakes were found this way, see "Repaired". The current app's pictures of the two scenes were not compared yet.
+Two mistakes were found this way, see "Repaired". The current app's pictures of both scenes, as
+Linux draws them, were beside these, dark marks and light font: the same dots, arrows, guides and bracket colors at
+the same places. Only its change marks and blame are missing here (parts 33 and 34).
 
 ## Done
 
@@ -78,7 +80,7 @@ Two mistakes were found this way, see "Repaired". The current app's pictures of 
 - `NCodeCursor` and `NCodeCaretView`: each caret is a small view over the text whose blink the window server plays.
 - `NCodePane.marks`, `cursor`, `onzoom` and `commentLanguage`.
 - Kit: `EditorFeatures` (`featurePlan.ts`) and `WheelZoom`. App: `EditorLook` and `EditorZoom`.
-- Scenes `editor-marks` and `editor-font`.
+- Scenes `editor-marks` and `editor-font`; a scene's `editText` may be a list of lines.
 
 What follows the font settings, as the CSS has it: editors, diffs and merge panes take size, weight, line spacing and
 ligatures; a code view takes size and ligatures; the completion list takes the size; patches and code blocks take
@@ -111,6 +113,7 @@ none.
   counts.
 - With more than 100 same words in one very long line nothing is marked, also when few of them are in view.
 - A pinch counts 100 for the double size, a guess at what a web view gets.
+- With ligatures, `//` beside Arabic text stands without its space, which goes to its other side. Not on the web.
 
 ## Left
 
@@ -132,4 +135,6 @@ none.
 | 52077145290 | first of the PR | H | did not build: a closure in `NCodeGuides` |
 | 52077145306 | first of the PR | F, W | passed |
 | 52078120926 | scenes | K | passed |
+| 52078988040 | `85180e1e` | K, H, S | passed, with every bracket of the samples |
+| 52078988061 | `85180e1e` | F, W | two scenes and one sample against the line standard, repaired |
 | 52078120926 | scenes | H | 11 samples with other bracket colors, repaired or listed above |
