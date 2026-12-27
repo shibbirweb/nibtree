@@ -107,14 +107,35 @@ final class EditorCodePane: EditorPane {
         }
     }
 
+    func show(_ code: SceneCode) {
+        code.folds.forEach { self.code.fold(line: $0 - 1) }
+        self.code.lineMarks = code.marks.compactMap { mark in
+            NCodeMarkKind(rawValue: mark.kind).map { NCodeLineMark(mark.from - 1..<max(mark.from - 1, mark.to), $0) }
+        }
+        self.code.scroll(rows: code.rows)
+    }
+
     static let commands: [CommandId: NCodeCommand] = [
         .codeLineComment: .lineComment, .codeBlockComment: .blockComment, .codeDuplicate: .duplicate,
         .codeDeleteLine: .deleteLine, .codeJoinLines: .joinLines, .codeMoveLineUp: .moveLineUp,
         .codeMoveLineDown: .moveLineDown, .codeIndent: .indent, .codeUnindent: .unindent,
         .codeToggleCase: .toggleCase, .codeSortLines: .sortLines, .codeSelectNextOccurrence: .nextOccurrence,
+        .codeExpand: .expand, .codeCollapse: .collapse, .codeExpandAll: .expandAll, .codeCollapseAll: .collapseAll,
     ]
 
     func close() {
         code.close()
+    }
+}
+
+extension MainWindow {
+    /// Does a scene's `showCode`: false while there is no editor on the screen.
+    public func show(_ code: SceneCode) -> Bool {
+        guard let pane = texts.paneForScene as? EditorCodePane, pane.isOnScreen else {
+            return false
+        }
+        contentView?.layoutSubtreeIfNeeded()
+        pane.show(code)
+        return true
     }
 }

@@ -41,7 +41,7 @@ extension NCodeEditorStore {
         guard let first = next.indices.first(where: { inks[$0] != next[$0] }) else {
             return
         }
-        depths.forget(from: line(at: first))
+        forgetBlocks(from: line(at: first))
         // New looks take back the layout, and macOS then scrolls to where it guesses the text is.
         views.allObjects.forEach { $0.onhold?() }
         storage.beginEditing()
@@ -61,10 +61,12 @@ extension NCodeEditorStore {
         }
         storage.endEditing()
         inks = next
+        stamp += 1
         // Brackets further down may have another color, though their inks stay.
         views.allObjects.forEach {
             $0.onrelease?([], false)
             $0.needsDisplay = true
+            $0.onredraw?()
         }
     }
 }

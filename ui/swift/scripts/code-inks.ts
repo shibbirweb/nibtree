@@ -1,11 +1,12 @@
 // Writes what the current app colors in the samples of the Swift library's code colors, for its tests to compare
 // (`bun run ui:swift:inks`): the very grammars of src/lib/editor/languages.ts and the highlighters of its editor. Needs
 // no browser. `Samples/sample.go` gives `Samples/sample.go.inks.json`: a line for each line, a letter for each unit.
-// The colors of its brackets are in `sample.go.brackets.inks.json`.
+// The colors of its brackets are in `sample.go.brackets.inks.json`, and what its fold arrows hide in
+// `sample.go.folds.inks.json`: "6:46 10:0" from line 6 behind 46 units to line 10.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ensureSyntaxTree } from "@codemirror/language";
+import { ensureSyntaxTree, foldable } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { highlightTree } from "@lezer/highlight";
 import { bracketDecorations } from "../../../src/lib/editor/bracketColors";
@@ -50,7 +51,7 @@ function styleOf(classes: Set<string>): string {
   return String(bold + italic + underlined).replace("0", " ");
 }
 
-async function inksOf(fileName: string): Promise<{ inks: string; brackets: string }> {
+async function inksOf(fileName: string): Promise<{ inks: string; brackets: string; folds: string }> {
   const source = readFileSync(join(SAMPLES, fileName), "utf8");
   const state = EditorState.create({ doc: source, extensions: [await languageFor(fileName)] });
   // The whole document, not only what an editor would have in view.
@@ -70,6 +71,18 @@ async function inksOf(fileName: string): Promise<{ inks: string; brackets: strin
   bracketDecorations(state, [{ from: 0, to: source.length }]).between(0, source.length, (from, _to, mark) => {
     brackets[from] = String(mark.spec.class).endsWith("unmatched") ? "x" : String(mark.spec.class).slice(-1);
   });
+  const place = (position: number): string => {
+    const line = state.doc.lineAt(position);
+    return `${line.number}:${position - line.from}`;
+  };
+  const folds: string[] = [];
+  for (let number = 1; number <= state.doc.lines; number++) {
+    const line = state.doc.line(number);
+    const range = foldable(state, line.from, line.to);
+    if (range) {
+      folds.push(`${place(range.from)} ${place(range.to)}`);
+    }
+  }
   const byLine = (marks: string[]): string[] => {
     let start = 0;
     return source.split("\n").map((line) => {
@@ -85,12 +98,13 @@ async function inksOf(fileName: string): Promise<{ inks: string; brackets: strin
     ...(hasStyles ? { styles: byLine(styles) } : {}),
   };
   const file = (value: unknown): string => `${JSON.stringify(value, null, 1)}\n`;
-  return { inks: file(result), brackets: file(byLine(brackets)) };
+  return { inks: file(result), brackets: file(byLine(brackets)), folds: file(folds) };
 }
 
 for (const fileName of readdirSync(SAMPLES).filter((name) => !name.endsWith(".inks.json"))) {
-  const { inks, brackets } = await inksOf(fileName);
+  const { inks, brackets, folds } = await inksOf(fileName);
   writeFileSync(join(SAMPLES, `${fileName}.inks.json`), inks);
   writeFileSync(join(SAMPLES, `${fileName}.brackets.inks.json`), brackets);
+  writeFileSync(join(SAMPLES, `${fileName}.folds.inks.json`), folds);
   console.log(`wrote ${fileName}.inks.json`);
 }

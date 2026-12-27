@@ -17,8 +17,8 @@ Missing says what the native app does not do yet, or `none`.
 | `split-editor` | 18 | part done | the switch in the settings (52), the first group beside the Diff tab and the Log (31, 35); drags of the line, keys and clicks were not tried by hand yet |
 | `new-file-and-unsaved-changes` | 17 | part done | the switch in the settings (52); the save dialog, quitting and log out were not tried by hand yet |
 | `unload-hidden-tabs` | 18 | part done | the switch in the settings (52), the memory readout (64) and what it saves in the app (66) |
-| `code-editing` | 21, 23 | part done | folding (23); several carets, the Code menu, Go to Line, closing and matching brackets, indent on input and word completion were tried in the app; input methods, drag of text and the app in front were not |
-| `code-appearance` | 19, 20, 22, 23 | part done | colors of all languages, font, marks and carets are there; missing: sticky scroll and the minimap (23); seen in the running app, light and dark, not beside the current one; blinking, gliding and the wheel not tried by hand |
+| `code-editing` | 21, 23 | part done | the switches in the settings (52); folding, several carets, the Code menu, Go to Line, closing and matching brackets, indent on input and word completion were tried in the app; input methods, drag of text and the app in front were not |
+| `code-appearance` | 19, 20, 22, 23 | part done | colors of all languages, font, marks and carets are there; sticky scroll, the minimap and the strip of marks are there too, whose marks come with parts 24 and 33; missing: the switches in the settings (52); seen in the running app, light and dark, not beside the current one; blinking, gliding and the wheel not tried by hand |
 | `markdown` | 54, 55 | open | all |
 | `media-preview` | 56 | open | all |
 | `search-everywhere` | 25, 26 | open | all |

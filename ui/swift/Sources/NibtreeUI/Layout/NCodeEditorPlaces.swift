@@ -9,6 +9,12 @@ extension NCodeEditorText {
         _ ranges: [NSValue], affinity: NSSelectionAffinity, stillSelecting stillSelectingFlag: Bool
     ) {
         let last = selectedRange()
+        let ranges = isPlacing || folds.isEmpty ? ranges : overFolds(ranges, from: last)
+        // macOS asks for the rows of a selection, and must not lay them out before those above them. While it takes in
+        // a change nothing can be laid out; it moves the selection then too.
+        if storage.editedMask.isEmpty, let end = ranges.map({ NSMaxRange($0.rangeValue) }).max() {
+            layOut(through: line(at: min(end, storage.length)))
+        }
         super.setSelectedRanges(ranges, affinity: affinity, stillSelecting: stillSelectingFlag)
         guard !isPlacing else {
             return
@@ -95,22 +101,23 @@ extension NCodeEditorText {
             .offsetBy(dx: textContainerOrigin.x, dy: textContainerOrigin.y)
     }
 
-    /// All rows of a line.
+    /// All rows of a line, which are those of others too when a fold joins them.
     func lineBox(_ line: Int) -> CGRect {
         if !wraps {
             // Rows are all as tall, so this needs no layout.
             let height = rowLine.height
             return CGRect(
-                x: textContainerOrigin.x, y: textContainerOrigin.y + CGFloat(line) * height,
+                x: textContainerOrigin.x, y: textContainerOrigin.y + CGFloat(codeRows.row(ofLine: line)) * height,
                 width: Self.endless.width, height: height)
         }
-        let start = starts[line]
+        let joined = codeRows.lines(ofRow: codeRows.row(ofLine: line))
+        let start = starts[joined.lowerBound]
         if start >= storage.length {
             // The last line is empty, and has no characters to ask for.
             let top = line == 0 ? textContainerOrigin.y : lineBox(line - 1).maxY
             return CGRect(x: 0, y: top, width: bounds.width, height: rowLine.height)
         }
-        let stop = line + 1 < starts.count ? starts[line + 1] : storage.length
+        let stop = joined.upperBound + 1 < starts.count ? starts[joined.upperBound + 1] : storage.length
         return row(at: start).union(row(at: max(start, stop - 1)))
     }
 
@@ -126,7 +133,8 @@ extension NCodeEditorText {
     func layOut(downTo bottom: CGFloat) {
         let bottom = min(bottom, Self.endless.height)
         guard wraps else {
-            layOut(through: Int(((bottom - textContainerOrigin.y) / rowLine.height).rounded(.up)))
+            let row = Int(((bottom - textContainerOrigin.y) / rowLine.height).rounded(.up))
+            layOut(through: codeRows.lines(ofRow: min(max(0, row), codeRows.count - 1)).upperBound)
             return
         }
         if let layoutManager, let textContainer {
@@ -138,33 +146,36 @@ extension NCodeEditorText {
     override func scrollRangeToVisible(_ range: NSRange) {
         layOut(through: line(at: min(NSMaxRange(range), storage.length)))
         super.scrollRangeToVisible(range)
+        // The end of the text has no letter to ask for.
+        onreveal?(caretBox(at: range.location))
     }
 
-    /// The lines between two heights, with their numbers.
+    /// The lines between two heights, with their numbers. One behind a fold is in the row of the first.
     func lines(from top: CGFloat, to bottom: CGFloat) -> [(number: Int, box: CGRect, isActive: Bool)] {
         guard let layoutManager, let textContainer else {
             return []
         }
         let origin = textContainerOrigin
-        let firstLine: Int
+        let firstRow: Int
         if !wraps {
             let above = (top - origin.y) / rowLine.height
-            firstLine = min(max(0, Int(above.rounded(.down))), starts.count - 1)
+            firstRow = min(max(0, Int(above.rounded(.down))), codeRows.count - 1)
         } else {
             layOut(downTo: bottom)
             let room = CGRect(x: 0, y: top - origin.y, width: Self.endless.width, height: max(1, bottom - top))
             let glyphs = layoutManager.glyphRange(forBoundingRect: room, in: textContainer)
             let first = layoutManager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil).location
-            firstLine = line(at: min(first, storage.length))
+            firstRow = codeRows.row(ofLine: line(at: min(first, storage.length)))
         }
         let active = activeLines(in: CGRect(x: 0, y: top, width: 1, height: max(1, bottom - top)))
         var found: [(number: Int, box: CGRect, isActive: Bool)] = []
-        for index in firstLine..<starts.count {
-            let box = lineBox(index)
+        for row in firstRow..<codeRows.count {
+            let lines = codeRows.lines(ofRow: row)
+            let box = lineBox(lines.lowerBound)
             if box.minY >= bottom {
                 break
             }
-            found.append((index + 1, box, active.contains(index)))
+            found.append((lines.lowerBound + 1, box, active.contains { lines.contains($0) }))
         }
         return found
     }
@@ -181,7 +192,9 @@ extension NCodeEditorText {
         let stop = NSMaxRange(range)
         var last = row(at: stop - 1)
         var end = NCodeEditorLook.codeLeft
-        if storage.mutableString.character(at: stop - 1) == .newline {
+        if let fold = folds.covering(stop - 1) {
+            end = signBox(of: fold).maxX
+        } else if storage.mutableString.character(at: stop - 1) == .newline {
             // It ends at the start of the next line.
             last = CGRect(x: last.minX, y: last.maxY, width: last.width, height: last.height)
         } else {
@@ -221,7 +234,7 @@ extension NCodeEditorText {
     /// lays out the lines it was asked for, so the height of a long text comes from its lines, which are all as tall.
     func fill(_ room: CGSize) {
         self.room = room
-        let lines = wraps ? 0 : CGFloat(lineCount) * rowLine.height + 2 * NCodeEditorLook.paddingY
+        let lines = wraps ? 0 : CGFloat(codeRows.count) * rowLine.height + 2 * NCodeEditorLook.paddingY
         minSize = CGSize(width: wraps ? 0 : room.width, height: max(room.height, lines > 0 ? lines + pastEnd : 0))
         // With gaps in the layout macOS guesses the height, which is known here.
         maxSize = CGSize(width: Self.endless.width, height: wraps ? Self.endless.height : minSize.height)

@@ -26,7 +26,8 @@ extension NCodeEditorText {
             move()
             isPlacing = false
             let now = selection
-            let head = now.lowerBound == caret.head && extends ? now.upperBound : now.lowerBound
+            let place = now.lowerBound == caret.head && extends ? now.upperBound : now.lowerBound
+            let head = folds.over(place, isForward: place > caret.head)
             return NCodeCaret(anchor: extends ? caret.anchor : head, head: head)
         }
         let moved = NCodeCarets(next, main: all.mainIndex)

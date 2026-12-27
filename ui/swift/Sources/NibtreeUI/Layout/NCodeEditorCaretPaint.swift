@@ -18,11 +18,9 @@ extension NCodeEditorText {
         guard !wraps else {
             return 0..<storage.length
         }
-        let height = rowLine.height
-        let line = { (y: CGFloat) -> Int in
-            Int(min(CGFloat(self.starts.count - 1), max(0, (y - self.textContainerOrigin.y) / height)))
-        }
-        let (first, last) = (line(rect.minY), line(rect.maxY))
+        let seen = seenRows(in: rect)
+        let first = codeRows.lines(ofRow: seen.lowerBound).lowerBound
+        let last = codeRows.lines(ofRow: seen.upperBound - 1).upperBound
         return starts[first]..<(last + 1 < starts.count ? starts[last + 1] : storage.length)
     }
 
@@ -39,11 +37,17 @@ extension NCodeEditorText {
             return .zero
         }
         layOut(through: line(at: place))
-        let isAtEnd = place == storage.length || storage.mutableString.character(at: place) == .newline
-        let isAtStart = place == 0 || storage.mutableString.character(at: place - 1) == .newline
+        let (before, after) = folds.isEmpty ? (nil, nil) : (folds.covering(place - 1), folds.covering(place))
+        let isAtEnd = place == storage.length || after != nil
+            || storage.mutableString.character(at: place) == .newline
+        let isAtStart = place == 0 || (before == nil && storage.mutableString.character(at: place - 1) == .newline)
         if isAtStart {
             let box = isAtEnd || !wraps ? lineBox(line(at: place)) : row(at: place)
             return CGRect(x: NCodeEditorLook.codeLeft, y: box.minY, width: 0, height: rowLine.height)
+        }
+        if let before {
+            let box = signBox(of: before)
+            return CGRect(x: box.maxX, y: box.minY, width: 0, height: rowLine.height)
         }
         if isAtEnd {
             let glyph = layoutManager.glyphIndexForCharacter(at: place - 1)
@@ -65,7 +69,11 @@ extension NCodeEditorText {
 
     /// macOS calls this when the keyboard comes or goes, the window goes to the front or back, and the caret moves.
     override func updateInsertionPointStateAndRestartTimer(_ restartFlag: Bool) {
-        super.updateInsertionPointStateAndRestartTimer(restartFlag)
+        // During a change it would lay out the caret's row before those above it, for a caret that nobody sees: all of
+        // them are drawn here.
+        if storage.editedMask.isEmpty {
+            super.updateInsertionPointStateAndRestartTimer(restartFlag)
+        }
         restartBlink()
         needsDisplay = true
     }
@@ -86,11 +94,11 @@ extension NCodeEditorText {
     private func placeCarets() {
         var used = 0
         if showsCarets {
-            let (seen, letter, scale) = (seenLines(in: visibleRect), NCodePage.advance, window?.backingScaleFactor ?? 2)
+            let (seen, letter, scale) = (seenRows(in: visibleRect), NCodePage.advance, window?.backingScaleFactor ?? 2)
             let (color, height) = (palette.cgColor(.editorCursor), NCodeEditorLook.letterHeight)
             for caret in carets(in: visibleRect) {
                 let head = min(caret.head, storage.length)
-                guard seen.contains(line(at: head)) else {
+                guard seen.contains(codeRows.row(ofLine: line(at: head))) else {
                     continue
                 }
                 if used == caretViews.count {

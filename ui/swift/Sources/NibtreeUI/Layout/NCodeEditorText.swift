@@ -14,6 +14,8 @@ final class NCodeEditorText: NSTextView {
     var onblur: (@MainActor () -> Void)?
     /// The line numbers may look different now.
     var onredraw: (() -> Void)?
+    /// A row must show, wherever something covers the text.
+    var onreveal: ((CGRect) -> Void)?
     /// The code may have another size now.
     var onresize: (() -> Void)?
     /// Colors behind the rows, such as a merge's chunks: drawn under the selection, in the part that is asked for.
@@ -51,6 +53,14 @@ final class NCodeEditorText: NSTextView {
     var keepsOthers = false
     /// Set while a key only asks macOS what it would delete.
     var asked: [NCodeChange]?
+    /// What this view hides of the text (`NCodeEditorFolds.swift`).
+    var folds = NCodeFolds()
+    /// The rows of the lines, without those that wrapping adds.
+    var codeRows = NCodeRows(lineCount: 1)
+    /// Lines that are marked on the scroll bar.
+    var markPlaces = NCodeMarkPlaces()
+    /// What must be laid out again after an edit in a fold.
+    var refolded: [Range<Int>] = []
     /// Where up and down want to be, for the carets they left.
     var columns: (carets: NCodeCarets, places: [CGFloat])?
     /// How the carets look, and their views (`NCodeEditorCaretPaint.swift`).
@@ -98,7 +108,7 @@ final class NCodeEditorText: NSTextView {
 
     init(store: NCodeEditorStore = NCodeEditorStore()) {
         self.store = store
-        let manager = NSLayoutManager()
+        let manager = NCodeEditorLayoutManager()
         let container = NSTextContainer(size: NCodeEditorText.endless)
         setter = NCodeEditorSetter(line: NCodeEditorLook.line, top: NCodeEditorLook.paddingY)
         // The setters of a text view write into all of its text, which others may show: it gets the text after them.
@@ -109,12 +119,15 @@ final class NCodeEditorText: NSTextView {
         // `layOut` leaves none above what is drawn or asked for.
         manager.allowsNonContiguousLayout = true
         manager.delegate = setter
+        manager.typesetter = NCodeEditorTypesetter()
         container.lineFragmentPadding = 0
         super.init(frame: .zero, textContainer: container)
         setUp()
         empty.removeLayoutManager(manager)
         store.storage.addLayoutManager(manager)
         typingAttributes = store.attributes(.plain)
+        codeRows = NCodeRows(lineCount: store.starts.count)
+        manager.rows = { [weak self] in self?.wholeRows($0) ?? $0 }
         store.add(self)
     }
 

@@ -166,10 +166,35 @@ export class WebSteps {
       case "editText":
         await editTextOnPage(this.page, step.text);
         break;
+      case "showCode":
+        await this.showCode(step.folds, step.rows);
+        break;
       case "typeText":
         await this.page.getByRole("dialog").getByRole("textbox").first().fill(step.text);
         break;
     }
+  }
+
+  private async showCode(folds: number[], rows: number): Promise<void> {
+    for (const line of folds) {
+      const number = this.page.locator(".cm-lineNumbers .cm-gutterElement").getByText(String(line), { exact: true });
+      const row = await number.last().boundingBox();
+      const arrows = await this.page.locator(".cm-foldGutter").first().boundingBox();
+      if (!row || !arrows) {
+        throw new Error(`Line ${line} has no arrow in view`);
+      }
+      await this.page.mouse.click(arrows.x + arrows.width / 2, row.y + row.height / 2);
+    }
+    await this.page.mouse.move(0, 0);
+    await this.page
+      .locator(".cm-scroller")
+      .first()
+      .evaluate((scroller, count) => {
+        const row = scroller.querySelector(".cm-line")?.getBoundingClientRect().height ?? 0;
+        const padding = parseFloat(getComputedStyle(scroller.querySelector(".cm-content") ?? scroller).paddingTop);
+        // Half a row more: at the edge of one a fraction would say which row is the first.
+        scroller.scrollTop = count === 0 ? 0 : padding + (count + 0.5) * row;
+      }, rows);
   }
 
   /** A row of the Files panel, by its path in the demo. */

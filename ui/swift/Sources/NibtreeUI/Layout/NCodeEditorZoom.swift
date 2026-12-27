@@ -31,7 +31,8 @@ extension NCodeEditorText {
 extension NCodeEditorNumbers {
     override func scrollWheel(with event: NSEvent) {
         if !text.zoom(with: event) {
-            super.scrollWheel(with: event)
+            // On the web the numbers are inside what scrolls.
+            text.enclosingScrollView?.scrollWheel(with: event)
         }
     }
 

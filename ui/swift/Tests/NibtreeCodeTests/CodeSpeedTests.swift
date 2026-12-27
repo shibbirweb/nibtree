@@ -69,6 +69,28 @@ struct CodeSpeedTests {
         #expect(bracket.isSteady, "closing bracket: \(bracket)")
     }
 
+    @Test("Collapse All and the lines pinned at the end take a time that grows with the length")
+    func folds() {
+        let (few, many) = Self.lineCounts
+        let block = "f(a) {\n  if (a) {\n    b;\n  } else {\n    c;\n  }\n}\n[\n]\n// d\n"
+        func source(_ lines: Int) -> NCodeSource {
+            NCodeSource("{\n" + String(repeating: block, count: lines / 10) + "}\n", of: .ts)
+        }
+        let (short, long, clock) = (source(few), source(many), ContinuousClock())
+        let growth = Growth(few, many) { lines in
+            let source = lines == few ? short : long
+            return clock.measure {
+                var folding = NCodeFolding()
+                let last = source.starts.count - 3
+                let pinned = folding.sticky(top: last, below: { _ in last }, of: source, .ts, tabSize: 2)
+                #expect(pinned == [0])
+                #expect(NCodeFolding.all(in: source, .ts, tabSize: 2).count == 1)
+            } / .seconds(1)
+        }
+        print("folds: \(few) lines in \(growth.short) s, \(many) in \(growth.long) s")
+        #expect(growth.isSteady, "folds: \(growth)")
+    }
+
     // Made-up times: a real pause takes several times as long as it should on a busy machine.
 
     @Test("the measuring finds a work that takes the square")

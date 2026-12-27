@@ -1,0 +1,150 @@
+{
+  "demo": "messy",
+  "folder": "apps/web",
+  "width": 1400,
+  "height": 880,
+  "steps": [
+    {
+      "do": "openFiles",
+      "files": ["apps/web/src/render.ts"]
+    },
+    {
+      "do": "editText",
+      "text": [
+        "class Orders {",
+        "  private items: string[] = [];",
+        "",
+        "  add(item: string) {",
+        "    this.items.push(item);",
+        "    if (item) {",
+        "      log(item);",
+        "    } else {",
+        "      log(\"none\");",
+        "    }",
+        "  }",
+        "",
+        "  describe(",
+        "    name: string,",
+        "    count: number,",
+        "  ) {",
+        "    for (const item of this.items) {",
+        "      if (item === name) {",
+        "        log(1, \"مرحبا\");",
+        "        log(2, \"مرحبا\");",
+        "        log(3, \"مرحبا\");",
+        "        log(4, \"مرحبا\");",
+        "        log(5, \"مرحبا\");",
+        "        log(6, \"مرحبا\");",
+        "        log(7, \"مرحبا\");",
+        "        log(8, \"مرحبا\");",
+        "        log(9, \"مرحبا\");",
+        "        log(10, \"مرحبا\");",
+        "        log(11, \"مرحبا\");",
+        "        log(12, \"مرحبا\");",
+        "        log(13, \"مرحبا\");",
+        "        log(14, \"مرحبا\");",
+        "        log(15, \"مرحبا\");",
+        "        log(16, \"مرحبا\");",
+        "        log(17, \"مرحبا\");",
+        "        log(18, \"مرحبا\");",
+        "        log(19, \"مرحبا\");",
+        "        log(20, \"مرحبا\");",
+        "        log(21, \"مرحبا\");",
+        "        log(22, \"مرحبا\");",
+        "        log(23, \"مرحبا\");",
+        "        log(24, \"مرحبا\");",
+        "        log(25, \"مرحبا\");",
+        "        log(26, \"مرحبا\");",
+        "        log(27, \"مرحبا\");",
+        "        log(28, \"مرحبا\");",
+        "        log(29, \"مرحبا\");",
+        "        log(30, \"مرحبا\");",
+        "        log(31, \"مرحبا\");",
+        "        log(32, \"مرحبا\");",
+        "        log(33, \"مرحبا\");",
+        "        log(34, \"مرحبا\");",
+        "        log(35, \"مرحبا\");",
+        "        log(36, \"مرحبا\");",
+        "        log(37, \"مرحبا\");",
+        "        log(38, \"مرحبا\");",
+        "        log(39, \"مرحبا\");",
+        "        log(40, \"مرحبا\");",
+        "        log(41, \"مرحبا\");",
+        "        log(42, \"مرحبا\");",
+        "        log(43, \"مرحبا\");",
+        "        log(44, \"مرحبا\");",
+        "        log(45, \"مرحبا\");",
+        "        log(46, \"مرحبا\");",
+        "        log(47, \"مرحبا\");",
+        "        log(48, \"مرحبا\");",
+        "        log(49, \"مرحبا\");",
+        "        log(50, \"مرحبا\");",
+        "        log(51, \"مرحبا\");",
+        "        log(52, \"مرحبا\");",
+        "        log(53, \"مرحبا\");",
+        "        log(54, \"مرحبا\");",
+        "        log(55, \"مرحبا\");",
+        "        log(56, \"مرحبا\");",
+        "        log(57, \"مرحبا\");",
+        "        log(58, \"مرحبا\");",
+        "        log(59, \"مرحبا\");",
+        "        log(60, \"مرحبا\");",
+        "      }",
+        "    }",
+        "  }",
+        "}",
+        "",
+        "const empty = [",
+        "  1,",
+        "];",
+        ""
+      ]
+    },
+    {
+      "do": "showCode",
+      "folds": [6],
+      "rows": 14,
+      "marks": [
+        {
+          "from": 2,
+          "to": 2,
+          "kind": "added"
+        },
+        {
+          "from": 20,
+          "to": 30,
+          "kind": "modified"
+        },
+        {
+          "from": 45,
+          "to": 44,
+          "kind": "deleted"
+        },
+        {
+          "from": 60,
+          "to": 62,
+          "kind": "conflict"
+        },
+        {
+          "from": 70,
+          "to": 70,
+          "kind": "find"
+        }
+      ]
+    }
+  ],
+  "waitFor": "render.ts",
+  "settings": {
+    "rememberUnsaved": false,
+    "editorCursorBlinking": "solid",
+    "editorMinimap": true
+  },
+  "missing": [
+    "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
+    "the commit box layout in the panel's title, and the commit box under the list (part 29)",
+    "the status bar's Keep Awake and memory (parts 59, 64)",
+    "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
+    "the room between the parts of the list (G29, part 28)",
+    "the arrows between changes, Blame, change marks beside the text (parts 32, 33, 34)"
+  ]
+}

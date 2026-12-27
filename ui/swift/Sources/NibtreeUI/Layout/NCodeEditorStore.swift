@@ -32,9 +32,13 @@ final class NCodeEditorStore: NSObject {
     private var codeFont = CodeFont.now
     /// How deep the brackets of each part are, for their colors.
     var depths = NCodeDepths()
+    /// Which blocks each part is in, to fold them.
+    var folding = NCodeFolding()
     /// The ink each unit has now; nil for one that has none yet.
     var inks: [NCodeInk?] = []
     var version = 0
+    /// Another number for each other text or other colors.
+    var stamp = 0
     var coloring: Task<Void, Never>?
     /// The text as it was before the edit under way: macOS only says which units are new.
     private let before = NSMutableString()
@@ -46,6 +50,8 @@ final class NCodeEditorStore: NSObject {
     var oneStep: NCodeHistory.Joining?
     /// The inks after the swaps under way.
     private var performedInks: [NCodeInk?]?
+    /// The swaps under way, and the view they are made in.
+    private var performed: (swaps: [NCodeSwap], view: NCodeEditorText?)?
 
     /// The fonts of the letters.
     private struct CodeFont: Equatable {
@@ -90,6 +96,7 @@ final class NCodeEditorStore: NSObject {
         didSet {
             if language != oldValue {
                 depths = NCodeDepths()
+                folding = NCodeFolding()
                 color()
             }
         }
@@ -139,6 +146,7 @@ final class NCodeEditorStore: NSObject {
     }
 
     func didChange() {
+        views.allObjects.forEach { $0.refold() }
         endEdit()
         finish()
     }
@@ -180,6 +188,7 @@ final class NCodeEditorStore: NSObject {
         // Between two swaps the units keep their inks, or a letter at many carets would lay out all between them.
         performedInks = NCodeChanges(swaps: swaps)?.applied(to: inks, new: nil)
         isPerforming = true
+        performed = (swaps, view)
         storage.beginEditing()
         for swap in swaps {
             storage.replaceCharacters(
@@ -188,6 +197,8 @@ final class NCodeEditorStore: NSObject {
         }
         storage.endEditing()
         isPerforming = false
+        performed = nil
+        views.allObjects.forEach { $0.refold() }
         performedInks = nil
         if isStep {
             history.add(
@@ -209,6 +220,11 @@ final class NCodeEditorStore: NSObject {
         onchange?()
     }
 
+    func forgetBlocks(from line: Int) {
+        depths.forget(from: line)
+        folding.forget(from: line)
+    }
+
     // MARK: What changed
 
     /// Every way the characters can change comes by here: keys, an input method, undo and the app's extensions.
@@ -216,6 +232,7 @@ final class NCodeEditorStore: NSObject {
         guard storage.editedMask.contains(.editedCharacters) else {
             return
         }
+        stamp += 1
         let edited = storage.editedRange
         let old = edited.location..<(edited.location + edited.length - storage.changeInLength)
         if let performedInks {
@@ -228,11 +245,15 @@ final class NCodeEditorStore: NSObject {
         }
         var units = [UInt16](repeating: 0, count: edited.length)
         storage.mutableString.getCharacters(&units, range: edited)
-        depths.forget(from: line(at: old.lowerBound))
+        forgetBlocks(from: line(at: old.lowerBound))
         starts = NCodeStarts.edited(starts, replacing: old, with: units)
         let new = String(decoding: units, as: UTF16.self)
-        if !isPerforming {
-            let swap = NCodeSwap(place: old.lowerBound, old: substring(old), new: new)
+        let swap = isPerforming ? nil : NCodeSwap(place: old.lowerBound, old: substring(old), new: new)
+        // Before macOS lays the new text out, which it does when this is over.
+        let view = isPerforming ? performed?.view : edit?.view
+        let swaps = isPerforming ? performed?.swaps : swap.map { [$0] }
+        views.allObjects.forEach { $0.moveFolds(swaps, isOwn: $0 === view) }
+        if let swap {
             if edit == nil {
                 // Nobody said it would come, as when an extension changes the text. It can still be undone.
                 history.add(

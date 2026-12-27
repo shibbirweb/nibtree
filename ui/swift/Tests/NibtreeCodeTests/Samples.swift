@@ -13,18 +13,26 @@ struct Sample: Sendable, CustomTestStringConvertible {
     /// template) or none of it as code (`${{` in YAML).
     var knownBrackets: Set<Int> = []
 
+    /// The lines whose arrow hides something else than on the web, or that have one here only: names in `match`,
+    /// `- ` and `? ` and the text below `|` of YAML, broken code, tags around PHP, `=>` in a
+    /// tag of Svelte, which the web reads as its end.
+    var knownFolds: Set<Int> = []
+
     var testDescription: String { ending }
 
     static let all = [
         Sample(ending: "ts", language: .ts), Sample(ending: "js", language: .js),
-        Sample(ending: "html", language: .html, knownBrackets: [14]), Sample(ending: "svelte", language: .svelte),
-        Sample(ending: "css", language: .css),
+        Sample(ending: "html", language: .html, knownBrackets: [14]),
+        Sample(ending: "svelte", language: .svelte, knownFolds: [11]),
+        Sample(ending: "css", language: .css, knownFolds: [17]),
         Sample(ending: "json", language: .json), Sample(ending: "md", language: .md),
-        Sample(ending: "py", language: .python), Sample(ending: "rs", language: .rust, known: [31], knownBrackets: [1]),
-        Sample(ending: "php", language: .php, knownBrackets: [15, 65]),
-        Sample(ending: "yaml", language: .yaml, knownBrackets: [24]),
+        Sample(ending: "py", language: .python, knownFolds: [32]),
+        Sample(ending: "rs", language: .rust, known: [31], knownBrackets: [1], knownFolds: [30]),
+        Sample(ending: "php", language: .php, knownBrackets: [15, 65], knownFolds: [2, 4, 83]),
+        Sample(ending: "yaml", language: .yaml, knownBrackets: [24], knownFolds: [20, 29, 30, 35, 37, 39, 50]),
         Sample(ending: "sql", language: .sql), Sample(ending: "go", language: .go),
-        Sample(ending: "java", language: .java, known: [90, 94]), Sample(ending: "xml", language: .xml),
+        Sample(ending: "java", language: .java, known: [90, 94]),
+        Sample(ending: "xml", language: .xml, knownFolds: [14]),
         Sample(ending: "cpp", language: .cpp, known: [108], knownBrackets: [5]),
         Sample(ending: "kt", language: .kotlin), Sample(ending: "cs", language: .csharp),
         Sample(ending: "swift", language: .swift), Sample(ending: "rb", language: .ruby),
@@ -62,6 +70,12 @@ struct Sample: Sendable, CustomTestStringConvertible {
     /// 1 to 3 for the color of each bracket, `x` for one that nothing opened.
     func webBrackets() throws -> [String] {
         let file = Self.folder.appendingPathComponent("sample.\(ending).brackets.inks.json")
+        return try JSONDecoder().decode([String].self, from: Data(contentsOf: file))
+    }
+
+    /// What each arrow hides: `6:46 10:0` from line 6 behind 46 units to line 10.
+    func webFolds() throws -> [String] {
+        let file = Self.folder.appendingPathComponent("sample.\(ending).folds.inks.json")
         return try JSONDecoder().decode([String].self, from: Data(contentsOf: file))
     }
 

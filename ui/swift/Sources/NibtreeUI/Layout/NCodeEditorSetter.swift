@@ -7,6 +7,10 @@ class NCodeEditorSetter: NSObject, NSLayoutManagerDelegate {
     var line: NLineBox
     /// The room above the first row.
     let top: CGFloat
+    /// What is hidden: it has no letters, only the room of the sign that stands for it.
+    var folds = NCodeFolds()
+    /// How wide that sign is.
+    var sign: CGFloat = 0
 
     required init(line: NLineBox, top: CGFloat) {
         self.line = line
@@ -29,12 +33,68 @@ class NCodeEditorSetter: NSObject, NSLayoutManagerDelegate {
     func layoutManager(
         _ layoutManager: NSLayoutManager, shouldBreakLineByWordBeforeCharacterAt charIndex: Int
     ) -> Bool {
+        guard folds.isEmpty || folds.hiding(charIndex) == nil else {
+            return false
+        }
         guard charIndex > 0, let text = layoutManager.textStorage?.mutableString, charIndex < text.length else {
             return true
         }
         let start = max(0, charIndex - 2)
         let units = (start...charIndex).map { text.character(at: $0) }
         return NCodeWrap.breaks(units, before: charIndex - start)
+    }
+
+    // MARK: Folds
+
+    /// Hidden units get no glyph, so also the ends of their lines end nothing. The first one keeps the room of the
+    /// sign.
+    func layoutManager(
+        _ layoutManager: NSLayoutManager, shouldGenerateGlyphs glyphs: UnsafePointer<CGGlyph>,
+        properties: UnsafePointer<NSLayoutManager.GlyphProperty>, characterIndexes: UnsafePointer<Int>,
+        font: NSFont, forGlyphRange glyphRange: NSRange
+    ) -> Int {
+        let count = glyphRange.length
+        guard !folds.isEmpty, count > 0 else {
+            return 0
+        }
+        let hidden = folds.hidden(in: characterIndexes[0]..<characterIndexes[count - 1] + 1)
+        guard !hidden.isEmpty else {
+            return 0
+        }
+        var own = Array(UnsafeBufferPointer(start: properties, count: count))
+        var fold = hidden.startIndex
+        for index in 0..<count {
+            let unit = characterIndexes[index]
+            while fold < hidden.endIndex, hidden[fold].upperBound <= unit {
+                fold += 1
+            }
+            guard fold < hidden.endIndex else {
+                break
+            }
+            if hidden[fold].lowerBound <= unit {
+                own[index] = hidden[fold].lowerBound == unit ? .controlCharacter : .null
+            }
+        }
+        layoutManager.setGlyphs(
+            glyphs, properties: own, characterIndexes: characterIndexes, font: font, forGlyphRange: glyphRange)
+        return count
+    }
+
+    private func isSign(_ unit: Int) -> Bool { folds.covering(unit)?.lowerBound == unit }
+
+    func layoutManager(
+        _ layoutManager: NSLayoutManager, shouldUse action: NSLayoutManager.ControlCharacterAction,
+        forControlCharacterAt charIndex: Int
+    ) -> NSLayoutManager.ControlCharacterAction {
+        isSign(charIndex) ? .whitespace : action
+    }
+
+    func layoutManager(
+        _ layoutManager: NSLayoutManager, boundingBoxForControlGlyphAt glyphIndex: Int,
+        for textContainer: NSTextContainer, proposedLineFragment proposedRect: NSRect, glyphPosition: NSPoint,
+        characterIndex charIndex: Int
+    ) -> NSRect {
+        NSRect(x: glyphPosition.x, y: 0, width: sign, height: line.height)
     }
 }
 

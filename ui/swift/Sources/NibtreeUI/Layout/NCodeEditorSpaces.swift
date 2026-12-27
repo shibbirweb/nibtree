@@ -30,13 +30,13 @@ extension NCodeEditorText {
             guard let read, !read.runs.isEmpty else {
                 continue
             }
-            let seen = read.isPlain ? seenUnits(of: row, in: rect) : row.units
+            let seen = read.isPlain && row.isAtStart ? seenUnits(of: row, in: rect) : row.units
             for run in read.runs where run.range.overlaps(seen) {
                 let part = run.range.clamped(to: seen)
                 if run.isTab {
                     add(tabAt: part.lowerBound, in: row, to: &tabs, arrows)
                 } else {
-                    add(part, in: row, isPlain: read.isPlain, seen: rect, to: dots)
+                    add(part, in: row, isPlain: read.isPlain && row.isAtStart, seen: rect, to: dots)
                 }
             }
         }

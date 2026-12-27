@@ -60,7 +60,9 @@ export type SceneStep =
   /** File > New File: an Untitled tab. */
   | { do: "newFile" }
   /** Another text in the editor that shows, which is not saved. */
-  | { do: "editText"; text: string };
+  | { do: "editText"; text: string }
+  /** Folds lines of the editor that shows, by their numbers, and puts so many rows above the view. */
+  | { do: "showCode"; folds: number[]; rows: number };
 
 /** Tabs of files, by their paths in the demo. */
 export interface OpenFilesStep {
@@ -228,6 +230,12 @@ function parseStep(place: string, value: unknown): SceneStep {
     case "newFile":
       fields();
       return { do: "newFile" };
+    case "showCode": {
+      // The marks are made up for the native app: this one shows those of git.
+      fields("folds", "rows", "marks");
+      const folds = Array.isArray(data.folds) ? data.folds.map(Number) : [];
+      return { do: "showCode", folds, rows: typeof data.rows === "number" ? data.rows : 0 };
+    }
     case "editText": {
       const step = fields("text");
       // A long text is given as its lines.
