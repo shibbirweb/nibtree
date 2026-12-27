@@ -108,7 +108,7 @@ final class NCodeEditorText: NSTextView {
 
     init(store: NCodeEditorStore = NCodeEditorStore()) {
         self.store = store
-        let manager = NSLayoutManager()
+        let manager = NCodeEditorLayoutManager()
         let container = NSTextContainer(size: NCodeEditorText.endless)
         setter = NCodeEditorSetter(line: NCodeEditorLook.line, top: NCodeEditorLook.paddingY)
         // The setters of a text view write into all of its text, which others may show: it gets the text after them.
@@ -127,6 +127,7 @@ final class NCodeEditorText: NSTextView {
         store.storage.addLayoutManager(manager)
         typingAttributes = store.attributes(.plain)
         codeRows = NCodeRows(lineCount: store.starts.count)
+        manager.rows = { [weak self] in self?.wholeRows($0) ?? $0 }
         store.add(self)
     }
 

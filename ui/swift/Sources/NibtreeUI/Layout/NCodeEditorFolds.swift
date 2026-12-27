@@ -78,6 +78,17 @@ extension NCodeEditorText {
         }
     }
 
+    /// A range with all of the rows it touches.
+    func wholeRows(_ range: NSRange) -> NSRange {
+        guard !folds.isEmpty, NSMaxRange(range) <= storage.length else {
+            return range
+        }
+        let first = codeRows.row(ofLine: line(at: range.location))
+        let last = codeRows.row(ofLine: line(at: NSMaxRange(range)))
+        let (start, end) = (units(ofRow: first).lowerBound, units(ofRow: last).upperBound)
+        return NSRange(location: start, length: max(end, NSMaxRange(range)) - start)
+    }
+
     /// Something goes to these places, so they must show.
     func openFolds(at places: [Int]) {
         guard !folds.isEmpty, places.contains(where: { folds.hiding($0) != nil }) else {

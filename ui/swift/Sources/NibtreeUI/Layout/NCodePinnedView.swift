@@ -137,6 +137,9 @@ final class NCodePinnedView: NSView {
 
     // MARK: The mouse
 
+    /// As a scroll bar, also in a window behind others.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
     private func index(at event: NSEvent) -> Int? {
         let index = Int(convert(event.locationInWindow, from: nil).y / rowHeight)
         return lines.indices.contains(index) ? index : nil

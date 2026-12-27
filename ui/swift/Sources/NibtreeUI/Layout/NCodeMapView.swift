@@ -77,6 +77,9 @@ final class NCodeMapView: NSView {
 
     // MARK: The mouse
 
+    /// As a scroll bar, also in a window behind others.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
     /// All of it is one thing to click.
     override func hitTest(_ point: NSPoint) -> NSView? { super.hitTest(point) == nil ? nil : self }
 

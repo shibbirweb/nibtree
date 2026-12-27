@@ -42,3 +42,19 @@ final class NCodeEditorTypesetter: NSATSTypesetter {
         return NSRange(location: layoutManager.numberOfGlyphs, length: 0)
     }
 }
+
+/// Lays out whole rows again after a change. macOS begins with the line that changed, which may be behind a fold and so
+/// in the middle of a row.
+final class NCodeEditorLayoutManager: NSLayoutManager {
+    /// The rows around some units of the text as it is now.
+    var rows: ((NSRange) -> NSRange)?
+
+    override func processEditing(
+        for textStorage: NSTextStorage, edited editMask: NSTextStorageEditActions, range newCharRange: NSRange,
+        changeInLength delta: Int, invalidatedRange invalidatedCharRange: NSRange
+    ) {
+        super.processEditing(
+            for: textStorage, edited: editMask, range: newCharRange, changeInLength: delta,
+            invalidatedRange: rows?(invalidatedCharRange) ?? invalidatedCharRange)
+    }
+}

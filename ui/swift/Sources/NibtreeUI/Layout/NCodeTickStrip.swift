@@ -84,6 +84,9 @@ final class NCodeTickStrip: NSView {
 
     // MARK: The mouse
 
+    /// As a scroll bar, also in a window behind others.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
     /// The one on top, when some stand over each other.
     private func index(at event: NSEvent) -> Int? {
         let y = Double(convert(event.locationInWindow, from: nil).y)
