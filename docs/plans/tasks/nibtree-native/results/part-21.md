@@ -80,13 +80,14 @@ Completion (third session), in the app unless it says otherwise:
   Backspace up to the start of the word close it; Backspace within the word keeps it.
 - [x] At the right edge it lies over the panel beside the editor, at the bottom it goes above the line.
 - [x] More rows than fit: they scroll, Page Down goes 8 rows, a thumb shows where.
-- [x] A letter in a file of 20,000 lines takes as long with the list as without it (0.148 s for a call of the tool, 0.1 s
-  of it the tool's own wait).
+- [x] A letter in a file of 20,000 lines takes as long with the list as without it (0.148 s for a call of the tool,
+  0.1 s of it the tool's own wait).
 - [x] The words, their order, kinds and marks are the web's in 49 texts: `CodeOffersTests`, Linux.
 - [x] The random edits with undo and redo, also with an open `.ts` file and words typed so that
-  lists open and close: 8 rounds of 30 in `.ts` and 6 in `.txt`, the same text after each.
+  lists open and close: 13 rounds of 30 in `.ts`, 5 in `.html` and 6 in `.txt`, the same text after each.
 - [ ] An input method, the other pane, a read-only text and the settings: `CodeOffersViewTests`, macOS.
-- [ ] A scroll with the wheel, and a click on a row: not tried by hand, as the tools have no wheel.
+- [x] A click on a row takes it; tags in HTML, a property with its `: ` and then its values in CSS, names in Python.
+- [ ] The wheel, over the text or over the list: not tried, as the tools have none.
 
 ## What I saw in the pictures (D21)
 
@@ -101,13 +102,17 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 
 - Third session: the list dark under `to` with the typed letters in the accent color and the first row selected; three
   carets with the list under the last; the list over the edge of the editor's pane; light, above the line at the bottom
-  of the window with its thumb and the ninth row selected.
+  of the window with its thumb and the ninth row selected. HTML, CSS and Python: badges `t`, `c` and `f` in green, red
+  and orange, none for keywords and words of the text.
 - Second session, dark and light: the two marked brackets, first drawn too wide to the left, then as wide as a letter.
   Three wrapped words, selected, with their quotes outside. Two panes with a stray `)` in red in the one with the
   keyboard only.
 
 ## Repaired
 
+- Page Up and Down of an editor without a window stopped the program: `visibleRect` is far larger than an `Int` there. A
+  page is now the height of the scroll view. The advisor asked for a repair of the test only, but the code before gave a
+  wrong page outside a scroll view; in the app both are the same.
 - Undo of composed words at several carets left the first letter ("ak"), found by the macOS test `composing`. A
   composed step did not join the one before it when there were several carets.
 - With one caret too, a word committed long after the last key could become a step of its own: whether something is
@@ -185,7 +190,7 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 - Hold Option over the text: the pointer is a cross.
 - Select a word and drag it to another line, then Cmd+Z once: it is back. Also from one pane to the other.
 - Write a word with an input method, wait a second before you choose it, then Cmd+Z once.
-- Type in a file with the list open: Return, Tab, Escape, the wheel over it and a click on a row.
+- Type in a file with the list open: Return, Tab, Escape, and the wheel over it.
 - Edit a real file for a few minutes with the usual keys.
 
 ## CI runs
@@ -203,5 +208,14 @@ Screenshots of the served app and the scenes `split-right` (dark) and `editor-fi
 | 52059730123 | `cfb44c59` | F, W | one line of code had 126 columns, repaired after `fb7deeba` |
 | 52059730057 | `cfb44c59` | K, H | passed |
 
-The run of the last push is on the pull request (#298). Not checked yet, as only macOS can: `composing` and `pages`
-in `CodeCaretsViewTests`, all of `CodeTypingViewTests`, and the match of `CodeEditor`.
+| 52060547519 | `735def79` | L | died in `pages`: `visibleRect` of a view without a window |
+| 52062930097 | `a8e1802a` | K, H, A | passed |
+| 52062930097 | `a8e1802a` | L | 853 of 854 tests, `composing` and all of `CodeTypingViewTests` passed; `pages` failed |
+| 52064716421 | completion | L | the new view tests let go of their window, and the word lists were not there yet |
+| 52065828366 | word lists | K, H | passed, 71 tests of `NibtreeCode`, all 49 texts |
+| 52065828366 | word lists | Rust on macOS, Linux | passed |
+| 52065828718 | word lists | F, W | the line standard: one script and one file of results too long, now split |
+
+The run of the last push is on the pull request (#298). Not checked yet, as only macOS can: `pages` in
+`CodeCaretsViewTests` as repaired, all of `CodeOffersViewTests`, and the match of `CodeEditor` and of the new
+`CompletionList`, which has not run once.

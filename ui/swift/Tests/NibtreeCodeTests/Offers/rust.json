@@ -1,0 +1,13 @@
+[
+ {
+  "language": "rust",
+  "text": [
+   "fn total() {}",
+   "to|"
+  ],
+  "count": 1,
+  "rows": [
+   "total\t\t\t0 2"
+  ]
+ }
+]

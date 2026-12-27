@@ -8,17 +8,20 @@ struct CodeOffersTests {
     /// A text and what the web offers in it, written by `bun run ui:swift:words`.
     struct Case: Decodable, Sendable, CustomTestStringConvertible {
         let language: String
-        let text: String
+        let text: [String]
         let asked: Bool?
         let count: Int
         let rows: [String]
 
-        var testDescription: String { "\(language) \(text.suffix(24).debugDescription)" }
+        var testDescription: String { "\(language) \((text.last ?? "").debugDescription), \(count) words" }
 
         static let all: [Case] = {
-            let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Offers.json")
+            let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Offers")
             do {
-                return try JSONDecoder().decode([Case].self, from: Data(contentsOf: file))
+                let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+                return try files.filter { $0.pathExtension == "json" }.sorted { $0.path < $1.path }.flatMap {
+                    try JSONDecoder().decode([Case].self, from: Data(contentsOf: $0))
+                }
             } catch {
                 Issue.record(error)
                 return []
@@ -41,10 +44,15 @@ struct CodeOffersTests {
         offered(marked, language, isAsked: isAsked).rows.map(\.offer.label)
     }
 
+    @Test("the texts are there")
+    func cases() {
+        #expect(Case.all.count >= 40)
+    }
+
     @Test("the list is the web's, with its order, kinds and marks", arguments: Case.all)
     func web(given: Case) throws {
         let language = try #require(NCodeLanguage(rawValue: given.language))
-        let rows = offered(given.text, language, isAsked: given.asked ?? false).rows
+        let rows = offered(given.text.joined(separator: "\n"), language, isAsked: given.asked ?? false).rows
         let own = rows.prefix(given.rows.count).map { row in
             let marks = row.matches.flatMap { [String($0.lowerBound), String($0.upperBound)] }
             let offer = row.offer

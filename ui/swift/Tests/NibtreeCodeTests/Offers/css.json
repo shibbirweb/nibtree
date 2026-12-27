@@ -1,0 +1,116 @@
+[
+ {
+  "language": "css",
+  "text": [
+   "a { color: red; dis| }"
+  ],
+  "count": 35,
+  "rows": [
+   "display\tproperty\tdisplay: \t0 3",
+   "font-display\tproperty\tfont-display: \t5 8",
+   "offset-distance\tproperty\toffset-distance: \t7 10",
+   "dominant-baseline\tproperty\tdominant-baseline: \t0 1 3 4 11 12",
+   "border-radius\tproperty\tborder-radius: \t3 4 10 11 12 13",
+   "additive-symbols\tproperty\tadditive-symbols: \t1 2 3 4 9 10",
+   "border-image-slice\tproperty\tborder-image-slice: \t3 4 7 8 13 14",
+   "border-right-style\tproperty\tborder-right-style: \t3 4 8 9 13 14",
+   "border-image-outset\tproperty\tborder-image-outset: \t3 4 7 8 16 17",
+   "border-image-source\tproperty\tborder-image-source: \t3 4 7 8 13 14",
+   "border-inline-start\tproperty\tborder-inline-start: \t3 4 7 8 14 15",
+   "border-inline-style\tproperty\tborder-inline-style: \t3 4 7 8 14 15"
+  ]
+ },
+ {
+  "language": "css",
+  "text": [
+   "a { display: in| }"
+  ],
+  "count": 72,
+  "rows": [
+   "inactiveborder\tkeyword\t\t0 2",
+   "inactivecaption\tkeyword\t\t0 2",
+   "inactivecaptiontext\tkeyword\t\t0 2",
+   "indianred\tconstant\t\t0 2",
+   "indigo\tconstant\t\t0 2",
+   "infinite\tkeyword\t\t0 2",
+   "infobackground\tkeyword\t\t0 2",
+   "infotext\tkeyword\t\t0 2",
+   "inherit\tkeyword\t\t0 2",
+   "initial\tkeyword\t\t0 2",
+   "inline\tkeyword\t\t0 2",
+   "inline-axis\tkeyword\t\t0 2"
+  ]
+ },
+ {
+  "language": "css",
+  "text": [
+   ":root { --main: red; --more: blue; }",
+   "a { color: var(--m|) }"
+  ],
+  "count": 2,
+  "rows": [
+   "--main\tvariable\t\t0 3",
+   "--more\tvariable\t\t0 3"
+  ]
+ },
+ {
+  "language": "css",
+  "text": [
+   "a:ho| { }"
+  ],
+  "count": 5,
+  "rows": [
+   "host\tclass\t\t0 2",
+   "host-context\tclass\t\t0 2",
+   "hover\tclass\t\t0 2",
+   "placeholder\tclass\t\t5 7",
+   "placeholder-shown\tclass\t\t5 7"
+  ]
+ },
+ {
+  "language": "css",
+  "text": [
+   "@me|"
+  ],
+  "count": 3,
+  "rows": [
+   "@media\tkeyword\t\t0 3",
+   "@keyframes\tkeyword\t\t0 1 7 9",
+   "@namespace\tkeyword\t\t0 1 3 5"
+  ]
+ },
+ {
+  "language": "css",
+  "text": [
+   ".card { }",
+   "ta|"
+  ],
+  "count": 3,
+  "rows": [
+   "table\ttype\t\t0 2",
+   "details\ttype\t\t2 4",
+   "textarea\ttype\t\t3 5"
+  ]
+ },
+ {
+  "language": "css",
+  "text": [
+   "@media print { a { mar| } }"
+  ],
+  "count": 59,
+  "rows": [
+   "margin\tproperty\tmargin: \t0 3",
+   "margin-block\tproperty\tmargin-block: \t0 3",
+   "margin-block-end\tproperty\tmargin-block-end: \t0 3",
+   "margin-block-start\tproperty\tmargin-block-start: \t0 3",
+   "margin-bottom\tproperty\tmargin-bottom: \t0 3",
+   "margin-inline\tproperty\tmargin-inline: \t0 3",
+   "margin-inline-end\tproperty\tmargin-inline-end: \t0 3",
+   "margin-inline-start\tproperty\tmargin-inline-start: \t0 3",
+   "margin-left\tproperty\tmargin-left: \t0 3",
+   "margin-right\tproperty\tmargin-right: \t0 3",
+   "margin-top\tproperty\tmargin-top: \t0 3",
+   "margin-trim\tproperty\tmargin-trim: \t0 3"
+  ]
+ }
+]

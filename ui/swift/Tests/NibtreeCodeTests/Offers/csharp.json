@@ -1,0 +1,14 @@
+[
+ {
+  "language": "csharp",
+  "text": [
+   "class Test {",
+   "  pu|",
+   "}"
+  ],
+  "count": 1,
+  "rows": [
+   "public\t\t\t0 2"
+  ]
+ }
+]

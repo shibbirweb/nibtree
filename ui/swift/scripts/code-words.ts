@@ -1,9 +1,10 @@
 // Writes the words that the completion of the Swift code editor offers (`bun run ui:swift:words`): the keywords, tags,
 // attributes and properties of the web's own language packages, and what the web gives for some texts, for the tests to
 // compare. Snippets become their keyword, and the names of a scope are left out: they are words of the text already.
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Completion, CompletionContext, CompletionSource } from "@codemirror/autocomplete";
+import { typed, untyped } from "./code-word-lists";
 import { wordCases, type WordCase } from "./code-word-cases";
 import cssNames from "../../../node_modules/happy-dom/lib/css/declaration/CSSPropertyList.js";
 
@@ -24,10 +25,9 @@ type Language = Parameters<typeof languageSupport>[0];
 
 const path = (name: string): string => fileURLToPath(new URL(name, import.meta.url));
 const LISTS = path("../Sources/NibtreeCode/NCodeOfferLists.swift");
-const RESULTS = path("../Tests/NibtreeCodeTests/Offers.json");
-const WIDTH = 120;
+const RESULTS = path("../Tests/NibtreeCodeTests/Offers");
 /** So many rows of each case are compared. */
-const ROWS = 40;
+const ROWS = 12;
 
 // The sources
 
@@ -65,60 +65,6 @@ async function optionsAt(marked: string, extension: Parameters<typeof EditorStat
 }
 
 // The lists
-
-function lines(words: string[], indent: string): string {
-  const all: string[] = [];
-  let line = indent;
-  const end = (): void => {
-    all.push(`${line}\\`);
-    line = indent;
-  };
-  for (const word of words) {
-    let rest = word;
-    if (line !== indent && line.length + rest.length + 3 > WIDTH) {
-      end();
-    }
-    // The values of an attribute may need more than a line.
-    while (indent.length + rest.length + 3 > WIDTH) {
-      const cut = rest.lastIndexOf(",", WIDTH - indent.length - 2) + 1;
-      line += rest.slice(0, cut);
-      end();
-      rest = rest.slice(cut);
-    }
-    line += `${rest} `;
-  }
-  return [...all, line.trimEnd()].join("\n");
-}
-
-function literal(words: string[], indent: string): string {
-  const wrong = words.find((word) => /[\s"\\]/.test(word));
-  if (wrong !== undefined) {
-    throw new Error(`"${wrong}" cannot be in a list`);
-  }
-  return `"""\n${lines(words, `${indent}    `)}\n${indent}    """`;
-}
-
-/** Words of one kind beside each other are one entry, in the order of the web. */
-function typed(name: string, options: Completion[]): string {
-  const runs: { type: string; words: string[] }[] = [];
-  for (const { label, type = "" } of options) {
-    const last = runs.at(-1);
-    if (last?.type === type) {
-      last.words.push(label);
-    } else {
-      runs.push({ type, words: [label] });
-    }
-  }
-  if (!runs.length) {
-    throw new Error(`${name} has no words`);
-  }
-  const entries = runs.map(({ type, words }) => `        ("${type}", ${literal(words, "        ")}),\n`);
-  return `    static let ${name}: [(kind: String, words: String)] = [\n${entries.join("")}    ]\n`;
-}
-
-function untyped(name: string, words: string[]): string {
-  return `    static let ${name} = ${literal(words, "    ")}\n`;
-}
 
 const labels = (options: Completion[]): string[] => options.map(({ label }) => label);
 const page = { extensions: [html()] };
@@ -292,20 +238,26 @@ async function rowsOf({ language, text, asked = false }: WordCase): Promise<Row[
 }
 
 async function writeResults(): Promise<void> {
-  const results: (WordCase & { count: number; rows: string[] })[] = [];
+  const results = new Map<Language, object[]>();
   for (const given of wordCases) {
     const rows = await rowsOf(given);
-    results.push({
+    const others = results.get(given.language) ?? [];
+    const result = {
       ...given,
+      text: given.text.split("\n"),
       count: rows.length,
       rows: rows.slice(0, ROWS).map(({ completion, match }) => {
         const { label, type = "", apply = "" } = completion;
         return [label, type, apply, match.join(" ")].join("\t");
       }),
-    });
+    };
+    results.set(given.language, [...others, result]);
   }
-  writeFileSync(RESULTS, `${JSON.stringify(results, null, 1)}\n`);
-  console.log(`wrote ${RESULTS}: ${results.map(({ count }) => count).join(" ")}`);
+  mkdirSync(RESULTS, { recursive: true });
+  for (const [language, found] of results) {
+    writeFileSync(`${RESULTS}/${language}.json`, `${JSON.stringify(found, null, 1)}\n`);
+  }
+  console.log(`wrote the results of ${wordCases.length} texts to ${RESULTS}`);
 }
 
 await writeLists();

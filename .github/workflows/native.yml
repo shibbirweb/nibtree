@@ -121,7 +121,7 @@ jobs:
           name: code-inks
           path: |
             ui/swift/Tests/NibtreeCodeTests/Samples/*.inks.json
-            ui/swift/Tests/NibtreeCodeTests/Offers.json
+            ui/swift/Tests/NibtreeCodeTests/Offers/*.json
             ui/swift/Sources/NibtreeCode/NCodeOfferLists*.swift
           retention-days: 7
 

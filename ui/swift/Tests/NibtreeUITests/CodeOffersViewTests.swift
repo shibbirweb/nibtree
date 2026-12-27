@@ -104,7 +104,8 @@ struct CodeOffersViewTests {
         }
         left.selection = left.document.length..<left.document.length
         type("w", in: left)
-        try #require(await list(of: left).count == 30)
+        let words = try await list(of: left)
+        try #require(words.count == 30)
         let offers = left.code.offers
         #expect(try press(126, in: left) && offers.selected == 29)
         #expect(try press(125, in: left) && offers.selected == 0)

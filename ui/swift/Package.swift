@@ -8,7 +8,7 @@ import PackageDescription
 let codeTargets: [Target] = [
     .target(name: "NibtreeCode"),
     // The samples are read by their paths: some of them are Swift and C++ files.
-    .testTarget(name: "NibtreeCodeTests", dependencies: ["NibtreeCode"], exclude: ["Offers.json", "Samples"]),
+    .testTarget(name: "NibtreeCodeTests", dependencies: ["NibtreeCode"], exclude: ["Offers", "Samples"]),
 ]
 
 #if os(Linux)
