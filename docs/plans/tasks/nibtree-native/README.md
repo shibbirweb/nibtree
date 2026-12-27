@@ -185,7 +185,7 @@ this order.
 - [x] Part 19 Code colors: PHP, YAML, SQL, Go, Java, XML, C and C++
 - [x] Part 61 MCP server and command line tool
 - [x] Part 62 MCP tools that act on the window
-- [ ] Part 20 Code colors: Kotlin, C#, Swift, Ruby, Shell, TOML, Dockerfile
+- [x] Part 20 Code colors: Kotlin, C#, Swift, Ruby, Shell, TOML, Dockerfile
 - [ ] Part 21 Editing code
 - [ ] Part 22 How code looks
 - [ ] Part 23 Folding, sticky scroll, minimap and marks on the scroll bar
