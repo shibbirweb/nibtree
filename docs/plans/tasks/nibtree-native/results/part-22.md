@@ -132,4 +132,4 @@ none.
 | 52077145290 | first of the PR | H | did not build: a closure in `NCodeGuides` |
 | 52077145306 | first of the PR | F, W | passed |
 | 52078120926 | scenes | K | passed |
-| 52078120926 | scenes | H | 11 samples with other bracket colors: pages, templates, Markdown, and the ones listed above |
+| 52078120926 | scenes | H | 11 samples with other bracket colors, repaired or listed above |
