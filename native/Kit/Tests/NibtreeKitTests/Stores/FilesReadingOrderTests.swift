@@ -60,7 +60,8 @@ struct FilesReadingOrderTests {
                 #expect(await eventually { panel.rows == expected }, "\(order), after \(number)")
             }
             #expect(await eventually { !panel.files.isReading })
-            #expect(panel.files.answered.isEmpty)
+            // The oldest call may still be ending: the panel stops reading with the newest answer.
+            #expect(await eventually { panel.files.answered.isEmpty })
         }
     }
 

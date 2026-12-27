@@ -1,0 +1,36 @@
+{
+  "demo": "messy",
+  "folder": "zz plain folder",
+  "width": 1400,
+  "height": 880,
+  "steps": [
+    {
+      "do": "openFiles",
+      "files": ["zz plain folder/order.rb"]
+    },
+    {
+      "do": "split",
+      "direction": "right"
+    },
+    {
+      "do": "openFiles",
+      "files": ["zz plain folder/send.sh"]
+    },
+    {
+      "do": "split",
+      "direction": "right"
+    },
+    {
+      "do": "openFiles",
+      "files": ["zz plain folder/List.tsx"]
+    }
+  ],
+  "waitFor": "List.tsx",
+  "missing": [
+    "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
+    "the commit box layout in the panel's title, and the commit box under the list (part 29)",
+    "the status bar's Keep Awake and memory (parts 59, 64)",
+    "the Navigation Bar over the editor (part 27), and the actions of the empty editor that are off (parts 25, 27, 35)",
+    "the arrows between changes, Blame, change marks and folding beside the text (parts 23, 32, 33, 34)"
+  ]
+}
