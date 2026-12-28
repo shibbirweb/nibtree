@@ -45,6 +45,7 @@ extension MainWindow {
         var inputs = MenuInputs(settings.preferences)
         inputs.folderCount = store.folders.count
         inputs.repository = store.menuRepository
+        inputs.repositoryFile = store.menuFile(at: tabs.shownFile)
         inputs.read(settings.state)
         inputs.read(tabs)
         inputs.read(texts)

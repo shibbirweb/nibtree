@@ -74,4 +74,16 @@ struct FileRowTests {
         #expect(width(false, ["Stage", "Discard"]) == plain)
         #expect(abs(room - buttons) < 0.01)
     }
+
+    @Test("a button that is off keeps its place and does nothing; the others run")
+    func disabledAction() {
+        let action = NFileRowAction(icon: .merge, title: "Resolve in merge tool", disabled: true) {}
+        #expect(action.disabled)
+        #expect(!NFileRowAction(icon: .plus, title: "Stage") {}.disabled)
+        let width = { (action: NFileRowAction) -> CGFloat in
+            let row = NFileRow(kind: nil, name: "a.ts", selected: true, actions: [action])
+            return NSHostingController(rootView: row.fixedSize()).sizeThatFits(in: CGSize(width: 900, height: 90)).width
+        }
+        #expect(width(action) == width(NFileRowAction(icon: .plus, title: "Stage") {}))
+    }
 }

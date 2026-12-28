@@ -15,6 +15,7 @@ public enum NListRegionRole: String, CaseIterable, Sendable {
 /// layout, in a scroll view only once they do not fit (a scroll view is an AppKit view and costs many times the rows).
 /// `lazy()`, which the web does not have, is for lists that may be long: they always scroll, and a child is made when
 /// it comes into view. Give it flat children (a heading, then its rows beside it): what is inside a child is not lazy.
+/// `roomAbove` is the gap that the web's stacks leave between its sections.
 /// It is no prop of `init`, whose props the parity check must see in a picture: `ImageRenderer` cannot draw a scroll
 /// view. `ListRegionTests` checks it.
 ///
@@ -93,20 +94,25 @@ public struct NListRegion<Content: View>: View {
 
     @ViewBuilder
     private func region(_ core: NListRegionCore) -> some View {
-        if isLazy || scrolls {
-            ScrollViewReader { proxy in
-                ScrollView(.vertical) {
-                    if isLazy {
-                        LazyVStack(spacing: 0) { content }
-                            .padding(.vertical, paddingY.points)
-                    } else {
-                        rows(overflow: nil)
-                    }
+        if isLazy {
+            NLazyRegionFrame {
+                scrolling(core) {
+                    LazyVStack(spacing: 0) { content }
+                        .padding(.vertical, paddingY.points)
                 }
-                    .onAppear { core.show = { rowId in proxy.scrollTo(rowId) } }
             }
+        } else if scrolls {
+            scrolling(core) { rows(overflow: nil) }
         } else {
             rows(overflow: NOptionListOverflow(scrolls: $scrolls))
+        }
+    }
+
+    private func scrolling(_ core: NListRegionCore, @ViewBuilder _ rows: () -> some View) -> some View {
+        let rows = rows()
+        return ScrollViewReader { proxy in
+            ScrollView(.vertical) { rows }
+                .onAppear { core.show = { rowId in proxy.scrollTo(rowId) } }
         }
     }
 

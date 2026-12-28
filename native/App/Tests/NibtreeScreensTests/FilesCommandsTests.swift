@@ -122,7 +122,7 @@ struct FilesCommandsTests {
         let files = FilesStore(workspace: store)
         await store.open(folderPath: "/x/é")
         let panel = FilesPanel(
-            store: store, files: files, settings: settings, chrome: WindowChrome(),
+            store: store, files: files, changes: ChangesStore(), settings: settings, chrome: WindowChrome(),
             messages: WindowMessages(store: store, settings: settings), addFolder: {})
         let window = FrontWindow(
             contentRect: CGRect(x: 0, y: 0, width: 300, height: 400), styleMask: [.titled], backing: .buffered,

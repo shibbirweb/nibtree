@@ -1,21 +1,66 @@
 import Observation
 
 /// What a person did in a window's Changes list: the parts folded and the file selected (`layout.svelte.ts` and
-/// `selection.svelte.ts` of `src/lib/views/changes`). It is the window's, so hiding the panel keeps it.
+/// `selection.svelte.ts` of `src/lib/views/changes`). It is the window's, so hiding the panel keeps it. What the
+/// buttons, keys and menus do is in the files beside this one.
 @MainActor
 @Observable
 public final class ChangesStore {
-    public private(set) var layout = ChangesLayout()
+    public internal(set) var layout = ChangesLayout()
     /// As it was picked. What is shown of it is in `ChangesList`, since the file may have moved or gone away.
     public private(set) var selection: FileSelection?
     /// Where the selected row was, to select the one next to it when it goes away.
     @ObservationIgnored private(set) var lastIndex = 0
+    /// The repository someone worked in last, which the commit box is for (part 29).
+    public internal(set) var workedIn: String?
+    /// The ones that Refresh reads right now.
+    public internal(set) var refreshing: Set<String> = []
+    /// Grows when the selected row should come into view.
+    public internal(set) var reveals = 0
+    @ObservationIgnored public var host = ChangesHost()
+    /// Nil until `connect`.
+    @ObservationIgnored private(set) var workspace: WorkspaceStore?
+    @ObservationIgnored let memory = ChangeRowsMemory()
 
     public init() {}
 
+    /// Gives it the workspace that its actions are for. From then on the selection follows the statuses.
+    public func connect(to workspace: WorkspaceStore) {
+        self.workspace = workspace
+        followStatuses()
+    }
+
+    /// A file that was staged takes the selection along, and one that is gone gives it to the row beside it: for good,
+    /// so that it does not jump back when the file changes again.
+    private func followStatuses() {
+        guard let workspace else {
+            return
+        }
+        withObservationTracking {
+            _ = (workspace.statuses, workspace.repositories)
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.followStatuses()
+            }
+        }
+        settle(in: list(of: workspace))
+    }
+
+    func settle(in list: ChangesList) {
+        guard let selection else {
+            return
+        }
+        if list.selected != selection {
+            self.selection = list.selected
+        }
+        if let index = list.selected.flatMap({ list.selectable.firstIndex(of: $0) }) {
+            lastIndex = index
+        }
+    }
+
     /// The list for the repositories and statuses the workspace has now.
     public func list(of workspace: WorkspaceStore) -> ChangesList {
-        list(ChangeSections.sections(workspace.repositories, statuses: workspace.statuses))
+        list(memory.sections(of: workspace.repositories, statuses: workspace.statuses))
     }
 
     func list(_ sections: [RepoSection]) -> ChangesList {
@@ -23,14 +68,16 @@ public final class ChangesStore {
         let selectable = ChangeSelection.rows(sections) { [layout] repoRoot, group in
             !(isAlone || layout.isRepositoryOpen(repoRoot)) || !layout.isOpen(group, in: repoRoot)
         }
+        let rows = ChangeRow.rows(sections, layout: layout, groups: { memory.groups($0, $1) })
         return ChangesList(
-            sections: sections, rows: ChangeRow.rows(sections, layout: layout), selectable: selectable,
+            sections: sections, rows: rows, rooms: ChangeRoom.rooms(rows), selectable: selectable,
             selected: selection.flatMap {
                 ChangeSelection.resolve($0, sections: sections, rows: selectable, lastIndex: lastIndex)
             })
     }
 
     public func select(_ picked: FileSelection, in list: ChangesList) {
+        workedIn = picked.repoRoot
         selection = picked
         lastIndex = list.selectable.firstIndex(of: picked) ?? 0
     }
@@ -59,6 +106,8 @@ public final class ChangesStore {
 public struct ChangesList: Equatable, Sendable {
     public let sections: [RepoSection]
     public let rows: [ChangeRow]
+    /// The room above rows, by their ids.
+    public let rooms: [String: ChangeRoom]
     /// The rows the arrow keys go to.
     public let selectable: [FileSelection]
     public let selected: FileSelection?

@@ -29,6 +29,18 @@ extension TestTools {
         }
     }
 
+    /// SwiftUI has a view of its own for what scrolls, from which macOS keeps the click in a window behind others. This
+    /// lets its class take it while the app is tried.
+    @MainActor
+    private static func acceptFirstMouse(in view: NSView) {
+        guard Presence.isInBackground, !(view is NSText || view is NSControl), !view.acceptsFirstMouse(for: nil) else {
+            return
+        }
+        let selector = #selector(NSView.acceptsFirstMouse(for:))
+        let accepts: @convention(block) (AnyObject, AnyObject?) -> Bool = { _, _ in true }
+        class_replaceMethod(type(of: view), selector, imp_implementationWithBlock(accepts), "c@:@")
+    }
+
     @MainActor
     static func click(_ press: Press, in window: MainWindow, then next: () throws -> Void) async throws {
         guard let content = window.contentView, content.bounds.contains(press.start) else {
@@ -50,6 +62,8 @@ extension TestTools {
             guard let hit = content.hitTest(content.superview?.convert(start, from: nil) ?? start) else {
                 throw McpToolError("Nothing takes a click there")
             }
+            Self.hit = "\(type(of: hit))"
+            acceptFirstMouse(in: hit)
             events.forEach { post($0) }
             if count == press.clicks {
                 try next()

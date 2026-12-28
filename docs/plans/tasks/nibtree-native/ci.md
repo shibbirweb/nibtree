@@ -94,6 +94,8 @@ report). Each is drawn light and dark, two pixels for a point. Steps:
 
 - `{"do": "openFolder", "folder": "apps/web"}`, by its path in the demo.
 - `{"do": "selectFile", "repository": "apps/web", "path": "src/render.ts", "area": "unstaged"}`.
+- `{"do": "openChangeMenu", "repository": "apps/web", "path": "src/render.ts", "area": "unstaged", "x": 320, "y": 420}`:
+  a right click on such a row, with the menu at this point of the window in both apps, open in the picture.
 - `{"do": "fold", "group": "clean"}`, or with `repository`, or with `repository` and `group`.
 - `{"do": "resize", "width": 960, "height": 600}`.
 - `{"do": "openFolders", "folders": ["apps/web", "libs/shared"]}`, as one workspace.

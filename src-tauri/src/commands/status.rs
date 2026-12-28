@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use super::commit_options::CommitOptions;
-use super::{blocking, safe_join, with_paths};
+use super::{blocking, literal_paths, safe_join};
 use crate::error::{AppError, AppResult};
 use crate::git::cli::{self, GitOutput};
 use crate::git::diff::{self, DiffArea, FileDiff};
@@ -95,7 +95,8 @@ pub async fn discard_files(repo_path: String, tracked_paths: Vec<String>, untrac
             let full = safe_join(&repo_path, untracked_path)?;
             if full.is_dir() {
                 std::fs::remove_dir_all(&full)?;
-            } else if full.exists() {
+            } else if full.symlink_metadata().is_ok() {
+                // Also a link whose target is gone, which `exists` does not see.
                 std::fs::remove_file(&full)?;
             }
         }
@@ -230,6 +231,7 @@ fn run_commit_files(
     }
     let root = Path::new(repo_path);
     cli::run_with_pathspecs(root, &["add", "-A"], file_paths)?;
+    let names = literal_paths(file_paths);
     let mut args = vec!["commit", "--only"];
     args.extend(extra.iter().map(String::as_str));
     if amend {
@@ -237,10 +239,15 @@ fn run_commit_files(
     }
     if empty_message {
         args.push("--no-edit");
-        cli::run(root, &with_paths(&args, file_paths))
     } else {
         args.extend(["-F", "-"]);
-        cli::run_with_stdin(root, &with_paths(&args, file_paths), message.as_bytes())
+    }
+    args.push("--");
+    args.extend(names.iter().map(String::as_str));
+    if empty_message {
+        cli::run(root, &args)
+    } else {
+        cli::run_with_stdin(root, &args, message.as_bytes())
     }
 }
 

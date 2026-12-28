@@ -26,7 +26,9 @@ extension FilesStore {
         row.isExpanded = tree.expanded.contains(key)
         row.isConflicted = changes.tone(of: entry.path) == .conflict
         row.isActive = workspace.activeRepository?.root == entry.path
-        row.pathInRepository = WorkspacePaths.locate(entry.path, in: workspace.repositories)?.path
+        let place = WorkspacePaths.locate(entry.path, in: workspace.repositories)
+        row.pathInRepository = place?.path
+        row.repoRoot = place?.repository.root ?? ""
         row.relativePath = relativePath(of: entry)
         row.splitEditor = splitEditor
         return (menu.lines(for: entry, row), [entry])

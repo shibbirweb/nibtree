@@ -7,6 +7,7 @@ export type Theme = (typeof THEMES)[number];
 
 const DEMOS = ["clean", "messy"] as const;
 const AREAS = ["staged", "unstaged"] as const;
+const CHANGE = ["repository", "path", "area"];
 const MENUS = ["workspace", "repository"] as const;
 const GROUPS = ["clean", "conflicts", "staged", "unstaged"] as const;
 const DIRECTIONS = ["right", "down"] as const;
@@ -39,6 +40,8 @@ export type SceneStep =
   /** Help > Keyboard Shortcuts, which stays open in the picture. */
   | { do: "openShortcuts" }
   | { do: "selectFile"; repository: string; path: string; area: Area }
+  /** A right click on such a row, with the menu at a point of the window. */
+  | { do: "openChangeMenu"; repository: string; path: string; area: Area; x: number; y: number }
   /** `group` alone is `clean`, the repositories without changes; `repository` alone is all of it. */
   | { do: "fold"; repository: string | null; group: FoldGroup | null }
   | { do: "resize"; width: number; height: number }
@@ -95,6 +98,10 @@ export interface NotifyStep {
   source: string | null;
   /** How long ago it came. */
   minutesAgo: number;
+}
+
+function changeOf(step: Fields): { repository: string; path: string; area: Area } {
+  return { repository: step.text("repository"), path: step.text("path"), area: step.oneOf("area", AREAS) };
 }
 
 /** A question that stays open in the picture. */
@@ -158,13 +165,11 @@ function parseStep(place: string, value: unknown): SceneStep {
       fields();
       return { do: "openShortcuts" };
     case "selectFile": {
-      const step = fields("repository", "path", "area");
-      return {
-        do: "selectFile",
-        repository: step.text("repository"),
-        path: step.text("path"),
-        area: step.oneOf("area", AREAS),
-      };
+      return { do: "selectFile", ...changeOf(fields(...CHANGE)) };
+    }
+    case "openChangeMenu": {
+      const step = fields(...CHANGE, "x", "y");
+      return { do: "openChangeMenu", ...changeOf(step), x: step.size("x"), y: step.size("y") };
     }
     case "fold": {
       const step = fields("repository", "group");

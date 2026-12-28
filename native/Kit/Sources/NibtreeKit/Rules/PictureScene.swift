@@ -31,6 +31,8 @@ public struct PictureScene: Decodable, Equatable, Sendable {
         /// Help > Keyboard Shortcuts.
         case openShortcuts
         case selectFile(FileSelection)
+        /// A right click on such a row, with the menu at a point of the window.
+        case openChangeMenu(FileSelection, x: Int, y: Int)
         case fold(Fold)
         case resize(width: Int, height: Int)
         /// A message, as a toast that stays or in the Notifications panel.
@@ -113,11 +115,11 @@ extension PictureScene.Step: Decodable {
         case "openShortcuts":
             self = .openShortcuts
         case "selectFile":
-            self = .selectFile(
-                FileSelection(
-                    repoRoot: try values.decode(String.self, forKey: .repository),
-                    path: try values.decode(String.self, forKey: .path),
-                    area: try values.decode(ChangeArea.self, forKey: .area)))
+            self = .selectFile(try Self.change(values))
+        case "openChangeMenu":
+            self = .openChangeMenu(
+                try Self.change(values), x: try values.decode(Int.self, forKey: .x),
+                y: try values.decode(Int.self, forKey: .y))
         case "fold":
             self = .fold(try Self.fold(values))
         case "resize":
@@ -170,6 +172,13 @@ extension PictureScene.Step: Decodable {
             throw DecodingError.dataCorruptedError(
                 forKey: .action, in: values, debugDescription: "There is no step \"\(action)\"")
         }
+    }
+
+    private static func change(_ values: KeyedDecodingContainer<Key>) throws -> FileSelection {
+        FileSelection(
+            repoRoot: try values.decode(String.self, forKey: .repository),
+            path: try values.decode(String.self, forKey: .path),
+            area: try values.decode(ChangeArea.self, forKey: .area))
     }
 
     private static func fold(_ values: KeyedDecodingContainer<Key>) throws -> PictureScene.Fold {

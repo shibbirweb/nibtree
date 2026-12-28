@@ -203,11 +203,13 @@ pub fn run_with_stdin(repo_path: &Path, args: &[&str], stdin: &[u8]) -> AppResul
 /// Runs `git <args...>` with `paths` as NUL-separated pathspecs on stdin, so
 /// any number of paths fits (50k paths as arguments exceed ARG_MAX). Does
 /// nothing for an empty list: `git add -A` without a pathspec adds everything.
+/// The paths are names, so `*` or `[id]` in one matches no other file and a leading `:` is no magic.
 pub fn run_with_pathspecs(repo_path: &Path, args: &[&str], paths: &[String]) -> AppResult<Option<GitOutput>> {
     if paths.is_empty() {
         return Ok(None);
     }
-    let mut all = args.to_vec();
+    let mut all = vec!["--literal-pathspecs"];
+    all.extend_from_slice(args);
     all.extend(["--pathspec-from-file=-", "--pathspec-file-nul"]);
     let mut input = Vec::with_capacity(paths.iter().map(|path| path.len() + 1).sum());
     for path in paths {

@@ -214,6 +214,8 @@ GitHub release notes, and the app shows it as "What's New".
 
 ### Fixed
 
+- Discarding an untracked link whose target is gone deletes the link. It used to stay, although the message said it was discarded.
+- Stage, Unstage, Discard, Rollback, Shelve, committing chosen files, resolving a conflict and File History act only on the files you picked when a name holds `[`, `*` or `?`, or begins with `:`. Discarding `[id].ts` used to throw away the changes of `i.ts` and `d.ts` too.
 - On macOS, a repository that is deleted soon after it was made or cloned leaves the window. It used to stay in the list until you chose Scan for Repositories.
 - A selected file in the Changes list shows its Stage and Discard buttons, not only the one under the mouse, so you can reach them with the keyboard.
 - In the browser version, a file you click in the Open or Save picker while its folder is still loading stays selected. It used to be cleared, leaving Open greyed out.

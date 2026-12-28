@@ -28,7 +28,7 @@ public final class NavigationStore {
     @ObservationIgnored public private(set) var hasCome = true
     /// How long a step may take. After that it changes nothing any more.
     @ObservationIgnored var limit = FilesInEditor.showLimit
-    /// Shows a commit in the Log or a file in Changes: parts 28 and 35.
+    /// Shows a file in Changes, and in part 35 a commit in the Log.
     @ObservationIgnored var showOther: @MainActor (NavPlace) async -> NavHistory.Outcome = { _ in .gone }
     @ObservationIgnored let history = NavHistory()
     /// The step under way found a place that is gone.
@@ -163,6 +163,8 @@ public final class NavigationStore {
 
     private func go(to place: NavPlace) async -> NavHistory.Outcome {
         guard case .file(let file) = place else {
+            // Nothing there takes what was typed on the way: a Delete would ask to discard the change it came to.
+            step?.hasCome = false
             return await showOther(place)
         }
         let isOpen = tabs.all.contains { $0.key == file.path }

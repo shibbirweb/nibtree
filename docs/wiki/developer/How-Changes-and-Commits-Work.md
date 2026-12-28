@@ -107,14 +107,19 @@ Arrow keys move across all expanded sections, Space or Enter stages or unstages 
 - **The fix and why we chose it:** for a staged rename, `status::read` takes `path` from the new side and `orig_path` from the old side of `head_to_index()`, which matches how the UI reads `path`.
 
 **Space on a header button also staged the selected row.**
-- **The issue:** pressing Space on a focused section button such as Stage All also staged or unstaged the selected file.
+- **The issue:** Space on a focused button such as Stage All also staged the selected file.
 - **Why it happened:** the list's keyboard handler saw the same key press.
-- **The fix and why we chose it:** for Space, Enter and Delete, `ChangesView.svelte` ignores keys whose target is a button, select, input or textarea, so the focused control keeps its behavior.
+- **The fix and why we chose it:** `ChangesView.svelte` ignores Space, Enter and Delete whose target is a button or a field.
 
 **Enter did not stage the selected file.**
-- **The issue:** after clicking a file in the Changes list, Enter did nothing. Only Space and double-click staged or unstaged it.
+- **The issue:** after clicking a file in the list, Enter did nothing.
 - **Why it happened:** clicking focuses the list, but Enter was only handled on the row itself, which never has the focus.
-- **The fix and why we chose it:** `ChangesView.svelte` handles Enter like Space, with the same rule that a focused button keeps its own behavior. Rows no longer take the focus on click, and `aria-activedescendant` points screen readers at the selected row. One keyboard owner means no key runs twice.
+- **The fix and why we chose it:** `ChangesView.svelte` handles Enter like Space, with the same rule that a focused button keeps its own behavior. Rows no longer take the focus on click: one keyboard owner means no key runs twice.
+
+**An action on one file also changed others.**
+- **The issue:** discarding `[id].ts` also threw away the changes of `i.ts`.
+- **Why it happened:** git reads paths as patterns.
+- **The fix and why we chose it:** `run_with_pathspecs` and `with_paths` pass `--literal-pathspecs`. `commit --only` marks each path `:(literal)` instead, as git hands the option on to commit hooks.
 
 ## Tests
 

@@ -70,14 +70,22 @@ public enum ChangeRow: Identifiable, Equatable, Sendable {
     }
 
     private static func fileId(_ filePath: String, group: ChangeGroup, repoRoot: String) -> String {
-        "\(group.rawValue)\n\(repoRoot)\n\(filePath)"
+        // The length tells two spellings of an accent apart, which are the same `String`.
+        "\(group.rawValue)\n\(repoRoot)\n\(filePath.utf8.count) \(filePath)"
     }
 
     /// The whole list: each changed repository with its groups, then the clean ones. One repository alone has no
     /// heading.
-    public static func rows(_ sections: [RepoSection], layout: ChangesLayout) -> [ChangeRow] {
+    /// `groups` gives those of a repository that is open; the store's remembers them.
+    static func rows(
+        _ sections: [RepoSection], layout: ChangesLayout,
+        groups: (RepoSection, ChangesLayout) -> [ChangeRow] = ChangeRow.groups
+    ) -> [ChangeRow] {
         guard sections.count > 1 else {
-            return sections.first.map { single($0, layout: layout) } ?? []
+            return sections.first.map { section in
+                section.status != nil && section.changeCount == 0
+                    ? [.nothing(title: "Working tree clean")] : groups(section, layout)
+            } ?? []
         }
         let (changed, clean) = ChangeSections.split(sections)
         var rows: [ChangeRow] = []
@@ -90,7 +98,7 @@ public enum ChangeRow: Identifiable, Equatable, Sendable {
                 .repository(
                     section.repo, changeCount: section.changeCount, operation: operation(section), isOpen: isOpen))
             if isOpen {
-                rows += groups(section, layout: layout)
+                rows += groups(section, layout)
             }
         }
         guard !clean.isEmpty else {
@@ -106,14 +114,7 @@ public enum ChangeRow: Identifiable, Equatable, Sendable {
         return rows
     }
 
-    private static func single(_ section: RepoSection, layout: ChangesLayout) -> [ChangeRow] {
-        if section.status != nil, section.changeCount == 0 {
-            return [.nothing(title: "Working tree clean")]
-        }
-        return groups(section, layout: layout)
-    }
-
-    private static func groups(_ section: RepoSection, layout: ChangesLayout) -> [ChangeRow] {
+    static func groups(_ section: RepoSection, _ layout: ChangesLayout) -> [ChangeRow] {
         let repoRoot = section.repo.root
         return ChangeGroup.allCases.flatMap { group -> [ChangeRow] in
             let files = section.files(in: group)
@@ -129,5 +130,38 @@ public enum ChangeRow: Identifiable, Equatable, Sendable {
     /// The operation a repository is in the middle of, if this app has a word for it.
     private static func operation(_ section: RepoSection) -> OpState? {
         section.status.flatMap { ChangeWords.operation($0.op.kind) == nil ? nil : $0.op }
+    }
+}
+
+/// The room above a row, between the parts of the list.
+public enum ChangeRoom: Hashable, Sendable {
+    /// Above a repository's second and third group.
+    case group
+    case repository
+    case cleanRepositories
+
+    /// By the ids of the rows; the others have none.
+    static func rooms(_ rows: [ChangeRow]) -> [String: ChangeRoom] {
+        var rooms: [String: ChangeRoom] = [:]
+        var (hasGroup, hasRepository) = (false, false)
+        for (index, row) in rows.enumerated() {
+            switch row {
+            case .repository:
+                if hasRepository {
+                    rooms[row.id] = .repository
+                }
+                (hasGroup, hasRepository) = (false, true)
+            case .group:
+                if hasGroup {
+                    rooms[row.id] = .group
+                }
+                hasGroup = true
+            case .cleanRepositories where index > 0:
+                rooms[row.id] = .cleanRepositories
+            case .file, .nothing, .cleanRepositories, .cleanRepository:
+                break
+            }
+        }
+        return rooms
     }
 }

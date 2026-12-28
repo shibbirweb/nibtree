@@ -1,4 +1,5 @@
 import NibtreeKit
+import NibtreeTokens
 import NibtreeUI
 import SwiftUI
 
@@ -9,19 +10,25 @@ struct ChangesRow: View {
     let isNested: Bool
     let isSelected: Bool
     let activeRoot: String?
-    /// Folds or opens the row.
-    let toggle: () -> Void
+    /// Something runs in the workspace: the buttons are off.
+    let isBusy: Bool
+    let changes: ChangesStore
     let select: (FileSelection) -> Void
-    /// Makes the repository with this root the active one.
-    let activate: (String) -> Void
+    /// Opens a menu at a point of the window.
+    let openMenu: ([NMenuItem], CGPoint) -> Void
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         switch row {
         case .repository(let repo, let changeCount, let operation, let isOpen):
-            heading(repo, changeCount: changeCount, operation: operation, isOpen: isOpen)
-        case .group(let group, _, let count, let isOpen):
-            NCollapsible(title: group.title, open: folding(isOpen), count: count, nested: isNested) {
+            ChangesRepositoryRow(
+                repo: repo, changeCount: changeCount, operation: operation, isOpen: isOpen, isLoading: false,
+                isActive: repo.root == activeRoot, changes: changes, toggle: { changes.toggle(row) },
+                openMenu: openMenu)
+        case .group(let group, let repoRoot, let count, let isOpen):
+            NCollapsible(title: group.title, open: folding(isOpen), count: count, nested: isNested) { isHovered in
+                headingButtons(group, repoRoot: repoRoot, isHovered: isHovered)
+            } content: {
                 EmptyView()
             }
         case .file(let file, let group, let repoRoot):
@@ -34,31 +41,45 @@ struct ChangesRow: View {
                 EmptyView()
             }
         case .cleanRepository(let repo, let isLoading, let operation):
-            cleanRow(repo, isLoading: isLoading, operation: operation)
+            ChangesRepositoryRow(
+                repo: repo, changeCount: nil, operation: operation, isOpen: nil, isLoading: isLoading,
+                isActive: repo.root == activeRoot, changes: changes, toggle: nil, openMenu: openMenu)
         }
-    }
-
-    private func heading(
-        _ repo: RepoInfo, changeCount: Int, operation: OpState?, isOpen: Bool
-    ) -> some View {
-        NRow(size: .section, expanded: isOpen ? .open : .closed, mark: repo.root == activeRoot, action: toggle) {
-            NText(repo.name, weight: .semibold, truncate: true)
-            NBadge(
-                count: changeCount, tone: .quiet, size: .large,
-                label: ChangeWords.count(changeCount, "changed file", "changed files"))
-            if let operation {
-                pill(operation)
-            }
-            NSpacer()
-        } actions: {
-            activeButton(repo)
-        }
-        .help(title(of: repo))
     }
 
     private func folding(_ isOpen: Bool) -> Binding<Bool> {
-        Binding(get: { isOpen }, set: { _ in toggle() })
+        Binding(get: { isOpen }, set: { _ in changes.toggle(row) })
     }
+
+    // MARK: Headings
+
+    @ViewBuilder
+    private func headingButtons(_ group: ChangeGroup, repoRoot: String, isHovered: Bool) -> some View {
+        if group == .conflicts {
+            // The list of conflicts comes with part 39.
+            NButton("Resolve...", size: .mini, disabled: true, action: {})
+        } else if isHovered {
+            NStack(direction: .row, gap: .none) {
+                if group == .staged {
+                    headingButton(.minus, "Unstage all") { await changes.unstageAll(in: repoRoot) }
+                } else {
+                    headingButton(.discard, "Discard all", tone: .dimDanger) { await changes.discardAll(in: repoRoot) }
+                    headingButton(.plus, "Stage all") { await changes.stageAll(in: repoRoot) }
+                }
+            }
+        }
+    }
+
+    private func headingButton(
+        _ icon: GMIconName, _ label: String, tone: NIconButtonTone = .default,
+        _ work: @escaping @MainActor () async -> Void
+    ) -> some View {
+        NIconButton(icon: icon, label: label, iconSize: .medium, size: .row, tone: tone, disabled: isBusy) {
+            Task { await work() }
+        }
+    }
+
+    // MARK: Files
 
     private func fileRow(_ file: FileStatus, group: ChangeGroup, repoRoot: String) -> some View {
         let kind: ChangeKind? =
@@ -74,12 +95,45 @@ struct ChangesRow: View {
             badge: file.submodule == nil ? "" : "submodule", icon: FileIcons.view(for: name, in: colorScheme),
             selected: isSelected, nested: isNested,
             title: ChangeWords.rowTitle(file, kind: kind, note: note),
+            actions: buttons(file, group: group, repoRoot: repoRoot),
             onSelect: {
                 // A conflict opens the merge tool, which comes later.
                 if let area = group.area {
                     select(FileSelection(repoRoot: repoRoot, path: file.path, area: area))
                 }
-            })
+            },
+            onActivate: { Task { await changes.activate(file, in: group, repoRoot: repoRoot) } }
+        )
+        .hearsPointer { spot in
+            openMenu(ChangesPanelMenu(changes: changes).items(for: file, in: group, repoRoot: repoRoot), spot)
+        }
+    }
+
+    private func buttons(_ file: FileStatus, group: ChangeGroup, repoRoot: String) -> [NFileRowAction] {
+        let changes = changes
+        switch group {
+        case .conflicts:
+            // The merge tool comes with part 40.
+            return [NFileRowAction(icon: .merge, title: "Resolve in merge tool", disabled: true) {}]
+        case .staged:
+            return [
+                NFileRowAction(icon: .minus, title: "Unstage", disabled: isBusy) {
+                    Task { await changes.unstage([file], in: repoRoot) }
+                }
+            ]
+        case .unstaged:
+            let stage = NFileRowAction(icon: .plus, title: "Stage", disabled: isBusy) {
+                Task { await changes.stage([file], in: repoRoot) }
+            }
+            // A submodule goes back to its commit by Update, in its menu.
+            guard file.submodule == nil else {
+                return [stage]
+            }
+            let discard = NFileRowAction(icon: .discard, title: "Discard changes", danger: true, disabled: isBusy) {
+                Task { await changes.discard([file], in: repoRoot) }
+            }
+            return [discard, stage]
+        }
     }
 
     /// Nil is a conflict's mark.
@@ -93,38 +147,5 @@ struct ChangesRow: View {
         case .typechange: .typechange
         case .untracked: .untracked
         }
-    }
-
-    private func cleanRow(_ repo: RepoInfo, isLoading: Bool, operation: OpState?) -> some View {
-        NRow(size: .group, mark: repo.root == activeRoot) {
-            NIcon(.folderGit, size: .medium, tone: .faint)
-            NText(repo.name, truncate: true)
-            if let operation {
-                pill(operation)
-            }
-            NSpacer()
-            if isLoading {
-                NText("reading status", tone: .faint, size: .small)
-            }
-        } actions: {
-            activeButton(repo)
-        }
-        .help(title(of: repo))
-    }
-
-    private func pill(_ operation: OpState) -> some View {
-        NPill(ChangeWords.operation(operation.kind) ?? "", tone: .warning, strong: true).help(operation.description)
-    }
-
-    private func activeButton(_ repo: RepoInfo) -> some View {
-        let isActive = repo.root == activeRoot
-        return NIconButton(
-            icon: .folderGit, label: "Set \(repo.name) as active repository", iconSize: .medium, size: .row,
-            title: isActive ? "Active repository" : "Set as active repository", disabled: isActive,
-            action: { activate(repo.root) })
-    }
-
-    private func title(of repo: RepoInfo) -> String {
-        repo.root == activeRoot ? "\(repo.root), active repository" : repo.root
     }
 }

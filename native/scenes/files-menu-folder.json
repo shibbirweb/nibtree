@@ -24,8 +24,7 @@
     "Settings and the menu of the branch in the header (parts 30, 52)",
     "the commit box layout in the panel's title, and the commit box under the list (part 29)",
     "the status bar's Keep Awake and memory (parts 59, 64)",
-    "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
-    "the room between the parts of the list (G29, part 28)",
+    "the branch, Sync, Commit and More Actions in a repository's row (parts 29, 30, 38)",
     "the Log among the actions of the empty editor (part 35)",
     "the banner of the merge that is stopped (part 39)"
   ]

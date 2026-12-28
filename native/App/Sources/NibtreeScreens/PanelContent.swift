@@ -17,12 +17,12 @@ struct PanelContent: View {
     var body: some View {
         switch panel {
         case .changes:
-            ChangesPanel(store: store, changes: changes, settings: settings)
+            ChangesPanel(store: store, changes: changes, settings: settings, chrome: chrome)
         case .notifications:
             NotificationsPanel(messages: messages, settings: settings)
         case .files:
             FilesPanel(
-                store: store, files: files, settings: settings, chrome: chrome, messages: messages,
+                store: store, files: files, changes: changes, settings: settings, chrome: chrome, messages: messages,
                 addFolder: addFolder)
         case .branches, .scripts, .ai:
             NStack(gap: .none, grow: true) {

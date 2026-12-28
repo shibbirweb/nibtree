@@ -180,9 +180,9 @@ struct NavigationStoreTests {
         try await window.open("b.ts")
         window.tabs.focusGroup(at: 0)
         try await window.open("c.ts")
-        async let first: Void = navigation.goBack()
-        async let second: Void = navigation.goBack()
-        _ = await (first, second)
+        let first = navigation.start(.navGoBack)
+        #expect(navigation.start(.navGoBack) == nil)
+        await first?.value
         #expect(window.tabs.shown == "/w/a.ts")
         await navigation.goBack()
         #expect(window.tabs.shown == "/w/b.ts" && window.tabs.groups.focused.id == right)

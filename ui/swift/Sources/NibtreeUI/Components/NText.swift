@@ -2,8 +2,8 @@ import NibtreeTokens
 import SwiftUI
 
 /// Text in a named text style, colored from the theme: the Swift side of ui/web `Text` (docs/components/Text.md).
-/// Same props as presets; `element`, `wrap`, `giveWay` and `title` are about HTML and come later with the layouts that
-/// need them. With `hideAt` it goes when its `responsive` toolbar or stack gets that narrow.
+/// Same props as presets; `element`, `wrap` and `title` are about HTML and come later with the layouts that need them,
+/// and `giveWay` is `givesWay()`. With `hideAt` it goes when its `responsive` toolbar or stack gets that narrow.
 public struct NText: View {
     public enum Variant: String, CaseIterable, Sendable {
         case body, bodyStrong, label, hint, small, caption, sectionLabel, panelTab, title, heading, pageTitle
@@ -126,6 +126,11 @@ public struct NText: View {
         } else {
             shown
         }
+    }
+
+    /// In a row it shortens before the others, such as a folder beside a name. For a text with `truncate`.
+    public func givesWay() -> some View {
+        layoutValue(key: NGivesWay.self, value: true)
     }
 
     @ViewBuilder

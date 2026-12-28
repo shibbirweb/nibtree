@@ -2,21 +2,26 @@ import NibtreeKit
 import NibtreeUI
 import SwiftUI
 
-/// The changed files of every repository, read only (`src/lib/views/ChangesView.svelte`). Staging, the menus and the
-/// commit box come with later parts.
+/// The changed files of every repository (`src/lib/views/ChangesView.svelte`). The commit box comes with part 29.
 struct ChangesPanel: View {
     let store: WorkspaceStore
     let changes: ChangesStore
     let settings: SettingsStore
+    let chrome: WindowChrome
     @State private var region = NListRegionControl()
 
     var body: some View {
         NStack(gap: .none, grow: true) {
             NStack(responsive: true) {
                 NPanelHeader(title: "Changes", count: store.changeCount > 0 ? store.changeCount : nil) {
-                    NIconButton(
-                        icon: .refresh, label: "Refresh all", iconSize: .medium, size: .compact, title: "Refresh All",
-                        action: { refresh() })
+                    // One repository has its buttons here.
+                    if store.repositories.count == 1, store.statuses[store.repositories[0].root] != nil {
+                        RefreshRepositoryButton(repo: store.repositories[0], changes: changes, size: .row)
+                    } else {
+                        NIconButton(
+                            icon: .refresh, label: "Refresh all", iconSize: .medium, size: .compact,
+                            title: "Refresh All", action: { refresh() })
+                    }
                     HidePanelButton(panel: .changes, settings: settings, label: "Hide changes")
                 }
             }
@@ -43,19 +48,25 @@ struct ChangesPanel: View {
         let list = changes.list(of: store)
         return NListRegion(
             label: "Changed files", activeId: list.selectedId, paddingY: .xs,
-            onKeyDown: { press in move(press, in: list) }
+            onKeyDown: { press in pressed(press) }
         ) {
             ForEach(list.rows) { row in
                 ChangesRow(
                     row: row, isNested: list.isNested, isSelected: row.id == list.selectedId,
-                    activeRoot: store.activeRepository?.root,
-                    toggle: { changes.toggle(row) },
-                    select: { changes.select($0, in: list) },
-                    activate: { activate($0) })
+                    activeRoot: store.activeRepository?.root, isBusy: store.busy != nil, changes: changes,
+                    select: { changes.pick($0, in: list) },
+                    openMenu: { items, spot in chrome.openContextMenu(items, at: spot) }
+                )
+                .roomAbove(NSpacing(list.rooms[row.id]))
             }
         }
         .lazy()
         .control(region)
+        .onChange(of: changes.reveals) { region.reveal() }
+        .onAppear {
+            // Once the list is there: a row may have been selected while it was hidden.
+            Task { region.reveal() }
+        }
     }
 
     private func refresh() {
@@ -74,20 +85,41 @@ struct ChangesPanel: View {
         }
     }
 
-    private func activate(_ repoRoot: String) {
-        Task {
-            await store.setActiveRepository(root: repoRoot)
-        }
-    }
-
-    /// The arrow keys move the selection and stop at both ends.
-    private func move(_ press: KeyPress, in list: ChangesList) -> KeyPress.Result {
-        guard press.key == .downArrow || press.key == .upArrow else {
+    private func pressed(_ press: KeyPress) -> KeyPress.Result {
+        guard let key = ChangesKey(press) else {
             return .ignored
         }
-        if changes.moveSelection(by: press.key == .downArrow ? 1 : -1, in: list) {
-            region.reveal()
+        return changes.press(key, isRepeat: press.phase == .repeat) ? .handled : .ignored
+    }
+}
+
+extension NSpacing {
+    /// The gaps of the web's stacks between the parts of the list.
+    init(_ room: ChangeRoom?) {
+        self =
+            switch room {
+            case nil: .none
+            case .group: .xs
+            case .repository: .xxs
+            case .cleanRepositories: .sm
+            }
+    }
+}
+
+extension ChangesKey {
+    /// Keys with Command, Control or Option are for others, such as Cmd+Return for a commit.
+    init?(_ press: KeyPress) {
+        guard press.modifiers.isDisjoint(with: [.command, .control, .option]) else {
+            return nil
         }
-        return .handled
+        switch press.key {
+        case .upArrow: self = .up
+        case .downArrow: self = .down
+        // Return, Enter on the number pad, and Space.
+        case .return, KeyEquivalent("\u{3}"), .space: self = .activate
+        // Backspace comes as either, whatever SwiftUI calls it.
+        case .delete, KeyEquivalent("\u{7F}"), .deleteForward: self = .discard
+        default: return nil
+        }
     }
 }

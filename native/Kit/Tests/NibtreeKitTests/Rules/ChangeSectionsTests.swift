@@ -125,10 +125,10 @@ struct ChangeSectionsTests {
         let all = sections + [RepoSection(repo: docs, status: Samples.status([]))]
         #expect(
             ids(all) == [
-                "repository|/work/apps/web", "staged|/work/apps/web", "staged|/work/apps/web|a.ts",
-                "unstaged|/work/apps/web", "unstaged|/work/apps/web|b.ts", "unstaged|/work/apps/web|c.ts",
-                "repository|/work/apps/api", "unstaged|/work/apps/api", "unstaged|/work/apps/api|x.ts",
-                "unstaged|/work/apps/api|y.ts", "clean", "clean|/work/docs",
+                "repository|/work/apps/web", "staged|/work/apps/web", "staged|/work/apps/web|4 a.ts",
+                "unstaged|/work/apps/web", "unstaged|/work/apps/web|4 b.ts", "unstaged|/work/apps/web|4 c.ts",
+                "repository|/work/apps/api", "unstaged|/work/apps/api", "unstaged|/work/apps/api|4 x.ts",
+                "unstaged|/work/apps/api|4 y.ts", "clean", "clean|/work/docs",
             ])
         #expect(ids(all).contains(ChangeRow.id(of: row(web, "a.ts", .staged)).replacingNewlines))
     }

@@ -93,12 +93,12 @@ export class WebSteps {
       case "openShortcuts":
         await this.openShortcuts();
         break;
-      case "selectFile": {
-        const repoRoot = step.repository === "" ? this.openFolder : join(this.openFolder, step.repository);
-        const rowId = rowElementId({ repoRoot, path: step.path, area: step.area });
-        await this.page.locator(`[id="${rowId}"]`).click();
+      case "selectFile":
+        await this.changeRow(step).click();
         break;
-      }
+      case "openChangeMenu":
+        await this.rightClick(this.changeRow(step), step);
+        break;
       case "fold":
         await this.fold(step.repository, step.group);
         break;
@@ -139,21 +139,7 @@ export class WebSteps {
         await this.fileRow(step.path).dispatchEvent("click", { detail: 1, metaKey: true, ctrlKey: true });
         break;
       case "openFileMenu":
-        // Made in the page: Playwright's own event of this name has no point.
-        await this.fileRow(step.path).evaluate(
-          (row, point) =>
-            row.dispatchEvent(
-              new MouseEvent("contextmenu", {
-                bubbles: true,
-                cancelable: true,
-                button: 2,
-                clientX: point.x,
-                clientY: point.y,
-              }),
-            ),
-          { x: step.x, y: step.y },
-        );
-        await this.page.getByRole("menu").first().waitFor();
+        await this.rightClick(this.fileRow(step.path), step);
         break;
       case "chooseItem":
         await this.page
@@ -210,6 +196,20 @@ export class WebSteps {
         // Half a row more: at the edge of one a fraction would say which row is the first.
         scroller.scrollTop = count === 0 ? 0 : padding + (count + 0.5) * row;
       }, rows);
+  }
+
+  private changeRow(step: Extract<SceneStep, { do: "selectFile" | "openChangeMenu" }>): Locator {
+    return this.page.locator(`[id="${rowElementId({ ...step, repoRoot: join(this.openFolder, step.repository) })}"]`);
+  }
+
+  /** Opens a row's menu at a point. Made in the page: Playwright's own event of this name has no point. */
+  private async rightClick(row: Locator, point: { x: number; y: number }): Promise<void> {
+    await row.evaluate(
+      (element, at) =>
+        element.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, ...at })),
+      { clientX: point.x, clientY: point.y },
+    );
+    await this.page.getByRole("menu").first().waitFor();
   }
 
   /** A row of the Files panel, by its path in the demo. */

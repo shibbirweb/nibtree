@@ -10,6 +10,7 @@ extension FileNode: @retroactive NTreeNode {}
 struct FilesPanel: View {
     let store: WorkspaceStore
     let files: FilesStore
+    let changes: ChangesStore
     let settings: SettingsStore
     let chrome: WindowChrome
     let messages: WindowMessages
@@ -85,7 +86,7 @@ struct FilesPanel: View {
     }
 
     private var menu: FilesPanelMenu {
-        FilesPanelMenu(files: files, settings: settings, messages: messages, addFolder: addFolder)
+        FilesPanelMenu(files: files, changes: changes, settings: settings, messages: messages, addFolder: addFolder)
     }
 
     private func dropped(_ ids: [String], on folder: FileNode?, _ mode: NTreeDropMode) {

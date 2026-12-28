@@ -18,10 +18,9 @@ The brackets hold the state, the library part that reported it, and the part her
 - G06 (closed in part 9; from part 25): A menu opened by a right click in a window behind
   listens to the wrong window.
 - G07 (closed in part 11; from part 12): `NToastStore` has the timers, and VoiceOver reads a new toast.
-- G08 (part done; from part 13, 23; `NRow` closed in part 5, `NToolbar` in part 17): `NRow` and `NToolbar` shorten an
-  `NText(truncate:)`, and a toolbar its `NBreadcrumbs`, each in proportion to its width. Left: the web's `giveWay` (a
-  text that shortens before the others) in `NText`, for a repository's path in its row (part 28). `NRow` knows it since
-  part 25 (`NGivesWay`), and `NHighlightText.line(givesWay:)` uses it.
+- G08 (closed in part 28; from part 13, 23; `NRow` closed in part 5, `NToolbar` in part 17): `NRow` and `NToolbar`
+  shorten an `NText(truncate:)`, and a toolbar its `NBreadcrumbs`, each in proportion to its width. The web's `giveWay`
+  (a text that shortens before the others) is `NText.givesWay()` in an `NRow`, for a repository's path.
 - G09 (closed in part 10; from the wiki): `responsive` in `NStack` and `NToolbar`, with
   `hideAt` in `NStack`, `NText`, `NBadge` and `NDivider` and `dotAt` in `NBadge` and `NPill`. `ImageRenderer` draws only
   the first frame, before a bar knows its width, so the scenarios show wide bars and a test shows a narrow one.
@@ -61,8 +60,8 @@ The brackets hold the state, the library part that reported it, and the part her
   stack's gap.
 - G28 (open; from part 58; closed in part 68): Text a canvas draws is read by VoiceOver only where the component says
   so.
-- G29 (open; from part 4; closed in part 28): A lazy `NListRegion` (`lazy`, new in part 4) has no room between its
-  sections (`NStackMargin` counts only in the plain one), where the current app has 2 to 6 points.
+- G29 (closed in part 28; from part 4): A lazy `NListRegion` had no room between its sections. `roomAbove` on a row
+  leaves it, in a lazy region and in a plain one (scenario `list-region-sections`).
 - G30 (closed in part 10; from part 8): `NStack` has `wrap`, and an `NEmptyState`
   gives its buttons no more than its own width.
 - G31 (closed in part 10; from part 10): `NActivityBar` could not move its icons. It has
@@ -76,7 +75,8 @@ The brackets hold the state, the library part that reported it, and the part her
   Left: the same for `NInput`, when a screen needs it.
 - G34 (part done; from part 11): macOS gives the first field of a new window the keyboard by itself, and a field that
   has it is one being typed in now. The web focuses nothing. The welcome screen's search has the keyboard in both apps
-  (part 13), and a window with something to open shows no field before it. Left: Changes (part 28).
+  (part 13), and a window with something to open shows no field before it. Changes has no field yet (part 28). Left:
+  its commit box (part 29).
 - G35 (open; from part 14): `NTree` knows its rows by a `String`, which takes two spellings of an accent for the same.
   Two files whose names differ only in that, possible on a network or case-sensitive disk, are selected and opened
   together. The app's own rules tell them apart (`PathKey`). `NTabStrip` knows its tabs the same way (part 16).
@@ -145,3 +145,13 @@ both twins together, in a pull request of its own into `develop`.
 - Replace in Files writes a file with unsaved edits when its tab spells the path in another way than the search does, in
   other upper and lower case or through a linked folder: the core compared them as text. Repaired in the core for both
   apps (`replace.rs`, part 26). The current app also skips the unsaved files of its own window only.
+- Git took the names of files as patterns: Discard of `[id].ts` also threw away the changes of `i.ts`, and nothing
+  worked on a name that begins with `:`. Repaired in the core for both apps (part 28).
+- Discarding an untracked link that leads nowhere said "Changes discarded" and left it. Repaired in the core (part 28).
+- Discard sends what the list held when the question opened: a file that was committed or staged meanwhile is deleted
+  from the disk (`mutations.ts`, read in the code). The native app looks at the status again after the yes (part 28).
+- Discard all sends submodules too, though their rows have no Discard: `git restore` does nothing to them, but the
+  question counts them (`RepoSection.svelte`, read in the code). The native app leaves them out (part 28).
+- A submenu of a menu at the window's right edge lies over its own menu, and one opened with the Right key from a menu
+  that a click opened has no lit item, so Return does nothing until Down (`Menu.svelte`, seen in part 28). The native
+  menu does the same.

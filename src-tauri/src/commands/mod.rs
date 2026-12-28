@@ -42,6 +42,8 @@ pub mod workspace;
 pub mod worktree;
 
 #[cfg(test)]
+mod literal_name_tests;
+#[cfg(test)]
 mod tests;
 
 use std::path::{Component, Path, PathBuf};
@@ -141,12 +143,20 @@ pub fn reject_option(value: &str, what: &str) -> AppResult<()> {
     Ok(())
 }
 
-/// Builds `git <args...> -- <paths...>`.
+/// Builds `git --literal-pathspecs <args...> -- <paths...>`: the paths are names, not patterns.
+/// Not for `git commit`: git hands the option on to the hooks, see `literal_paths`.
 pub fn with_paths<'a>(args: &[&'a str], paths: &'a [String]) -> Vec<&'a str> {
-    let mut all: Vec<&str> = args.to_vec();
+    let mut all = vec!["--literal-pathspecs"];
+    all.extend_from_slice(args);
     all.push("--");
     all.extend(paths.iter().map(String::as_str));
     all
+}
+
+/// The same names each marked as literal, for a command that runs hooks: `--literal-pathspecs` would
+/// reach them as `GIT_LITERAL_PATHSPECS` and break the patterns of a hook's own `git add '*.js'`.
+pub fn literal_paths(paths: &[String]) -> Vec<String> {
+    paths.iter().map(|path| format!(":(literal){path}")).collect()
 }
 
 /// The body of a command invoked with raw bytes, copied out so blocking work can own it.
