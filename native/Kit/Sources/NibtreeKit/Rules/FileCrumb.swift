@@ -15,11 +15,13 @@ public struct FileCrumb: Hashable, Sendable {
     /// It is the root of a repository.
     public let isRepository: Bool
 
-    /// From the workspace down to the file.
+    /// From the workspace down to a file, or to a folder with `isDirectory`. Without a path, and for one outside of
+    /// every folder, down to the first folder.
     static func all(
-        of filePath: String, in folders: [WorkspaceFolder], workspaceName: String, repoRoots: [String]
+        of filePath: String?, isDirectory: Bool = false, in folders: [WorkspaceFolder], workspaceName: String,
+        repoRoots: [String]
     ) -> [FileCrumb] {
-        guard let folder = WorkspacePaths.folder(for: filePath, in: folders) ?? folders.first else {
+        guard let folder = filePath.flatMap({ WorkspacePaths.folder(for: $0, in: folders) }) ?? folders.first else {
             return []
         }
         let roots = Set(repoRoots.map { PathKey($0) })
@@ -31,7 +33,7 @@ public struct FileCrumb: Hashable, Sendable {
             FileCrumb(
                 name: folder.name, path: folder.root, kind: .folder,
                 isRepository: roots.contains(PathKey(folder.root))))
-        guard WorkspacePaths.isInside(folder.root, filePath) else {
+        guard let filePath, WorkspacePaths.isInside(folder.root, filePath) else {
             return crumbs
         }
         let parts = WorkspacePaths.relative(to: folder.root, filePath).utf8.split(separator: UInt8(ascii: "/"))
@@ -39,7 +41,7 @@ public struct FileCrumb: Hashable, Sendable {
         for (index, part) in parts.enumerated() {
             let name = String(decoding: part, as: UTF8.self)
             path = WorkspacePaths.join(path, name)
-            let isFile = index == parts.count - 1
+            let isFile = index == parts.count - 1 && !isDirectory
             crumbs.append(
                 FileCrumb(
                     name: name, path: path, kind: isFile ? .file : .directory,
@@ -50,9 +52,10 @@ public struct FileCrumb: Hashable, Sendable {
 }
 
 extension WorkspaceStore {
-    public func crumbs(of filePath: String) -> [FileCrumb] {
+    func crumbs(of filePath: String?, isDirectory: Bool = false) -> [FileCrumb] {
         FileCrumb.all(
-            of: filePath, in: folders, workspaceName: workspace?.name ?? "", repoRoots: repositories.map(\.root))
+            of: filePath, isDirectory: isDirectory, in: folders, workspaceName: workspace?.name ?? "",
+            repoRoots: repositories.map(\.root))
     }
 
     /// What git says of a file; nil for one without a change, or outside every repository.

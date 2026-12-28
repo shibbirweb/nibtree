@@ -60,6 +60,11 @@ extension FileStore {
         otherBase.map { $0 == EditorLines.mark(of: content) } ?? EditorLines.isSame(content, diskText)
     }
 
+    /// Writes the text to where the next start finds it, a moment later.
+    func keep() {
+        host.unsaved.schedule(path, base: { [weak self] in self?.base }) { [weak self] in self?.editor.text?.text }
+    }
+
     // MARK: The place
 
     func notePositionSoon() {

@@ -33,6 +33,11 @@ public struct KeyRouter: Sendable {
         }
     }
 
+    /// The commands with these keys, in the order of the menus.
+    func commands(for press: PressedKey) -> [CommandId] {
+        bindings.filter { press.matches($0.keys) }.map { $0.id }
+    }
+
     /// Of several commands with these keys the first that can run now does, one of the editor before the others: it is
     /// only on in an editor.
     public func route(
@@ -44,7 +49,7 @@ public struct KeyRouter: Sendable {
         if owner == .textField, let route = Self.typing(press) {
             return route
         }
-        let candidates = bindings.filter { press.matches($0.keys) }.map { $0.id }
+        let candidates = commands(for: press)
         guard !candidates.isEmpty else {
             return .system
         }

@@ -17,6 +17,9 @@ public final class MainWindow: NSWindow {
     public let texts: FilesInEditor
     /// The popups that search.
     public let popups: WindowPopups
+    public let navigation: NavigationStore
+    /// The lists of the path over a file.
+    public let bar: NavigationBar
     public let settings: SettingsStore
     public let opener: WindowOpener
     /// What it asks, and what it tells.
@@ -63,6 +66,8 @@ public final class MainWindow: NSWindow {
         tabs = TabsStore(workspace: store, settings: settings)
         texts = FilesInEditor(tabs: tabs, makeText: EditorDocument.make)
         popups = WindowPopups(texts: texts)
+        navigation = NavigationStore(texts: texts)
+        bar = NavigationBar(texts: texts)
         opener = WindowOpener(client: client, windowLabel: windowLabel, store: store, settings: settings)
         messages = WindowMessages(store: store, settings: settings)
         super.init(
@@ -77,6 +82,7 @@ public final class MainWindow: NSWindow {
         let screen = MainScreen(
             store: store, changes: changes, files: files, tabs: tabs, texts: texts, settings: settings,
             chrome: chrome, dialogs: dialogs, messages: messages, popups: popups,
+            navigation: navigation, bar: bar,
             perform: { [weak self] in self?.perform($0) },
             pickRepository: { [weak self] in
                 Task { [weak self] in
@@ -103,6 +109,7 @@ public final class MainWindow: NSWindow {
         opener.showTitle = { [weak self] in self?.showTitle($0) }
         connectFiles()
         connectPopups()
+        connectNavigation()
         connectKeyboard()
         shiftListener = ShiftListener(in: self) { [weak self] in self?.popups.openSearch() }
         followSettings()
@@ -255,6 +262,7 @@ public final class MainWindow: NSWindow {
     public override func close() {
         opener.close()
         popups.close()
+        bar.close()
         shiftListener?.stop()
         tools.close()
         dialogs.close()

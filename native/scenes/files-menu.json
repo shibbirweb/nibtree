@@ -29,12 +29,12 @@
   "waitFor": "Duplicate",
   "missing": [
     "in the menu Open to the Side, Show Local History, Select for Compare, Add to .gitignore and Open in Integrated Terminal, which are off (parts 18, 28, 49, 57)",
-    "Settings and the menu of the branch in the header, Back and Forward (parts 27, 30, 52)",
+    "Settings and the menu of the branch in the header (parts 30, 52)",
     "the commit box layout in the panel's title, and the commit box under the list (part 29)",
     "the status bar's Keep Awake and memory (parts 59, 64)",
     "the branch and the buttons in a repository's row, its path and its submodule tag (parts 28, 30)",
     "the room between the parts of the list (G29, part 28)",
-    "the Navigation Bar over the editor (part 27), and the actions of the empty editor that are off (parts 25, 27, 35)",
+    "the Log among the actions of the empty editor (part 35)",
     "the banner of the merge that is stopped (part 39)"
   ]
 }

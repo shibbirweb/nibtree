@@ -9,13 +9,18 @@ final class NCrumbPopupWatch: NLayer {
     /// The top left of the room a floating popup is in, and its crumb there.
     var room = CGPoint.zero
     var crumb: CGRect?
+    /// Where the bar of the crumb is, if it opened the popup: a press on another crumb does not leave it.
+    var bar: NBreadcrumbsSpot?
     /// Whether the popup's field has the keyboard.
     var typing = false
     /// Whether the popup used the key.
     var onKey: ((NSEvent) -> Bool)?
     /// A press outside the popup and its crumb.
     var onLeave: (() -> Void)?
+    /// Gives the popup's field the keyboard.
+    var takeKeyboard: (() -> Void)?
     let keyboard = NWindowLayerFocus()
+    let wait = NFieldWait(dropsLate: true)
     /// The entry the pointer highlighted last, which needs no scrolling into view.
     var pointed: Int?
     /// Where the pointer rested when a key moved the highlight: rows that scroll under it do not take it back.
@@ -27,8 +32,8 @@ final class NCrumbPopupWatch: NLayer {
 
     private(set) var isRunning = false
 
-    /// Without a window (a picture being drawn) there is nothing to watch.
-    func start(in window: NSWindow?) {
+    /// Without a window (a picture being drawn) there is nothing to watch. With `waits` keys wait for the field.
+    func start(in window: NSWindow?, waits: Bool = false) {
         stop()
         guard let window else {
             return
@@ -37,14 +42,27 @@ final class NCrumbPopupWatch: NLayer {
         keyboard.remember(in: window)
         NLayers.open(self, in: window)
         isRunning = true
+        if waits {
+            wait.start(selects: false)
+        }
     }
 
     func stop() {
         NLayers.close(self)
         isRunning = false
-        onKey = nil
-        onLeave = nil
+        wait.stop()
+        (onKey, onLeave, takeKeyboard) = (nil, nil, nil)
+        typing = false
         show(help: nil)
+    }
+
+    /// What types in the popup's field: the window's shared editor of text fields.
+    private var editor: NSTextView? {
+        (window?.firstResponder as? NSTextView).flatMap { $0.isFieldEditor ? $0 : nil }
+    }
+
+    func fieldIsReady() {
+        wait.fieldIsReady { [weak self] in self?.editor }
     }
 
     /// The tooltip of the row under the pointer, or none.
@@ -67,13 +85,21 @@ final class NCrumbPopupWatch: NLayer {
             return true
         }
         if event.type == .keyDown {
+            if wait.isRunning {
+                if NCrumbKey(event) == .escape {
+                    _ = onKey?(event)
+                } else {
+                    wait.keep(event)
+                }
+                return false
+            }
             // Keys that compose text with an input method are the field's.
             if (window.firstResponder as? NSTextView)?.hasMarkedText() ?? false {
                 return true
             }
             let stray = window.firstResponder == nil || window.firstResponder === window
             guard typing || stray, let onKey else {
-                return true
+                return passesToOthers(event)
             }
             return !onKey(event)
         }
@@ -84,8 +110,21 @@ final class NCrumbPopupWatch: NLayer {
         return true
     }
 
+    /// A view under a floating popup has the keyboard, which happens only by mistake: a press there closes it. That
+    /// may be a text, so the field takes the keyboard back first.
+    private func passesToOthers(_ event: NSEvent) -> Bool {
+        guard crumb != nil, let takeKeyboard else {
+            return true
+        }
+        wait.start(selects: false)
+        wait.keep(event)
+        takeKeyboard()
+        return false
+    }
+
     func holds(_ spot: CGPoint) -> Bool {
-        panel.contains(spot) || (crumb?.offsetBy(dx: room.x, dy: room.y).contains(spot) ?? false)
+        panel.contains(spot) || (bar?.rect.contains(spot) ?? false)
+            || (crumb?.offsetBy(dx: room.x, dy: room.y).contains(spot) ?? false)
     }
 }
 

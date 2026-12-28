@@ -93,8 +93,8 @@ struct PictureSceneTests {
     @Test("reads a popup, whose text may be left out")
     func popups() throws {
         let steps = #"{"do": "openPopup", "popup": "quickOpen", "text": "a"},"#
-            + #"{"do": "openPopup", "popup": "recentFiles"}"#
-        #expect(try scene(steps).steps == [.openPopup(.quickOpen, "a"), .openPopup(.recentFiles, "")])
+            + #"{"do": "openPopup", "popup": "navigationBar"}"#
+        #expect(try scene(steps).steps == [.openPopup(.quickOpen, "a"), .openPopup(.navigationBar, "")])
         #expect(throws: DecodingError.self) {
             try scene(#"{"do": "openPopup", "popup": "x"}"#)
         }

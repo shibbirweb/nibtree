@@ -153,6 +153,10 @@ final class Pictures: NSObject, NSApplicationDelegate {
                 try await SceneWait.untilDone(within: Self.limit) {
                     window.show(find) ? nil : "no editor to find something in"
                 }
+            case .openPopup(.navigationBar, let text):
+                try await SceneWait.untilDone(within: Self.limit) {
+                    window.bar.open(typing: text) ? nil : "the Navigation Bar does not open"
+                }
             case .openPopup(let popup, let text):
                 try await SceneWait.untilDone(within: Self.limit) {
                     window.popups.open(popup, typing: text) ? nil : "the popup does not open"

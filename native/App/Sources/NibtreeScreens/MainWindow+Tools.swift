@@ -66,6 +66,11 @@ extension MainWindow {
                 popups.close()
             }
         }
+        if bar.isOpen {
+            return McpWindow.Dialog(kind: "navigationBar", title: "Navigation Bar", details: bar.details) { [bar] in
+                bar.close(returningKeyboard: true)
+            }
+        }
         guard chrome.contextMenu != nil || chrome.openMenu != nil else {
             return nil
         }

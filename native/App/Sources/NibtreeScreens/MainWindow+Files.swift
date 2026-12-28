@@ -36,7 +36,7 @@ extension MainWindow {
     /// What a picture still waits for, in words, or nil.
     public var unfinished: String? {
         store.unfinished ?? tabs.unfinished ?? texts.unfinished ?? files.unfinished ?? popups.unfinished
-            ?? FileIcons.store.unfinished
+            ?? bar.unfinished ?? FileIcons.store.unfinished
     }
 
     // MARK: Scenes

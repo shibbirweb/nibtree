@@ -47,6 +47,7 @@ describe("scenes", () => {
       { do: "showCode", folds: [3], rows: 9 },
       { do: "find", text: "a+", regex: true, replacement: "b" },
       { do: "openPopup", popup: "fileSearch", text: "a" },
+      { do: "openPopup", popup: "navigationBar", text: "" },
       { do: "notify", kind: "error", title: "Could not push", detail: "rejected", source: "web", minutesAgo: 2 },
       { do: "confirm", title: "Discard?", message: "Gone", confirmLabel: "Discard", danger: true },
       {

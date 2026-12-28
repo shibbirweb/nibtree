@@ -4,10 +4,11 @@ import SwiftUI
 
 /// The bar at the top of the window (`src/lib/views/Header.svelte`): Back and Forward, the workspace and the active
 /// repository with their menus, its branch, and the buttons for the bars, the theme and the settings. What a button
-/// that is off does comes with its part: Back and Forward 27, the branch's menu 30, the settings 52.
+/// that is off does comes with its part: the branch's menu 30, the settings 52.
 struct MainHeader: View {
     let store: WorkspaceStore
     let settings: SettingsStore
+    let navigation: NavigationStore
     let chrome: WindowChrome
     var tint = NProjectTint.none
     let perform: @MainActor (HeaderMenuItem.Action) -> Void
@@ -60,10 +61,16 @@ struct MainHeader: View {
         NStack(direction: .row, gap: .xxs) {
             NIconButton(
                 icon: .arrowLeft, label: "Go back", iconSize: .regular, size: .header,
-                title: title("Go Back", .navGoBack), disabled: true, action: {})
+                title: title("Go Back", .navGoBack), disabled: !navigation.canGoBack
+            ) {
+                navigation.start(.navGoBack)
+            }
             NIconButton(
                 icon: .arrowRight, label: "Go forward", iconSize: .regular, size: .header,
-                title: title("Go Forward", .navGoForward), disabled: true, action: {})
+                title: title("Go Forward", .navGoForward), disabled: !navigation.canGoForward
+            ) {
+                navigation.start(.navGoForward)
+            }
         }
         .fixedSize()
         .accessibilityElement(children: .contain)

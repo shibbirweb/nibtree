@@ -102,5 +102,26 @@
         ]
       }
     }
+  },
+  {
+    "id": "breadcrumbs-toolbar-narrow",
+    "width": 260,
+    "node": {
+      "component": "Toolbar",
+      "props": { "variant": "file", "label": "File actions" },
+      "children": [
+        {
+          "component": "Breadcrumbs",
+          "props": {
+            "crumbs": [
+              { "label": "git-merger", "icon": "folder-git", "kind": "repo" },
+              { "label": "components" },
+              { "label": "navigation" },
+              { "label": "Breadcrumbs.svelte", "fileIcon": null, "kind": "file" }
+            ]
+          }
+        }
+      ]
+    }
   }
 ]

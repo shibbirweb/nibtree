@@ -11,7 +11,7 @@ Missing says what the native app does not do yet, or `none`.
 | `files-panel` | 14 | part done | the LFS tag (48); clicks, keys and scrolling were not tried by hand yet |
 | `file-operations` | 15 | part done | the menu's items of parts 28, 39, 49 and 57; dragging out to Finder (G36); drags and keys were not tried by hand yet |
 | `file-icons` | 14 | part done | the lists of a commit's files (35, 36, 45), Settings (52) |
-| `editor` | 16, 17 | part done | the Navigation Bar's popups (27), the Diff tab (31), change arrows (32, 33), Blame (34), pictures and PDF (56), the click on the indentation (52); typing, dialogs and quitting were not tried by hand yet |
+| `editor` | 16, 17 | part done | the Diff tab (31), change arrows (32, 33), Blame (34), pictures and PDF (56), the click on the indentation (52); typing, dialogs and quitting were not tried by hand yet |
 | `tab-strip` | 16 | part done | the menu's items of part 57, the Diff tab (31); drags, keys and clicks were not tried by hand yet |
 | `single-tab-title` | 16 | part done | the switch in the settings (52); not tried by hand yet |
 | `split-editor` | 18 | part done | the switch in the settings (52), the first group beside the Diff tab and the Log (31, 35); drags of the line, keys and clicks were not tried by hand yet |
@@ -23,7 +23,7 @@ Missing says what the native app does not do yet, or `none`.
 | `media-preview` | 56 | open | all |
 | `search-everywhere` | 25, 26 | part done | all five tabs, "@" and "#" in Quick Open, tried in the running app; missing: picking a file for Compare with (57); an input method, VoiceOver and a click in a list that scrolls were not tried by hand |
 | `recent-files` | 25, 26 | part done | the popup, its list in `state.json`, edited files, removing, a file that is gone, tried in the running app; missing: the button Open Settings in the message that it is off (52), Cmd+E in the commit message (29) |
-| `navigation-bar` | 27 | open | all |
+| `navigation-bar` | 27 | part done | the lists, their keys and search, all three places, tried in the running app; missing: the bar over pictures and PDF (56), its switches in the settings (52); an input method, VoiceOver and a press on the text under a list were not tried by hand |
 | `find-replace` | 24, 26 | part done | in a file: the bar, patterns, counter, marks, Replace, Replace All, Exclude, Select All Occurrences; Replace in Files with its question, Stop and the files it leaves alone, tried in the running app on the disk; missing: the bar in diffs (31) and the merge tool (40); not tried by hand: an input method in the fields, VoiceOver |
 | `changes` | 28, 29 | open | all |
 | `sign-in-prompts` | 30 | open | all |
@@ -60,7 +60,7 @@ Missing says what the native app does not do yet, or `none`.
 | `git-lfs` | 48 | open | all |
 | `github` | 60 | open | all |
 | `git-console` | 51 | open | all |
-| `navigation` | 27 | open | all |
+| `navigation` | 27 | part done | files, tried in the running app; missing: places in Changes (28) and in the Log (34, 35); the side buttons of a mouse were not tried by hand |
 | `terminal` | 49, 50 | open | all |
 | `scripts` | 51 | open | all |
 | `menus` | 9 | part done | each grey item is brought by its own part (`CommandId.waiting`); the menu bar was not tried on macOS yet |

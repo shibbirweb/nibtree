@@ -29,11 +29,19 @@ enum TestTools {
                     "key": McpSchema.text(
                         "A character, shift, or one of: \(special.keys.sorted().joined(separator: ", "))."),
                     "modifiers": McpSchema.text("Any of cmd, shift, alt and ctrl, with + between them."),
+                    "then": McpSchema.text(
+                        "Keys that follow at once, before the app does anything: names with spaces between them."),
                 ], needs: ["key"])
         ) { window, arguments in
             let key = try arguments.neededText("key")
             let held = try modifiers(arguments.text("modifiers") ?? "")
-            return try await act(in: window) { try press(key, held, in: $0) }
+            let next = (try arguments.text("then") ?? "").split(separator: " ").map(String.init)
+            return try await act(in: window) { host in
+                try press(key, held, in: host)
+                for key in next {
+                    try press(key, [], in: host)
+                }
+            }
         },
         McpTool(
             "test_click", "Click", in: "App", .writes,
@@ -47,6 +55,8 @@ enum TestTools {
                     "modifiers": McpSchema.text("Any of cmd, shift, alt and ctrl, with + between them."),
                     "toX": McpSchema.whole("Drags to this point before the button goes up.", least: 0),
                     "toY": McpSchema.whole("Its place from the top.", least: 0),
+                    "after": McpSchema.text("A key with its modifiers, such as ctrl+-, pressed just before the click."),
+                    "then": McpSchema.text("Keys that follow at once: names with spaces between them."),
                 ], needs: ["x", "y"])
         ) { window, arguments in
             let x = try arguments.neededWhole("x", in: 0...100_000)
@@ -59,7 +69,18 @@ enum TestTools {
             let press = Press(
                 start: CGPoint(x: x, y: y), end: isDrag ? CGPoint(x: toX ?? x, y: toY ?? y) : nil, clicks: clicks,
                 isRight: isRight, held: held)
-            return try await act(in: window) { try await click(press, in: $0) }
+            let first = try arguments.text("after")?.split(separator: "+").map(String.init) ?? []
+            let next = (try arguments.text("then") ?? "").split(separator: " ").map(String.init)
+            return try await act(in: window) { host in
+                if let key = first.last {
+                    try Self.press(key, try modifiers(first.dropLast().joined(separator: "+")), in: host)
+                }
+                try await click(press, in: host) {
+                    for key in next {
+                        try Self.press(key, [], in: host)
+                    }
+                }
+            }
         },
     ]
 
@@ -184,6 +205,7 @@ enum TestTools {
         post(event)
     }
 
+    @MainActor private static var isDelivering = false
     /// The key under way. One that a dialog took is never asked for.
     @MainActor private static var keys: [(code: UInt16, window: MainWindow)] = []
     private static let clipboard: [String: Selector] = [
@@ -193,10 +215,20 @@ enum TestTools {
     /// Gives a key of `test_key` to its window, as macOS does in front: the menu bar, then the views, then the text.
     @MainActor
     static func deliver(_ event: NSEvent) -> Bool {
-        guard let key = keys.first, key.code == event.keyCode, event.windowNumber == key.window.windowNumber else {
+        // Behind all others every key is one of these, also one that waited for a popup and came back.
+        guard !isDelivering, let window = event.window as? MainWindow,
+            Presence.isInBackground || keys.contains(where: { $0.code == event.keyCode && $0.window === window })
+        else {
             return false
         }
         keys = []
+        // The menu bar is asked below, and asks here again.
+        isDelivering = true
+        defer { isDelivering = false }
+        let key = (code: event.keyCode, window: window)
+        if window.isEarly(event) {
+            return true
+        }
         let responder = key.window.firstResponder
         if event.modifierFlags.contains(.command), NCodePane.isEditor(responder),
             let action = clipboard[event.charactersIgnoringModifiers ?? ""] {
@@ -223,68 +255,8 @@ enum TestTools {
     }
 
     @MainActor
-    private static func post(_ event: NSEvent) {
+    static func post(_ event: NSEvent) {
         NSApplication.shared.postEvent(event, atStart: false)
-    }
-
-    // MARK: Clicks
-
-    /// A press of the mouse; `end` is where a drag goes.
-    private struct Press: Sendable {
-        let start: CGPoint
-        let end: CGPoint?
-        let clicks: Int
-        let isRight: Bool
-        let held: NSEvent.ModifierFlags
-
-        /// Where the mouse is, step by step.
-        var steps: [(kind: NSEvent.EventType, point: CGPoint)] {
-            let (down, up): (NSEvent.EventType, NSEvent.EventType) =
-                isRight ? (.rightMouseDown, .rightMouseUp) : (.leftMouseDown, .leftMouseUp)
-            guard let end else {
-                return [(down, start), (up, start)]
-            }
-            let moves = (1...4).map { step -> (kind: NSEvent.EventType, point: CGPoint) in
-                let part = CGFloat(step) / 4
-                let point = CGPoint(
-                    x: start.x + (end.x - start.x) * part, y: start.y + (end.y - start.y) * part)
-                return (isRight ? .rightMouseDragged : .leftMouseDragged, point)
-            }
-            return [(down, start)] + moves + [(up, end)]
-        }
-    }
-
-    @MainActor
-    private static func click(_ press: Press, in window: MainWindow) async throws {
-        guard let content = window.contentView, content.bounds.contains(press.start) else {
-            throw McpToolError("That point is not in the window")
-        }
-        let place = { (point: CGPoint) in NSPoint(x: point.x, y: content.bounds.height - point.y) }
-        for count in 1...press.clicks {
-            let steps = press.steps
-            let events = steps.compactMap { step in
-                NSEvent.mouseEvent(
-                    with: step.kind, location: place(step.point), modifierFlags: press.held,
-                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-                    context: nil, eventNumber: 0, clickCount: count, pressure: 0)
-            }
-            guard events.count == steps.count else {
-                throw McpToolError("No event for a click")
-            }
-            let start = place(press.start)
-            guard let hit = content.hitTest(content.superview?.convert(start, from: nil) ?? start) else {
-                throw McpToolError("Nothing takes a click there")
-            }
-            events.forEach { post($0) }
-            let isCovered = window.isDialogOpen || window.chrome.contextMenu != nil || window.openMenu != nil
-            if hit is NSText || hit is NSControl, !press.isRight, !isCovered {
-                // It takes no first click in a window behind others, so it gets this one itself. It follows the mouse
-                // and takes the rest from the queue.
-                NSApplication.shared.discardEvents(matching: .leftMouseDown, before: nil)
-                hit.mouseDown(with: events[0])
-            }
-            try await Task.sleep(for: .milliseconds(50))
-        }
     }
 }
 
