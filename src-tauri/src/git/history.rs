@@ -56,6 +56,7 @@ pub fn file_history(root: &Path, file_path: &str, offset: usize, limit: usize) -
     let skip = format!("--skip={offset}");
     let count = format!("-n{limit}");
     let args = [
+        "--literal-pathspecs",
         "-c",
         "core.quotePath=false",
         "log",

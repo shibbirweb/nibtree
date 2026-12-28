@@ -41,7 +41,7 @@ pub async fn save_resolution(repo_path: String, conflict_path: String, content: 
             std::fs::create_dir_all(parent)?;
         }
         std::fs::write(&full, eol.apply(&content))?;
-        cli::run(Path::new(&repo_path), &["add", "--", &conflict_path])?;
+        cli::run(Path::new(&repo_path), &with_paths(&["add"], &[conflict_path]))?;
         Ok(())
     })
     .await

@@ -312,7 +312,7 @@ pub fn remove(repo_path: &str, submodule_path: &str, envs: Envs) -> AppResult<()
     let modules_dir = repo.path().join("modules");
     drop(repo);
     run(repo_path, &["submodule", "deinit", "-f", "--", &path], envs)?;
-    run(repo_path, &["rm", "-f", "-q", "--", &path], envs)?;
+    run(repo_path, &["--literal-pathspecs", "rm", "-f", "-q", "--", &path], envs)?;
     let module_git_dir = modules_dir.join(&name);
     // Only ever a folder inside .git/modules.
     let inside = module_git_dir
