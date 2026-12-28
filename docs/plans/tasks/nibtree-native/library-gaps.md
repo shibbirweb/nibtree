@@ -145,8 +145,8 @@ both twins together, in a pull request of its own into `develop`.
 - Replace in Files writes a file with unsaved edits when its tab spells the path in another way than the search does, in
   other upper and lower case or through a linked folder: the core compared them as text. Repaired in the core for both
   apps (`replace.rs`, part 26). The current app also skips the unsaved files of its own window only.
-- Git took the names of files as patterns: Discard of `[id].ts` also threw away the changes of `i.ts`, and nothing worked
-  on a name that begins with `:`. Repaired in the core for both apps (part 28).
+- Git took the names of files as patterns: Discard of `[id].ts` also threw away the changes of `i.ts`, and nothing
+  worked on a name that begins with `:`. Repaired in the core for both apps (part 28).
 - Discarding an untracked link that leads nowhere said "Changes discarded" and left it. Repaired in the core (part 28).
 - Discard sends what the list held when the question opened: a file that was committed or staged meanwhile is deleted
   from the disk (`mutations.ts`, read in the code). The native app looks at the status again after the yes (part 28).

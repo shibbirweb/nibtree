@@ -15,7 +15,8 @@ The core:
 
 Rows and headings:
 
-- [x] Stage by the button of the selected row; a double click; Return; Space: app. The other rows' buttons: the same code.
+- [x] Stage by the button of the selected row; a double click; Return; Space: app. The other rows' buttons: the same
+  code.
 - [ ] Stage all, Unstage all, Discard all: not checked in the app, they show only under a real pointer. What they do is
   tested on the real core: Linux.
 - [x] Down from one repository into the next, with the list scrolling along: app. Past both ends: Linux.
@@ -44,15 +45,16 @@ Others:
 
 - [x] Show Local Changes and Add to Git: app. Show in Changes opens the panel, as before.
 - [x] Back passes over changes that are gone: app. To a row in a folded group: Linux.
-- [x] Delete right after a click on a row, while an editor had the keyboard: the question comes: app. Right after Back it
-  goes nowhere: Linux.
+- [x] Delete right after a click on a row, while an editor had the keyboard: the question comes: app. Right after Back
+  it goes nowhere: Linux.
 
 Edge cases:
 
 - [x] Two repositories with the other one active; a rename; a deletion; staged and changed again; a file that became a
   link; names with an accent, a tab, a quote, a dash, a star, a colon: Linux, real core. A changed mode: not tried.
 - [x] A link to a folder and one to nothing; a repository in an untracked folder stays: Linux, Rust.
-- [x] A repository without a commit: Linux. One in a merge: app. A lock: the toast "Unstage failed" with git's words: app.
+- [x] A repository without a commit: Linux. One in a merge: app. A lock: the toast "Unstage failed" with git's words:
+  app.
 - [ ] A file without rights to read: not tried.
 - [x] 3,000 files, discarded with their count in the question: Linux.
 - [x] A small window, long names, light and dark: pictures. A change on disk meanwhile: app.
@@ -73,7 +75,7 @@ A status that comes in for one repository builds the rows of that one only (Linu
 
 ## What I saw in the pictures (D21)
 
-- `changes-messy`, `changes-messy-selected`, `changes-menu`, `changes-messy-small`, dark and light between them: the path
+- `changes-messy-selected` and `changes-menu` light, `changes-messy-small` dark: the path
   is faint beside the name and cut first, the count and "Merging" stay whole, Refresh sits at the end, there is room
   between groups and repositories, "Resolve..." is grey. The selected row has Discard and Stage at its end.
 - The menu: Stage, Discard Changes... in red, Add to .gitignore with an arrow, Shelve Changes... grey, Copy Path.
@@ -84,8 +86,8 @@ A status that comes in for one repository builds the rows of that one only (Linu
 
 - The core: `--literal-pathspecs` for every command that gets names; `:(literal)` for a commit, as git hands the option
   on to hooks.
-- The kit: `ChangePaths`, `DiscardWords`, `Gitignore`, `IgnoreMenu`, `ChangesMenu`, `ChangesHost`, and `ChangesStore` with
-  its actions. `workedIn` is the repository for the commit box (part 29); `serve` connects Back and Forward.
+- The kit: `ChangePaths`, `DiscardWords`, `Gitignore`, `IgnoreMenu`, `ChangesMenu`, `ChangesHost`, and `ChangesStore`
+  with its actions. `workedIn` is the repository for the commit box (part 29); `serve` connects Back and Forward.
 - The app: `ChangesRow`, `ChangesRepositoryRow`, `ChangesPanelMenu`; the scenes `changes-messy-selected` and
   `changes-menu`, and the step `openChangeMenu` in both apps.
 - The library: G08 and G29, see `library-gaps.md`; `disabled` for a button of an `NFileRow`, and its right click.
@@ -119,5 +121,5 @@ A status that comes in for one repository builds the rows of that one only (Linu
 
 ## CI runs
 
-The run of the last commit is on the pull request, #305. Before it, the line standard and the length of a wiki page failed
-once each and are repaired.
+The run of the last commit is on the pull request, #305. Before it, the line standard and the length of a wiki page
+failed once each and are repaired.
