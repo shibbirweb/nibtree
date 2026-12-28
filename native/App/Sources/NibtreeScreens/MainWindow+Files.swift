@@ -58,6 +58,14 @@ extension MainWindow {
         chrome.openContextMenu(menu.items(of: try files.entry(endingIn: relativePath)), at: point)
     }
 
+    /// Does a scene's `openChangeMenu`. Its `repoRoot` is the repository's path in the open folder.
+    public func openChangeMenu(_ wanted: FileSelection, at point: CGPoint) throws {
+        let file = try changes.file(wanted, in: store)
+        let items = ChangesPanelMenu(changes: changes)
+            .items(for: file.status, in: wanted.area == .staged ? .staged : .unstaged, repoRoot: file.repoRoot)
+        chrome.openContextMenu(items, at: point)
+    }
+
     /// Does a scene's `chooseItem`: an item of the open menu, by its words.
     public func chooseItem(_ label: String) throws {
         for case .command(let command) in chrome.contextMenu?.items ?? [] where command.label == label {

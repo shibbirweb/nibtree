@@ -113,6 +113,8 @@ final class Pictures: NSObject, NSApplicationDelegate {
             case .openMenu(let menu): window.openMenu = menu
             case .openShortcuts: window.isShortcutsOpen = true
             case .selectFile(let file): try window.changes.select(file, in: window.store)
+            case .openChangeMenu(let file, let x, let y):
+                try window.openChangeMenu(file, at: CGPoint(x: x, y: y))
             case .fold(let fold): try window.changes.fold(fold, in: window.store)
             case .resize(let width, let height): window.setContentSize(NSSize(width: width, height: height))
             case .notify(let note): window.show(note)

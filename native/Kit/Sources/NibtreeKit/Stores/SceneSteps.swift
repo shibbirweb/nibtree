@@ -104,6 +104,18 @@ extension ChangesStore {
         select(picked, in: list)
     }
 
+    /// The file that a scene names, with its repository's root.
+    public func file(
+        _ wanted: FileSelection, in workspace: WorkspaceStore
+    ) throws -> (repoRoot: String, status: FileStatus) {
+        let repoRoot = try workspace.repository(at: wanted.repoRoot).root
+        let named = FileSelection(repoRoot: repoRoot, path: wanted.path, area: wanted.area)
+        guard let status = ChangeSelection.file(named, in: list(of: workspace).sections) else {
+            throw SceneProblem("No \(wanted.area.rawValue) file \"\(wanted.path)\" in the list")
+        }
+        return (repoRoot, status)
+    }
+
     /// The words that the header, its open menu, the Shortcuts window and the list show, to find a scene's `waitFor`.
     public func shownWords(
         in workspace: WorkspaceStore, openMenu: HeaderMenu? = nil, showsShortcuts: Bool = false
