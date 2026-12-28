@@ -32,9 +32,9 @@ public struct NFileRowAction: Sendable {
 /// show on hover, on the selected row and while one of them has the keyboard (stage, discard...): the Swift side of
 /// ui/web `FileRow` (docs/components/FileRow.md). A click calls `onSelect`, a double click `onActivate`. `checked`
 /// adds a box for lists that pick files, such as Shelve. One canvas draws all of it but the buttons. `title` is the
-/// row's tooltip; the web's `id` and `keepFocus` belong to its lists, and its `oncontextmenu` is `hearsPointer(...)`. In
-/// an `NList` its clicks select it, and it takes the strong selected color while the list has the keyboard, as in an
-/// `NListRegion` that is a listbox.
+/// row's tooltip; the web's `id` and `keepFocus` belong to its lists, and its `oncontextmenu` is `hearsPointer(...)`.
+/// In an `NList` its clicks select it, and it takes the strong selected color while the list has the keyboard, as in
+/// an `NListRegion` that is a listbox.
 public struct NFileRow: View {
     private let look: NFileRowLook
     @Binding private var checked: Bool

@@ -86,6 +86,8 @@ enum TestTools {
 
     /// The window that is tried now.
     @MainActor static private(set) weak var clicked: MainWindow?
+    /// The view that the last click was for.
+    @MainActor static var hit = ""
 
     /// Does something and says what had the keyboard before and after.
     @MainActor
@@ -97,6 +99,7 @@ enum TestTools {
         }
         let before = keyboard(of: host)
         clicked = host
+        hit = ""
         defer {
             // Behind all others it stays the window in front to itself, or its carets would not show in a picture.
             if !Presence.isInBackground {
@@ -106,7 +109,9 @@ enum TestTools {
         try await work(host)
         // What was put into the queue comes in the next turns.
         try await Task.sleep(for: .milliseconds(100))
-        return .object(["keyboardBefore": .string(before), "keyboardAfter": .string(keyboard(of: host))])
+        return .object([
+            "keyboardBefore": .string(before), "keyboardAfter": .string(keyboard(of: host)), "hit": .string(hit),
+        ])
     }
 
     @MainActor
