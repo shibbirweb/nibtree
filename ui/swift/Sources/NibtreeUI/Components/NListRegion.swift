@@ -94,20 +94,25 @@ public struct NListRegion<Content: View>: View {
 
     @ViewBuilder
     private func region(_ core: NListRegionCore) -> some View {
-        if isLazy || scrolls {
-            ScrollViewReader { proxy in
-                ScrollView(.vertical) {
-                    if isLazy {
-                        LazyVStack(spacing: 0) { content }
-                            .padding(.vertical, paddingY.points)
-                    } else {
-                        rows(overflow: nil)
-                    }
+        if isLazy {
+            NLazyRegionFrame {
+                scrolling(core) {
+                    LazyVStack(spacing: 0) { content }
+                        .padding(.vertical, paddingY.points)
                 }
-                    .onAppear { core.show = { rowId in proxy.scrollTo(rowId) } }
             }
+        } else if scrolls {
+            scrolling(core) { rows(overflow: nil) }
         } else {
             rows(overflow: NOptionListOverflow(scrolls: $scrolls))
+        }
+    }
+
+    private func scrolling(_ core: NListRegionCore, @ViewBuilder _ rows: () -> some View) -> some View {
+        let rows = rows()
+        return ScrollViewReader { proxy in
+            ScrollView(.vertical) { rows }
+                .onAppear { core.show = { rowId in proxy.scrollTo(rowId) } }
         }
     }
 

@@ -76,6 +76,42 @@ struct ListRegionTests {
         #expect(size(rows.lazy(), room: 200).height == 200)
     }
 
+    /// A row of one kind or another, as an app's are.
+    private struct MixedRow: View {
+        let index: Int
+        let log: Log
+
+        var body: some View {
+            let _ = log.made.insert(index)
+            if index.isMultiple(of: 7) {
+                NText("heading \(index)")
+            } else {
+                NRow { NText("row \(index)") }
+            }
+        }
+    }
+
+    @Test("a lazy region makes only the rows near it, also of rows that are one of several kinds")
+    func lazyKinds() {
+        let log = Log()
+        let region = NListRegion(label: "Rows") {
+            ForEach(0..<2000, id: \.self) { index in
+                MixedRow(index: index, log: log).roomAbove(index == 7 ? .xs : .none)
+            }
+        }
+        .lazy()
+        // Under a title, as in a panel: the stack asks for its natural height.
+        let host = NSHostingView(
+            rootView: NStack(gap: .none, grow: true) {
+                NText("Changes")
+                region
+            })
+        host.frame = CGRect(x: 0, y: 0, width: 300, height: 200)
+        host.layoutSubtreeIfNeeded()
+        #expect(log.made.contains(0))
+        #expect(log.made.count < 200)
+    }
+
     @Test("in a stack it gives way to what stands below it")
     func shrinks() {
         let stack = NStack(gap: .none, grow: true) {

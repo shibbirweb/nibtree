@@ -124,7 +124,24 @@ extension EnvironmentValues {
 extension View {
     /// The room between two sections of an `NListRegion`, above the first row of the second one. It belongs to neither:
     /// nothing in it lights up, and a click there gives the region the keyboard.
+    ///
+    /// It also makes the row one view, which a lazy region needs: SwiftUI builds every row whose body is a `switch` or an
+    /// `if` only to count its views, all of a long list with each change.
     public func roomAbove(_ room: NSpacing) -> some View {
-        padding(.top, room.points)
+        VStack(alignment: .leading, spacing: 0) { self }
+            .padding(.top, room.points)
+    }
+}
+
+/// Around a lazy region's scroll view. A stack asks its children how tall they would like to be, and to answer that a
+/// scroll view makes every row, again with each change. This one takes the height on offer and asks nothing.
+struct NLazyRegionFrame: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let known = { (length: CGFloat?) in length.flatMap { $0.isFinite ? $0 : nil } ?? 0 }
+        return CGSize(width: known(proposal.width), height: known(proposal.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
     }
 }
