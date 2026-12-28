@@ -119,10 +119,10 @@ Nobody waits for what they left (`EarlyKeysTests`, Linux, with a read that the t
 
 ## Decisions
 
-- A tab that comes to the screen gets the keyboard for its text, if a text had it. In the current app nobody has it after
-  a click on a tab, and in this one the hidden text got letters until the screen was drawn (seen in the app).
-- Back to a closed file keeps the preview tab open, as one that stays. In the current app the file takes its place, which
-  closes that tab.
+- A tab that comes to the screen gets the keyboard for its text, if a text had it. In the current app nobody has it
+  after a click on a tab, and in this one the hidden text got letters until the screen was drawn (seen in the app).
+- Back to a closed file keeps the preview tab open, as one that stays. In the current app the file takes its place,
+  which closes that tab.
 - A rename in the app keeps the places of the file. In the current app they are gone.
 - A folder added to the workspace keeps the places; another workspace empties them.
 - While a folder is read the rows before stay, but nothing of them can be picked. The current app can pick them.
@@ -140,9 +140,9 @@ Nobody waits for what they left (`EarlyKeysTests`, Linux, with a read that the t
 
 ## Not checked yet, only macOS can
 
-- Job A: `NavigationTests`, `MenuBarTests` and the app with warnings as errors on CI's Xcode.
-- Job L: the new tests of `CrumbPopupTests`, `BreadcrumbsTests` and `ToolbarTests`, `CommandPaletteTests` after `NFieldWait` was taken out of its watch, the
-  story of `Breadcrumbs`, and the match of `Breadcrumbs`, `CrumbPopup` and `CommandPalette`.
+- Job L: the new tests of `CrumbPopupTests`, `BreadcrumbsTests` and `ToolbarTests`, `CommandPaletteTests` after
+  `NFieldWait` was taken out of its watch, the story of `Breadcrumbs`, and the match of `Breadcrumbs`, `CrumbPopup` and
+  `CommandPalette`.
 - The pictures beside the current app's by numbers: job P.
 
 ## CI runs
@@ -153,7 +153,7 @@ Nobody waits for what they left (`EarlyKeysTests`, Linux, with a read that the t
 | 52160148195 | 9c6319ef | K | 4 of 867 tests failed: the list of working commands lacked the three new ones; a wrong expectation of mine; Back took the place of the preview tab, which is repaired; and `RealMcpTests` "a port that something else has", which this part does not touch |
 | 52160148195 | 9c6319ef | S | the new scene looked for a text box, and the web's list has a combo box |
 
-| 52210119644 | e5dccf83 | K, S | passed |
+| 52210119644 | e5dccf83 | K, S, A | passed: on macOS 875 tests of the kit and 80 of the app, all scenes and the packed app |
 | 52210119644 | e5dccf83 | L | 27 of 28 match; `breadcrumbs-toolbar-narrow` 94.06 %, its words were too large: repaired |
 
 The run of the last commit is on the pull request, #304.
