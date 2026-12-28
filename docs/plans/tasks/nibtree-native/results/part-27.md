@@ -62,11 +62,27 @@ tab too.
 | "qq", Return on "Search everywhere", "xy" | "xy" is in the field of Search Everywhere |
 | Ctrl+-, "xyz" | they are in the file it went to, none in the one that was left |
 | Ctrl+- to a closed file of almost 4 MB, "xyz" | the same, after it loaded |
+| The same, then a click on another tab, "qqq" | all three in the clicked tab's file, none in the big one or the one that was left |
+| The same, then a press in the Files panel, "qqq" | in no file |
+| A click on another tab, "qqq" | in that tab's file |
+| Ctrl+- to the big file, Cmd+W | the tab closed at once |
 
-They wait in `EarlyKeys` in the window until the list is drawn, its folder is read or the step is done, and in
-`NFieldWait` in the library until the field has the keyboard. After a pick the field that goes takes them. A key for a
-bar that closed is dropped. If a view under an open list has the keyboard by mistake, the field takes it back first
+They wait in `EarlyKeys` (in the kit) until the list is drawn, its folder is read, the step is done, or the text of the
+tab that was clicked is on the screen, and in `NFieldWait` in the library until a field has the keyboard. After a pick
+the field that goes takes them. If a view under an open list has the keyboard by mistake, the field takes it back first
 (test in job L).
+
+Nobody waits for what they left (`EarlyKeysTests`, Linux, with a read that the test holds back):
+
+- A press in the window, another tab or group on the screen, or the keyboard in another view ends the waiting at once.
+  What was held is dropped, and what comes next is not held. The step ends too, also while the disk has not answered, so
+  a file that comes late moves no tab, caret or keyboard.
+- After 20 s nothing more is held for the same step or read. The tab of the file says that it loads; when it comes, the
+  caret and the keyboard stay as they are, and so do the places.
+- Held are only keys that type or move, and these commands: Cut, Copy, Paste, Undo, Redo, Delete, Select All, Save, Save
+  All, Revert File, Find and what belongs to it, and the Code menu. They act on a text, and are for the file on its way.
+  All others go on at once, such as Close Tab, Quit, Go to File and Next Tab.
+- Not tried in the app: a disk that hangs. The demo has none.
 
 ## What I saw in the pictures (D21)
 
@@ -100,6 +116,8 @@ bar that closed is dropped. If a view under an open list has the keyboard by mis
 
 ## Decisions
 
+- A tab that comes to the screen gets the keyboard for its text, if a text had it. In the current app nobody has it after
+  a click on a tab, and in this one the hidden text got letters until the screen was drawn (seen in the app).
 - Back to a closed file keeps the preview tab open, as one that stays. In the current app the file takes its place, which
   closes that tab.
 - A rename in the app keeps the places of the file. In the current app they are gone.

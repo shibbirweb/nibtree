@@ -51,10 +51,14 @@ final class NavHistory {
 
     /// The file that someone is in has them at another line now, and nobody moved there: the text changed under the
     /// caret, or a place was past its end. It is never a new place.
-    func carry(to file: NavPlace.File) {
-        if places.current?.isIn(file.path) == true {
-            places.current = .file(file)
+    /// False when they are in no such file.
+    @discardableResult
+    func carry(to file: NavPlace.File) -> Bool {
+        guard places.current?.isIn(file.path) == true else {
+            return false
         }
+        places.current = .file(file)
+        return true
     }
 
     func goBack() -> NavPlace? {

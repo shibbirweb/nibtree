@@ -1,3 +1,4 @@
+import AppKit
 import NibtreeKit
 import NibtreeTokens
 import NibtreeUI
@@ -12,7 +13,7 @@ struct FileView: View {
     let store: WorkspaceStore
     let settings: SettingsStore
     let bar: NavigationBar
-    let earlyKeys: EarlyKeys
+    let earlyKeys: EarlyKeys<NSEvent>
     let close: () -> Void
 
     var body: some View {

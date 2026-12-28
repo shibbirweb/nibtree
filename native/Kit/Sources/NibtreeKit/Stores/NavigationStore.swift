@@ -8,8 +8,26 @@ public final class NavigationStore {
     public private(set) var canGoBack = false
     public private(set) var canGoForward = false
 
-    /// A step is on its way to its place.
-    @ObservationIgnored public private(set) var isTraveling = false
+    /// A step on its way to its place.
+    private struct Step {
+        let claim: WindowKeyboard.Claim
+        let end: ContinuousClock.Instant
+        /// The tab and the group that show: those it began in, and once a file opens those of that one.
+        var shown: PathKey?
+        var groupId: Int
+        /// The file that opens.
+        var target: PathKey?
+        /// It ended with the person in front of what they were typing for.
+        var hasCome = true
+    }
+
+    @ObservationIgnored private var step: Step?
+    /// The number of the step on its way, or of the last one.
+    @ObservationIgnored public private(set) var stepTurn = 0
+    /// What was typed during the last step belongs to where the person is now.
+    @ObservationIgnored public private(set) var hasCome = true
+    /// How long a step may take. After that it changes nothing any more.
+    @ObservationIgnored var limit = FilesInEditor.showLimit
     /// Shows a commit in the Log or a file in Changes: parts 28 and 35.
     @ObservationIgnored var showOther: @MainActor (NavPlace) async -> NavHistory.Outcome = { _ in .gone }
     @ObservationIgnored let history = NavHistory()
@@ -19,6 +37,20 @@ public final class NavigationStore {
     private let texts: FilesInEditor
 
     private var tabs: TabsStore { texts.tabs }
+
+    public var isTraveling: Bool { step != nil }
+
+    /// Whoever asked for the step is in another tab, another group or another view by now.
+    public var isLeft: Bool {
+        guard let step else {
+            return false
+        }
+        guard tabs.shown.map({ PathKey($0) }) == step.shown, tabs.groups.focused.id == step.groupId else {
+            return true
+        }
+        let isThere = step.target.map { texts.editor(of: $0.path)?.hasKeyboard == true } ?? false
+        return !isThere && !texts.keyboard.allows(step.claim)
+    }
 
     public init(texts: FilesInEditor) {
         self.texts = texts
@@ -37,11 +69,10 @@ public final class NavigationStore {
         tell()
     }
 
-    /// The caret of the file on the screen is at a line. With `isMoved` the text moved it, and no person did.
+    /// The caret of the file on the screen is at a line. With `isMoved` no person moved it.
     private func note(_ file: NavPlace.File, isMoved: Bool) {
-        if isTraveling || isMoved {
-            history.carry(to: file)
-        } else {
+        let isCarried = (isTraveling || isMoved) && history.carry(to: file)
+        if !isCarried, !isTraveling {
             history.record(.file(file))
         }
         tell()
@@ -99,7 +130,11 @@ public final class NavigationStore {
         guard !isTraveling else {
             return nil
         }
-        (isTraveling, hasSkipped) = (true, false)
+        hasSkipped = false
+        stepTurn += 1
+        step = Step(
+            claim: texts.keyboard.claim(), end: ContinuousClock.now + limit,
+            shown: tabs.shown.map { PathKey($0) }, groupId: tabs.groups.focused.id)
         return Task {
             await travel(command == .navGoForward ? .forward : .back)
         }
@@ -111,7 +146,8 @@ public final class NavigationStore {
             self.hasSkipped = self.hasSkipped || outcome == .gone
             return outcome
         }
-        isTraveling = false
+        hasCome = step?.hasCome ?? false
+        step = nil
         if shown == nil {
             // Whoever went elsewhere meanwhile is there now.
             texts.tellPlace()
@@ -130,22 +166,44 @@ public final class NavigationStore {
             return await showOther(place)
         }
         let isOpen = tabs.all.contains { $0.key == file.path }
-        if !isOpen, await tabs.isGone(file.path.path) {
-            return .gone
+        if !isOpen {
+            switch await isGone(file.path.path) {
+            case true?: return .gone
+            case false?: break
+            case nil:
+                step?.hasCome = false
+                return .cancelled
+            }
         }
         // Whatever opens takes the place of the preview tab, which would close: it stays from now on.
         let group = tabs.groups.focused
         if !isOpen, let preview = group.tabs.first(where: { $0.isPreview }) {
             tabs.keep(preview.path, in: group.id)
         }
+        step?.target = file.path
+        step?.shown = file.path
+        step?.groupId = tabs.groups.target(of: file.path.path)
         do {
-            try await texts.show(file.path.path, at: TextPlace(line: file.line + 1), pin: false)
+            try await texts.show(
+                file.path.path, at: TextPlace(line: file.line + 1), pin: false,
+                within: step.map { $0.end - .now } ?? .zero)
             return .shown
         } catch FilesInEditor.ShowProblem.isElsewhere {
+            step?.hasCome = false
             return .cancelled
         } catch {
             // Its tab shows, and says why there is no text.
+            step?.hasCome = false
             return .shown
         }
+    }
+
+    /// Nil when the disk did not answer in time, or the person went elsewhere meanwhile.
+    private func isGone(_ filePath: String) async -> Bool? {
+        let asking = OpenEnded { [tabs] in await tabs.isGone(filePath) }
+        while asking.value == nil, !isLeft, let step, ContinuousClock.now < step.end {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        return isLeft ? nil : asking.value
     }
 }

@@ -8,29 +8,42 @@ extension MainWindow {
         bar.search = { [weak self] in self?.popups.openSearch(.files, for: $0) }
         bar.tones = { [files] in files.changes }
         let keys = chrome.earlyKeys
-        keys.reason = { [weak self] in
+        keys.waits = { [weak self] in
             guard let self else {
-                return nil
+                return []
             }
-            if bar.isOnItsWay || bar.isLoading || popups.isOnItsWay {
-                return .popup
-            }
-            return navigation.isTraveling ? .file : nil
+            let list = bar.isOnItsWay || bar.isLoading ? EarlyWait.list(bar.reads) : nil
+            let popup = popups.isOnItsWay ? EarlyWait.popup(popups.turn) : nil
+            let step = navigation.isTraveling ? EarlyWait.step(navigation.stepTurn) : nil
+            return [list, popup, step, texts.comingText.map { .text($0) }].compactMap { $0 }
         }
-        keys.hasCome = { [weak self] reason in
+        keys.isLeft = { [weak self] wait in
+            guard let self, case .step = wait else {
+                return false
+            }
+            return navigation.isLeft
+        }
+        keys.hasCome = { [weak self] wait in
             guard let self else {
                 return false
             }
-            return reason == .file || bar.isOpen || popups.current != nil
-        }
-        // A second step while one is under way does nothing.
-        keys.isExempt = { [weak self] event in
-            guard let self else {
-                return true
+            return switch wait {
+            case .step: navigation.hasCome
+            case .text: texts.hasKeyboardInShown
+            case .list, .popup: bar.isOpen || popups.current != nil
             }
-            let press = PressedKey(event)
-            return [CommandId.navGoBack, .navGoForward].contains { $0.isPressed(press, self.settings.customKeys) }
         }
+        keys.deliver = { waited in waited.reversed().forEach { NSApplication.shared.postEvent($0, atStart: true) } }
+    }
+
+    /// Whether a key waits for a view that is on its way. Commands go on, but for those that act on a text.
+    func isEarly(_ event: NSEvent) -> Bool {
+        guard event.type == .keyDown, chrome.earlyKeys.isHolding,
+            KeyRouter(settings.customKeys).isForText(PressedKey(event))
+        else {
+            return false
+        }
+        return chrome.earlyKeys.hold(event)
     }
 
     /// One step. Not under a dialog or a popup.
@@ -43,18 +56,23 @@ extension MainWindow {
     /// The two buttons at the side of a mouse, as in a browser.
     private static let sideButtons: [Int: CommandId] = [3: .navGoBack, 4: .navGoForward]
 
+    private static let presses: Set<NSEvent.EventType> = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+
     public override func sendEvent(_ event: NSEvent) {
         if event.type == .otherMouseUp, let command = Self.sideButtons[event.buttonNumber] {
             navigate(command)
             return
         }
-        if !chrome.earlyKeys.hold(event) {
+        if Self.presses.contains(event.type) {
+            chrome.earlyKeys.leave()
+        }
+        if !isEarly(event) {
             super.sendEvent(event)
         }
     }
 
     /// Keys with Command come here first, such as Paste.
     public override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        chrome.earlyKeys.hold(event) || super.performKeyEquivalent(with: event)
+        isEarly(event) || super.performKeyEquivalent(with: event)
     }
 }

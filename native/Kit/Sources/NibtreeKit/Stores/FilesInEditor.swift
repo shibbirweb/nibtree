@@ -17,6 +17,8 @@ public final class FilesInEditor {
     @ObservationIgnored private var lastShown: String?
     /// The group that had the keyboard last.
     @ObservationIgnored private var lastGroup = 0
+    /// The text that gets the keyboard, once it is on the screen.
+    @ObservationIgnored var coming = ComingText()
     @ObservationIgnored var sleep = TabSleep()
     /// Gives the strip of a group the keyboard, which the app does.
     @ObservationIgnored public var focusStrip: (_ groupId: Int) -> Void = { _ in }
@@ -98,6 +100,7 @@ public final class FilesInEditor {
         watch()
         let groups = tabs.groups
         let hadKeyboard = editors.contains { $0.hasKeyboard }
+        let isOther = tabs.shown.map { PathKey($0) } != lastShown.map { PathKey($0) }
         leaveLastShown()
         for active in groups.groups.compactMap(\.active) {
             open(active)
@@ -110,12 +113,13 @@ public final class FilesInEditor {
         }
         tellPlace()
         sleep.note(shown: groups.groups.compactMap(\.active).map { PathKey($0) }, at: .now)
-        guard groups.focused.id != lastGroup else {
+        guard groups.focused.id != lastGroup || isOther else {
             return
         }
         lastGroup = groups.focused.id
-        // A click on a tab, or a group that closed: what is typed must not go to a text of another group.
+        // A click on a tab, or a group that closed: what is typed must not go to a text of another tab or group.
         if hadKeyboard, editor(of: groups.focused.active)?.panes[lastGroup]?.hasKeyboard != true {
+            expectText()
             focus(lastGroup)
         }
     }

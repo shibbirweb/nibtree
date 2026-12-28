@@ -28,3 +28,16 @@ public enum TimeLimit {
         }
     }
 }
+
+/// Work that nobody has to wait for: it is looked at now and then whether it is done.
+@MainActor
+final class OpenEnded<Value: Sendable> {
+    /// Nil until it is done.
+    private(set) var value: Value?
+
+    init(_ work: @escaping @MainActor () async -> Value) {
+        Task {
+            value = await work()
+        }
+    }
+}

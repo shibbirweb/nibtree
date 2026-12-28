@@ -10,7 +10,7 @@ struct NavigationCrumbs: View {
     let bar: NavigationBar
     let place: NavigationBar.Place
     let target: NavigationBar.Target
-    let earlyKeys: EarlyKeys
+    let earlyKeys: EarlyKeys<NSEvent>
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -57,7 +57,7 @@ private struct NavigationList: View {
     let bar: NavigationBar
     let turn: Int
     let anchor: CGRect
-    let earlyKeys: EarlyKeys
+    let earlyKeys: EarlyKeys<NSEvent>
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {

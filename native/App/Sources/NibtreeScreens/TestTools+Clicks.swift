@@ -30,7 +30,7 @@ extension TestTools {
     }
 
     @MainActor
-    static func click(_ press: Press, in window: MainWindow) async throws {
+    static func click(_ press: Press, in window: MainWindow, then next: () throws -> Void) async throws {
         guard let content = window.contentView, content.bounds.contains(press.start) else {
             throw McpToolError("That point is not in the window")
         }
@@ -51,6 +51,9 @@ extension TestTools {
                 throw McpToolError("Nothing takes a click there")
             }
             events.forEach { post($0) }
+            if count == press.clicks {
+                try next()
+            }
             let isCovered = window.isDialogOpen || window.chrome.contextMenu != nil || window.openMenu != nil
             if hit is NSText || hit is NSControl, !press.isRight, !isCovered {
                 // It takes no first click in a window behind others, so it gets this one itself. It follows the mouse

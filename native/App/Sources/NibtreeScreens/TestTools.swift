@@ -55,6 +55,8 @@ enum TestTools {
                     "modifiers": McpSchema.text("Any of cmd, shift, alt and ctrl, with + between them."),
                     "toX": McpSchema.whole("Drags to this point before the button goes up.", least: 0),
                     "toY": McpSchema.whole("Its place from the top.", least: 0),
+                    "after": McpSchema.text("A key with its modifiers, such as ctrl+-, pressed just before the click."),
+                    "then": McpSchema.text("Keys that follow at once: names with spaces between them."),
                 ], needs: ["x", "y"])
         ) { window, arguments in
             let x = try arguments.neededWhole("x", in: 0...100_000)
@@ -67,7 +69,18 @@ enum TestTools {
             let press = Press(
                 start: CGPoint(x: x, y: y), end: isDrag ? CGPoint(x: toX ?? x, y: toY ?? y) : nil, clicks: clicks,
                 isRight: isRight, held: held)
-            return try await act(in: window) { try await click(press, in: $0) }
+            let first = try arguments.text("after")?.split(separator: "+").map(String.init) ?? []
+            let next = (try arguments.text("then") ?? "").split(separator: " ").map(String.init)
+            return try await act(in: window) { host in
+                if let key = first.last {
+                    try Self.press(key, try modifiers(first.dropLast().joined(separator: "+")), in: host)
+                }
+                try await click(press, in: host) {
+                    for key in next {
+                        try Self.press(key, [], in: host)
+                    }
+                }
+            }
         },
     ]
 
@@ -213,7 +226,7 @@ enum TestTools {
         isDelivering = true
         defer { isDelivering = false }
         let key = (code: event.keyCode, window: window)
-        if window.chrome.earlyKeys.hold(event) {
+        if window.isEarly(event) {
             return true
         }
         let responder = key.window.firstResponder

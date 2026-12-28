@@ -27,9 +27,10 @@ extension FilesInEditor {
     @discardableResult
     func show(
         _ filePath: String, at place: TextPlace?, pin: Bool = true, toSide: Bool = false,
-        takesKeyboard: () -> Bool = { true }
+        within limit: Duration = showLimit, takesKeyboard: () -> Bool = { true }
     ) async throws -> EditorPlace {
         let claim = keyboard.claim()
+        let end = ContinuousClock.now + limit
         host.refused = nil
         let arrival = place.map { _ in host.arrive(at: filePath) }
         defer {
@@ -38,7 +39,8 @@ extension FilesInEditor {
                 tellPlace()
             }
         }
-        let isStale = file(at: filePath)?.isStale ?? false
+        // It was gone when it was looked at last, or is another one now: a line is one of the new text.
+        let isOld = file(at: filePath).map { $0.isStale || $0.problem != nil } ?? false
         if toSide {
             tabs.openToSide([filePath])
         } else {
@@ -50,26 +52,30 @@ extension FilesInEditor {
         guard isShown() else {
             throw ShowProblem.isElsewhere
         }
+        // Nothing here waits for the disk itself, which may hang: whoever goes elsewhere ends it at once.
+        var looking: OpenEnded<Void>?
         if let file = file(at: filePath) {
-            await file.start().value
-            if file.problem != nil || isStale {
-                // It was gone when it was looked at last, or is another one now: a line is one of the new text.
-                await file.refresh()
+            file.start()
+            if isOld {
+                looking = OpenEnded { await file.refresh() }
             }
         }
         let groupId = tabs.groups.focused.id
-        let end = ContinuousClock.now + Self.showLimit
-        while isShown(), shownInstead(of: filePath) == nil,
-            editor(of: filePath)?.panes[groupId]?.isOnScreen != true, ContinuousClock.now < end {
+        let isReady = { @MainActor [looking] in
+            (looking == nil || looking?.value != nil)
+                && (self.shownInstead(of: filePath) != nil
+                    || self.editor(of: filePath)?.panes[groupId]?.isOnScreen == true)
+        }
+        while isShown(), !isReady(), ContinuousClock.now < end {
             try await Task.sleep(for: .milliseconds(10))
         }
         guard isShown() else {
             throw ShowProblem.isElsewhere
         }
-        if let words = shownInstead(of: filePath) {
+        if isReady(), let words = shownInstead(of: filePath) {
             throw ShowProblem.hasNoText(words)
         }
-        guard let editor = editor(of: filePath), let pane = editor.panes[groupId], pane.isOnScreen else {
+        guard isReady(), let editor = editor(of: filePath), let pane = editor.panes[groupId], pane.isOnScreen else {
             throw ShowProblem.isLoading
         }
         if let place {

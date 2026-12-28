@@ -51,7 +51,8 @@ final class EditorHost {
 
     /// What Back and Forward hear of the files.
     struct Places {
-        /// The caret of the file on the screen is at a line. `isMoved` is true when the text moved it.
+        /// The caret of the file on the screen is at a line. `isMoved` is true when no person did it:
+        /// the text came, or changed.
         var isAt: @MainActor (_ file: NavPlace.File, _ isMoved: Bool) -> Void = { _, _ in }
         /// A file is not on the disk any more.
         var gone: @MainActor (_ filePath: String) -> Void = { _ in }
@@ -64,6 +65,8 @@ final class EditorHost {
         arriving = (PathKey(filePath), arrivals)
         return arrivals
     }
+
+    func isArriving(_ file: PathKey?) -> Bool { arriving.map { $0.file == file } ?? false }
 
     func arrived(_ turn: Int) {
         if arriving?.turn == turn {

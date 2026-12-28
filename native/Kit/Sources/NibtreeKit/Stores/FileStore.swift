@@ -179,7 +179,7 @@ public final class FileStore {
         }
         editor.show(host.makeText(kept?.text ?? diskText, path, editor), host.settings.preferences)
         host.settle(editor, of: path)
-        host.tellPlace(of: self)
+        host.tellPlace(of: self, isMoved: true)
         updateDirty()
     }
 

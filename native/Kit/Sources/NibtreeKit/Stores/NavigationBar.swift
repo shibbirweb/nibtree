@@ -53,7 +53,7 @@ public final class NavigationBar {
     /// The turn of the list that is in the window, also for a moment after it closed.
     @ObservationIgnored private var drawn: Int?
     /// Counts the reads: a late answer is for a list that is gone.
-    @ObservationIgnored private var reads = 0
+    @ObservationIgnored public private(set) var reads = 0
     private var listing = NavListing()
     var rows: [NavRow] = []
     let texts: FilesInEditor

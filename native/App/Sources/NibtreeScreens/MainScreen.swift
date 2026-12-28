@@ -1,3 +1,4 @@
+import AppKit
 import NibtreeKit
 import NibtreeUI
 import SwiftUI
@@ -194,7 +195,7 @@ public final class WindowChrome {
     public var openMenu: HeaderMenu?
 
     /// Keys that came before the view they are for.
-    let earlyKeys = EarlyKeys()
+    let earlyKeys = EarlyKeys<NSEvent>()
 
     /// The menu that a right click opened.
     public internal(set) var contextMenu: WindowContextMenu?
