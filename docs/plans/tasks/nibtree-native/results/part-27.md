@@ -44,7 +44,7 @@ Navigation Bar:
 | Linux: Back and Forward over two loaded files, one with edits | no `read_worktree_file` and no `write_worktree_file`; the same tabs, texts and dot |
 | App: the hash and the time of change of every file of the folder, before and after Back and Forward | all the same |
 | App: Back from and to a file with edits | its edits stay, only its tab shows |
-| App, Linux: Back to a closed file while a preview tab shows | it opens in a tab of its own; the preview tab stays |
+| Linux: Back to a closed file while a preview tab shows | the preview tab becomes one that stays, and the file opens beside it |
 
 What is not the step's doing: a tab that was closed or sleeps is read when it shows, a file that another app changed is
 looked at again, and the settings Auto save on "when the editor is left" and Tab limit do what they do for a click on a
@@ -65,8 +65,8 @@ tab too.
 
 They wait in `EarlyKeys` in the window until the list is drawn, its folder is read or the step is done, and in
 `NFieldWait` in the library until the field has the keyboard. After a pick the field that goes takes them. A key for a
-bar that closed is dropped. If a view under an open list has the keyboard by mistake, the field takes it back first (test in
-job L).
+bar that closed is dropped. If a view under an open list has the keyboard by mistake, the field takes it back first
+(test in job L).
 
 ## What I saw in the pictures (D21)
 
@@ -100,7 +100,8 @@ job L).
 
 ## Decisions
 
-- Back to a closed file does not take the preview tab when there is one. The current app does, which closes that tab.
+- Back to a closed file keeps the preview tab open, as one that stays. In the current app the file takes its place, which
+  closes that tab.
 - A rename in the app keeps the places of the file. In the current app they are gone.
 - A folder added to the workspace keeps the places; another workspace empties them.
 - While a folder is read the rows before stay, but nothing of them can be picked. The current app can pick them.
@@ -125,4 +126,10 @@ job L).
 
 ## CI runs
 
-The runs are on the pull request, #304.
+| Run | Commit | Job | Result |
+|---|---|---|---|
+| 52160148181 | 9c6319ef | F, W | passed |
+| 52160148195 | 9c6319ef | K | 4 of 867 tests failed: the list of working commands lacked the three new ones; a wrong expectation of mine; Back took the place of the preview tab, which is repaired; and `RealMcpTests` "a port that something else has", which this part does not touch |
+| 52160148195 | 9c6319ef | S | the new scene looked for a text box, and the web's list has a combo box |
+
+The run of the last commit is on the pull request, #304.

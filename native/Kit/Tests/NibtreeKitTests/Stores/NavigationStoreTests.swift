@@ -100,7 +100,7 @@ struct NavigationStoreTests {
         #expect(reads.isEmpty, "\(reads)")
     }
 
-    @Test("a tab that closed opens again, and takes the place of no preview tab")
+    @Test("a tab that closed opens again, and the preview tab stays open")
     func closedTab() async throws {
         let (window, navigation) = try await start()
         defer { window.stop() }
@@ -111,10 +111,10 @@ struct NavigationStoreTests {
         #expect(window.window.names == ["b*"])
         await navigation.goBack()
         #expect(window.tabs.shown == "/w/a.ts")
-        #expect(Set(window.window.names) == ["b*", "a"])
+        #expect(Set(window.window.names) == ["b", "a*"])
         #expect(window.texts.editor(of: "/w/a.ts")?.place.line == 200)
         await navigation.goForward()
-        #expect(window.window.names.contains("b*"))
+        #expect(window.tabs.shown == "/w/b.ts" && Set(window.window.names) == ["b", "a*"])
     }
 
     @Test("a file that is gone is passed over, and with nothing left it is said")
@@ -166,7 +166,7 @@ struct NavigationStoreTests {
         await navigation.goBack()
         #expect(await eventually { text.lineCount == 3 })
         #expect(words(navigation.history.forward) == ["b.ts:1"])
-        #expect(navigation.history.back.isEmpty)
+        #expect(words(navigation.history.back) == ["a.ts:1"])
         #expect(text.panes.first?.place.line == 3)
     }
 

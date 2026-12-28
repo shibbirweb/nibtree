@@ -133,11 +133,13 @@ public final class NavigationStore {
         if !isOpen, await tabs.isGone(file.path.path) {
             return .gone
         }
-        // A closed file does not take the place of the preview tab, which would close that one.
-        let hasPreview = tabs.groups.focused.tabs.contains { $0.isPreview }
+        // Whatever opens takes the place of the preview tab, which would close: it stays from now on.
+        let group = tabs.groups.focused
+        if !isOpen, let preview = group.tabs.first(where: { $0.isPreview }) {
+            tabs.keep(preview.path, in: group.id)
+        }
         do {
-            try await texts.show(
-                file.path.path, at: TextPlace(line: file.line + 1), pin: !isOpen && hasPreview)
+            try await texts.show(file.path.path, at: TextPlace(line: file.line + 1), pin: false)
             return .shown
         } catch FilesInEditor.ShowProblem.isElsewhere {
             return .cancelled
