@@ -71,6 +71,27 @@ struct EarlyKeysTests {
         #expect(!playing.early.hold("w"))
     }
 
+    @Test("a Delete right after Back to a change goes nowhere, and one after a click on a row reaches the list")
+    func toChange() async throws {
+        let playing = try await start()
+        defer { playing.window.stop() }
+        let change = NavPlace.Change(repoRoot: "/w", path: "a.ts", area: .unstaged, line: 0)
+        playing.navigation.showOther = { _ in
+            try? await Task.sleep(for: .milliseconds(50))
+            return .shown
+        }
+        playing.navigation.record(.change(change))
+        playing.navigation.record(.change(NavPlace.Change(repoRoot: "/w", path: "b.ts", area: .unstaged, line: 0)))
+        let step = playing.navigation.start(.navGoBack)
+        #expect(playing.early.hold("delete"))
+        await step?.value
+        #expect(await eventually { !playing.early.isHolding })
+        #expect(playing.typed.keys.isEmpty)
+        // The press ends what is on its way, so the key is not held.
+        playing.early.leave()
+        #expect(!playing.early.hold("delete"))
+    }
+
     @Test("another tab ends the waiting and the step at once: its keys are gone, later ones are not held")
     func otherTab() async throws {
         let playing = try await start()

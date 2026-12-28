@@ -1,0 +1,83 @@
+[
+  {
+    "id": "list-region-sections",
+    "width": 300,
+    "node": {
+      "component": "ListRegion",
+      "props": {
+        "label": "Changed files",
+        "paddingY": "xs"
+      },
+      "children": [
+        {
+          "component": "Stack",
+          "props": {
+            "gap": "xs"
+          },
+          "children": [
+            {
+              "component": "Collapsible",
+              "props": {
+                "title": "Conflicts",
+                "count": 1
+              },
+              "children": [
+                {
+                  "component": "FileRow",
+                  "props": {
+                    "kind": "deleted",
+                    "name": "both.ts",
+                    "directory": "src"
+                  }
+                }
+              ]
+            },
+            {
+              "component": "Collapsible",
+              "props": {
+                "title": "Staged",
+                "count": 1
+              },
+              "children": [
+                {
+                  "component": "FileRow",
+                  "props": {
+                    "kind": "added",
+                    "name": "tax.ts",
+                    "directory": "src/lib",
+                    "selected": true
+                  }
+                }
+              ]
+            },
+            {
+              "component": "Collapsible",
+              "props": {
+                "title": "Changes",
+                "count": 2
+              },
+              "children": [
+                {
+                  "component": "FileRow",
+                  "props": {
+                    "kind": "modified",
+                    "name": "app.css",
+                    "directory": "src"
+                  }
+                },
+                {
+                  "component": "FileRow",
+                  "props": {
+                    "kind": "untracked",
+                    "name": "new.ts",
+                    "directory": "src"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]
