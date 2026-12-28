@@ -125,8 +125,8 @@ extension View {
     /// The room between two sections of an `NListRegion`, above the first row of the second one. It belongs to neither:
     /// nothing in it lights up, and a click there gives the region the keyboard.
     ///
-    /// It also makes the row one view, which a lazy region needs: SwiftUI builds every row whose body is a `switch` or an
-    /// `if` only to count its views, all of a long list with each change.
+    /// It also makes the row one view, which a lazy region needs: SwiftUI builds every row whose body is a `switch` or
+    /// an `if` only to count its views, all of a long list with each change.
     public func roomAbove(_ room: NSpacing) -> some View {
         VStack(alignment: .leading, spacing: 0) { self }
             .padding(.top, room.points)
