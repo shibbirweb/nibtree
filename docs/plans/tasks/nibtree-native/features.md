@@ -7,9 +7,9 @@ Missing says what the native app does not do yet, or `none`.
 | Feature | Parts | State | Missing |
 |---|---|---|---|
 | `welcome-screen` | 13 | part done | Clone (44), Settings and All settings (52), What's New (63); the keys, the pointer, a dropped folder and Finder were not tried by hand yet |
-| `workspaces` | 4, 7, 8, 9 | part done | picking a repository in Changes (28); the dialogs of macOS were not tried by hand yet |
+| `workspaces` | 4, 7, 8, 9, 28 | part done | the dialogs of macOS were not tried by hand yet |
 | `files-panel` | 14 | part done | the LFS tag (48); clicks, keys and scrolling were not tried by hand yet |
-| `file-operations` | 15 | part done | the menu's items of parts 28, 39, 49 and 57; dragging out to Finder (G36); drags and keys were not tried by hand yet |
+| `file-operations` | 15 | part done | the menu's items of parts 39, 49 and 57; dragging out to Finder (G36); drags and keys were not tried by hand yet |
 | `file-icons` | 14 | part done | the lists of a commit's files (35, 36, 45), Settings (52) |
 | `editor` | 16, 17 | part done | the Diff tab (31), change arrows (32, 33), Blame (34), pictures and PDF (56), the click on the indentation (52); typing, dialogs and quitting were not tried by hand yet |
 | `tab-strip` | 16 | part done | the menu's items of part 57, the Diff tab (31); drags, keys and clicks were not tried by hand yet |
@@ -25,12 +25,12 @@ Missing says what the native app does not do yet, or `none`.
 | `recent-files` | 25, 26 | part done | the popup, its list in `state.json`, edited files, removing, a file that is gone, tried in the running app; missing: the button Open Settings in the message that it is off (52), Cmd+E in the commit message (29) |
 | `navigation-bar` | 27 | part done | the lists, their keys and search, all three places, tried in the running app; missing: the bar over pictures and PDF (56), its switches in the settings (52); an input method, VoiceOver and a press on the text under a list were not tried by hand |
 | `find-replace` | 24, 26 | part done | in a file: the bar, patterns, counter, marks, Replace, Replace All, Exclude, Select All Occurrences; Replace in Files with its question, Stop and the files it leaves alone, tried in the running app on the disk; missing: the bar in diffs (31) and the merge tool (40); not tried by hand: an input method in the fields, VoiceOver |
-| `changes` | 28, 29 | open | all |
+| `changes` | 28, 29 | part done | the commit box, Commit in a row (29); Sync and "..." (30); the branch (38); conflicts (39, 40); submodules (48); Shelve (42); the LFS tag (48); the buttons of a heading and the right click were not tried by hand yet |
 | `sign-in-prompts` | 30 | open | all |
 | `commit-box-layout` | 29 | open | all |
 | `repo-actions` | 30 | open | all |
 | `commit-options` | 29 | open | all |
-| `gitignore` | 28 | open | all |
+| `gitignore` | 28 | part done | nothing; the submenu in Changes was not opened by hand yet, the one in Files was tried in the running app |
 | `diffs` | 31, 32, 56 | open | all |
 | `inline-diffs` | 31, 32 | open | all |
 | `change-peek` | 33 | open | all |
@@ -60,7 +60,7 @@ Missing says what the native app does not do yet, or `none`.
 | `git-lfs` | 48 | open | all |
 | `github` | 60 | open | all |
 | `git-console` | 51 | open | all |
-| `navigation` | 27 | part done | files, tried in the running app; missing: places in Changes (28) and in the Log (34, 35); the side buttons of a mouse were not tried by hand |
+| `navigation` | 27 | part done | files, tried in the running app; places in Changes since part 28; missing: those in the Log (34, 35); the side buttons of a mouse were not tried by hand |
 | `terminal` | 49, 50 | open | all |
 | `scripts` | 51 | open | all |
 | `menus` | 9 | part done | each grey item is brought by its own part (`CommandId.waiting`); the menu bar was not tried on macOS yet |
