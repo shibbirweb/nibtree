@@ -88,7 +88,7 @@ Nobody waits for what they left (`EarlyKeysTests`, Linux, with a read that the t
 
 - `navigation-bar-messy`, light and dark: the crumbs cut to a letter or two with the folder of the file marked, the
   file bold at the end, Copy Path at its place, and the list inside the window with the long name cut by an ellipsis.
-  The first crumbs go off the left edge, as in the web's rule.
+- `editor-file`, light and dark, after the size was repaired: the path is as small as the pill "Modified" beside it.
 - `shell-narrow`: the bar over the empty editor with the repository in blue, "Navigation Bar" and its keys in the list.
 - The running app: the list right under its crumb, folders with an arrow, repositories with their icon; at the bottom it
   opens upward; floating it lies over the tab strip, 6 and 8 points from the corner; the toast "Nothing left to go back
@@ -110,6 +110,9 @@ Nobody waits for what they left (`EarlyKeysTests`, Linux, with a read that the t
 - Letters typed right after Ctrl+- went into the file that was left: the step began a turn later (seen in the app).
 - A long path did not shorten in the toolbar and pushed Copy Path out of it. The bar lost its mark for rows behind the
   views for VoiceOver (older than this part, seen in the picture). New match scenario `breadcrumbs-toolbar-narrow`.
+- The path in a file's toolbar was 13 points and not 12 (found by the new match scenario on macOS). The bars `file`,
+  `compact`, `strip` and `dialog-footer` hand their text size down now, as the web's do, and the crumbs take it. A link
+  or a popup row in such a bar takes it too, as on the web; no match scenario has one.
 - A file that another app made shorter while it was hidden showed line 1 instead of its last one: opening at a line now
   waits until it was looked at.
 - The crumb list put the caret at the end before its field had the keyboard, which moved the caret of the editor.
@@ -138,7 +141,7 @@ Nobody waits for what they left (`EarlyKeysTests`, Linux, with a read that the t
 ## Not checked yet, only macOS can
 
 - Job A: `NavigationTests`, `MenuBarTests` and the app with warnings as errors on CI's Xcode.
-- Job L: the new tests of `CrumbPopupTests`, `CommandPaletteTests` after `NFieldWait` was taken out of its watch, the
+- Job L: the new tests of `CrumbPopupTests`, `BreadcrumbsTests` and `ToolbarTests`, `CommandPaletteTests` after `NFieldWait` was taken out of its watch, the
   story of `Breadcrumbs`, and the match of `Breadcrumbs`, `CrumbPopup` and `CommandPalette`.
 - The pictures beside the current app's by numbers: job P.
 
@@ -149,5 +152,8 @@ Nobody waits for what they left (`EarlyKeysTests`, Linux, with a read that the t
 | 52160148181 | 9c6319ef | F, W | passed |
 | 52160148195 | 9c6319ef | K | 4 of 867 tests failed: the list of working commands lacked the three new ones; a wrong expectation of mine; Back took the place of the preview tab, which is repaired; and `RealMcpTests` "a port that something else has", which this part does not touch |
 | 52160148195 | 9c6319ef | S | the new scene looked for a text box, and the web's list has a combo box |
+
+| 52210119644 | e5dccf83 | K, S | passed |
+| 52210119644 | e5dccf83 | L | 27 of 28 match; `breadcrumbs-toolbar-narrow` 94.06 %, its words were too large: repaired |
 
 The run of the last commit is on the pull request, #304.

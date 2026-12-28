@@ -66,7 +66,7 @@ public struct NToolbar<Content: View, End: View>: View {
                 }
             }
             .environment(\.nibtreeDividerMetrics, look.dividers)
-            .modifier(NToolbarTone(tone: look.tone))
+            .modifier(NToolbarWords(tone: look.tone, size: look.textSize))
             .accessibilityElement(children: .contain)
             .accessibilityLabel(label)
     }
@@ -110,16 +110,15 @@ extension NToolbar where End == EmptyView {
     }
 }
 
-/// The color words in the bar take, set only for the bars that have one of their own.
-private struct NToolbarTone: ViewModifier {
+/// The color and the size that words in the bar take, set only for the bars that have some of their own.
+private struct NToolbarWords: ViewModifier {
     let tone: GMColorToken?
+    let size: CGFloat?
 
     func body(content: Content) -> some View {
-        if let tone {
-            content.environment(\.nibtreeCurrentColor, tone)
-        } else {
-            content
-        }
+        content
+            .transformEnvironment(\.nibtreeCurrentColor) { $0 = tone ?? $0 }
+            .transformEnvironment(\.nibtreeInheritedSize) { $0 = size ?? $0 }
     }
 }
 

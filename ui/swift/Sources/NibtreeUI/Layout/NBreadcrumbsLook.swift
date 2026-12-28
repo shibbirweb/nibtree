@@ -4,7 +4,7 @@ import SwiftUI
 /// The bar's words and sizes, worked out once from the props as Breadcrumbs.svelte's classes do.
 struct NBreadcrumbsLook: Sendable {
     let crumbs: [NCrumb]
-    let names: [NTextSpec]
+    private(set) var names: [NTextSpec]
     let open: Int?
     /// Floating or anchored: a bordered box with a shadow, in small words.
     let boxed: Bool
@@ -29,6 +29,17 @@ struct NBreadcrumbsLook: Sendable {
                 text: crumb.label, font: font, kerning: 0, tabular: false, truncate: true,
                 line: NTextMetrics.lineBox(font, lineHeight: nil), tone: Self.tone(crumb.kind), strike: false)
         }
+    }
+
+    /// The bar in the text size of what it is in (`font: inherit`); a box of its own has its size.
+    @MainActor
+    func sized(_ size: CGFloat?) -> NBreadcrumbsLook {
+        guard let size, !boxed else {
+            return self
+        }
+        var look = self
+        look.names = names.map { $0.sized(size) }
+        return look
     }
 
     static func tone(_ kind: NCrumb.Kind) -> GMColorToken {

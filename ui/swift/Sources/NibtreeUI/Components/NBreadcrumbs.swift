@@ -48,6 +48,7 @@ public struct NBreadcrumbs: View {
     private var list: (@MainActor (CGRect) -> AnyView)?
     @State private var hovered: Int?
     @State private var spot = NBreadcrumbsSpot()
+    @Environment(\.nibtreeInheritedSize) private var inheritedSize
 
     public init(
         crumbs: [NCrumb], label: String = "Path", open: Int? = nil, variant: Variant = .inline,
@@ -68,7 +69,7 @@ public struct NBreadcrumbs: View {
     }
 
     public var body: some View {
-        bar
+        bar(look.sized(inheritedSize))
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [spot] in spot.rect = $0 }
             .onContinuousHover { phase in
                 if case .active(let point) = phase {
@@ -93,7 +94,8 @@ public struct NBreadcrumbs: View {
             .layoutValue(key: NShortens.self, value: true)
     }
 
-    @ViewBuilder private var bar: some View {
+    @ViewBuilder
+    private func bar(_ look: NBreadcrumbsLook) -> some View {
         let frame = NBreadcrumbsFrame(look: look) {
             NBreadcrumbsFace(look: look, hovered: hovered)
             if let list, let open = look.open, look.crumbs.indices.contains(open) {

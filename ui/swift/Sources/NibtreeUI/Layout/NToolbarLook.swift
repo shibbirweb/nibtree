@@ -24,6 +24,8 @@ struct NToolbarLook: Sendable {
     var strongLine = true
     var fill: GMColorToken?
     var tone: GMColorToken?
+    /// The size that words without one of their own take (`font: inherit`), where the bar sets it.
+    var textSize: CGFloat?
     var dividers = NDividerMetrics(length: GMToolbarTokens.dividerLength, space: GMToolbarTokens.dividerSpace)
 
     init(variant: NToolbarVariant, placement: NToolbarPlacement) {
@@ -46,6 +48,7 @@ struct NToolbarLook: Sendable {
             padding = EdgeInsets(top: 0, leading: T.filePaddingLeft, bottom: 0, trailing: T.filePaddingRight)
             (edge, fill, tone) = (variant == .strip ? .top : .bottom, .panel, variant == .compact ? .text : .textDim)
             dividers.length = T.fileDividerLength
+            textSize = GMFontSize.small
         case .log:
             (height, gap, padding, edge) = (T.logHeight, T.logGap, even(0, T.logPaddingX), .bottom)
         case .filter:
@@ -77,6 +80,7 @@ struct NToolbarLook: Sendable {
                 trailing: T.conflictPaddingRight)
         case .dialogFooter:
             (gap, padding, edge) = (T.dialogFooterGap, even(T.dialogFooterPaddingY, T.dialogFooterPaddingX), .top)
+            textSize = GMFontSize.small
         }
         if placement == .bottom {
             (edge, strongLine) = (.top, true)

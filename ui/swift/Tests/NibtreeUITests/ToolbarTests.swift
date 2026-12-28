@@ -35,6 +35,13 @@ struct ToolbarTests {
         #expect(NToolbarLook(variant: .strip, placement: .top).gap == 0)
     }
 
+    @Test("the bars with small words say so, and the others leave the size as it is")
+    func textSize() {
+        let small = NToolbarVariant.allCases.filter { NToolbarLook(variant: $0, placement: .top).textSize != nil }
+        #expect(Set(small) == [.file, .compact, .strip, .dialogFooter])
+        #expect(NToolbarLook(variant: .file, placement: .bottom).textSize == GMFontSize.small)
+    }
+
     @Test("the merge bar's dividers are longer with more room; the editor's have more room")
     func dividers() {
         let merge = NToolbarLook(variant: .merge, placement: .top)
