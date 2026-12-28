@@ -9,6 +9,12 @@ public struct FileSelection: Hashable, Sendable {
         self.path = path
         self.area = area
     }
+
+    /// By bytes: a repository may hold a file of each spelling of an accent.
+    public static func == (first: FileSelection, second: FileSelection) -> Bool {
+        first.area == second.area && WorkspacePaths.isSame(first.path, second.path)
+            && WorkspacePaths.isSame(first.repoRoot, second.repoRoot)
+    }
 }
 
 public enum ChangeSelection {
@@ -30,7 +36,7 @@ public enum ChangeSelection {
 
     public static func file(_ selection: FileSelection, in sections: [RepoSection]) -> FileStatus? {
         sections.first { $0.repo.root == selection.repoRoot }?
-            .files(in: selection.area).first { $0.path == selection.path }
+            .files(in: selection.area).first { WorkspacePaths.isSame($0.path, selection.path) }
     }
 
     /// Keeps a selection valid after a status change: the same row, else the same file on the other side (it was

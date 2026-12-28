@@ -2,6 +2,7 @@
 public enum FilesMenuLine: Hashable, Sendable {
     case separator
     case item(FilesMenuItem)
+    case ignore(IgnoreMenu)
 }
 
 public struct FilesMenuItem: Hashable, Sendable {
@@ -21,17 +22,12 @@ public struct FilesMenuItem: Hashable, Sendable {
     public let isDisabled: Bool
     /// "⌘C".
     public let hint: String?
-    /// It has more items beside it.
-    public let isSubmenu: Bool
 
-    init(
-        _ label: String, _ action: Action, isDisabled: Bool = false, hint: String? = nil, isSubmenu: Bool = false
-    ) {
+    init(_ label: String, _ action: Action, isDisabled: Bool = false, hint: String? = nil) {
         self.label = label
         self.action = action
         self.isDisabled = isDisabled
         self.hint = hint
-        self.isSubmenu = isSubmenu
     }
 }
 
@@ -46,6 +42,7 @@ struct FilesMenu {
         var isActive = false
         /// It lies in a repository; nil outside of all, empty for the repository itself.
         var pathInRepository: String?
+        var repoRoot = ""
         /// Inside its workspace folder; empty for that folder.
         var relativePath = ""
         /// Settings, Layout.
@@ -54,8 +51,8 @@ struct FilesMenu {
 
     let canPaste: Bool
 
-    private static func waiting(_ label: String, _ part: Int, isSubmenu: Bool = false) -> FilesMenuLine {
-        .item(FilesMenuItem(label, .waiting(part: part), isDisabled: true, isSubmenu: isSubmenu))
+    private static func waiting(_ label: String, _ part: Int) -> FilesMenuLine {
+        .item(FilesMenuItem(label, .waiting(part: part), isDisabled: true))
     }
 
     private static func item(
@@ -100,8 +97,9 @@ struct FilesMenu {
             lines = entry.isDir ? Self.folderLines(entry, row) : Self.fileLines(row)
         }
         lines += operations(on: [entry])
-        if let path = row.pathInRepository, !path.isEmpty, !entry.deleted {
-            lines += [.separator, Self.waiting("Add to .gitignore", 28, isSubmenu: true)]
+        if let path = row.pathInRepository, !entry.deleted,
+            let ignore = IgnoreMenu(repoRoot: row.repoRoot, path: path, isDir: entry.isDir) {
+            lines += [.separator, .ignore(ignore)]
         }
         if !entry.deleted {
             lines += [

@@ -112,7 +112,7 @@ Arrow keys move across all expanded sections, Space or Enter stages or unstages 
 - **The fix and why we chose it:** `ChangesView.svelte` ignores Space, Enter and Delete whose target is a button or a field.
 
 **Enter did not stage the selected file.**
-- **The issue:** after clicking a file in the Changes list, Enter did nothing. Only Space and double-click staged or unstaged it.
+- **The issue:** after clicking a file in the list, Enter did nothing.
 - **Why it happened:** clicking focuses the list, but Enter was only handled on the row itself, which never has the focus.
 - **The fix and why we chose it:** `ChangesView.svelte` handles Enter like Space, with the same rule that a focused button keeps its own behavior. Rows no longer take the focus on click: one keyboard owner means no key runs twice.
 

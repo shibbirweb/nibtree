@@ -75,6 +75,7 @@ struct FileOpsTests {
             switch line {
             case .separator: "-"
             case .item(let item): item.label + (item.hint.map { " \($0)" } ?? "") + (item.isDisabled ? " (off)" : "")
+            case .ignore(let menu): ([IgnoreMenu.label] + menu.choices.map(\.pattern)).joined(separator: " ")
             }
         }
     }
@@ -96,7 +97,7 @@ struct FileOpsTests {
             [
                 "Open", "Open Preview", "Open to the Side", "Show Local History (off)",
                 "Resolve Conflict... (off)", "-", "Select for Compare (off)",
-            ], operations, ["-", "Add to .gitignore (off)"], ending, ["Copy Relative Path"],
+            ], operations, ["-", "Add to .gitignore /src/cart.ts /src/ *.ts"], ending, ["Copy Relative Path"],
         ]
         #expect(words(menu.lines(for: file, row)) == all.flatMap { $0 })
         row = FilesMenu.Row()
@@ -121,7 +122,7 @@ struct FileOpsTests {
         let repository = TreeEntry(name: "src", path: "/w/src", isDir: true, isRepo: true)
         let ofRepository = words(menu.lines(for: repository, row))
         #expect(ofRepository.prefix(3) == ["Collapse", "Show Recently Deleted (off)", "Set as Active Repository"])
-        #expect(!ofRepository.contains("Add to .gitignore (off)"))
+        #expect(!ofRepository.contains { $0.hasPrefix("Add to .gitignore") })
         row.isActive = true
         #expect(words(menu.lines(for: repository, row))[2] == "Active Repository (off)")
         row = FilesMenu.Row()
