@@ -192,7 +192,7 @@ this order.
 - [x] Part 24 Find and replace in a file
 - [x] Part 25 Search Everywhere: files and actions
 - [x] Part 26 Find in Files, symbols and replace in files
-- [ ] Part 27 Navigation Bar, Back and Forward
+- [x] Part 27 Navigation Bar, Back and Forward
 - [ ] Part 28 Changes list
 - [ ] Part 29 Commit box
 - [ ] Part 30 Fetch, pull, push and sign-in prompts
