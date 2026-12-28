@@ -250,7 +250,7 @@ extension ListsNode {
                 label: props.label, role: props.role, busy: props.busy, activeId: props.activeId,
                 paddingY: props.paddingY
             ) {
-                ScenarioChildren.content(children)
+                Self.sections(children)
             }
         case .pickList(let props):
             NPickList(
@@ -281,5 +281,19 @@ extension ListsNode {
         case .dataTable(let props, let rows, let lead, let empty):
             props.view(rows, lead: lead, empty: empty)
         }
+    }
+}
+
+extension ListsNode {
+    /// What is in a region. One stack that only leaves gaps between sections is drawn as the app draws them in a lazy
+    /// region: flat, each with its `roomAbove`.
+    fileprivate static func sections(_ children: [ResolvedNode]) -> AnyView {
+        guard children.count == 1, case .stack(let props, let sections) = children[0], props.gap == .xs else {
+            return ScenarioChildren.content(children)
+        }
+        return AnyView(
+            ForEach(sections.indices, id: \.self) { index in
+                ScenarioView.content(sections[index]).roomAbove(index == 0 ? .none : props.gap)
+            })
     }
 }

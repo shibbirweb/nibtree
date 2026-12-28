@@ -15,6 +15,7 @@ public enum NListRegionRole: String, CaseIterable, Sendable {
 /// layout, in a scroll view only once they do not fit (a scroll view is an AppKit view and costs many times the rows).
 /// `lazy()`, which the web does not have, is for lists that may be long: they always scroll, and a child is made when
 /// it comes into view. Give it flat children (a heading, then its rows beside it): what is inside a child is not lazy.
+/// `roomAbove` is the gap that the web's stacks leave between its sections.
 /// It is no prop of `init`, whose props the parity check must see in a picture: `ImageRenderer` cannot draw a scroll
 /// view. `ListRegionTests` checks it.
 ///

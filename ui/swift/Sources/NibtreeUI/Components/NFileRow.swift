@@ -7,17 +7,23 @@ public enum NFileRowVariant: String, CaseIterable, Sendable {
     case changes, list
 }
 
-/// One of a file row's buttons, such as Stage or Discard: an icon with its tooltip, red on hover when `danger`.
+/// One of a file row's buttons, such as Stage or Discard: an icon with its tooltip, red on hover when `danger`. The
+/// web's have no `disabled`: such a one is faint and takes no click.
 public struct NFileRowAction: Sendable {
     public let icon: GMIconName
     public let title: String
     public let danger: Bool
+    public let disabled: Bool
     public let run: @MainActor @Sendable () -> Void
 
-    public init(icon: GMIconName, title: String, danger: Bool = false, run: @escaping @MainActor @Sendable () -> Void) {
+    public init(
+        icon: GMIconName, title: String, danger: Bool = false, disabled: Bool = false,
+        run: @escaping @MainActor @Sendable () -> Void
+    ) {
         self.icon = icon
         self.title = title
         self.danger = danger
+        self.disabled = disabled
         self.run = run
     }
 }
@@ -26,9 +32,9 @@ public struct NFileRowAction: Sendable {
 /// show on hover, on the selected row and while one of them has the keyboard (stage, discard...): the Swift side of
 /// ui/web `FileRow` (docs/components/FileRow.md). A click calls `onSelect`, a double click `onActivate`. `checked`
 /// adds a box for lists that pick files, such as Shelve. One canvas draws all of it but the buttons. `title` is the
-/// row's tooltip; the web's `id`, `keepFocus` and `oncontextmenu` belong to its lists (the context menu is the
-/// caller's `.contextMenu`). In an `NList` its clicks select it, and it takes the strong selected color while the list
-/// has the keyboard, as in an `NListRegion` that is a listbox.
+/// row's tooltip; the web's `id` and `keepFocus` belong to its lists, and its `oncontextmenu` is `hearsPointer(...)`. In
+/// an `NList` its clicks select it, and it takes the strong selected color while the list has the keyboard, as in an
+/// `NListRegion` that is a listbox.
 public struct NFileRow: View {
     private let look: NFileRowLook
     @Binding private var checked: Bool
@@ -110,7 +116,7 @@ private struct NFileRowButton: View {
     @State private var hovering = false
 
     var body: some View {
-        let (action, hot) = (action, hovering)
+        let (action, hot) = (action, hovering && !action.disabled)
         Canvas(opaque: false, rendersAsynchronously: false) { context, size in
             MainActor.assumeIsolated {
                 let palette = context.environment.nibtreePalette
@@ -126,7 +132,8 @@ private struct NFileRowButton: View {
                         cg.fillPath()
                     }
                     let points = NIconSize.medium.points
-                    let color = palette.cgColor(hot ? (action.danger ? .danger : .text) : .textDim)
+                    let color = palette.cgColor(
+                        action.disabled ? .textFaint : hot ? (action.danger ? .danger : .text) : .textDim)
                     let key = NIconImages.Key(
                         name: action.icon, points: points, lineWidth: NIconStroke.normal.width, scale: scale,
                         color: color)
@@ -143,12 +150,13 @@ private struct NFileRowButton: View {
         .frame(width: GMFileRowTokens.actionSize, height: GMFileRowTokens.actionSize)
         .contentShape(Rectangle())
         // Like a system button: Tab reaches it where the Mac's keyboard navigation is on, a click leaves the focus.
-        .focusable(interactions: .activate)
+        .focusable(!action.disabled, interactions: .activate)
         .onKeyPress(keys: [.space, .return]) { _ in
-            action.run()
+            press()
             return .handled
         }
-        .onTapGesture { action.run() }
+        // Also a disabled one takes the click, which would select the row.
+        .onTapGesture { press() }
         .onHover { inside in
             hovering = inside
             if inside {
@@ -159,8 +167,15 @@ private struct NFileRowButton: View {
         }
         .accessibilityElement()
         .accessibilityLabel(action.title)
+        .accessibilityValue(action.disabled ? "not available" : "")
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { action.run() }
+        .accessibilityAction { press() }
+    }
+
+    private func press() {
+        if !action.disabled {
+            action.run()
+        }
     }
 }
 

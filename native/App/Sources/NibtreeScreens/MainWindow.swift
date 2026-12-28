@@ -110,6 +110,7 @@ public final class MainWindow: NSWindow {
         connectFiles()
         connectPopups()
         connectNavigation()
+        connectChanges()
         connectKeyboard()
         shiftListener = ShiftListener(in: self) { [weak self] in self?.popups.openSearch() }
         followSettings()

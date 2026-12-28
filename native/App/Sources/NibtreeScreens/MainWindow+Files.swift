@@ -33,6 +33,16 @@ extension MainWindow {
         files.host.copyText = { SystemActions.copy($0) }
     }
 
+    /// Gives the Changes list its workspace and what else it needs of the window.
+    func connectChanges() {
+        changes.host.dialogs = dialogs
+        changes.host.copyText = { SystemActions.copy($0) }
+        changes.host.openFile = { [texts] in texts.open($0) }
+        changes.host.showPanel = { [weak settings] in settings?.update { $0.showPanel(.changes) } }
+        changes.serve(navigation)
+        changes.connect(to: store)
+    }
+
     /// What a picture still waits for, in words, or nil.
     public var unfinished: String? {
         store.unfinished ?? tabs.unfinished ?? texts.unfinished ?? files.unfinished ?? popups.unfinished
@@ -43,7 +53,8 @@ extension MainWindow {
 
     /// Does a scene's `openFileMenu`: the menu of the row whose path ends like this, at a point of the window.
     public func openFileMenu(_ relativePath: String, at point: CGPoint) throws {
-        let menu = FilesPanelMenu(files: files, settings: settings, messages: messages, addFolder: {})
+        let menu = FilesPanelMenu(
+            files: files, changes: changes, settings: settings, messages: messages, addFolder: {})
         chrome.openContextMenu(menu.items(of: try files.entry(endingIn: relativePath)), at: point)
     }
 

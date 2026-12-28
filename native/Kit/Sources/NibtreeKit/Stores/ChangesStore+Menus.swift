@@ -13,6 +13,18 @@ extension ChangesStore {
             hasConflicts: workspace?.statuses[repoRoot]?.files.contains(where: \.conflicted) ?? false)
     }
 
+    /// The tooltip of a repository: where it is, its branch, and whether it is the active one.
+    public func title(ofRepository repo: RepoInfo) -> String {
+        let branch = ChangeWords.branch(workspace?.statuses[repo.root]?.head)
+        // The line of one without changes says no branch in the current app either.
+        let hasChanges = !(workspace?.statuses[repo.root]?.files.isEmpty ?? true)
+        return [
+            repo.root, branch.isEmpty || !hasChanges ? nil : "on \(branch)",
+            workspace?.activeRepository?.root == repo.root ? "active repository" : nil,
+        ]
+        .compactMap { $0 }.joined(separator: ", ")
+    }
+
     public func perform(_ action: ChangesMenuItem.Action, on file: FileStatus, in repoRoot: String) async {
         switch action {
         case .stage: await stage([file], in: repoRoot)

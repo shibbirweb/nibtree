@@ -5,6 +5,7 @@ import NibtreeUI
 @MainActor
 struct FilesPanelMenu {
     let files: FilesStore
+    let changes: ChangesStore
     let settings: SettingsStore
     let messages: WindowMessages
     let addFolder: @MainActor () -> Void
@@ -25,8 +26,8 @@ struct FilesPanelMenu {
             switch line {
             case .separator:
                 return .separator
-            case .item(let item) where item.isSubmenu:
-                return .submenu(NMenuSubmenu(label: item.label, submenu: [], disabled: item.isDisabled))
+            case .ignore(let menu):
+                return ChangesPanelMenu(changes: changes).ignoreItem(menu)
             case .item(let item):
                 return .command(
                     NMenuCommand(label: item.label, disabled: item.isDisabled, hint: item.hint) {

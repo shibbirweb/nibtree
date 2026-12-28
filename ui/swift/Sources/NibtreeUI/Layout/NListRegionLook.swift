@@ -120,3 +120,11 @@ extension EnvironmentValues {
         set { self[NRegionFocusedKey.self] = newValue }
     }
 }
+
+extension View {
+    /// The room between two sections of an `NListRegion`, above the first row of the second one. It belongs to neither:
+    /// nothing in it lights up, and a click there gives the region the keyboard.
+    public func roomAbove(_ room: NSpacing) -> some View {
+        padding(.top, room.points)
+    }
+}

@@ -12,6 +12,14 @@ extension NRow {
     }
 }
 
+extension NFileRow {
+    /// The row with the web's `oncontextmenu`: a right click's spot in the window, from its content's top left. It
+    /// selects nothing.
+    public func hearsPointer(onContextMenu: @escaping (CGPoint) -> Void) -> some View {
+        modifier(NRowPointer(onPoint: nil, onContextMenu: onContextMenu))
+    }
+}
+
 private struct NRowPointer: ViewModifier {
     let onPoint: (() -> Void)?
     let onContextMenu: ((CGPoint) -> Void)?

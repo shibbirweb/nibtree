@@ -65,6 +65,17 @@ struct ListRegionTests {
         #expect(log.made.count < 200)
     }
 
+    @Test("the room above a section is there in a plain region and in a lazy one")
+    func room() {
+        let rows = NListRegion(label: "Rows") {
+            NRow { NText("first") }
+            NRow { NText("second") }.roomAbove(.xs)
+            NRow { NText("third") }.roomAbove(.none)
+        }
+        #expect(own(rows).height == 3 * GMRowTokens.listHeight + GMSpace.s2)
+        #expect(size(rows.lazy(), room: 200).height == 200)
+    }
+
     @Test("in a stack it gives way to what stands below it")
     func shrinks() {
         let stack = NStack(gap: .none, grow: true) {

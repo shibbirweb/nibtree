@@ -20,6 +20,14 @@ public final class CommandRunner {
         addTexts(window)
         addCode(window)
         addSearch(window)
+        actions[.gitFileAdd] = { [weak window] in
+            guard let window, let filePath = window.tabs.shownFile else {
+                return
+            }
+            Task { [changes = window.changes] in
+                await changes.addToGit(filePath)
+            }
+        }
         actions[.helpShortcuts] = { [weak window] in window?.isShortcutsOpen = true }
     }
 
@@ -65,7 +73,7 @@ public final class CommandRunner {
 
     private func addPanels(_ settings: SettingsStore) {
         let changes: [(CommandId, @Sendable (inout WindowState) -> Void)] = [
-            (.viewChanges, { $0.showPanel(.changes) }),
+            (.viewChanges, { $0.showPanel(.changes) }), (.gitShowLocalChanges, { $0.showPanel(.changes) }),
             (.viewSidebar, { $0.toggleLeftSide() }),
             (.viewFilesPanel, { $0.togglePanel(.files) }),
             (.viewLeftActivityBar, { $0.toggleActivityBar(.left) }),
