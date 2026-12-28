@@ -6,8 +6,8 @@ import Testing
 @MainActor
 @Suite("Changes actions", .serialized)
 struct ChangesActionsTests {
-    private let web = Samples.repo("/work/web", relativePath: "web")
-    private let api = Samples.repo("/work/api", relativePath: "api")
+    private let web = Samples.repo("/work/a web", relativePath: "a web")
+    private let api = Samples.repo("/work/b api", relativePath: "b api")
 
     private func start() async throws -> (player: StorePlayer, changes: ChangesStore) {
         let player = try StorePlayer(holds: false)
@@ -156,7 +156,7 @@ struct ChangesActionsTests {
         let rooms = ChangeRoom.rooms(ChangeRow.rows(sections, layout: ChangesLayout()))
         #expect(
             rooms == [
-                "unstaged\n/work/web": .group, "repository\n/work/api": .repository, "unstaged\n/work/api": .group,
+                "unstaged\n/work/a web": .group, "repository\n/work/b api": .repository, "unstaged\n/work/b api": .group,
                 "clean": .cleanRepositories,
             ])
     }

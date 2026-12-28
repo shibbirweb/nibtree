@@ -130,6 +130,9 @@ struct RealChangesTests {
         let window = try await Window(["one"], files: ["old.ts", "both.ts", "gone.ts"])
         defer { window.close() }
         let root = try window.root("one")
+        // Words of its own, or git takes the new file for another one of the same content.
+        try window.write("old words\n", "old.ts", in: "one")
+        try runGit(["-C", root, "commit", "-q", "-am", "words"])
         try runGit(["-C", root, "mv", "old.ts", "new.ts"])
         try window.write("staged\n", "both.ts", in: "one")
         try runGit(["-C", root, "add", "both.ts"])

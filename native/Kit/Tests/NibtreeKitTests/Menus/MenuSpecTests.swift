@@ -70,7 +70,8 @@ struct WaitingCommandsTests {
             .viewStickyScroll, .viewMinimap, .editFind, .editReplace, .editFindNext, .editFindPrevious,
             .editSelectAllOccurrences, .editGoToFile, .editRecentFiles, .editSearchEverywhere, .viewCommandPalette,
             .searchFiles, .commandsClearRecent, .editGoToClass, .editGoToSymbol, .editFindInFiles,
-            .editReplaceInFiles, .editNavigationBar, .navGoBack, .navGoForward,
+            .editReplaceInFiles, .editNavigationBar, .navGoBack, .navGoForward, .gitShowLocalChanges,
+            .gitFileAdd,
         ]
         let waiting = Set(CommandId.waiting.keys)
         #expect(waiting.isDisjoint(with: working))
